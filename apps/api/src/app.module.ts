@@ -9,7 +9,9 @@ import { OriginGuard } from "./auth/origin.guard.js";
 import { AppConfig } from "./config/app-config.js";
 import { AppConfigModule } from "./config/config.module.js";
 import { DatabaseModule } from "./database/database.module.js";
+import { GalleryModule } from "./gallery/gallery.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { LibraryModule } from "./library/library.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 @Module({
@@ -27,6 +29,8 @@ import { UsersModule } from "./users/users.module.js";
     }),
     UsersModule,
     AuthModule,
+    LibraryModule,
+    GalleryModule,
     HealthModule,
   ],
   providers: [

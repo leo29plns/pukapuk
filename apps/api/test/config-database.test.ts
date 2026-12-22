@@ -32,7 +32,7 @@ describe("configuration and database", () => {
         database
           .prepare("SELECT COUNT(*) AS count FROM schema_migrations;")
           .get(),
-      ).toMatchObject({ count: 2 });
+      ).toMatchObject({ count: 3 });
       expect(database.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -60,6 +60,42 @@ describe("configuration and database", () => {
             new Date().toISOString(),
           ),
       ).toThrow(/FOREIGN KEY/);
+
+      const now = new Date().toISOString();
+      const albumId = "00000000-0000-4000-8000-000000000010";
+      const mediaId = "00000000-0000-4000-8000-000000000011";
+      database
+        .prepare(
+          "INSERT INTO albums (id, title, slug, source_dir, created_at) VALUES (?, ?, ?, ?, ?);",
+        )
+        .run(albumId, "Album", "album", "album", now);
+      const insertMedia = database.prepare(
+        "INSERT INTO media (id, album_id, kind, content_hash, source_path, width, height, duration_ms, position, created_at) VALUES (?, ?, 'photo', ?, ?, 10, 10, NULL, 0, ?);",
+      );
+      insertMedia.run(mediaId, albumId, "a".repeat(64), "album/photo.png", now);
+      expect(() =>
+        insertMedia.run(
+          "00000000-0000-4000-8000-000000000012",
+          albumId,
+          "a".repeat(64),
+          "album/copy.png",
+          now,
+        ),
+      ).toThrow(/UNIQUE/);
+      const insertFavorite = database.prepare(
+        "INSERT INTO favorites (user_id, media_id, created_at) VALUES (?, ?, ?);",
+      );
+      insertFavorite.run("user-1", mediaId, now);
+      expect(() => insertFavorite.run("user-1", mediaId, now)).toThrow(
+        /UNIQUE/,
+      );
+      expect(() =>
+        insertFavorite.run(
+          "user-1",
+          "00000000-0000-4000-8000-000000000099",
+          now,
+        ),
+      ).toThrow(/FOREIGN KEY/);
       database.close();
 
       database = new Database({ filename });
@@ -67,7 +103,7 @@ describe("configuration and database", () => {
         database
           .prepare("SELECT COUNT(*) AS count FROM schema_migrations;")
           .get(),
-      ).toMatchObject({ count: 2 });
+      ).toMatchObject({ count: 3 });
     } finally {
       database?.close();
       await rm(directory, { recursive: true, force: true });

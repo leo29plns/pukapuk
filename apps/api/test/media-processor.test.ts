@@ -1,0 +1,109 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import sharp from "sharp";
+import { describe, expect, it } from "vitest";
+
+import { BinaryRunner } from "../src/library/binary-runner.js";
+import { MediaProcessor } from "../src/library/media-processor.js";
+
+interface BinaryCall {
+  file: string;
+  args: string[];
+}
+
+class FakeBinaryRunner extends BinaryRunner {
+  readonly calls: BinaryCall[] = [];
+
+  override async run(file: string, args: string[]): Promise<string> {
+    this.calls.push({ file, args });
+    if (file === "ffprobe") {
+      return JSON.stringify({
+        streams: [
+          {
+            codec_type: "video",
+            width: 1920,
+            height: 1080,
+            tags: { creation_time: "2024-02-03T04:05:06.000Z" },
+          },
+        ],
+        format: {
+          duration: "4.25",
+          tags: { creation_time: "2024-02-03T04:05:06.000Z" },
+        },
+      });
+    }
+    const output = args.at(-1);
+    if (output === undefined) {
+      throw new Error("Missing output path");
+    }
+    if (output.endsWith(".png")) {
+      await sharp({
+        create: {
+          width: 1920,
+          height: 1080,
+          channels: 3,
+          background: "navy",
+        },
+      })
+        .png()
+        .toFile(output);
+    } else {
+      await writeFile(output, "transcoded video");
+    }
+    return "";
+  }
+}
+
+describe("video media processor", () => {
+  it("probes metadata and requests H264/AAC faststart transcoding", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
+    try {
+      const binaries = new FakeBinaryRunner();
+      const processor = new MediaProcessor(binaries);
+      const result = await processor.processVideo(
+        join(directory, "source.mov"),
+        {
+          displayPath: join(directory, "display.mp4"),
+          thumbnailPath: join(directory, "thumbnail.webp"),
+          workDir: join(directory, "work"),
+        },
+      );
+
+      expect(result).toEqual({
+        width: 1920,
+        height: 1080,
+        durationMs: 4250,
+        takenAt: "2024-02-03T04:05:06.000Z",
+      });
+      expect(binaries.calls.map((call) => call.file)).toEqual([
+        "ffprobe",
+        "ffmpeg",
+        "ffmpeg",
+      ]);
+      const frameCall = binaries.calls[1];
+      const displayCall = binaries.calls[2];
+      expect(frameCall?.args).toContain("2.125");
+      expect(displayCall?.args).toEqual(
+        expect.arrayContaining([
+          "libx264",
+          "aac",
+          "+faststart",
+          "yuv420p",
+          "0:a:0?",
+        ]),
+      );
+      const thumbnail = await sharp(
+        join(directory, "thumbnail.webp"),
+      ).metadata();
+      expect(thumbnail).toMatchObject({
+        format: "webp",
+        width: 512,
+        height: 288,
+      });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});

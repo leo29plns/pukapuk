@@ -6,6 +6,7 @@ import { SqliteSessionStore } from "../auth/sqlite-session.store.js";
 import { AppConfig } from "../config/app-config.js";
 import { AppConfigModule } from "../config/config.module.js";
 import { DatabaseModule } from "../database/database.module.js";
+import { LibraryModule } from "../library/library.module.js";
 import { UsersModule } from "../users/users.module.js";
 
 @Module({
@@ -18,6 +19,7 @@ import { UsersModule } from "../users/users.module.js";
       useFactory: createAuthenticationOptions,
     }),
     UsersModule,
+    LibraryModule,
   ],
   providers: [SqliteSessionStore],
 })
