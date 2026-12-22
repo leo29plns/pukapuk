@@ -1,0 +1,8 @@
+{
+  "name": "@pukapuk/tsconfig",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  }
+}

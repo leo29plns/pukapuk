@@ -1,0 +1,48 @@
+project:
+  name: "Pukapuk tooling"
+  description: "Workspace quality tooling"
+toolchains:
+  default: ["node", "pnpm"]
+  javascript: false
+tasks:
+  lint:
+    command: "pnpm run lint"
+    inputs:
+      - "/biome.json"
+      - "/package.json"
+      - "/pnpm-workspace.yaml"
+      - "/commitlint.config.ts"
+      - "/lint-staged.config.ts"
+      - "/vitest.config.ts"
+      - "/tsconfig.json"
+      - "/README.md"
+      - "/PROGRESS.md"
+      - "/apps/**/*"
+      - "/packages/**/*"
+      - "!**/node_modules/**"
+      - "!**/dist/**"
+      - "!**/coverage/**"
+      - "!**/.moon/cache/**"
+    outputs: []
+  typecheck:
+    command: "pnpm run typecheck"
+    inputs:
+      - "/commitlint.config.ts"
+      - "/lint-staged.config.ts"
+      - "/vitest.config.ts"
+      - "/tsconfig.json"
+      - "/package.json"
+      - "/pnpm-lock.yaml"
+      - "/packages/tsconfig/base.json"
+    outputs: []
+  test:
+    command: "pnpm run test"
+    inputs:
+      - "/vitest.config.ts"
+      - "/package.json"
+      - "/pnpm-lock.yaml"
+      - "/apps/**/*.{test,spec}.ts"
+      - "/packages/**/*.{test,spec}.ts"
+    outputs: []
+    deps:
+      - "tools:typecheck"

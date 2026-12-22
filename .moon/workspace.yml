@@ -1,0 +1,9 @@
+projects:
+  globs:
+    - "apps/*/moon.yml"
+    - "packages/*/moon.yml"
+  sources:
+    tools: "."
+vcs:
+  defaultBranch: main
+telemetry: false

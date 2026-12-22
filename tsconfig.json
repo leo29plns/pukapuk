@@ -1,0 +1,11 @@
+{
+  "extends": "./packages/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "commitlint.config.ts",
+    "lint-staged.config.ts",
+    "vitest.config.ts"
+  ]
+}
