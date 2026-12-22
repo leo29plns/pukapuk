@@ -9,7 +9,7 @@ import {
 } from "@nestjs/common";
 import type { FavoriteState, User } from "@pukapuk/shared";
 
-import { GalleryService } from "./gallery.service.js";
+import { GalleryService } from "../gallery/gallery.service.js";
 
 @Controller("api/media")
 export class FavoritesController {

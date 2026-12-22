@@ -50,6 +50,7 @@ tasks:
       - "shared:build"
       - "api:typecheck"
       - "api:build"
+      - "web:build"
   lint:
     command: "pnpm run lint"
     inputs:

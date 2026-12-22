@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { BinaryRunner } from "../src/library/binary-runner.js";
-import { MediaProcessor } from "../src/library/media-processor.js";
+import { VideoMediaProcessor } from "../src/library/video-media-processor.js";
 
 interface BinaryCall {
   file: string;
@@ -61,15 +61,12 @@ describe("video media processor", () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
     try {
       const binaries = new FakeBinaryRunner();
-      const processor = new MediaProcessor(binaries);
-      const result = await processor.processVideo(
-        join(directory, "source.mov"),
-        {
-          displayPath: join(directory, "display.mp4"),
-          thumbnailPath: join(directory, "thumbnail.webp"),
-          workDir: join(directory, "work"),
-        },
-      );
+      const processor = new VideoMediaProcessor(binaries);
+      const result = await processor.process(join(directory, "source.mov"), {
+        displayPath: join(directory, "display.mp4"),
+        thumbnailPath: join(directory, "thumbnail.webp"),
+        workDir: join(directory, "work"),
+      });
 
       expect(result).toEqual({
         width: 1920,

@@ -1,4 +1,5 @@
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -27,6 +28,25 @@ export class AppConfig {
 
   get isProduction(): boolean {
     return this.nodeEnv === "production";
+  }
+
+  get webDistDir(): string {
+    return (
+      this.config.get<string>("WEB_DIST_DIR") ??
+      resolve(dirname(fileURLToPath(import.meta.url)), "../../../web/dist")
+    );
+  }
+
+  get webAllowedHosts(): string[] {
+    return this.config
+      .getOrThrow<string>("WEB_ALLOWED_HOSTS")
+      .split(",")
+      .map((host) => host.trim())
+      .filter((host) => host.length > 0);
+  }
+
+  get trustProxy(): boolean {
+    return this.config.getOrThrow<boolean>("TRUST_PROXY");
   }
 
   get databaseFilename(): string {

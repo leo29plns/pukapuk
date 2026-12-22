@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import {
   type AlbumDetail,
   type AlbumSummary,
@@ -9,7 +9,7 @@ import {
   type Media,
   mediaSchema,
 } from "@pukapuk/shared";
-import { GalleryStore } from "../library/gallery.store.js";
+import { GALLERY_STORE, type GalleryStore } from "../library/gallery.store.js";
 import type { MediaRecord } from "../library/gallery-records.js";
 
 const FAVORITES_ALBUM_ID = "00000000-0000-4000-8000-000000000001";
@@ -17,7 +17,7 @@ const FAVORITES_CREATED_AT = "1970-01-01T00:00:00.000Z";
 
 @Injectable()
 export class GalleryService {
-  constructor(private readonly store: GalleryStore) {}
+  constructor(@Inject(GALLERY_STORE) private readonly store: GalleryStore) {}
 
   listAlbums(userId: string): AlbumSummary[] {
     const favoriteIds = this.store.listFavoriteIds(userId);

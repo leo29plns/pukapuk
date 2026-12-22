@@ -3,11 +3,15 @@ import { createReadStream } from "node:fs";
 import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 
-import { Injectable, Logger } from "@nestjs/common";
-import { GalleryStore } from "./gallery.store.js";
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { GALLERY_STORE, type GalleryStore } from "./gallery.store.js";
 import type { AlbumRecord } from "./gallery-records.js";
 import { LibraryPaths } from "./library-paths.js";
-import { MediaProcessor } from "./media-processor.js";
+import {
+  type MediaProcessor,
+  PHOTO_MEDIA_PROCESSOR,
+  VIDEO_MEDIA_PROCESSOR,
+} from "./media-processor.js";
 import { mediaKind } from "./media-types.js";
 import { uniqueSlug } from "./slug.js";
 
@@ -22,9 +26,12 @@ export class LibraryService {
   private readonly logger = new Logger(LibraryService.name);
 
   constructor(
-    private readonly store: GalleryStore,
+    @Inject(GALLERY_STORE) private readonly store: GalleryStore,
     private readonly paths: LibraryPaths,
-    private readonly processor: MediaProcessor,
+    @Inject(PHOTO_MEDIA_PROCESSOR)
+    private readonly photoProcessor: MediaProcessor,
+    @Inject(VIDEO_MEDIA_PROCESSOR)
+    private readonly videoProcessor: MediaProcessor,
   ) {}
 
   async importLibrary(): Promise<ImportReport> {
@@ -117,10 +124,9 @@ export class LibraryService {
         thumbnailPath: temporaryThumbnail,
         workDir,
       };
-      const processed =
-        kind === "photo"
-          ? await this.processor.processPhoto(sourcePath, paths)
-          : await this.processor.processVideo(sourcePath, paths);
+      const processor =
+        kind === "photo" ? this.photoProcessor : this.videoProcessor;
+      const processed = await processor.process(sourcePath, paths);
       await Promise.all([
         rename(temporaryDisplay, displayPath),
         rename(temporaryThumbnail, thumbnailPath),

@@ -1,25 +1,140 @@
 # Pukapuk
 
-Galerie photo et vidéo privée, mobile first.
+Galerie photo et vidéo privée, mobile first, en français. Le backend NestJS et le frontend Astro partagent un seul processus et un seul port en production.
 
-## Prérequis
+## Versions
 
 - Node.js `26.15.1`
 - pnpm `12.30.1`, installable avec `npm install --global pnpm@12.30.1`
+- ffmpeg/ffprobe et `heif-convert` fourni par `libheif-examples` pour l’import local hors conteneur
 
-## Installation et vérifications
+Les dépendances npm sont épinglées dans les manifestes et `pnpm-lock.yaml`. pnpm refuse les versions publiées depuis moins de 14 jours.
+
+## Développement
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm exec moon run tools:lint tools:typecheck tools:test
+pnpm exec moon run api:build web:build
 ```
 
-Les dépendances sont épinglées dans `package.json` et `pnpm-lock.yaml`. La configuration pnpm refuse les versions publiées depuis moins de 14 jours.
+Dans deux terminaux, en conservant les écouteurs sur loopback :
 
-## Hooks Git
+```bash
+pnpm --dir apps/api run dev
+pnpm --dir apps/web run dev
+```
 
-Le script `prepare` installe husky. Le hook `pre-commit` exécute lint-staged et Biome sur les fichiers indexés. Le hook `commit-msg` impose le format Conventional Commits avec commitlint.
+Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `http://127.0.0.1:3000`. `API_ORIGIN` indique au SSR l’origine de l’API et vaut `http://127.0.0.1:3000` par défaut.
 
-## État
+## Conteneur Podman
 
-La phase 1, consacrée au monorepo et à l’outillage, est terminée. L’avancement, les décisions et les vérifications détaillées sont consignés dans `PROGRESS.md`.
+### Build et démarrage
+
+```bash
+podman build --file Containerfile --tag pukapuk:latest .
+podman volume create pukapuk-data
+podman run --detach --name pukapuk \
+  --publish 127.0.0.1:3000:3000 \
+  --volume pukapuk-data:/data \
+  pukapuk:latest
+```
+
+La publication ci-dessus est limitée à l’interface loopback de la machine. Le conteneur écoute sur le port 3000, exécute `USER node`, et son healthcheck interroge `/api/health`. L’import de `/data/library` démarre après l’écoute HTTP sans la bloquer.
+
+### Créer un compte
+
+Le mot de passe est lu sur stdin, jamais passé en argument :
+
+```bash
+podman exec -i pukapuk node apps/api/dist/cli/user-create.js alice
+```
+
+Saisir le mot de passe lorsque la commande le demande. Il n’y a pas d’inscription publique.
+
+### Déposer et importer des médias
+
+La structure attendue est `/data/library/<Titre de l’album>/<fichiers>`. Depuis un dossier local `library` contenant les dossiers d’albums :
+
+```bash
+podman exec pukapuk mkdir -p /data/library
+podman cp ./library/. pukapuk:/data/library/
+podman exec pukapuk node apps/api/dist/cli/library-import.js
+```
+
+Les originaux ne sont jamais modifiés. Les WebP, vignettes et MP4 H.264/AAC `+faststart` sont écrits dans `/data/derived`, et SQLite dans `/data/db/gallery.sqlite`. JPEG, PNG, WebP, HEIC, MP4 et MOV sont pris en charge. Un fichier illisible est journalisé sans arrêter les autres imports.
+
+### Exploitation
+
+```bash
+podman logs --follow pukapuk
+podman stop pukapuk
+podman start pukapuk
+```
+
+Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
+
+## HTTPS et domaine
+
+`NODE_ENV=production` marque le cookie de session `Secure` : **un HTTPS en amont est requis** pour une exploitation réelle. Le HTTP loopback sert uniquement aux vérifications techniques.
+
+Pour un domaine comme `gallery.example.com`, configurer le reverse proxy pour préserver le Host public et transmettre `X-Forwarded-Host` et `X-Forwarded-Proto: https`, puis adapter le run ainsi que la publication du port à cette architecture :
+
+```bash
+podman run --detach --name pukapuk \
+  --publish 127.0.0.1:3000:3000 \
+  --volume pukapuk-data:/data \
+  --env WEB_ALLOWED_HOSTS=gallery.example.com \
+  --env TRUST_PROXY=true \
+  pukapuk:latest
+```
+
+`WEB_ALLOWED_HOSTS` contient des noms d’hôte séparés par des virgules, sans port. Sans proxy de confiance, `TRUST_PROXY=false` supprime les en-têtes forwarded fournis par le client. Les requêtes dont le Host n’est pas autorisé reçoivent 403. Astro conserve son propre contrôle Origin pour les formulaires et l’API vérifie Origin sur les modifications d’état.
+
+## Configuration
+
+| Variable            | Défaut                                             | Rôle                                                             |
+| ------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`          | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
+| `PORT`              | `3000`                                             | Port HTTP unique en production                                   |
+| `HOST`              | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
+| `DATA_DIR`          | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `API_ORIGIN`        | `http://127.0.0.1:3000`                            | Origine HTTP appelée par le SSR Astro                            |
+| `WEB_DIST_DIR`      | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
+| `WEB_ALLOWED_HOSTS` | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
+| `TRUST_PROXY`       | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
+| `SESSION_SECRET`    | optionnel                                          | Non requis par le store de sessions opaques actuel               |
+
+En production hors conteneur, après `pnpm exec moon run api:build web:build` :
+
+```bash
+NODE_ENV=production \
+HOST=127.0.0.1 \
+PORT=3000 \
+API_ORIGIN=http://127.0.0.1:3000 \
+DATA_DIR=/chemin/vers/data \
+node apps/api/dist/main.js
+```
+
+Le chemin `/app` est volontairement identique dans les étapes du Containerfile, car le build Astro y enregistre les URL de `dist/client` et `dist/server`.
+
+## Vérifications
+
+```bash
+pnpm exec moon run \
+  tools:lint tools:typecheck tools:test \
+  shared:lint shared:typecheck shared:test shared:build \
+  api:lint api:typecheck api:test api:build \
+  web:lint web:typecheck web:test web:build \
+  --force --output-style stream
+```
+
+Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. Le test SSR monte le vrai handler Astro avec `NodeAdapter`, sert les assets et laisse `/api/*` à NestJS. La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md). Les résultats et les limites de vérification sont consignés dans [PROGRESS.md](PROGRESS.md).
+
+## Architecture
+
+- `apps/api` : modules `config`, `database`, `auth`, `users`, `albums`, `media`, `favorites`, `library`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
+- `apps/web` : pages et composants Astro, CSS natif et custom elements TypeScript.
+- `packages/shared` : schémas zod, types inférés et constructeurs d’URL, sans dépendance Node ou DOM.
+- `packages/tsconfig` : configuration TypeScript stricte partagée.
+
+Les repositories SQLite sont injectés via des interfaces et tokens. `MediaProcessor` possède une implémentation photo et une implémentation vidéo. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.

@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 
@@ -14,6 +16,7 @@ export interface TestApplication {
 export async function createTestApplication(
   filename = ":memory:",
   dataDir = "/data",
+  configure?: (app: NestNodeApplication) => Promise<void> | void,
 ): Promise<TestApplication> {
   process.env.NODE_ENV = "test";
   const { AppModule } = await import("../../src/app.module.js");
@@ -23,6 +26,9 @@ export async function createTestApplication(
     dataDir,
     nodeEnv: "test",
     isProduction: false,
+    webDistDir: fileURLToPath(new URL("../../../web/dist", import.meta.url)),
+    webAllowedHosts: ["127.0.0.1", "localhost"],
+    trustProxy: false,
     databaseFilename: filename,
     passwordLogN: 10,
   } as AppConfig;
@@ -35,6 +41,7 @@ export async function createTestApplication(
   const app = moduleRef.createNestApplication<NestNodeApplication>(
     new NodeAdapter(),
   );
+  await configure?.(app);
   await app.init();
   const server = await app.listen(0, "127.0.0.1");
   const address = server.address();

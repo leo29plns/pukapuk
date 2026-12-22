@@ -1,8 +1,8 @@
 import { stat } from "node:fs/promises";
 
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 
-import { GalleryStore } from "../library/gallery.store.js";
+import { GALLERY_STORE, type GalleryStore } from "../library/gallery.store.js";
 import { LibraryPaths } from "../library/library-paths.js";
 import { type ByteRange, resolveRange } from "./range.js";
 
@@ -18,7 +18,7 @@ export interface MediaFile {
 @Injectable()
 export class MediaFilesService {
   constructor(
-    private readonly store: GalleryStore,
+    @Inject(GALLERY_STORE) private readonly store: GalleryStore,
     private readonly paths: LibraryPaths,
   ) {}
 

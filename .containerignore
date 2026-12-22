@@ -1,0 +1,14 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/.astro
+**/coverage
+.moon/cache
+.data
+/data
+.env
+.env.*
+*.log
+playwright-report
+test-results

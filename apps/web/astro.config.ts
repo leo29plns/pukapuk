@@ -5,6 +5,7 @@ export default defineConfig({
   output: "server",
   session: false,
   devToolbar: { enabled: false },
+  security: { allowedDomains: [{}] },
   adapter: node({ mode: "middleware" }),
   server: {
     host: "127.0.0.1",

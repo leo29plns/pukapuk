@@ -7,14 +7,26 @@
 - Phase 4 terminée : import idempotent SHA-256, albums et slugs stables, photos WebP orientées, vignettes, contrat vidéo H.264/AAC `+faststart`, routes médias avec Range `206`/`416` et favoris isolés par utilisateur.
 - Phase 5 terminée : application Astro SSR, layout accessible et CSS natif, connexion/déconnexion natives sans JavaScript, grille des albums et mosaïque responsive 3/6 colonnes avec ordre de tabulation préservé.
 - Phase 6 terminée : visionneuse avec liens, clavier et swipe, vidéo native, reels verticaux à lecture unique, favoris optimistes avec rollback, QR album/média en dialogue natif et exports SVG/PNG.
+- Checkpoint phase 7 avant migration : montage SSR Nest/Astro sur un port, modules albums/media/favorites, repositories et processeurs derrière interfaces, Containerfile multi-étapes et documentation Podman.
 - Commande `user:create <username>` fonctionnelle avec mot de passe lu sur stdin et contexte Nest sans serveur HTTP.
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
 
 ## Reste à faire
 
-- Phase 7 : SSR dans NestJS, Containerfile et documentation d’exploitation.
+- Appliquer les étapes 1 à 5 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
+- Étape 6 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
+
+## Migration
+
+- Étape 1 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
+- Étape 2 : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
+- Étape 3 : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
+- Étape 4 : ajouter les thèmes et modes avec préférence SSR sans JavaScript, migrer tous les styles composants vers des modules CSS Astro colocalisés, réorganiser le front par fonctionnalités et aligner design et View Transitions natives.
+- Étape 5 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
+- Rust/WASM reste exclu sauf problème reproduit et mesuré ; dans ce cas, le justifier et le placer dans `crates/` derrière une interface TypeScript, hors image finale.
+- Chaque étape fait l’objet d’un commit conventionnel distinct. Les versions exactes et les peer dependencies sont vérifiées avant installation.
 
 ## Décisions
 
@@ -66,10 +78,11 @@
 - Phase 6 : parcours Chromium réel à 360 px avec PNG/HEIC/MOV : retour après login, clavier, swipe, vidéo native, une seule vidéo de reel lue, son, progression, favori réel à 200 et rollback après erreur 500 simulée. Les téléchargements QR SVG/PNG et leurs noms de fichiers sont validés ; les captures sont inspectées sans débordement ni chevauchement.
 - Phase 6 : le PNG QR mesure 1035 × 1035 avec marge blanche. Un vrai HEIC produit un WebP 80 × 120. Trois vraies vidéos MOV sont importées en MP4 H.264 128 × 96 ; ffprobe les lit et leurs atomes `moov` précèdent `mdat`.
 - Phase 6 : la checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan réel est consignée dans `TESTING.md`, en distinguant les résultats Chromium des contrôles restant à faire.
+- Checkpoint phase 7 : 22 tests API réussis, dont trois tests SSR avec le vrai handler Astro ; le vrai `dist/main.js` sert santé, login et assets sur un seul port. L’image `node:26.15.1-bookworm-slim` existe et `pukapuk:phase7` est buildée avec Node `26.15.1`, pnpm `12.30.1`, ffmpeg Bookworm et libheif `1.15.1`, puis élaguée des dev dependencies.
 
 ## Points non vérifiés
 
 - `astro check` est vérifié. Aucun îlot Svelte n’étant utilisé, `svelte-check` n’est pas applicable ; il faudra l’ajouter si un îlot justifié est introduit.
 - Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
 - Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
-- Le tag de l’image Node Bookworm, le build du conteneur et son démarrage avec des volumes vide et rempli restent à tester en phase 7.
+- Le build du conteneur réussit, mais son démarrage avec des volumes vide et rempli reste à tester en étape 6. La résolution du sharp natif depuis le endpoint Astro `/_image`, non utilisé par les pages actuelles, reste également à corriger et vérifier.

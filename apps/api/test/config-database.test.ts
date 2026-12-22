@@ -13,6 +13,8 @@ describe("configuration and database", () => {
       PORT: 3000,
       HOST: "127.0.0.1",
       DATA_DIR: "/data",
+      WEB_ALLOWED_HOSTS: "127.0.0.1,localhost",
+      TRUST_PROXY: false,
       NODE_ENV: "development",
     });
     expect(envSchema.safeParse({ PORT: "invalid" }).success).toBe(false);
