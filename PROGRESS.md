@@ -4,13 +4,12 @@
 
 - Création du dépôt et initialisation de la branche `main`.
 - Phase 1 terminée : workspace pnpm, versions épinglées, TypeScript strict, Biome, Vitest, moon, husky, lint-staged et commitlint.
+- Phase 2 terminée : schémas zod, types inférés, union photo/vidéo, albums, favoris, erreurs API et constructeurs d’URL dans `packages/shared`.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
-- Projet moon racine `tools` avec les tâches `lint`, `typecheck` et `test`, leurs entrées, leurs sorties et la dépendance `test` → `typecheck`.
 - Hooks `pre-commit` et `commit-msg` testés avec un vrai commit au message invalide.
 
 ## Reste à faire
 
-- Phase 2 : schémas zod, types et constructeurs d’URL dans `packages/shared`.
 - Phase 3 : configuration, base NestJS, authentification et création des utilisateurs.
 - Phase 4 : import de la bibliothèque, albums, médias et favoris.
 - Phase 5 : layout Astro, CSS, connexion, albums et mosaïque.
@@ -20,37 +19,33 @@
 ## Décisions
 
 - Livrer directement sur `main`, sans pull request, à la demande du propriétaire du dépôt.
-- Résoudre les dépendances à leur version stable la plus récente publiée au plus tard le `2026-12-08T20:41:23Z`, puis les épingler exactement. `minimumReleaseAge: 20160` et `minimumReleaseAgeStrict: true` appliquent cette règle dans pnpm.
-- Conserver moon `2.6.8`, Biome `2.6.10`, TypeScript `7.0.2`, lint-staged `17.7.0` et `@types/node` `26.6.11`, car les versions plus récentes étaient trop récentes à la date de résolution.
+- Résoudre chaque dépendance à sa version stable la plus récente ayant au moins 14 jours, puis l’épingler exactement. `minimumReleaseAge: 20160` et `minimumReleaseAgeStrict: true` appliquent cette règle dans pnpm.
 - Conserver `packageManager: pnpm@12.30.1` avec `pmOnFail: ignore` pour éviter le document de boot pnpm dans le lockfile. La toolchain moon continue d’imposer la version de pnpm.
-- Désactiver la toolchain JavaScript uniquement pour le projet racine `tools`, après l’échec reproductible de `parse_lock` sur `pnpm-lock.yaml` dans cet environnement. Les tâches utilisent Node et pnpm, leur cache reste actif, et les futurs projets applicatifs conservent la détection JavaScript normale.
-- Ne pas créer de fausses tâches `dev` ou `build` pour les applications : leurs `moon.yml` seront ajoutés avec les phases qui implémentent ces projets.
+- Après l’échec reproductible de `parse_lock` dans cet environnement, les projets moon concernés déclarent uniquement les toolchains Node et pnpm. Leur cache reste actif ; ce contournement sera réévalué lors d’une mise à jour de moon.
+- Ajouter les tâches `dev` et `build` uniquement lorsqu’elles exécutent une implémentation réelle.
 - Utiliser `vcs.clientKind` et `linter.rules.preset`, requis par Biome 2.6. Les décorateurs de paramètres sont activés pour NestJS. Les artefacts générés sont exclus sans désactiver de règle de lint.
+- Le contrat partagé utilise `durationMs: null` pour les photos, `coverMedia: null` sans couverture et `isVirtual: true` pour l’album Favoris. Aucun chemin disque n’y est exposé.
 - Conserver la prise en charge Astro/Svelte par défaut de Biome pour le moment ; le support HTML expérimental complet sera réévalué en phase 5.
 
-## Fichiers de la phase 1
+## Fichiers des phases 1 et 2
 
-- Racine : `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.node-version`, `tsconfig.json`, `biome.json`, `vitest.config.ts`, `commitlint.config.ts`, `lint-staged.config.ts`, `moon.yml`, `README.md` et `PROGRESS.md`.
+- Racine : configurations du workspace, des outils et des hooks, `README.md` et `PROGRESS.md`.
 - moon : `.moon/workspace.yml` et `.moon/toolchains.yml`.
-- Hooks : `.husky/pre-commit` et `.husky/commit-msg`.
 - Configuration TypeScript partagée : `packages/tsconfig/package.json` et `packages/tsconfig/base.json`.
+- Contrat partagé : `packages/shared/package.json`, configurations, `src/*.ts` et `test/*.test.ts`.
 
 ## Vérifications
 
-- `node --version` : `v26.15.1`.
-- `pnpm --version` : `12.30.1`.
-- `pnpm install` : réussi.
-- `pnpm install --frozen-lockfile` : réussi, lockfile à jour et politiques de supply chain validées.
-- `pnpm exec biome check .` : réussi, 14 fichiers vérifiés.
-- `pnpm exec tsc --noEmit` : réussi.
-- `pnpm exec vitest run --passWithNoTests` : réussi ; aucun fichier de test à ce stade de l’initialisation.
-- `pnpm exec moon run tools:lint tools:typecheck tools:test --force --output-style stream` : 3 tâches terminées sans utiliser le cache.
-- `git commit -m "invalid message"` : échec attendu après exécution de lint-staged ; commitlint a signalé `subject-empty` et `type-empty`, puis husky a bloqué le commit.
+- `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
+- `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
+- Phase 1 : `pnpm exec moon run tools:lint tools:typecheck tools:test --force --output-style stream` : 3 tâches terminées.
+- Phase 1 : `git commit -m "invalid message"` : échec attendu après lint-staged, avec `subject-empty` et `type-empty`.
+- Phase 2 : `pnpm exec moon run shared:typecheck shared:test shared:build shared:lint --force --output-style stream` : 4 tâches terminées, 4 fichiers de tests et 11 tests réussis.
 
 ## Points non vérifiés
 
 - Les API de NestJS 12, `NodeAdapter`, `StandardSchemaValidationPipe` et du module d’authentification seront vérifiées en phase 3.
 - `astro check`, `svelte-check` et le support complet Astro/Svelte seront vérifiés en phases 5 et 6.
-- La conversion d’un vrai HEIC avec la version Bookworm de `libheif-examples`, ainsi que ffmpeg/ffprobe, reste à tester en phase 4.
+- La conversion d’un vrai HEIC avec la version Bookworm de `libheif-examples`, ainsi que ffmpeg/ffprobe, reste à tester en phase 4. Les binaires ne sont pas installés dans le sandbox initial.
 - Le tag de l’image Node Bookworm, le build du conteneur et son démarrage avec des volumes vide et rempli restent à tester en phase 7.
 - Les essais mobiles, clavier, lecteur d’écran et QR réels restent à effectuer avec les fonctionnalités correspondantes.
