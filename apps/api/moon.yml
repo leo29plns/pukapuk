@@ -1,0 +1,61 @@
+project:
+  name: "Gallery API"
+  description: "NestJS API, authentication and media library"
+toolchains:
+  default: ["node", "pnpm"]
+  javascript: false
+tasks:
+  dev:
+    command: "pnpm run dev"
+    inputs:
+      - "src/**/*.ts"
+      - "tsconfig.build.json"
+    outputs: []
+    deps:
+      - "shared:build"
+    options:
+      persistent: true
+      runInCI: false
+  build:
+    command: "pnpm run build"
+    inputs:
+      - "src/**/*.ts"
+      - "package.json"
+      - "tsconfig.json"
+      - "tsconfig.build.json"
+      - "/packages/tsconfig/base.json"
+    outputs:
+      - "dist/**/*"
+    deps:
+      - "shared:build"
+  typecheck:
+    command: "pnpm run typecheck"
+    inputs:
+      - "src/**/*.ts"
+      - "test/**/*.ts"
+      - "vitest.config.ts"
+      - "tsconfig.json"
+      - "/packages/tsconfig/base.json"
+    outputs: []
+    deps:
+      - "shared:build"
+  test:
+    command: "pnpm run test"
+    inputs:
+      - "src/**/*.ts"
+      - "test/**/*.ts"
+      - "vitest.config.ts"
+    outputs: []
+    deps:
+      - "shared:build"
+      - "api:typecheck"
+      - "api:build"
+  lint:
+    command: "pnpm run lint"
+    inputs:
+      - "src/**/*.ts"
+      - "test/**/*.ts"
+      - "*.json"
+      - "vitest.config.ts"
+      - "/biome.json"
+    outputs: []

@@ -1,0 +1,13 @@
+import { z } from "zod";
+
+export const envSchema = z.object({
+  PORT: z.coerce.number().int().min(0).max(65_535).default(3000),
+  HOST: z.string().min(1).default("127.0.0.1"),
+  DATA_DIR: z.string().min(1).default("/data"),
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  SESSION_SECRET: z.string().min(32).optional(),
+});
+
+export type Environment = z.infer<typeof envSchema>;
