@@ -103,6 +103,20 @@ describe("authentication HTTP integration", () => {
     expect(response.status).toBe(403);
   });
 
+  it("does not trust a forwarded host supplied by a client", async () => {
+    const response = await fetch(`${application.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://attacker.example",
+        "x-forwarded-host": "attacker.example",
+        "x-forwarded-proto": "https",
+      },
+      body: JSON.stringify({ username: "alice", password }),
+    });
+    expect(response.status).toBe(403);
+  });
+
   it("limits repeated login attempts", async () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       expect((await login(application, "alice", "wrong")).status).toBe(401);

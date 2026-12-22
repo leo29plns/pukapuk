@@ -29,8 +29,7 @@ export class OriginGuard implements CanActivate {
       return true;
     }
 
-    const host =
-      firstHeader(request.headers["x-forwarded-host"]) ?? request.headers.host;
+    const host = request.headers.host;
     const protocol =
       firstHeader(request.headers["x-forwarded-proto"]) ?? "http";
     if (host === undefined || origin !== `${protocol}://${host}`) {

@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   output: "server",
   session: false,
+  devToolbar: { enabled: false },
   adapter: node({ mode: "middleware" }),
   server: {
     host: "127.0.0.1",
@@ -12,7 +13,11 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        "/api": "http://127.0.0.1:3000",
+        "/api": {
+          target: "http://127.0.0.1:3000",
+          changeOrigin: false,
+          xfwd: false,
+        },
       },
     },
   },

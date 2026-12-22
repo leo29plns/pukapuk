@@ -1,0 +1,70 @@
+---
+import { type AlbumDetail, loginPath, type Media } from "@pukapuk/shared";
+
+import BaseLayout from "../../../components/BaseLayout.astro";
+import Viewer from "../../../components/Viewer.astro";
+import { loadAlbumPage } from "../../../lib/album-page";
+import { currentInternalPath } from "../../../lib/navigation";
+import { mediaNeighbors } from "../../../lib/viewer";
+
+interface ViewerData {
+  album: AlbumDetail;
+  media: Media;
+  previous: Media;
+  next: Media;
+  index: number;
+}
+
+let load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+if (load.status === "unauthenticated") {
+  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
+}
+let viewer: ViewerData | null = null;
+if (load.status === "ok") {
+  try {
+    const neighbors = mediaNeighbors(
+      load.album.media,
+      Astro.params.mediaId ?? "",
+    );
+    const media = load.album.media[neighbors.index];
+    if (media === undefined) {
+      throw new Error("Media not found in album");
+    }
+    viewer = { album: load.album, media, ...neighbors };
+  } catch {
+    load = { status: "not-found", user: load.user };
+  }
+}
+if (load.status === "not-found") {
+  Astro.response.status = 404;
+} else if (load.status === "error") {
+  Astro.response.status = 502;
+}
+---
+
+<BaseLayout title={viewer?.album.title ?? "Média"} user={load.user}>
+  {
+    load.status === "not-found" ? (
+      <section class="empty-state">
+        <h1>Média introuvable</h1>
+        <p>Ce média n’existe pas dans cet album.</p>
+        <a class="button button-primary" href="/">
+          Voir tous les albums
+        </a>
+      </section>
+    ) : load.status === "error" ? (
+      <section class="error-state" role="alert">
+        <h1>Média</h1>
+        <p>Impossible de charger ce média. Réessayez dans un instant.</p>
+      </section>
+    ) : viewer !== null ? (
+      <Viewer
+        album={viewer.album}
+        media={viewer.media}
+        previous={viewer.previous}
+        next={viewer.next}
+        index={viewer.index}
+      />
+    ) : null
+  }
+</BaseLayout>

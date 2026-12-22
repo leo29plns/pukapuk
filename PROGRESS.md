@@ -6,14 +6,15 @@
 - Phase 3 terminée : configuration validée, SQLite et migrations, utilisateurs, hash scrypt, sessions SQLite persistantes, login/logout/me, santé, protection d’origine et throttling.
 - Phase 4 terminée : import idempotent SHA-256, albums et slugs stables, photos WebP orientées, vignettes, contrat vidéo H.264/AAC `+faststart`, routes médias avec Range `206`/`416` et favoris isolés par utilisateur.
 - Phase 5 terminée : application Astro SSR, layout accessible et CSS natif, connexion/déconnexion natives sans JavaScript, grille des albums et mosaïque responsive 3/6 colonnes avec ordre de tabulation préservé.
+- Phase 6 terminée : visionneuse avec liens, clavier et swipe, vidéo native, reels verticaux à lecture unique, favoris optimistes avec rollback, QR album/média en dialogue natif et exports SVG/PNG.
 - Commande `user:create <username>` fonctionnelle avec mot de passe lu sur stdin et contexte Nest sans serveur HTTP.
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
 
 ## Reste à faire
 
-- Phase 6 : visionneuse, reels et QR codes.
 - Phase 7 : SSR dans NestJS, Containerfile et documentation d’exploitation.
+- Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
 
 ## Décisions
 
@@ -30,12 +31,14 @@
 - `exifr` lit les dates depuis un tampon pour éviter le descripteur non refermé de son lecteur de chemin avec Node 26. L’orientation EXIF est appliquée explicitement après `heif-convert`.
 - Astro `7.4.14` et `@astrojs/node 11.1.15` sont retenus, les versions 7.5.3/11.2.2 étant trop récentes. Le web utilise TypeScript `6.0.3` car `@astrojs/check 0.9.12` refuse TypeScript 7 ; les autres projets restent en 7.0.2.
 - Playwright `1.65.2` est une dépendance de développement pour les essais Chromium et les interactions. Les versions 1.66 sont trop récentes. Les binaires de navigateur ne sont pas commités.
+- `uqr 0.1.3` génère les QR sans dépendance runtime transitive. Les interactions utilisent des custom elements et des scripts TypeScript dans les composants Astro ; aucun îlot Svelte n’est donc nécessaire. Le PNG est dessiné sur un canvas avec mise à l’échelle entière, marge blanche et côté minimal de 1024 pixels.
+- Le proxy de développement Astro conserve le Host et n’ajoute pas d’en-têtes forwarded. Le garde Origin compare l’origine au Host réel et ignore `X-Forwarded-Host`, qu’un client direct pourrait falsifier ; `X-Forwarded-Proto` reste utilisé pour un HTTPS en amont.
 - Le formulaire natif poste sur `/session`, endpoint Astro qui appelle l’API HTTP, transmet le cookie et ne suit que des chemins `next` internes. `API_ORIGIN` vaut `http://127.0.0.1:3000` par défaut. Le stockage de session Astro est désactivé avec `session: false`, l’authentification restant celle de l’API.
 - La mosaïque calcule des placements explicites pour 3 et 6 colonnes. `grid-auto-flow: dense` et les container queries sont conservés, mais les positions explicites empêchent le dense de désaligner l’ordre visuel et l’ordre DOM/tabulation.
 - Biome ne voit pas les utilisations dans les templates Astro : `noUnusedImports` et `noUnusedVariables` sont désactivés uniquement pour `**/*.astro`. Les autres règles et projets restent inchangés.
 - Le Vitest racine ne lance que les tests racine. Les suites API, shared et web sont exécutées par leurs tâches moon respectives, ce qui évite de charger les fichiers `.astro` sans le plugin Astro et les doubles exécutions.
 
-## Fichiers des phases 1 à 5
+## Fichiers des phases 1 à 6
 
 - Racine : configurations du workspace, des outils et des hooks, `README.md` et `PROGRESS.md`.
 - Contrat partagé : `packages/shared/` et configurations TypeScript dans `packages/tsconfig/`.
@@ -43,6 +46,8 @@
 - Tests API : `apps/api/test/`, configurations du paquet et `apps/api/moon.yml`.
 - Phase 4 : `apps/api/src/{library,gallery,media}/`, migration `003-library.sql`, CLI `library-import.ts` et tests d’intégration de la galerie.
 - Phase 5 : `apps/web/src/{components,lib,pages,styles}/`, configuration Astro/Vitest/moon, tests unitaires et de rendu, `biome.json`, `vitest.config.ts`, `moon.yml` et lockfile.
+- Phase 6 : `Viewer.astro`, `Reels.astro`, `ReelSlide.astro`, `FavoriteButton.astro`, `QrDialog.astro`, routes viewer/reels, utilitaires `viewer.ts`, `qr.ts` et `album-page.ts`, styles et tests associés.
+- Phase 6 : durcissement de `apps/api/src/auth/origin.guard.ts`, configuration du proxy Astro et `TESTING.md`.
 
 ## Vérifications
 
@@ -57,11 +62,14 @@
 - Phase 4 : le processeur vidéo est testé avec un exécutable factice et une vraie vignette sharp ; les arguments H.264/AAC/`+faststart` sont vérifiés.
 - Phase 5 : 15 tâches moon passent pour les outils, shared, API et web ; `astro check` signale 0 erreur/avertissement, 18 tests web passent et `astro build` produit `dist/client` et `dist/server`.
 - Phase 5 : parcours Chromium réel avec JavaScript désactivé : connexion native, liste et album chargés depuis la vraie API. À 360 px : 2 cartes d’album, 3 colonnes de médias, aucun débordement ; à 1280 px : 6 colonnes de médias. Ordre visuel/DOM vérifié, aucune erreur console. Captures stables inspectées après les view transitions et avec `prefers-reduced-motion`.
+- Phase 6 : les 15 tâches moon de lint, typecheck, test et build passent pour les outils, shared, API et web ; 19 tests API, 28 tests web et 11 tests shared, `astro check` sans diagnostic. Le test Origin refuse également un forwarded host falsifié.
+- Phase 6 : parcours Chromium réel à 360 px avec PNG/HEIC/MOV : retour après login, clavier, swipe, vidéo native, une seule vidéo de reel lue, son, progression, favori réel à 200 et rollback après erreur 500 simulée. Les téléchargements QR SVG/PNG et leurs noms de fichiers sont validés ; les captures sont inspectées sans débordement ni chevauchement.
+- Phase 6 : le PNG QR mesure 1035 × 1035 avec marge blanche. Un vrai HEIC produit un WebP 80 × 120. Trois vraies vidéos MOV sont importées en MP4 H.264 128 × 96 ; ffprobe les lit et leurs atomes `moov` précèdent `mdat`.
+- Phase 6 : la checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan réel est consignée dans `TESTING.md`, en distinguant les résultats Chromium des contrôles restant à faire.
 
 ## Points non vérifiés
 
-- `astro check` est vérifié. Aucun îlot Svelte n’est utilisé à ce stade ; `svelte-check` sera nécessaire seulement si un îlot justifié est ajouté en phase 6.
-- La conversion d’un vrai HEIC avec `heif-convert`, ainsi que l’exécution réelle de ffmpeg/ffprobe, reste non vérifiée dans l’application. Le contrat vidéo est testé avec un exécutable factice. Des binaires APT locaux ont seulement servi à faire fonctionner Chromium.
-- Safari iOS et Chrome Android sur appareils réels, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer.
+- `astro check` est vérifié. Aucun îlot Svelte n’étant utilisé, `svelte-check` n’est pas applicable ; il faudra l’ajouter si un îlot justifié est introduit.
+- Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
+- Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
 - Le tag de l’image Node Bookworm, le build du conteneur et son démarrage avec des volumes vide et rempli restent à tester en phase 7.
-- La navigation clavier, les gestes et le lecteur d’écran seront revérifiés avec la visionneuse et les reels en phase 6.

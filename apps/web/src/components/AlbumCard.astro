@@ -5,6 +5,8 @@ import {
   apiMediaThumbnailPath,
 } from "@pukapuk/shared";
 
+import QrDialog from "./QrDialog.astro";
+
 interface Props {
   album: AlbumSummary;
 }
@@ -63,4 +65,11 @@ const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : 
       <p>{countLabel}</p>
     </div>
   </a>
+  <div class="album-card-actions">
+    <QrDialog
+      path={albumPath(album.slug)}
+      filename={album.slug}
+      label={`QR code de l’album ${album.title}`}
+    />
+  </div>
 </article>

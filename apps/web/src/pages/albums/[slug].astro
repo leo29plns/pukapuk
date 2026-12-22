@@ -1,46 +1,21 @@
 ---
-import {
-  type AlbumDetail,
-  albumDetailSchema,
-  apiAlbumDetailPath,
-  loginPath,
-  slugSchema,
-  type User,
-} from "@pukapuk/shared";
+import { albumPath, loginPath } from "@pukapuk/shared";
 
 import BaseLayout from "../../components/BaseLayout.astro";
 import MediaGrid from "../../components/MediaGrid.astro";
-import { ApiRequestError, apiData, currentUser } from "../../lib/api";
+import QrDialog from "../../components/QrDialog.astro";
+import { loadAlbumPage } from "../../lib/album-page";
 import { currentInternalPath } from "../../lib/navigation";
 
-const slug = Astro.params.slug ?? "";
-let user: User | null = null;
-let album: AlbumDetail | null = null;
-let notFound = !slugSchema.safeParse(slug).success;
-let failed = false;
-try {
-  user = await currentUser(Astro.request);
-  if (user !== null && !notFound) {
-    album = await apiData(
-      Astro.request,
-      apiAlbumDetailPath(slug),
-      albumDetailSchema,
-    );
-  }
-} catch (error) {
-  if (error instanceof ApiRequestError && error.status === 404) {
-    notFound = true;
-  } else {
-    failed = true;
-  }
-}
-
-if (user === null && !failed) {
+const load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+if (load.status === "unauthenticated") {
   return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
 }
-if (notFound) {
+const user = load.user;
+const album = load.status === "ok" ? load.album : null;
+if (load.status === "not-found") {
   Astro.response.status = 404;
-} else if (failed) {
+} else if (load.status === "error") {
   Astro.response.status = 502;
 }
 const title = album?.title ?? "Album";
@@ -48,25 +23,36 @@ const title = album?.title ?? "Album";
 
 <BaseLayout title={title} user={user}>
   {
-    notFound ? (
+    load.status === "not-found" ? (
       <section class="empty-state">
         <h1>Album introuvable</h1>
         <p>Cet album n’existe pas ou n’est plus disponible.</p>
-        <a class="button button-primary" href="/">Voir tous les albums</a>
+        <a class="button button-primary" href="/">
+          Voir tous les albums
+        </a>
       </section>
-    ) : failed || album === null ? (
+    ) : load.status === "error" || album === null ? (
       <section class="error-state" role="alert">
         <h1>Album</h1>
         <p>Impossible de charger cet album. Réessayez dans un instant.</p>
       </section>
     ) : (
       <>
-        <div class="page-heading">
-          <a class="back-link" href="/">← Tous les albums</a>
-          <h1>{album.title}</h1>
-          <p>
-            {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
-          </p>
+        <div class="page-heading album-heading">
+          <div>
+            <a class="back-link" href="/">
+              ← Tous les albums
+            </a>
+            <h1>{album.title}</h1>
+            <p>
+              {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
+            </p>
+          </div>
+          <QrDialog
+            path={albumPath(album.slug)}
+            filename={album.slug}
+            label={`QR code de l’album ${album.title}`}
+          />
         </div>
         <MediaGrid
           media={album.media}

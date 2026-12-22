@@ -13,12 +13,14 @@ interface Props {
   title: string;
   user?: User | null;
   description?: string;
+  fullBleed?: boolean;
 }
 
 const {
   title,
   user = null,
   description = "Galerie photo et vidéo privée",
+  fullBleed = false,
 } = Astro.props;
 Astro.response.headers.set("cache-control", "private, no-store");
 ---
@@ -38,15 +40,22 @@ Astro.response.headers.set("cache-control", "private, no-store");
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
     {
-      user === null ? (
-        <header class="anonymous-bar">
-          <a class="brand" href="/">Pukapuk</a>
-        </header>
-      ) : (
-        <TopBar user={user} />
-      )
+      !fullBleed &&
+        (user === null ? (
+          <header class="anonymous-bar">
+            <a class="brand" href="/">
+              Pukapuk
+            </a>
+          </header>
+        ) : (
+          <TopBar user={user} />
+        ))
     }
-    <main id="main-content" class="page" tabindex="-1">
+    <main
+      id="main-content"
+      class={fullBleed ? "page page-full" : "page"}
+      tabindex="-1"
+    >
       <slot />
     </main>
   </body>

@@ -1,0 +1,125 @@
+---
+interface Props {
+  mediaId: string;
+  isFavorite: boolean;
+}
+
+const { mediaId, isFavorite } = Astro.props;
+const label = isFavorite ? "Retirer des favoris" : "Ajouter aux favoris";
+---
+
+<favorite-button data-media-id={mediaId} data-favorite={String(isFavorite)}>
+  <button
+    class="favorite-button"
+    type="button"
+    aria-pressed={isFavorite}
+    aria-label={label}
+    data-favorite-button
+  >
+    <svg
+      class="favorite-icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        d="m12 2.5 2.95 5.97 6.59.96-4.77 4.65 1.13 6.56L12 17.56l-5.9 3.08 1.13-6.56-4.77-4.65 6.59-.96L12 2.5Z"
+        fill={isFavorite ? "currentColor" : "none"}
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        data-favorite-icon
+      />
+    </svg>
+    <span data-favorite-text>{isFavorite ? "Favori" : "Ajouter"}</span>
+  </button>
+  <span class="visually-hidden" aria-live="polite" data-favorite-status></span>
+</favorite-button>
+
+<script>
+  import { apiFavoritePath, favoriteStateSchema } from "@pukapuk/shared";
+
+  class FavoriteButtonElement extends HTMLElement {
+    private abort: AbortController | undefined;
+
+    connectedCallback(): void {
+      this.abort = new AbortController();
+      const button = this.querySelector<HTMLButtonElement>(
+        "[data-favorite-button]",
+      );
+      const mediaId = this.dataset.mediaId;
+      if (button === null || mediaId === undefined) {
+        return;
+      }
+      button.addEventListener(
+        "click",
+        () => {
+          void this.toggle(button, mediaId);
+        },
+        { signal: this.abort.signal },
+      );
+    }
+
+    disconnectedCallback(): void {
+      this.abort?.abort();
+    }
+
+    private render(button: HTMLButtonElement, favorite: boolean): void {
+      const icon = this.querySelector<SVGPathElement>("[data-favorite-icon]");
+      const text = this.querySelector<HTMLElement>("[data-favorite-text]");
+      button.setAttribute("aria-pressed", String(favorite));
+      button.setAttribute(
+        "aria-label",
+        favorite ? "Retirer des favoris" : "Ajouter aux favoris",
+      );
+      if (icon !== null) {
+        icon.setAttribute("fill", favorite ? "currentColor" : "none");
+      }
+      if (text !== null) {
+        text.textContent = favorite ? "Favori" : "Ajouter";
+      }
+      this.dataset.favorite = String(favorite);
+    }
+
+    private async toggle(
+      button: HTMLButtonElement,
+      mediaId: string,
+    ): Promise<void> {
+      const previous = button.getAttribute("aria-pressed") === "true";
+      const next = !previous;
+      const status = this.querySelector<HTMLElement>("[data-favorite-status]");
+      this.render(button, next);
+      button.disabled = true;
+      if (status !== null) {
+        status.textContent = "";
+      }
+      try {
+        const response = await fetch(apiFavoritePath(mediaId), {
+          method: next ? "PUT" : "DELETE",
+          headers: { accept: "application/json" },
+          credentials: "same-origin",
+        });
+        if (!response.ok) {
+          throw new Error("Favorite request failed");
+        }
+        const state = favoriteStateSchema.parse(await response.json());
+        this.render(button, state.isFavorite);
+        if (status !== null) {
+          status.textContent = state.isFavorite
+            ? "Ajouté aux favoris"
+            : "Retiré des favoris";
+        }
+      } catch {
+        this.render(button, previous);
+        if (status !== null) {
+          status.textContent = "Impossible de modifier le favori. Réessayez.";
+        }
+      } finally {
+        button.disabled = false;
+      }
+    }
+  }
+
+  if (customElements.get("favorite-button") === undefined) {
+    customElements.define("favorite-button", FavoriteButtonElement);
+  }
+</script>

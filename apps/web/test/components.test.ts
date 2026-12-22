@@ -2,9 +2,13 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 
 import AlbumCard from "../src/components/AlbumCard.astro";
+import FavoriteButton from "../src/components/FavoriteButton.astro";
 import MediaGrid from "../src/components/MediaGrid.astro";
+import QrDialog from "../src/components/QrDialog.astro";
+import Reels from "../src/components/Reels.astro";
 import TopBar from "../src/components/TopBar.astro";
-import { album, photo, user, video } from "./fixtures.js";
+import Viewer from "../src/components/Viewer.astro";
+import { album, albumDetail, photo, user, video } from "./fixtures.js";
 
 describe("Astro components", () => {
   it("renders an album card with its cover, title and count", async () => {
@@ -53,5 +57,77 @@ describe("Astro components", () => {
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('method="post" action="/session"');
     expect(html).toContain("Déconnexion");
+  });
+
+  it("renders native QR and favorite controls", async () => {
+    const container = await AstroContainer.create();
+    const qr = await container.renderToString(QrDialog, {
+      props: {
+        path: "/albums/ete",
+        filename: "ete",
+        label: "QR code de l’album Été",
+      },
+    });
+    const favorite = await container.renderToString(FavoriteButton, {
+      props: {
+        mediaId: "00000000-0000-4000-8000-000000000030",
+        isFavorite: true,
+      },
+    });
+    expect(qr).toContain("<dialog");
+    expect(qr).toContain('data-path="/albums/ete"');
+    expect(qr).toContain("Télécharger en PNG");
+    expect(favorite).toContain('aria-pressed="true"');
+    expect(favorite).toContain("Retirer des favoris");
+    await expect(
+      container.renderToString(QrDialog, {
+        props: {
+          path: "https://attacker.example",
+          filename: "attack",
+          label: "Invalid",
+        },
+      }),
+    ).rejects.toThrow("internal");
+  });
+
+  it("renders viewer links, prefetch and native video controls", async () => {
+    const container = await AstroContainer.create();
+    const first = photo("00000000-0000-4000-8000-000000000030");
+    const second = video("00000000-0000-4000-8000-000000000031");
+    const detail = albumDetail([first, second]);
+    const html = await container.renderToString(Viewer, {
+      props: {
+        album: detail,
+        media: second,
+        previous: first,
+        next: first,
+        index: 1,
+      },
+    });
+    expect(html).toContain("<video");
+    expect(html).toContain("controls");
+    expect(html).toContain('rel="preload"');
+    expect(html).toContain('aria-label="Média précédent"');
+    expect(html).toContain('aria-label="Média suivant"');
+  });
+
+  it("renders muted inline reels and limits preload to neighbors", async () => {
+    const container = await AstroContainer.create();
+    const videos = Array.from({ length: 4 }, (_, index) =>
+      video(`00000000-0000-4000-8000-0000000000${40 + index}`),
+    );
+    const html = await container.renderToString(Reels, {
+      props: {
+        album: albumDetail(videos),
+        videos,
+        initialId: videos[1]?.id ?? "",
+      },
+    });
+    expect(html.match(/data-reel-slide/g)).toHaveLength(4);
+    expect(html).toContain("muted");
+    expect(html).toContain("playsinline");
+    expect(html).toContain('type="range"');
+    expect(html.match(/preload="none"/g)).toHaveLength(1);
+    expect(html).toContain("reels-viewport");
   });
 });

@@ -1,4 +1,11 @@
-import type { AlbumSummary, Media, User } from "@pukapuk/shared";
+import type {
+  AlbumDetail,
+  AlbumSummary,
+  Media,
+  PhotoMedia,
+  User,
+  VideoMedia,
+} from "@pukapuk/shared";
 
 export const user: User = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -6,7 +13,7 @@ export const user: User = {
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
-export function photo(id: string, width = 1200, height = 800): Media {
+export function photo(id: string, width = 1200, height = 800): PhotoMedia {
   return {
     id,
     albumId: "00000000-0000-4000-8000-000000000010",
@@ -20,7 +27,7 @@ export function photo(id: string, width = 1200, height = 800): Media {
   };
 }
 
-export function video(id: string, width = 1920, height = 1080): Media {
+export function video(id: string, width = 1920, height = 1080): VideoMedia {
   return {
     ...photo(id, width, height),
     kind: "video",
@@ -38,5 +45,14 @@ export function album(): AlbumSummary {
     mediaCount: 1,
     isVirtual: false,
     createdAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
+export function albumDetail(media: Media[]): AlbumDetail {
+  return {
+    ...album(),
+    coverMedia: media[0] ?? null,
+    mediaCount: media.length,
+    media,
   };
 }
