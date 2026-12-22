@@ -7,6 +7,7 @@
       "!!**/.moon/cache",
       "!!**/.husky/_",
       "!!**/dist",
+      "!!**/.astro",
       "!!**/coverage",
       "!!**/pnpm-lock.yaml"
     ]
@@ -34,6 +35,17 @@
         "rules": {
           "style": {
             "useImportType": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
           }
         }
       }

@@ -1,0 +1,82 @@
+---
+import type { User } from "@pukapuk/shared";
+
+import BaseLayout from "../components/BaseLayout.astro";
+import { currentUser } from "../lib/api";
+import { internalNext } from "../lib/navigation";
+
+const requestedNext = Astro.url.searchParams.get("next");
+const next = internalNext(requestedNext);
+const invalidNext = requestedNext !== null && requestedNext !== next;
+const error = Astro.url.searchParams.get("error");
+let user: User | null = null;
+let unavailable = false;
+try {
+  user = await currentUser(Astro.request);
+} catch {
+  unavailable = true;
+}
+if (user !== null) {
+  return Astro.redirect(next);
+}
+
+const errors: Record<string, string> = {
+  credentials: "Nom d’utilisateur ou mot de passe incorrect.",
+  throttle: "Trop de tentatives. Attendez une minute avant de réessayer.",
+  unavailable: "Le service de connexion est momentanément indisponible.",
+  logout: "La déconnexion a échoué. Réessayez.",
+  request: "La demande de connexion est invalide.",
+};
+const errorMessage = invalidNext
+  ? "Le chemin de retour est invalide."
+  : unavailable
+    ? errors.unavailable
+    : error === null
+      ? undefined
+      : errors[error];
+---
+
+<BaseLayout title="Connexion" user={null}>
+  <section class="login-panel" aria-labelledby="login-title">
+    <div class="page-heading">
+      <p class="eyebrow">Espace privé</p>
+      <h1 id="login-title">Connexion</h1>
+      <p>Retrouvez vos albums, photos et vidéos.</p>
+    </div>
+    {
+      errorMessage !== undefined && (
+        <p class="error-state" role="alert" aria-live="polite">
+          {errorMessage}
+        </p>
+      )
+    }
+    <form class="login-form" method="post" action="/session">
+      <input type="hidden" name="action" value="login" />
+      <input type="hidden" name="next" value={next} />
+      <label class="field">
+        <span>Nom d’utilisateur</span>
+        <input
+          type="text"
+          name="username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="64"
+          required
+          autofocus
+        />
+      </label>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          maxlength="256"
+          required
+        />
+      </label>
+      <button class="button button-primary" type="submit">Se connecter</button>
+    </form>
+  </section>
+</BaseLayout>

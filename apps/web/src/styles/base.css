@@ -1,0 +1,44 @@
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  body {
+    min-block-size: 100dvb;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    letter-spacing: -0.04em;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.125rem;
+  }
+
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 0.1875rem solid var(--color-accent);
+    outline-offset: 0.1875rem;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+}

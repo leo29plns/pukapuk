@@ -41,8 +41,7 @@ tasks:
       - "/vitest.config.ts"
       - "/package.json"
       - "/pnpm-lock.yaml"
-      - "/apps/**/*.{test,spec}.ts"
-      - "/packages/**/*.{test,spec}.ts"
+      - "/test/**/*.{test,spec}.ts"
     outputs: []
     deps:
       - "tools:typecheck"
