@@ -22,8 +22,7 @@
   }
 
   .header p,
-  .section > p,
-  .mediaDetails span {
+  .section > p {
     color: var(--color-muted);
   }
 
@@ -68,34 +67,32 @@
     color: var(--color-text);
   }
 
-  .mediaList {
+  .mediaGrid {
     display: grid;
-    gap: 0.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
     padding: 0;
     list-style: none;
   }
 
-  .mediaList li {
-    display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: center;
+  .tile {
+    position: relative;
+    aspect-ratio: 1;
     min-inline-size: 0;
-    padding: 0.75rem;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
     background: var(--color-surface-raised);
   }
 
-  .mediaList li[data-status="failed"] {
+  .tile[data-status="failed"] {
     border-color: var(--color-danger);
   }
 
   .thumbnail,
   .placeholder {
-    inline-size: 4rem;
-    block-size: 4rem;
-    border-radius: var(--radius-small);
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
   }
 
@@ -107,26 +104,64 @@
     font-size: 1.5rem;
   }
 
-  .mediaDetails {
+  .tileLabel {
+    position: absolute;
+    inset-block-end: 0.25rem;
+    inset-inline-start: 0.25rem;
     display: grid;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+    padding-inline: 0.375rem;
+    border-radius: var(--radius-small);
+    background: var(--color-viewer-overlay);
+    color: var(--color-viewer-text);
+    font-size: 0.75rem;
   }
 
-  .selection {
-    display: flex;
-    grid-column: 1 / -1;
-    min-block-size: var(--control-size);
-    align-items: center;
-    gap: 0.5rem;
+  .tileStatus {
+    color: var(--color-viewer-text);
+  }
+
+  .tileCheck,
+  .tileCover {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    display: grid;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-viewer-overlay);
     cursor: pointer;
   }
 
-  .selection input {
+  .tileCheck {
+    inset-inline-start: 0.375rem;
+  }
+
+  .tileCover {
+    inset-inline-end: 0.375rem;
+  }
+
+  .tileCheck input,
+  .tileCover input {
     inline-size: 1.25rem;
     block-size: 1.25rem;
+    margin: 0;
     accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .selectionBar {
+    position: sticky;
+    inset-block-end: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
   }
 
   .error {
@@ -183,12 +218,8 @@
       padding: 1.5rem;
     }
 
-    .mediaList li {
-      grid-template-columns: 4rem minmax(0, 1fr) auto auto;
-    }
-
-    .selection {
-      grid-column: auto;
+    .mediaGrid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 }

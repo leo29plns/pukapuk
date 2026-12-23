@@ -47,7 +47,7 @@ test("manages an album and its media entirely online", async ({
 
   await page.getByRole("button", { name: "Sélectionner", exact: true }).click();
   await page.locator('input[name="coverMediaId"]').first().check();
-  await page.getByRole("button", { name: "Définir la couverture" }).click();
+  await page.getByRole("button", { name: "Définir comme couverture" }).click();
   await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
 
   const renamed = `${title} renommé`;
@@ -64,9 +64,7 @@ test("manages an album and its media entirely online", async ({
   await expect(selections).toHaveCount(2);
   await selections.last().check();
   page.once("dialog", (dialog) => dialog.accept());
-  await page
-    .getByRole("button", { name: "Retirer les médias sélectionnés" })
-    .click();
+  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
   await expect(page.locator("[data-media-form] li")).toHaveCount(1);
 

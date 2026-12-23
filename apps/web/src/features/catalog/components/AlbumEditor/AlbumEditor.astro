@@ -106,9 +106,6 @@ const statusLabels = {
         <>
           <form method="post" action={actionPath} id={coverFormId}>
             <input type="hidden" name="action" value="cover" />
-            <Button type="submit" data-selection-only>
-              Définir la couverture
-            </Button>
           </form>
           <form
             method="post"
@@ -117,63 +114,66 @@ const statusLabels = {
             data-media-form
           >
             <input type="hidden" name="action" value="delete-media" />
-            <ul class={styles.mediaList}>
-              {album.media.map((media, index) => (
-                <li data-status={media.status}>
-                  {media.status === "ready" ? (
-                    <img
-                      class={styles.thumbnail}
-                      src={apiMediaThumbnailPath(media.id)}
-                      alt=""
-                      loading="lazy"
-                      width={media.width}
-                      height={media.height}
-                    />
-                  ) : (
-                    <span class={styles.placeholder} aria-hidden="true">
-                      …
+            <ul class={styles.mediaGrid}>
+              {album.media.map((media, index) => {
+                const kind = media.kind === "photo" ? "Photo" : "Vidéo";
+                return (
+                  <li class={styles.tile} data-status={media.status}>
+                    {media.status === "ready" ? (
+                      <img
+                        class={styles.thumbnail}
+                        src={apiMediaThumbnailPath(media.id)}
+                        alt=""
+                        loading="lazy"
+                        width={media.width}
+                        height={media.height}
+                      />
+                    ) : (
+                      <span class={styles.placeholder} aria-hidden="true">
+                        …
+                      </span>
+                    )}
+                    <span class={styles.tileLabel}>
+                      {kind} {index + 1}
+                      {statusLabels[media.status] !== "" && (
+                        <span class={styles.tileStatus}>
+                          {statusLabels[media.status]}
+                        </span>
+                      )}
                     </span>
-                  )}
-                  <div class={styles.mediaDetails}>
-                    <strong>
-                      {media.kind === "photo" ? "Photo" : "Vidéo"} {index + 1}
-                    </strong>
-                    {
-                      statusLabels[media.status] !== "" && (
-                        <span>{statusLabels[media.status]}</span>
-                      )
-                    }
-                  </div>
-                  <label class={styles.selection} data-selection-only>
-                    <input type="checkbox" name="mediaId" value={media.id} />
-                    <span>Retirer</span>
-                  </label>
-                  {
-                    media.status === "ready" && (
-                      <label class={styles.selection} data-selection-only>
+                    <label class={styles.tileCheck} data-selection-only>
+                      <input
+                        type="checkbox"
+                        name="mediaId"
+                        value={media.id}
+                        aria-label={`Retirer ${kind} ${index + 1}`}
+                      />
+                    </label>
+                    {media.status === "ready" && (
+                      <label class={styles.tileCover} data-selection-only>
                         <input
                           type="radio"
                           name="coverMediaId"
                           value={media.id}
                           form={coverFormId}
                           checked={album.coverMedia?.id === media.id}
+                          aria-label={`Définir ${kind} ${index + 1} comme couverture`}
                         />
-                        <span>Couverture</span>
                       </label>
-                    )
-                  }
-                </li>
-              ))}
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <p role="status" aria-live="polite" data-selection-status></p>
-            <Button
-              variant="quiet"
-              type="submit"
-              class={styles.danger}
-              data-selection-only
-            >
-              Retirer les médias sélectionnés
-            </Button>
+            <div class={styles.selectionBar} data-selection-only>
+              <Button type="submit" form={coverFormId} variant="primary">
+                Définir comme couverture
+              </Button>
+              <Button type="submit" class={styles.danger} variant="quiet">
+                Supprimer
+              </Button>
+            </div>
           </form>
         </>
       )
