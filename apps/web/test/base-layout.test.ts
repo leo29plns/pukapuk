@@ -55,4 +55,15 @@ describe("BaseLayout", () => {
     expect(html).toContain("Déconnexion");
     expect(html).toContain("Choisir le thème et le mode");
   });
+
+  it("omits the header bar when chrome is disabled", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(BaseLayout, {
+      props: { title: "Connexion", chrome: false },
+      request: new Request("https://gallery.test/session/new"),
+    });
+    expect(html).not.toContain("Pukapuk, tous les albums");
+    expect(html).not.toContain("Navigation principale");
+    expect(html).toContain('<main id="main-content" class="page"');
+  });
 });
