@@ -1,5 +1,6 @@
 import { storeTransitionType } from "../../../shared/elements/view-transition-store";
 import {
+  isWithinVideoControls,
   type Point,
   sameOriginReferrerPath,
   swipeDirection,
@@ -23,7 +24,11 @@ class GalleryViewerElement extends HTMLElement {
     this.addEventListener(
       "pointerdown",
       (event) => {
-        if (event.isPrimary && !this.isInteractive(event.target)) {
+        if (
+          event.isPrimary &&
+          !this.isInteractive(event.target) &&
+          !this.isOnVideoControls(event.target, event)
+        ) {
           this.start = { x: event.clientX, y: event.clientY };
         }
       },
@@ -32,7 +37,11 @@ class GalleryViewerElement extends HTMLElement {
     this.addEventListener(
       "pointerup",
       (event) => {
-        if (this.start === undefined || this.isInteractive(event.target)) {
+        if (
+          this.start === undefined ||
+          this.isInteractive(event.target) ||
+          this.isOnVideoControls(event.target, event)
+        ) {
           return;
         }
         const direction = swipeDirection(this.start, {
@@ -122,8 +131,25 @@ class GalleryViewerElement extends HTMLElement {
     return (
       target instanceof Element &&
       target.closest(
-        "a, button, input, textarea, select, video, dialog, [contenteditable=true], [popover]",
+        "a, button, input, textarea, select, dialog, [contenteditable=true], [popover]",
       ) !== null
+    );
+  }
+
+  private isOnVideoControls(
+    target: EventTarget | null,
+    event: PointerEvent,
+  ): boolean {
+    if (!(target instanceof Element)) {
+      return false;
+    }
+    const video = target.closest("video");
+    if (video === null) {
+      return false;
+    }
+    return isWithinVideoControls(
+      video.getBoundingClientRect().bottom,
+      event.clientY,
     );
   }
 

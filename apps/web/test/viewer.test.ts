@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   adjacentIndex,
+  isWithinVideoControls,
   mediaNeighbors,
   sameOriginReferrerPath,
   swipeDirection,
@@ -79,5 +80,14 @@ describe("viewer navigation", () => {
       viewerComesFromAlbum("/albums/ete", "/albums/ete/photo-1", null),
     ).toBe(false);
     expect(viewerComesFromAlbum("/albums/ete", "/", "/albums/ete")).toBe(false);
+  });
+
+  it("distinguishes video body from its native control bar", () => {
+    expect(isWithinVideoControls(800, 780)).toBe(true);
+    expect(isWithinVideoControls(800, 752)).toBe(true);
+    expect(isWithinVideoControls(800, 751)).toBe(false);
+    expect(isWithinVideoControls(800, 400)).toBe(false);
+    expect(isWithinVideoControls(800, 790, 24)).toBe(true);
+    expect(isWithinVideoControls(800, 770, 24)).toBe(false);
   });
 });

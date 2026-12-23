@@ -70,3 +70,11 @@ export function viewerComesFromAlbum(
     (referrerPath === null || referrerPath.startsWith(`${albumPath}/`))
   );
 }
+
+export function isWithinVideoControls(
+  videoBottom: number,
+  clientY: number,
+  controlsHeight = 48,
+): boolean {
+  return clientY >= videoBottom - controlsHeight;
+}
