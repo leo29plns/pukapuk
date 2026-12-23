@@ -1,0 +1,94 @@
+@layer components {
+  .root {
+    display: inline-grid;
+  }
+
+  .trigger {
+    display: grid;
+    inline-size: var(--control-size);
+    block-size: var(--control-size);
+    padding: 0.75rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-overlay);
+    color: var(--color-text);
+    backdrop-filter: blur(1.25rem);
+  }
+
+  .trigger svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .popover {
+    inset-block-start: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    inline-size: min(20rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+  }
+
+  .form,
+  .group {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .group {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .group legend {
+    font-weight: 700;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .option {
+    position: relative;
+    display: inline-grid;
+    min-block-size: var(--control-size);
+    align-items: center;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .option:has(input:checked) {
+    border-color: var(--color-accent-text);
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+
+  .option:has(input:focus-visible) {
+    outline: 0.1875rem solid var(--color-accent);
+    outline-offset: 0.1875rem;
+  }
+
+  .option input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .trigger {
+      background: var(--color-surface-raised);
+      backdrop-filter: none;
+    }
+  }
+}

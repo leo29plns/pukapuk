@@ -1,0 +1,84 @@
+import type { APIContext } from "astro";
+import { describe, expect, it } from "vitest";
+
+import {
+  DEFAULT_PREFERENCES,
+  PREFERENCES_COOKIE,
+  preferencesSetCookie,
+  readPreferences,
+  serializePreferences,
+} from "../src/lib/preferences.js";
+import { POST } from "../src/pages/preferences.js";
+
+const post = (request: Request): Promise<Response> =>
+  Promise.resolve(POST({ request } as APIContext));
+
+const request = (fields: Record<string, string>, accept?: string): Request =>
+  new Request("https://gallery.test/preferences", {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      ...(accept === undefined ? {} : { accept }),
+    },
+    body: new URLSearchParams(fields),
+  });
+
+describe("theme and mode preferences", () => {
+  it("reads a valid SSR cookie and falls back safely", () => {
+    expect(readPreferences(null)).toEqual(DEFAULT_PREFERENCES);
+    expect(readPreferences(`${PREFERENCES_COOKIE}=ios.dark`)).toEqual({
+      theme: "ios",
+      mode: "dark",
+    });
+    expect(readPreferences(`${PREFERENCES_COOKIE}=unknown.dark`)).toEqual(
+      DEFAULT_PREFERENCES,
+    );
+    expect(serializePreferences({ theme: "ios", mode: "light" })).toBe(
+      "ios.light",
+    );
+    expect(
+      preferencesSetCookie({ theme: "ios", mode: "light" }, true),
+    ).toContain("; Secure");
+  });
+
+  it("stores native form preferences and returns to an internal path", async () => {
+    const response = await post(
+      request({ theme: "ios", mode: "dark", next: "/albums/ete" }),
+    );
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("/albums/ete");
+    expect(response.headers.get("set-cookie")).toContain(
+      `${PREFERENCES_COOKIE}=ios.dark`,
+    );
+    expect(response.headers.get("set-cookie")).toContain("; Secure");
+  });
+
+  it("supports the enhanced request without a navigation", async () => {
+    const response = await post(
+      request({ theme: "ios", mode: "light", next: "/" }, "application/json"),
+    );
+    expect(response.status).toBe(204);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("set-cookie")).toContain(
+      `${PREFERENCES_COOKIE}=ios.light`,
+    );
+  });
+
+  it("rejects invalid values and external return paths", async () => {
+    const invalid = await post(
+      request(
+        { theme: "unknown", mode: "dark", next: "/" },
+        "application/json",
+      ),
+    );
+    expect(invalid.status).toBe(400);
+    const external = await post(
+      request({
+        theme: "ios",
+        mode: "dark",
+        next: "https://attacker.example",
+      }),
+    );
+    expect(external.headers.get("location")).toBe("/");
+  });
+});

@@ -30,6 +30,10 @@ Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `ht
 
 Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables, romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
 
+## Thèmes et mode
+
+Le thème `ios` et le mode `system`, `light` ou `dark` sont rendus sur `<html>` côté serveur à partir du cookie `pukapuk_preferences`, sans flash de préférence. Le menu natif `popover` contient deux groupes de boutons radio et poste sur `/preferences` : il fonctionne sans JavaScript. Les schémas zod des listes et des préférences sont dans `packages/shared`. Les couleurs sont définies avec `light-dark()` dans `apps/web/src/styles/themes/ios.css` ; seul le mode modifie `color-scheme`.
+
 ## Persistance
 
 Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas par domaine sont dans `apps/api/src/database/schema`. Après une modification de schéma, générer et relire une migration, puis la committer :

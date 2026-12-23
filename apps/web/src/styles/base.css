@@ -5,6 +5,18 @@
     color: var(--color-text);
   }
 
+  :root[data-mode="system"] {
+    color-scheme: light dark;
+  }
+
+  :root[data-mode="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-mode="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     min-block-size: 100dvb;
     line-height: 1.5;
@@ -34,7 +46,7 @@
   }
 
   ::selection {
-    background: var(--color-accent);
+    background: var(--color-accent-fill);
     color: var(--color-accent-contrast);
   }
 

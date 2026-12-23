@@ -22,6 +22,7 @@ const pathname = Astro.url.pathname;
   </nav>
   <div class="account">
     <span class="username">{user.username}</span>
+    <slot name="preferences" />
     <form method="post" action="/session">
       <input type="hidden" name="action" value="logout" />
       <input type="hidden" name="next" value="/login" />
