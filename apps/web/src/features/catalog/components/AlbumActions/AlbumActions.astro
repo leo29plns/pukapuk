@@ -26,10 +26,10 @@ const editPath = `${albumPath(album.slug)}/edit`;
     <span aria-hidden="true">…</span>
   </Button>
   <div id={menuId} class={styles.popover} popover>
-    <a class={styles.link} href={`${editPath}#upload`}>Ajouter des photos</a>
-    <a class={styles.link} href={`${editPath}#rename`}>Renommer</a>
+    <a class={styles.link} href={`${editPath}#upload`} data-sheet-open="upload">Ajouter des photos</a>
+    <a class={styles.link} href={`${editPath}#rename`} data-sheet-open="rename">Renommer</a>
     <button id={qrTriggerId} class={styles.link} type="button">QR code</button>
-    <a class={styles.link} href={`${editPath}#delete`}>Supprimer l’album</a>
+    <a class={styles.link} href={`${editPath}#delete`} data-sheet-open="delete">Supprimer l’album</a>
   </div>
   <QrDialog
     path={albumPath(album.slug)}

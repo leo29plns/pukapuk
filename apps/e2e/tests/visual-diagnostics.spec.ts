@@ -140,13 +140,7 @@ test("keeps album actions and new album menus inside the viewport", async ({
 test("keeps edit anchors below the sticky bar without horizontal overflow", async ({
   page,
 }, testInfo) => {
-  await openAlbum(page);
-  await page.getByRole("button", { name: "Gérer l’album Été" }).click();
-  await page
-    .locator("#album-actions-ete")
-    .getByRole("link", { name: "Renommer" })
-    .click();
-  await expect(page).toHaveURL(/\/albums\/ete\/edit#rename$/);
+  await page.goto(appUrl("/albums/ete/edit#rename"));
   const bar = await page.locator("body > header").first().boundingBox();
   const section = await page.locator("#rename").boundingBox();
   if (bar === null || section === null) {

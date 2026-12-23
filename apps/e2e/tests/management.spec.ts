@@ -1,13 +1,56 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  albumSlug,
+  albumTitle,
   appUrl,
   createAlbumApi,
   deleteAlbumApi,
   fixturePath,
   heicFixture,
   movFixture,
+  openAlbum,
 } from "./helpers.js";
+
+test("opens add, rename and delete sheets from the album menu without leaving the page", async ({
+  page,
+}) => {
+  await openAlbum(page);
+  const albumUrl = page.url();
+  const menu = page.getByRole("button", {
+    name: `Gérer l’album ${albumTitle()}`,
+  });
+  const menuPanel = page.locator(`#album-actions-${albumSlug()}`);
+
+  await menu.click();
+  await menuPanel.getByRole("link", { name: "Renommer" }).click();
+  const rename = page.getByRole("dialog", { name: "Renommer l’album" });
+  await expect(rename).toBeVisible();
+  expect(page.url()).toBe(albumUrl);
+  await rename.getByRole("button", { name: "Fermer" }).click();
+  await expect(rename).toBeHidden();
+
+  await menu.click();
+  await menuPanel.getByRole("link", { name: "Ajouter des photos" }).click();
+  const upload = page.getByRole("dialog", { name: "Ajouter des photos" });
+  await expect(upload).toBeVisible();
+  await expect(
+    upload.getByRole("button", { name: "Ajouter des photos" }),
+  ).toBeVisible();
+  expect(page.url()).toBe(albumUrl);
+  await upload.getByRole("button", { name: "Fermer" }).click();
+  await expect(upload).toBeHidden();
+
+  await menu.click();
+  await menuPanel.getByRole("link", { name: "Supprimer l’album" }).click();
+  const remove = page.getByRole("dialog", {
+    name: `Supprimer « ${albumTitle()} » ?`,
+  });
+  await expect(remove).toBeVisible();
+  expect(page.url()).toBe(albumUrl);
+  await remove.getByRole("button", { name: "Annuler" }).click();
+  await expect(remove).toBeHidden();
+});
 
 test("manages an album and its media entirely online", async ({
   page,

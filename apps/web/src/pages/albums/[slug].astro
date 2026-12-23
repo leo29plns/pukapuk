@@ -2,6 +2,7 @@
 import { loginPath } from "@pukapuk/shared";
 
 import AlbumHeader from "../../features/catalog/components/AlbumHeader.astro";
+import AlbumSheets from "../../features/catalog/components/AlbumSheets.astro";
 import MediaGrid from "../../features/catalog/components/MediaGrid.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import StatusState from "../../shared/components/StatusState.astro";
@@ -45,6 +46,7 @@ const title = album?.title ?? "Album";
           albumTitle={album.title}
           isVirtual={album.isVirtual}
         />
+        {album.isVirtual ? null : <AlbumSheets album={album} />}
       </>
     )
   }
