@@ -22,8 +22,8 @@ const updated = Astro.url.searchParams.get("updated");
 const uploadComplete = Astro.url.searchParams.get("upload") === "done";
 const statusLabels = {
   processing: "Conversion en cours…",
-  ready: "Prêt",
-  failed: "Échec — utilisez « Réessayer » dans le formulaire d’envoi.",
+  ready: "",
+  failed: "Échec de conversion.",
 } as const;
 ---
 
@@ -32,7 +32,7 @@ const statusLabels = {
     <div>
       <a class={styles.back} href={albumPath(album.slug)}>← {album.title}</a>
       <h1>Gérer l’album</h1>
-      <p>Le slug <strong>{album.slug}</strong> et les QR codes restent inchangés.</p>
+      <p>Renommer ne change ni le lien de partage ni le QR code de l’album.</p>
     </div>
   </header>
 
@@ -82,7 +82,7 @@ const statusLabels = {
 
   <section id="upload" class={styles.section} aria-labelledby="upload-title">
     <h2 id="upload-title">Ajouter des photos et vidéos</h2>
-    <p>Les fichiers partent directement vers l’API, un par un avec JavaScript.</p>
+    <p>Choisissez vos photos et vidéos : leur envoi démarre immédiatement.</p>
     <UploadManager slug={album.slug} />
   </section>
 
@@ -138,7 +138,11 @@ const statusLabels = {
                     <strong>
                       {media.kind === "photo" ? "Photo" : "Vidéo"} {index + 1}
                     </strong>
-                    <span>{statusLabels[media.status]}</span>
+                    {
+                      statusLabels[media.status] !== "" && (
+                        <span>{statusLabels[media.status]}</span>
+                      )
+                    }
                   </div>
                   <label class={styles.selection} data-selection-only>
                     <input type="checkbox" name="mediaId" value={media.id} />
