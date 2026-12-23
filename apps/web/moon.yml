@@ -14,9 +14,6 @@ tasks:
     outputs: []
     deps:
       - "shared:build"
-    options:
-      persistent: true
-      runInCI: false
   build:
     command: "pnpm run build"
     inputs:

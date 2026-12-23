@@ -2,11 +2,12 @@ import { apiAuthMePath, userSchema } from "@pukapuk/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { currentUser } from "../src/features/identity/api/session.js";
-import { ApiRequestError, apiData } from "../src/shared/api/client.js";
+import { ApiRequestError, apiData } from "../src/shared/api/server-client.js";
 import { user } from "./fixtures.js";
 
 describe("SSR API client", () => {
   const previousOrigin = process.env.API_ORIGIN;
+  const previousPort = process.env.PORT;
 
   beforeEach(() => {
     process.env.API_ORIGIN = "http://api.test";
@@ -18,6 +19,11 @@ describe("SSR API client", () => {
       delete process.env.API_ORIGIN;
     } else {
       process.env.API_ORIGIN = previousOrigin;
+    }
+    if (previousPort === undefined) {
+      delete process.env.PORT;
+    } else {
+      process.env.PORT = previousPort;
     }
   });
 
@@ -37,6 +43,21 @@ describe("SSR API client", () => {
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(String(url)).toBe("http://api.test/api/auth/me");
     expect(new Headers(init?.headers).get("cookie")).toBe("session=secret");
+  });
+
+  it("derives the SSR origin from PORT when API_ORIGIN is absent", async () => {
+    delete process.env.API_ORIGIN;
+    process.env.PORT = "4100";
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      Response.json(user, { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await currentUser(new Request("https://gallery.test/"));
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      "http://127.0.0.1:4100/api/auth/me",
+    );
   });
 
   it("maps an unauthenticated response to null", async () => {

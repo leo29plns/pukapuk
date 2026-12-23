@@ -7,7 +7,7 @@ import {
   apiAlbumsPath,
 } from "@pukapuk/shared";
 
-import { apiData } from "../../../shared/api/client";
+import { apiData } from "../../../shared/api/server-client";
 
 export function listAlbums(request: Request): Promise<AlbumSummary[]> {
   return apiData(request, apiAlbumsPath(), albumSummarySchema.array());

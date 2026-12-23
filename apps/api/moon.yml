@@ -12,10 +12,16 @@ tasks:
       - "tsconfig.build.json"
     outputs: []
     deps:
-      - "shared:build"
-    options:
-      persistent: true
-      runInCI: false
+      - "api:build"
+  dev-compile:
+    command: "pnpm run dev:compile"
+    inputs:
+      - "src/**/*.ts"
+      - "tsconfig.build.json"
+    outputs: []
+    deps:
+      - "api:build"
+    preset: "server"
   build:
     command: "pnpm run build"
     inputs:

@@ -14,11 +14,10 @@ export function apiRequest(
   request: Request | undefined,
   path: string,
   init: RequestInit = {},
+  serverOrigin?: string,
 ): Promise<Response> {
   const browser = request === undefined;
-  const origin = browser
-    ? globalThis.location?.origin
-    : (process.env.API_ORIGIN ?? "http://127.0.0.1:3000");
+  const origin = browser ? globalThis.location?.origin : serverOrigin;
   if (origin === undefined) {
     throw new Error("API origin is unavailable");
   }
@@ -44,8 +43,9 @@ export async function apiData<T>(
   path: string,
   schema: ZodType<T>,
   init: RequestInit = {},
+  serverOrigin?: string,
 ): Promise<T> {
-  const response = await apiRequest(request, path, init);
+  const response = await apiRequest(request, path, init, serverOrigin);
   if (!response.ok) {
     throw new ApiRequestError(response.status, path);
   }

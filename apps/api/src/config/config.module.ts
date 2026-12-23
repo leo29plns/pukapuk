@@ -10,8 +10,8 @@ import { envSchema } from "./env.schema.js";
     NestConfigModule.forRoot({
       isGlobal: true,
       cache: true,
+      envFilePath: `.env.${process.env.NODE_ENV ?? "development"}`,
       validationSchema: envSchema,
-      validatePredefined: true,
     }),
   ],
   providers: [AppConfig],

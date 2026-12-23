@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm run build && node --watch dist/main.js",
+    "dev": "node --watch dist/main.js",
+    "dev:compile": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",

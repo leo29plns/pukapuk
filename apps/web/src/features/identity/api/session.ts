@@ -7,7 +7,7 @@ import {
   userSchema,
 } from "@pukapuk/shared";
 
-import { ApiRequestError, apiRequest } from "../../../shared/api/client";
+import { ApiRequestError, apiRequest } from "../../../shared/api/server-client";
 
 export async function currentUser(request: Request): Promise<User | null> {
   const response = await apiRequest(request, apiAuthMePath());

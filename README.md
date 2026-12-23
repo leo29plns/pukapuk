@@ -13,18 +13,12 @@ Les dépendances npm sont épinglées dans les manifestes et `pnpm-lock.yaml`. p
 ## Développement
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm exec moon run api:build web:build
+pnpm install
+pnpm user:create alice
+pnpm dev
 ```
 
-Dans deux terminaux, en conservant les écouteurs sur loopback :
-
-```bash
-pnpm --dir apps/api run dev
-pnpm --dir apps/web run dev
-```
-
-Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `http://127.0.0.1:3000`. `API_ORIGIN` indique au SSR l’origine de l’API et vaut `http://127.0.0.1:3000` par défaut.
+Le mot de passe de `pnpm user:create` est lu sur stdin. `pnpm dev` construit d’abord les dépendances, puis lance les watchers de `shared`, de l’API (compilation et serveur) et d’Astro. Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `http://127.0.0.1:3000`. Les fichiers `.env.development` placent les données dans `apps/api/.data` et configurent l’origine de dev ; en production, `API_ORIGIN` reste optionnel et est dérivé de `PORT`.
 
 ## Fonte locale
 
@@ -131,7 +125,7 @@ podman run --detach --name pukapuk \
 | `PORT`              | `3000`                                             | Port HTTP unique en production                                   |
 | `HOST`              | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
 | `DATA_DIR`          | `/data`                                            | Originaux, dérivés et SQLite                                     |
-| `API_ORIGIN`        | `http://127.0.0.1:3000`                            | Origine HTTP appelée par le SSR Astro                            |
+| `API_ORIGIN`        | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
 | `WEB_DIST_DIR`      | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
 | `WEB_ALLOWED_HOSTS` | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
 | `TRUST_PROXY`       | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
@@ -143,7 +137,6 @@ En production hors conteneur, après `pnpm exec moon run api:build web:build` :
 NODE_ENV=production \
 HOST=127.0.0.1 \
 PORT=3000 \
-API_ORIGIN=http://127.0.0.1:3000 \
 DATA_DIR=/chemin/vers/data \
 node apps/api/dist/main.js
 ```

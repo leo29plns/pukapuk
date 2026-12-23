@@ -3,6 +3,12 @@ import { defineConfig } from "vitest/config";
 
 export default getViteConfig(
   defineConfig({
+    resolve: {
+      alias: {
+        "astro:env/server": new URL("./test/astro-env.ts", import.meta.url)
+          .pathname,
+      },
+    },
     test: {
       include: ["test/**/*.test.ts"],
       environment: "node",

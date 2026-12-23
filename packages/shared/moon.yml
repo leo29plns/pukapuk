@@ -11,9 +11,6 @@ tasks:
       - "src/**/*.ts"
       - "tsconfig.build.json"
     outputs: []
-    options:
-      persistent: true
-      runInCI: false
   build:
     command: "pnpm run build"
     inputs:
