@@ -30,11 +30,7 @@ COPY --from=build /app/apps/api/dist ./apps/api/dist
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 
 ENV NODE_ENV=production \
-    PORT=3000 \
-    HOST=0.0.0.0 \
-    DATA_DIR=/data \
-    API_ORIGIN=http://127.0.0.1:3000 \
-    WEB_ALLOWED_HOSTS=127.0.0.1,localhost
+    HOST=0.0.0.0
 
 USER node
 VOLUME ["/data"]

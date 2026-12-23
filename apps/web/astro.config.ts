@@ -10,7 +10,6 @@ export default defineConfig({
   build: { inlineStylesheets: "never" },
   server: {
     host: "127.0.0.1",
-    port: 4321,
   },
   vite: {
     server: {
