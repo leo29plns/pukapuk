@@ -25,6 +25,21 @@ describe("Astro components", () => {
     expect(html).not.toContain("QR");
   });
 
+  it("renders the empty favorites hint with a star icon", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(MediaGrid, {
+      props: {
+        albumSlug: "favoris",
+        albumTitle: "Favoris",
+        media: [],
+        isVirtual: true,
+      },
+    });
+    expect(html).toContain("Touchez l’étoile d’une photo");
+    expect(html).toContain("<svg");
+    expect(html).not.toContain("Ajouter des médias");
+  });
+
   it("links photos to the viewer and videos to reels", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(MediaGrid, {

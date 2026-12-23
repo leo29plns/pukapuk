@@ -3,6 +3,12 @@
     container-type: inline-size;
   }
 
+  .emptyIcon {
+    inline-size: 3rem;
+    block-size: 3rem;
+    color: var(--color-muted);
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -22,21 +22,34 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
 {
   media.length === 0 ? (
     <div class="empty-state">
-      <p>
-        {isVirtual
-          ? "Ajoutez des étoiles aux médias pour les retrouver ici."
-          : "Cet album ne contient aucun média prêt."}
-      </p>
-      {
-        !isVirtual && (
+      {isVirtual ? (
+        <>
+          <svg
+            class={styles.emptyIcon}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="m12 2.5 2.95 5.97 6.59.96-4.77 4.65 1.13 6.56L12 17.56l-5.9 3.08 1.13-6.56-4.77-4.65 6.59-.96L12 2.5Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p>Touchez l’étoile d’une photo</p>
+        </>
+      ) : (
+        <>
+          <p>Cet album ne contient aucun média prêt.</p>
           <Button
             href={`${albumPath(albumSlug)}/edit#upload`}
             variant="primary"
           >
             Ajouter des médias
           </Button>
-        )
-      }
+        </>
+      )}
     </div>
   ) : (
     <div class={styles.frame}>
