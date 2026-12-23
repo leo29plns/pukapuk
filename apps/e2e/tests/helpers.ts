@@ -5,10 +5,12 @@ import {
   albumPath,
   albumSummarySchema,
   apiAlbumDetailPath,
+  apiAlbumMediaPath,
   apiAlbumsPath,
   apiFavoritePath,
   favoritesPath,
 } from "@pukapuk/shared";
+import sharp from "sharp";
 
 function requiredEnv(name: string): string {
   const value = process.env[name];
@@ -96,6 +98,59 @@ export async function openAlbum(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: albumTitle(), exact: true }),
   ).toBeVisible();
+}
+
+export async function createPhotoAlbum(
+  page: Page,
+  title: string,
+  photoCount: number,
+): Promise<AlbumSummary> {
+  const album = await createAlbumApi(page, title);
+  for (let index = 0; index < photoCount; index += 1) {
+    const buffer = await sharp({
+      create: {
+        width: index % 2 === 0 ? 96 : 64,
+        height: index % 2 === 0 ? 64 : 96,
+        channels: 3,
+        background: {
+          r: (index * 37) % 256,
+          g: (index * 67) % 256,
+          b: (index * 97) % 256,
+        },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+    const response = await page
+      .context()
+      .request.post(appUrl(apiAlbumMediaPath(album.slug)), {
+        headers: { origin: origin() },
+        multipart: {
+          file: {
+            name: `photo-${index}.jpg`,
+            mimeType: "image/jpeg",
+            buffer,
+          },
+        },
+      });
+    expect(response.status()).toBe(202);
+  }
+  await expect
+    .poll(
+      async () => {
+        const response = await page
+          .context()
+          .request.get(appUrl(apiAlbumDetailPath(album.slug)));
+        const detail = albumDetailSchema.parse(await response.json());
+        return (
+          detail.media.length === photoCount &&
+          detail.media.every((media) => media.status === "ready")
+        );
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  return album;
 }
 
 export { albumPath, favoritesPath };

@@ -1,6 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 import {
+  albumSlug,
+  albumTitle,
   appUrl,
   createAlbumApi,
   deleteAlbumApi,
@@ -56,8 +58,12 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
     triggerBox.y + triggerBox.height - 1,
   );
   expect(popoverBox.x).toBeGreaterThanOrEqual(0);
+  expect(popoverBox.y).toBeGreaterThanOrEqual(0);
   expect(popoverBox.x + popoverBox.width).toBeLessThanOrEqual(
     viewport.width + 1,
+  );
+  expect(popoverBox.y + popoverBox.height).toBeLessThanOrEqual(
+    viewport.height + 1,
   );
   await preferenceTrigger.click();
   await expect(preferences).toBeHidden();
@@ -92,6 +98,42 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
   ).toBeLessThan(3);
   await dialog.getByRole("button", { name: "Fermer" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("keeps album actions and new album menus inside the viewport", async ({
+  page,
+}) => {
+  const viewport = page.viewportSize();
+  if (viewport === null) {
+    throw new Error("Viewport is unavailable");
+  }
+  const expectInsideViewport = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (box === null) {
+      throw new Error("Menu has no layout box");
+    }
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
+  };
+
+  await openAlbum(page);
+  const albumTrigger = page.getByRole("button", {
+    name: `Gérer l’album ${albumTitle()}`,
+  });
+  await albumTrigger.click();
+  const actions = page.locator(`#album-actions-${albumSlug()}`);
+  await expect(actions).toBeVisible();
+  await expectInsideViewport(actions);
+  await albumTrigger.click();
+  await expect(actions).toBeHidden();
+
+  await page.goto(appUrl("/"));
+  await page.getByRole("button", { name: "Nouvel album", exact: true }).click();
+  const newAlbum = page.locator("#new-album-popover");
+  await expect(newAlbum).toBeVisible();
+  await expectInsideViewport(newAlbum);
 });
 
 test("keeps edit anchors below the sticky bar without horizontal overflow", async ({
