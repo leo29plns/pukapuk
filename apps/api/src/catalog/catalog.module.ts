@@ -23,6 +23,7 @@ import { MediaFileManager } from "./application/media-file-manager.js";
 import { MediaProcessingQueue } from "./application/media-processing-queue.js";
 import { ProcessMedia } from "./application/process-media.js";
 import { ProcessUploadedMedia } from "./application/process-uploaded-media.js";
+import { PurgeTrash } from "./application/purge-trash.js";
 import { RenameAlbum } from "./application/rename-album.js";
 import { SetAlbumCover } from "./application/set-album-cover.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
@@ -93,6 +94,7 @@ function uploadDestination(directory: string) {
     ProcessMedia,
     CompleteMediaProcessing,
     ProcessUploadedMedia,
+    PurgeTrash,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
     { provide: LibraryPaths, useClass: LocalLibraryPaths },
@@ -101,6 +103,6 @@ function uploadDestination(directory: string) {
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],
-  exports: [ImportLibrary, AlbumRepository, MediaRepository],
+  exports: [ImportLibrary, PurgeTrash, AlbumRepository, MediaRepository],
 })
 export class CatalogModule {}

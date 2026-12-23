@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "moon run api:build && moon run shared:dev api:dev api:dev-compile web:dev",
     "user:create": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-create.cli.js",
+    "trash:purge": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/trash-purge.cli.js",
     "prepare": "husky",
     "lint:fix": "biome check --write ."
   },

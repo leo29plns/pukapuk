@@ -108,6 +108,17 @@ podman stop pukapuk
 podman start pukapuk
 ```
 
+### Corbeille
+
+Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. La corbeille ne se vide pas toute seule : purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
+
+```bash
+pnpm trash:purge      # entrées de plus de 30 jours
+pnpm trash:purge 7    # âge minimal de 7 jours
+```
+
+Dans le conteneur, la même commande est `node apps/api/dist/catalog/presentation/trash-purge.cli.js` avec `DATA_DIR` pointant sur le volume. Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
+
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 
 ## HTTPS et domaine
