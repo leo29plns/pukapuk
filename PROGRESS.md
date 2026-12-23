@@ -21,11 +21,12 @@
 - Correctifs phase 7 vérifiés hors démon de conteneur : `sharp` est déclaré par le web, le endpoint `/_image` transforme un vrai PNG, et deux `pnpm deploy --prod` isolent les dépendances runtime sans Faker, Playwright, Vitest ni test-data. La simulation avec répertoire de données vide puis rempli et redémarré répond `200` sur santé, login, albums et album.
 - Audit DDD : `apps/api/src/favorites/index.ts` définit l’API publique du contexte ; le module et les contrôleurs catalog l’utilisent au lieu d’importer ses fichiers application internes, sans changement du contrat HTTP.
 - Configuration minimale : suppression du port Astro 4321, du viewport Playwright desktop 1280×720 et des variables du conteneur qui reprennent les défauts de l’application. Seuls `NODE_ENV=production` et `HOST=0.0.0.0` restent explicitement définis dans l’image.
+- Contrat public documenté : les schémas, types et constructeurs d’URL exportés par `packages/shared` ont maintenant une JSDoc, comme les factories de `packages/test-data`.
 
 ## Reste à faire
 
 - Étape 5 : exécuter le build et les montages de volumes vide et rempli avec un démon de conteneur disponible. Le endpoint `/_image` et la simulation runtime isolée sont déjà vérifiés.
-- Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
+- Étape 6 (bloquée) : reprendre Dagger sur une machine avec moteur de conteneur, générer le module et son lockfile, faire passer `ci` en local, ajouter le workflow minimal puis refaire l’audit de conformité.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
 
 ## Migration
@@ -35,7 +36,7 @@
 - Étape 3 (terminée) : thèmes et préférence SSR sans JavaScript, modules CSS Astro colocalisés, architecture par fonctionnalités, design iOS et View Transitions natives. Albert Sans est intégré comme asset statique local WOFF2 avec `sans-serif` en fallback.
 - Étape 4 (terminée) : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium. Conserver la checklist appareils réels ; l’intégration à `ci` sera faite avec Dagger à l’étape 6.
 - Étape 5 (partielle) : `/_image`, les déploiements de production isolés et les répertoires de données vide/rempli sont vérifiés ; le vrai build et les montages de volumes restent bloqués par l’absence de démon de conteneur.
-- Étape 6 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
+- Étape 6 (bloquée) : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA. Le CLI `v1.0.0-beta.33` est installé et vérifié, mais `dagger init`, l’installation du SDK et `dagger check` exigent un moteur local absent ; aucune configuration non chargeable n’a été commitée.
 - Rust/WASM reste exclu sauf problème reproduit et mesuré ; dans ce cas, le justifier et le placer dans `crates/` derrière une interface TypeScript, hors image finale.
 - Chaque étape fait l’objet d’un commit conventionnel distinct. Les versions exactes et les peer dependencies sont vérifiées avant installation.
 
@@ -69,6 +70,7 @@
 - Les snapshots JSON générés par Drizzle Kit sont exclus de Biome pour préserver leur format généré ; les migrations SQL restent versionnées et testées.
 - `build.inlineStylesheets: "never"` est requis par la prohibition des blocs `<style>` : le défaut Astro `auto` inlinait les petits modules dans le SSR. Les propriétés CSS calculées en SSR restent limitées aux positions de mosaïque et aux noms uniques de transition ; aucun style n’est injecté au runtime.
 - `sharp 0.35.6` est une dépendance runtime directe du web car le endpoint Astro `/_image` l’importe depuis son chunk compilé. Le Containerfile utilise deux `pnpm deploy --prod` au lieu du pruning global, qui conservait Faker dans le store racine ; seuls les `node_modules` déployés de l’API et du web sont copiés dans l’image.
+- Dagger cible le CLI/moteur `v1.0.0-beta.33`, le module SDK TypeScript `v1.7.0` et `@dagger.io/core` `1.0.0-beta.33`, versions vérifiées dans les releases, la documentation 1.0 et les types npm. Le générateur officiel demande lui aussi une session moteur, y compris pour le nommage ; il ne sera pas contourné par des bindings fabriqués à la main.
 
 ## Fichiers des phases 1 à 6
 
@@ -99,6 +101,8 @@
 - Phase 7 hors conteneur : le endpoint `/_image` échoue d’abord avec `MissingSharp`, puis le test d’intégration réel passe après la déclaration de `sharp` dans le web. Les tâches `tools:lint`, `api:lint`, `api:typecheck`, `api:test`, `web:lint`, `web:typecheck`, `web:test` et `web:build` passent avec 26 tests API et 37 tests web. Les commandes exactes de build/deploy du Containerfile réussissent dans une copie jetable ; après suppression du store racine, santé/login/image valent `200` sur données vides, puis login/albums/album valent `200` sur deux démarrages avec les mêmes données. Aucun paquet Faker, Playwright, Vitest ou test-data n’est installé dans les déploiements.
 - Audit DDD : `api:lint`, `api:typecheck` et `api:test` passent avec 26 tests après l’introduction du barrel public favorites.
 - Audit configuration : les tâches shared, API, web et E2E de lint/typecheck/test/build passent après suppression des défauts redondants, avec 13 tests shared, 26 tests API et 37 tests web. Le retrait d’`allowedDomains` a été testé puis rejeté parce qu’il casse le login natif ; le port Astro et le viewport Playwright retirés reprenaient bien les valeurs par défaut installées. Sans `PORT`, `API_ORIGIN` ni `WEB_ALLOWED_HOSTS`, le serveur compilé répond santé `200` sur le port 3000 et login natif `303`.
+- Documentation shared : `shared:lint`, `shared:typecheck`, `shared:test` et `shared:build` passent avec 13 tests ; les manifests npm utilisent des versions exactes, sans `^` ni `~`, hors protocoles `workspace:`.
+- Dagger : `dagger version` confirme `v1.0.0-beta.33` et le moteur `image://registry.dagger.io/engine:v1.0.0-beta.33`. `dagger init --progress plain` et `dagger check --help` échouent tous deux avec `Dagger could not start the local engine using docker` ; aucun `dagger.toml`, `dagger.lock`, module ou workflow n’a été créé.
 - Toolchain moon : Node.js `26.15.1` et pnpm `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
@@ -122,3 +126,4 @@
 - Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
 - Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
 - Le endpoint `/_image` et la simulation du runtime isolé sont vérifiés. Le sandbox actuel n’a ni Podman ni démon Docker accessible : le nouveau Containerfile n’a donc pas pu être buildé ni démarré avec de vrais volumes. Ces deux vérifications restent à faire en étape 5 sur une machine avec un moteur de conteneur.
+- Dagger n’est pas implémenté : la génération du module, de ses bindings et de `dagger.lock`, l’exécution locale de `ci` et le workflow GitHub Actions restent bloqués par la même absence de moteur. Les versions et commandes ont été vérifiées, mais aucune conformité d’exécution n’est revendiquée.
