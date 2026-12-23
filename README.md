@@ -34,6 +34,10 @@ Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WO
 
 Le thème `ios` et le mode `system`, `light` ou `dark` sont rendus sur `<html>` côté serveur à partir du cookie `pukapuk_preferences`, sans flash de préférence. Le menu natif `popover` contient deux groupes de boutons radio et poste sur `/preferences` : il fonctionne sans JavaScript. Les schémas zod des listes et des préférences sont dans `packages/shared`. Les couleurs sont définies avec `light-dark()` dans `apps/web/src/shared/styles/themes/ios.css` ; seul le mode modifie `color-scheme`.
 
+## Transitions et mouvement
+
+Les navigations utilisent `@view-transition { navigation: auto; }` sans `ClientRouter`. Les liens de média transmettent leur type par `pageswap` et `pagereveal`, avec un `view-transition-name` unique par média. Les favoris et préférences utilisent `document.startViewTransition()` ; les dialogues et le menu utilisent `@starting-style`. Les contrôles durent 200 ms et les pages 300 ms, avec la courbe `ease` par défaut. `prefers-reduced-motion: reduce` supprime les animations et les transitions typées ; le swipe des reels n’en déclenche aucune.
+
 ## Persistance
 
 Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas par domaine sont dans `apps/api/src/database/schema`. Après une modification de schéma, générer et relire une migration, puis la committer :

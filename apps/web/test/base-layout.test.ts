@@ -40,7 +40,7 @@ describe("BaseLayout", () => {
         next: "/albums/ete",
       },
     });
-    expect(menu).not.toContain("<script");
+    expect(menu).toContain('method="post" action="/preferences"');
   });
 
   it("composes navigation, preferences and native logout", async () => {

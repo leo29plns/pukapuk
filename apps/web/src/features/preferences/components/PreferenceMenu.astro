@@ -24,7 +24,7 @@ const modeLabels: Record<Mode, string> = {
 };
 ---
 
-<div class={styles.root}>
+<preference-menu class={styles.root}>
   <button
     class={styles.trigger}
     type="button"
@@ -80,4 +80,8 @@ const modeLabels: Record<Mode, string> = {
       <p class="visually-hidden" role="status" aria-live="polite" data-preferences-status></p>
     </form>
   </div>
-</div>
+</preference-menu>
+
+<script>
+  import "../elements/preferences";
+</script>

@@ -15,7 +15,9 @@ const { album } = Astro.props;
   style={`--album-transition:album-${album.slug}`}
 >
   <div>
-    <a class={styles.back} href="/">← Tous les albums</a>
+    <a class={styles.back} href="/" data-transition="album-close">
+      ← Tous les albums
+    </a>
     <h1>{album.title}</h1>
     <p>
       {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}

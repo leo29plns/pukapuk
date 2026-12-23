@@ -16,7 +16,11 @@ const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : 
 ---
 
 <article class={styles.card}>
-  <a class={styles.link} href={albumPath(album.slug)}>
+  <a
+    class={styles.link}
+    href={albumPath(album.slug)}
+    data-transition="album-open"
+  >
     <div
       class={styles.cover}
       style={`--album-transition:album-${album.slug}`}

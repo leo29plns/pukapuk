@@ -54,4 +54,49 @@
   @view-transition {
     navigation: auto;
   }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 300ms;
+  }
+
+  html:active-view-transition-type(control)::view-transition-group(*),
+  html:active-view-transition-type(control)::view-transition-old(*),
+  html:active-view-transition-type(control)::view-transition-new(*) {
+    animation-duration: 200ms;
+  }
+
+  html:active-view-transition-type(media-previous)::view-transition-new(root) {
+    animation-name: media-previous-enter;
+  }
+
+  html:active-view-transition-type(media-next)::view-transition-new(root) {
+    animation-name: media-next-enter;
+  }
+
+  html:active-view-transition-type(reels-open)::view-transition-new(root) {
+    animation-name: reels-enter;
+  }
+
+  @keyframes media-previous-enter {
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+  }
+
+  @keyframes media-next-enter {
+    from {
+      opacity: 0;
+      transform: translateX(1rem);
+    }
+  }
+
+  @keyframes reels-enter {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
 }

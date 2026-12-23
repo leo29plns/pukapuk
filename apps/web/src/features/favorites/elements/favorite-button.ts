@@ -1,3 +1,4 @@
+import { runViewTransition } from "../../../shared/elements/view-transition";
 import { setFavorite } from "../api/set-favorite";
 
 class FavoriteButtonElement extends HTMLElement {
@@ -38,6 +39,10 @@ class FavoriteButtonElement extends HTMLElement {
     this.dataset.favorite = String(favorite);
   }
 
+  private update(button: HTMLButtonElement, favorite: boolean): Promise<void> {
+    return runViewTransition(() => this.render(button, favorite), "control");
+  }
+
   private async toggle(
     button: HTMLButtonElement,
     mediaId: string,
@@ -45,15 +50,16 @@ class FavoriteButtonElement extends HTMLElement {
     const previous = button.getAttribute("aria-pressed") === "true";
     const next = !previous;
     const status = this.querySelector<HTMLElement>("[data-favorite-status]");
-    this.render(button, next);
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
     if (status !== null) {
       status.textContent = "";
     }
+    const updating = this.update(button, next);
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
     try {
+      await updating;
       const favorite = await setFavorite(mediaId, next);
-      this.render(button, favorite);
+      await this.update(button, favorite);
       if (status !== null) {
         status.textContent = favorite
           ? "Ajouté aux favoris"
@@ -66,7 +72,7 @@ class FavoriteButtonElement extends HTMLElement {
         }),
       );
     } catch {
-      this.render(button, previous);
+      await this.update(button, previous);
       if (status !== null) {
         status.textContent = "Impossible de modifier le favori. Réessayez.";
       }

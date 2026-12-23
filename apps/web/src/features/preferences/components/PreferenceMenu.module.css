@@ -1,5 +1,6 @@
 @layer components {
   .root {
+    position: relative;
     display: inline-grid;
   }
 
@@ -14,6 +15,17 @@
     background: var(--color-overlay);
     color: var(--color-text);
     backdrop-filter: blur(1.25rem);
+    transition:
+      transform 200ms,
+      border-color 200ms;
+  }
+
+  .trigger:hover {
+    border-color: var(--color-accent-text);
+  }
+
+  .trigger:active {
+    transform: scale(0.97);
   }
 
   .trigger svg {
@@ -22,15 +34,36 @@
   }
 
   .popover {
+    position: absolute;
     inset-block-start: calc(100% + 0.5rem);
     inset-inline-end: 0;
     inline-size: min(20rem, calc(100vw - 2rem));
+    margin: 0;
     padding: 1rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-large);
     background: var(--color-surface-raised);
     color: var(--color-text);
     box-shadow: var(--shadow-card);
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition:
+      opacity 200ms,
+      transform 200ms,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  .popover:popover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .popover:popover-open {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
   }
 
   .form,

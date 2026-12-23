@@ -16,10 +16,11 @@
 - Migration étape 2 terminée : persistance Drizzle `node-sqlite` pour les utilisateurs, sessions, albums, médias et favoris ; contextes DDD `identity`, `catalog`, `favorites` ; ports en classes abstraites et transactions synchrones avec rollback vérifié.
 - Thèmes et modes ajoutés : `<html data-theme="ios" data-mode="system|light|dark">` est rendu côté serveur depuis un cookie validé par zod. Le menu natif `popover` propose deux groupes radio et un formulaire `/preferences` fonctionnant sans JavaScript ; les couleurs iOS et les variantes de contraste sont dans le layer `tokens`.
 - Architecture front et modules CSS migrés : `pages`, `layouts`, fonctionnalités `identity`, `catalog`, `favorites`, `preferences` et `shared` ; client API unique validé par zod, custom elements dans `elements`, aucun import entre fonctionnalités. Tous les styles composants sont dans des modules colocalisés `@layer components`, les styles généraux dans `shared/styles`, sans bloc `<style>` dans le HTML de production. Le design iOS, la mosaïque bord à bord, la visionneuse sombre avec masquage des contrôles et les reels sont alignés sur les tokens.
+- View Transitions natives terminées : navigation cross-document avec `@view-transition`, types portés par `pageswap`/`pagereveal`, noms uniques par média, transitions de favori et de thème avec `startViewTransition`, `@starting-style` sur dialogue/popover, durées 200/300 ms et une alternative immédiate avec `prefers-reduced-motion`. Aucun `ClientRouter`, aucun `ease-in-out` et aucune transition pendant le swipe des reels.
 
 ## Reste à faire
 
-- Appliquer les étapes 3 et 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
+- Appliquer l’étape 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
 - Étape 5 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
 - Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
@@ -28,7 +29,7 @@
 
 - Étape 1 (terminée) : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
 - Étape 2 (terminée) : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
-- Étape 3 : thèmes, préférence SSR, modules CSS, architecture par fonctionnalités et design migrés. Terminer les View Transitions natives (`pageswap`/`pagereveal`, média précédent/suivant, favori et thème) avec `startViewTransition`, `@starting-style` et réduction de mouvement. Albert Sans reste intégré comme asset statique local avec `sans-serif` en fallback.
+- Étape 3 (terminée) : thèmes et préférence SSR sans JavaScript, modules CSS Astro colocalisés, architecture par fonctionnalités, design iOS et View Transitions natives. Albert Sans est intégré comme asset statique local WOFF2 avec `sans-serif` en fallback.
 - Étape 4 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
 - Étape 5 : terminer les vérifications de la phase 7 sur les volumes et le endpoint Astro `/_image`.
 - Étape 6 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
@@ -87,6 +88,7 @@
 - Thèmes et modes : `pnpm exec moon run shared:lint shared:typecheck shared:test shared:build web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 13 tests shared et 34 tests web. Les tests vérifient les attributs SSR, le cookie, les deux groupes radio, le formulaire sans script, la réponse 204 de la requête améliorée et le refus des chemins externes.
 - Albert Sans WOFF2 : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 34 tests web. Les deux WOFF2 (32008 et 34268 octets, axe `wght` 100–900, sous-ensemble latin) remplacent les TTF dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` en `format("woff2")` et aucun appel à Google Fonts n’est présent.
 - Architecture front : les tâches web lint/typecheck/test/build passent avec 35 tests, puis les 25 tests API/SSR passent. L’intégration vérifie qu’aucun `<style>` n’apparaît dans le HTML et qu’une feuille `/_astro` est servie. L’audit statique confirme zéro import entre fonctionnalités, zéro couleur hors tokens, zéro `fetch` hors du client et `@layer components` dans chaque module.
+- View Transitions : les tâches web lint/typecheck/test/build passent avec 37 tests, puis les 25 tests API/SSR passent. Les tests unitaires couvrent le fallback à mouvement réduit et l’ajout du type natif ; l’audit confirme la présence de `pageswap`/`pagereveal`, `startViewTransition`, `@starting-style` et l’absence de `ClientRouter`, de `ease-in-out` et de blocs `<style>`.
 - `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.

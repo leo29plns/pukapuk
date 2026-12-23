@@ -19,11 +19,40 @@
     background: var(--color-surface-raised);
     color: var(--color-text);
     box-shadow: var(--shadow-card);
+    opacity: 0;
+    transform: scale(0.97);
+    transition:
+      opacity 200ms,
+      transform 200ms,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  .modal[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
   }
 
   .modal::backdrop {
     background: var(--color-viewer-overlay);
     backdrop-filter: blur(0.25rem);
+    transition:
+      opacity 200ms,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  @starting-style {
+    .modal[open]::backdrop {
+      opacity: 0;
+    }
   }
 
   .header,
