@@ -11,20 +11,23 @@
 - Commande `user:create <username>` fonctionnelle avec mot de passe lu sur stdin et contexte Nest sans serveur HTTP.
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
+- Migration étape 1 terminée : `packages/test-data` fournit des factories Faker isolées, à graine fixe et date de référence fixe, validées par les schémas zod partagés et absentes de l’image de production.
 
 ## Reste à faire
 
-- Appliquer les étapes 1 à 5 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
-- Étape 6 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
+- Appliquer les étapes 2 à 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
+- Étape 5 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
+- Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
 
 ## Migration
 
-- Étape 1 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
-- Étape 2 : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
-- Étape 3 : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
-- Étape 4 : ajouter les thèmes et modes avec préférence SSR sans JavaScript, migrer tous les styles composants vers des modules CSS Astro colocalisés, réorganiser le front par fonctionnalités et aligner design et View Transitions natives.
-- Étape 5 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
+- Étape 1 (terminée) : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
+- Étape 2 : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
+- Étape 3 : ajouter les thèmes et modes avec préférence SSR sans JavaScript, migrer tous les styles composants vers des modules CSS Astro colocalisés, réorganiser le front par fonctionnalités et aligner design et View Transitions natives. Intégrer Albert Sans comme asset statique local avec `sans-serif` en fallback.
+- Étape 4 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
+- Étape 5 : terminer les vérifications de la phase 7 sur les volumes et le endpoint Astro `/_image`.
+- Étape 6 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
 - Rust/WASM reste exclu sauf problème reproduit et mesuré ; dans ce cas, le justifier et le placer dans `crates/` derrière une interface TypeScript, hors image finale.
 - Chaque étape fait l’objet d’un commit conventionnel distinct. Les versions exactes et les peer dependencies sont vérifiées avant installation.
 
@@ -49,11 +52,13 @@
 - La mosaïque calcule des placements explicites pour 3 et 6 colonnes. `grid-auto-flow: dense` et les container queries sont conservés, mais les positions explicites empêchent le dense de désaligner l’ordre visuel et l’ordre DOM/tabulation.
 - Biome ne voit pas les utilisations dans les templates Astro : `noUnusedImports` et `noUnusedVariables` sont désactivés uniquement pour `**/*.astro`. Les autres règles et projets restent inchangés.
 - Le Vitest racine ne lance que les tests racine. Les suites API, shared et web sont exécutées par leurs tâches moon respectives, ce qui évite de charger les fichiers `.astro` sans le plugin Astro et les doubles exécutions.
+- Les factories de `packages/test-data` utilisent une instance Faker par graine et une date de référence fixe, sans modifier le Faker global ni dépendre de l’horloge.
 
 ## Fichiers des phases 1 à 6
 
 - Racine : configurations du workspace, des outils et des hooks, `README.md` et `PROGRESS.md`.
 - Contrat partagé : `packages/shared/` et configurations TypeScript dans `packages/tsconfig/`.
+- Données de test : `packages/test-data/`, avec factories Faker, tests de déterminisme et tâche moon dédiée.
 - API : `apps/api/src/{config,database,users,auth,health,cli}/`, `app.module.ts`, `main.ts`, migrations SQL et `scripts/copy-assets.mjs`.
 - Tests API : `apps/api/test/`, configurations du paquet et `apps/api/moon.yml`.
 - Phase 4 : `apps/api/src/{library,gallery,media}/`, migration `003-library.sql`, CLI `library-import.ts` et tests d’intégration de la galerie.
@@ -63,6 +68,8 @@
 
 ## Vérifications
 
+- Après restauration du sandbox, `main` a été avançé sans perte de `23f8964` à `f502070`, puis les 15 tâches moon initiales ont passé : 11 tests shared, 22 tests API et 28 tests web.
+- Migration étape 1 : `pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream` réussit avec 5 tâches et 4 tests ; les versions et peer dependencies ont aussi été vérifiées avec `pnpm view`.
 - `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
