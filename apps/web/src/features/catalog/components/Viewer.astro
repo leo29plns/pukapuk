@@ -3,6 +3,7 @@ import {
   type AlbumDetail,
   albumPath,
   apiMediaFilePath,
+  apiMediaThumbnailPath,
   type Media,
   mediaPath,
 } from "@pukapuk/shared";
@@ -55,11 +56,6 @@ const takenAtLabel = formatMediaDate(media.takenAt);
         </time>
       )
     }
-    <QrDialog
-      path={mediaPath(album.slug, media.id)}
-      filename={`${album.slug}-${media.id}`}
-      label={`QR code de ce média de l’album ${album.title}`}
-    />
   </div>
   <div class={styles.stage}>
     <a
@@ -109,7 +105,32 @@ const takenAtLabel = formatMediaDate(media.takenAt);
       →
     </a>
   </div>
+  <nav class={styles.strip} aria-label={`Médias de ${album.title}`}>
+    {
+      album.media.map((item, itemIndex) => (
+        <a
+          class={styles.thumbnail}
+          href={mediaPath(album.slug, item.id)}
+          aria-label={`Afficher ${item.kind === "photo" ? "la photo" : "la vidéo"} ${itemIndex + 1} de l’album ${album.title}`}
+          aria-current={item.id === media.id ? "true" : undefined}
+          data-viewer-thumb
+        >
+          <img
+            src={apiMediaThumbnailPath(item.id)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      ))
+    }
+  </nav>
   <div class={styles.actions}>
+    <QrDialog
+      path={mediaPath(album.slug, media.id)}
+      filename={`${album.slug}-${media.id}`}
+      label={`QR code de ce média de l’album ${album.title}`}
+    />
     <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />
   </div>
 </gallery-viewer>

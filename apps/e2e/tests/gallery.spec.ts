@@ -6,6 +6,7 @@ import {
   albumTitle,
   appUrl,
   favoritesPath,
+  nextMedia,
   openAlbum,
   resetFavorites,
 } from "./helpers.js";
@@ -77,7 +78,7 @@ test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
     page.getByRole("button", { name: "Retirer des favoris" }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  await page.getByRole("link", { name: "Média suivant" }).click();
+  await nextMedia(page);
   const video = page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`, {
     exact: true,
   });

@@ -7,6 +7,7 @@ import {
   appUrl,
   createPhotoAlbum,
   deleteAlbumApi,
+  nextMedia,
   openAlbum,
 } from "./helpers.js";
 
@@ -24,10 +25,11 @@ test("returns to the album with a single back after several next", async ({
 
   for (const mode of ["link", "keyboard", "link"] as const) {
     const previousPath = new URL(page.url()).pathname;
-    if (mode === "keyboard") {
+    const next = page.getByRole("link", { name: "Média suivant" });
+    if (mode === "keyboard" || !(await next.isVisible())) {
       await page.keyboard.press("ArrowRight");
     } else {
-      await page.getByRole("link", { name: "Média suivant" }).click();
+      await next.click();
     }
     await page.waitForURL((url) => url.pathname !== previousPath);
     await expect(page.locator("gallery-viewer")).toBeVisible();
@@ -50,7 +52,7 @@ test("swipes from a video to its neighbor outside the control bar", async ({
       exact: true,
     })
     .click();
-  await page.getByRole("link", { name: "Média suivant" }).click();
+  await nextMedia(page);
   const video = page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`, {
     exact: true,
   });

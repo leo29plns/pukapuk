@@ -81,7 +81,7 @@ class GalleryViewerElement extends HTMLElement {
           return;
         }
         const link = event.target.closest<HTMLAnchorElement>(
-          "[data-viewer-previous], [data-viewer-next]",
+          "[data-viewer-previous], [data-viewer-next], [data-viewer-thumb]",
         );
         if (link === null) {
           return;

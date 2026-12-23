@@ -153,4 +153,15 @@ export async function createPhotoAlbum(
   return album;
 }
 
+export async function nextMedia(page: Page): Promise<void> {
+  const previousPath = new URL(page.url()).pathname;
+  const next = page.getByRole("link", { name: "Média suivant" });
+  if (await next.isVisible()) {
+    await next.click();
+  } else {
+    await page.keyboard.press("ArrowRight");
+  }
+  await page.waitForURL((url) => url.pathname !== previousPath);
+}
+
 export { albumPath, favoritesPath };
