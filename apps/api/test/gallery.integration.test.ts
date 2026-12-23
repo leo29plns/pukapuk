@@ -198,6 +198,41 @@ describe("gallery HTTP integration", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("serves 150 thumbnails without throttling gallery reads", async () => {
+    const albumDirectory = join(directory, "library", "Grand album");
+    await mkdir(albumDirectory, { recursive: true });
+    for (let index = 0; index < 150; index += 1) {
+      await sharp({
+        create: {
+          width: 8,
+          height: 8,
+          channels: 3,
+          background: { r: index, g: 255 - index, b: index % 256 },
+        },
+      })
+        .png()
+        .toFile(join(albumDirectory, `${String(index).padStart(3, "0")}.png`));
+    }
+    expect(await importLibrary()).toMatchObject({ imported: 150, failed: 0 });
+
+    const cookie = await login(application, "alice");
+    const detailResponse = await fetch(
+      `${application.baseUrl}/api/albums/grand-album`,
+      { headers: { cookie } },
+    );
+    const detail = albumDetailSchema.parse(await detailResponse.json());
+    expect(detail.media).toHaveLength(150);
+
+    for (const media of detail.media) {
+      const response = await fetch(
+        `${application.baseUrl}/api/media/${media.id}/thumbnail`,
+        { headers: { cookie } },
+      );
+      expect(response.status).toBe(200);
+      await response.arrayBuffer();
+    }
+  });
+
   it("applies EXIF orientation to dimensions, display and thumbnail", async () => {
     const albumDirectory = join(directory, "library", "Orientation");
     await mkdir(albumDirectory, { recursive: true });

@@ -7,8 +7,9 @@ import {
   HttpStatus,
   Post,
   StandardSchemaValidationPipe,
+  UseGuards,
 } from "@nestjs/common";
-import { seconds, Throttle } from "@nestjs/throttler";
+import { seconds, Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { type LoginInput, loginInputSchema, type User } from "@pukapuk/shared";
 
 import { Login } from "../application/login.js";
@@ -22,6 +23,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: seconds(60) } })
   @HttpCode(HttpStatus.OK)
   @Post("login")

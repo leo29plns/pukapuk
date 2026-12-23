@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { seconds, ThrottlerModule } from "@nestjs/throttler";
 
 import { DatabaseModule } from "../database/database.module.js";
 import { CreateUser } from "./application/create-user.js";
@@ -13,7 +14,13 @@ import { AuthController } from "./presentation/auth.controller.js";
 import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [
+    DatabaseModule,
+    ThrottlerModule.forRoot({
+      throttlers: [{ name: "default", limit: 100, ttl: seconds(60) }],
+      setHeaders: true,
+    }),
+  ],
   controllers: [AuthController],
   providers: [
     CreateUser,

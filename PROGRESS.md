@@ -22,11 +22,16 @@
 - Audit DDD : `apps/api/src/favorites/index.ts` définit l’API publique du contexte ; le module et les contrôleurs catalog l’utilisent au lieu d’importer ses fichiers application internes, sans changement du contrat HTTP.
 - Configuration minimale : suppression du port Astro 4321, du viewport Playwright desktop 1280×720 et des variables du conteneur qui reprennent les défauts de l’application. Seuls `NODE_ENV=production` et `HOST=0.0.0.0` restent explicitement définis dans l’image.
 - Contrat public documenté : les schémas, types et constructeurs d’URL exportés par `packages/shared` ont maintenant une JSDoc, comme les factories de `packages/test-data`.
+- Revue du 23 décembre, throttling corrigé : `ThrottlerGuard` n’est plus global et ne s’applique qu’à `login`. `ThrottlerModule` appartient à `IdentityModule`, ce qui conserve le fonctionnement des CLI. Un test avec 150 vraies miniatures échoue avant le correctif avec `429` puis réussit après, tandis que la sixième tentative de login reste refusée avec `429`.
 
 ## Reste à faire
 
-- Étape 5 : exécuter le build et les montages de volumes vide et rempli avec un démon de conteneur disponible. Le endpoint `/_image` et la simulation runtime isolée sont déjà vérifiés.
-- Étape 6 (bloquée) : reprendre Dagger sur une machine avec moteur de conteneur, générer le module et son lockfile, faire passer `ci` en local, ajouter le workflow minimal puis refaire l’audit de conformité.
+- Revue du 23 décembre, étape 1 : ajouter `.gitignore`, compléter `.containerignore`, mettre en place `.env.development`, dériver `API_ORIGIN` et fournir un vrai `pnpm dev` avec watch.
+- Revue, étape 2 : migrer la configuration Nest vers `registerAs`, puis évaluer Nest CLI et le watch.
+- Revue, étape 3 : factoriser les tâches moon et réévaluer `javascript: false`.
+- Revue, étape 4 : appliquer le design iOS écran par écran avec captures pour albums, album, visionneuse et reels.
+- Revue, étape 5 : revoir Playwright, la mosaïque, `exifr` et le cache du Containerfile ; exécuter aussi le build et les montages de volumes avec un moteur disponible.
+- Revue, étape 6 (bloquée) : reprendre Dagger sur une machine avec moteur de conteneur, générer le module et son lockfile, faire passer `ci` en local et ajouter le workflow minimal.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
 
 ## Migration
@@ -104,6 +109,7 @@
 - Documentation shared : `shared:lint`, `shared:typecheck`, `shared:test` et `shared:build` passent avec 13 tests ; les manifests npm utilisent des versions exactes, sans `^` ni `~`, hors protocoles `workspace:`.
 - Dagger : `dagger version` confirme `v1.0.0-beta.33` et le moteur `image://registry.dagger.io/engine:v1.0.0-beta.33`. `dagger init --progress plain` et `dagger check --help` échouent tous deux avec `Dagger could not start the local engine using docker` ; aucun `dagger.toml`, `dagger.lock`, module ou workflow n’a été créé.
 - Audit final consolidé : les 22 tâches moon passent avec 13 tests shared, 4 tests test-data, 26 tests API, 37 tests web et 18 tests Playwright. Les audits statiques confirment les versions exactes, l’isolation des fonctionnalités et du domaine, le client API unique, les 15 modules CSS dans `@layer components`, l’absence de blocs `<style>`, de couleurs hors tokens, de `ease-in-out`, de `ClientRouter` et de `waitForTimeout`, ainsi que l’absence d’artefacts générés commités. Albert Sans WOFF2 et sa licence sont présents, aucun TTF ni crate Rust n’a été ajouté.
+- Revue du 23 décembre, throttling : les 22 tâches moon passent avec 27 tests API et 18 tests Playwright. Le test des 150 miniatures a d’abord reproduit le `429`, puis réussi après limitation du garde à `login` ; les tests des CLI compilés passent également après déplacement de `ThrottlerModule` dans `IdentityModule`.
 - Toolchain moon : Node.js `26.15.1` et pnpm `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
