@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { mediaKind } from "../src/library/media-types.js";
-import { slugBase, uniqueSlug } from "../src/library/slug.js";
-import { InvalidRangeError, resolveRange } from "../src/media/range.js";
+import { mediaKind } from "../src/catalog/domain/media-kind.js";
+import {
+  InvalidRangeError,
+  resolveRange,
+} from "../src/catalog/domain/range.js";
+import { slugBase, uniqueSlug } from "../src/catalog/domain/slug.js";
 
 describe("library utilities", () => {
   it("normalizes accents, empty names, reserved slugs and collisions", () => {

@@ -1,0 +1,30 @@
+import { Module } from "@nestjs/common";
+
+import { DatabaseModule } from "../database/database.module.js";
+import { CreateUser } from "./application/create-user.js";
+import { Login } from "./application/login.js";
+import { Logout } from "./application/logout.js";
+import { VerifyCredentials } from "./application/verify-credentials.js";
+import { SessionRepository } from "./domain/ports/session-repository.js";
+import { UsersRepository } from "./domain/ports/users-repository.js";
+import { DrizzleSessionStore } from "./infrastructure/drizzle-session.store.js";
+import { DrizzleUsersRepository } from "./infrastructure/drizzle-users.repository.js";
+import { AuthController } from "./presentation/auth.controller.js";
+import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
+
+@Module({
+  imports: [DatabaseModule],
+  controllers: [AuthController],
+  providers: [
+    CreateUser,
+    VerifyCredentials,
+    Login,
+    Logout,
+    DrizzleSessionStore,
+    SessionAuthProvider,
+    { provide: UsersRepository, useClass: DrizzleUsersRepository },
+    { provide: SessionRepository, useExisting: DrizzleSessionStore },
+  ],
+  exports: [CreateUser, VerifyCredentials, UsersRepository, SessionRepository],
+})
+export class IdentityModule {}

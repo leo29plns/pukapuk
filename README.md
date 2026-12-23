@@ -30,6 +30,16 @@ Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `ht
 
 Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables, romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
 
+## Persistance
+
+Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas par domaine sont dans `apps/api/src/database/schema`. Après une modification de schéma, générer et relire une migration, puis la committer :
+
+```bash
+pnpm --dir apps/api exec drizzle-kit generate
+```
+
+Les migrations sont appliquées au démarrage. Ne pas utiliser `drizzle-kit push` en production. La migration initiale est idempotente afin de préserver les bases créées par les phases précédentes, notamment leurs identifiants, slugs et favoris.
+
 ## Conteneur Podman
 
 ### Build et démarrage
@@ -50,7 +60,7 @@ La publication ci-dessus est limitée à l’interface loopback de la machine. L
 Le mot de passe est lu sur stdin, jamais passé en argument :
 
 ```bash
-podman exec -i pukapuk node apps/api/dist/cli/user-create.js alice
+podman exec -i pukapuk node apps/api/dist/identity/presentation/user-create.cli.js alice
 ```
 
 Saisir le mot de passe lorsque la commande le demande. Il n’y a pas d’inscription publique.
@@ -62,7 +72,7 @@ La structure attendue est `/data/library/<Titre de l’album>/<fichiers>`. Depui
 ```bash
 podman exec pukapuk mkdir -p /data/library
 podman cp ./library/. pukapuk:/data/library/
-podman exec pukapuk node apps/api/dist/cli/library-import.js
+podman exec pukapuk node apps/api/dist/catalog/presentation/library-import.cli.js
 ```
 
 Les originaux ne sont jamais modifiés. Les WebP, vignettes et MP4 H.264/AAC `+faststart` sont écrits dans `/data/derived`, et SQLite dans `/data/db/gallery.sqlite`. JPEG, PNG, WebP, HEIC, MP4 et MOV sont pris en charge. Un fichier illisible est journalisé sans arrêter les autres imports.
@@ -127,6 +137,7 @@ Le chemin `/app` est volontairement identique dans les étapes du Containerfile,
 pnpm exec moon run \
   tools:lint tools:typecheck tools:test \
   shared:lint shared:typecheck shared:test shared:build \
+  test-data:lint test-data:typecheck test-data:test test-data:build \
   api:lint api:typecheck api:test api:build \
   web:lint web:typecheck web:test web:build \
   --force --output-style stream
@@ -136,10 +147,10 @@ Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vites
 
 ## Architecture
 
-- `apps/api` : modules `config`, `database`, `auth`, `users`, `albums`, `media`, `favorites`, `library`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
+- `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun séparé en `domain`, `application`, `infrastructure` et `presentation`, avec les modules techniques `config`, `database`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
 - `apps/web` : pages et composants Astro, CSS natif et custom elements TypeScript.
 - `packages/shared` : schémas zod, types inférés et constructeurs d’URL, sans dépendance Node ou DOM.
 - `packages/test-data` : factories Faker déterministes validées par les schémas partagés, réservées aux tests.
 - `packages/tsconfig` : configuration TypeScript stricte partagée.
 
-Les repositories SQLite sont injectés via des interfaces et tokens. `MediaProcessor` possède une implémentation photo et une implémentation vidéo. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.
+Les repositories Drizzle sont injectés via des classes abstraites servant de tokens et utilisent `txHost.tx`. Les écritures transactionnelles sont synchrones ; le hash, les fichiers, sharp et ffmpeg sont terminés avant leur début. `MediaProcessor` possède une implémentation photo sharp et une implémentation vidéo ffmpeg. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.

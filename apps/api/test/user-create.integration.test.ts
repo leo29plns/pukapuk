@@ -13,7 +13,7 @@ interface CliResult {
 }
 
 const cliPath = fileURLToPath(
-  new URL("../dist/cli/user-create.js", import.meta.url),
+  new URL("../dist/identity/presentation/user-create.cli.js", import.meta.url),
 );
 
 const runCli = (

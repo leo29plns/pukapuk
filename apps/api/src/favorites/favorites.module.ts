@@ -1,10 +1,22 @@
 import { Module } from "@nestjs/common";
 
-import { GalleryModule } from "../gallery/gallery.module.js";
-import { FavoritesController } from "./favorites.controller.js";
+import { DatabaseModule } from "../database/database.module.js";
+import { GetFavoriteIds } from "./application/get-favorite-ids.js";
+import { GetFavoritesAlbum } from "./application/get-favorites-album.js";
+import { SetFavorite } from "./application/set-favorite.js";
+import { FavoritesRepository } from "./domain/ports/favorites-repository.js";
+import { DrizzleFavoritesRepository } from "./infrastructure/drizzle-favorites.repository.js";
+import { FavoritesController } from "./presentation/favorites.controller.js";
 
 @Module({
-  imports: [GalleryModule],
+  imports: [DatabaseModule],
   controllers: [FavoritesController],
+  providers: [
+    GetFavoriteIds,
+    GetFavoritesAlbum,
+    SetFavorite,
+    { provide: FavoritesRepository, useClass: DrizzleFavoritesRepository },
+  ],
+  exports: [GetFavoriteIds, GetFavoritesAlbum, FavoritesRepository],
 })
 export class FavoritesModule {}

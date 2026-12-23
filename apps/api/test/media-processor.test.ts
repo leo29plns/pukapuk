@@ -4,9 +4,8 @@ import { join } from "node:path";
 
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-
-import { BinaryRunner } from "../src/library/binary-runner.js";
-import { VideoMediaProcessor } from "../src/library/video-media-processor.js";
+import { BinaryRunner } from "../src/catalog/infrastructure/binary-runner.js";
+import { FfmpegVideoMediaProcessor } from "../src/catalog/infrastructure/ffmpeg-video.media-processor.js";
 
 interface BinaryCall {
   file: string;
@@ -61,7 +60,7 @@ describe("video media processor", () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
     try {
       const binaries = new FakeBinaryRunner();
-      const processor = new VideoMediaProcessor(binaries);
+      const processor = new FfmpegVideoMediaProcessor(binaries);
       const result = await processor.process(join(directory, "source.mov"), {
         displayPath: join(directory, "display.mp4"),
         thumbnailPath: join(directory, "thumbnail.webp"),

@@ -5,8 +5,9 @@ import { NestFactory } from "@nestjs/core";
 import { NodeAdapter } from "@nestjs/platform-node";
 
 import { AppModule } from "./app.module.js";
+import { ImportLibrary } from "./catalog/application/import-library.js";
+import { errorMessage } from "./cli/error-message.js";
 import { AppConfig } from "./config/app-config.js";
-import { LibraryService } from "./library/library.service.js";
 import { WebRuntime } from "./web/web-runtime.js";
 
 async function bootstrap(): Promise<void> {
@@ -19,12 +20,10 @@ async function bootstrap(): Promise<void> {
   await app.listen(config.port, config.host);
   const logger = new Logger("LibraryImport");
   void app
-    .get(LibraryService)
-    .importLibrary()
+    .get(ImportLibrary)
+    .execute()
     .catch((error: unknown) => {
-      logger.error(
-        error instanceof Error ? error.message : "Unknown import error",
-      );
+      logger.error(errorMessage(error));
     });
 }
 

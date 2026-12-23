@@ -11,7 +11,7 @@ import {
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { LibraryService } from "../src/library/library.service.js";
+import { ImportLibrary } from "../src/catalog/application/import-library.js";
 import {
   createTestApplication,
   type TestApplication,
@@ -70,8 +70,7 @@ describe("gallery HTTP integration", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  const importLibrary = () =>
-    application.app.get(LibraryService).importLibrary();
+  const importLibrary = () => application.app.get(ImportLibrary).execute();
 
   const addPhoto = async (album: string, filename = "photo.png") => {
     const albumDirectory = join(directory, "library", album);

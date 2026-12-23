@@ -1,0 +1,59 @@
+import { Injectable } from "@nestjs/common";
+import { and, asc, eq, isNull } from "drizzle-orm";
+import { albums } from "../../database/schema/catalog.js";
+import { DatabaseTransactionHost } from "../../database/transaction-host.js";
+import type {
+  AlbumRecord,
+  NewAlbumRecord,
+} from "../domain/entities/gallery.js";
+import { AlbumRepository } from "../domain/ports/album-repository.js";
+import { albumColumns, toAlbumRecord } from "./records.js";
+
+@Injectable()
+export class DrizzleAlbumRepository extends AlbumRepository {
+  constructor(private readonly txHost: DatabaseTransactionHost) {
+    super();
+  }
+
+  listAlbums(): AlbumRecord[] {
+    return this.txHost.tx
+      .select(albumColumns)
+      .from(albums)
+      .orderBy(asc(albums.createdAt), asc(albums.id))
+      .all()
+      .map(toAlbumRecord);
+  }
+
+  findAlbumBySlug(slug: string): AlbumRecord | null {
+    const row = this.txHost.tx
+      .select(albumColumns)
+      .from(albums)
+      .where(eq(albums.slug, slug))
+      .get();
+    return row === undefined ? null : toAlbumRecord(row);
+  }
+
+  findAlbumBySourceDir(sourceDir: string): AlbumRecord | null {
+    const row = this.txHost.tx
+      .select(albumColumns)
+      .from(albums)
+      .where(eq(albums.sourceDir, sourceDir))
+      .get();
+    return row === undefined ? null : toAlbumRecord(row);
+  }
+
+  create(album: NewAlbumRecord): void {
+    this.txHost.tx
+      .insert(albums)
+      .values({ ...album, coverMediaId: null })
+      .run();
+  }
+
+  setCoverMediaIfMissing(albumId: string, mediaId: string): void {
+    this.txHost.tx
+      .update(albums)
+      .set({ coverMediaId: mediaId })
+      .where(and(eq(albums.id, albumId), isNull(albums.coverMediaId)))
+      .run();
+  }
+}

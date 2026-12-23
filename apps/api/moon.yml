@@ -20,6 +20,7 @@ tasks:
     command: "pnpm run build"
     inputs:
       - "src/**/*.ts"
+      - "src/database/migrations/**/*"
       - "package.json"
       - "tsconfig.json"
       - "tsconfig.build.json"
@@ -34,6 +35,7 @@ tasks:
       - "src/**/*.ts"
       - "test/**/*.ts"
       - "vitest.config.ts"
+      - "drizzle.config.ts"
       - "tsconfig.json"
       - "/packages/tsconfig/base.json"
     outputs: []
@@ -58,5 +60,6 @@ tasks:
       - "test/**/*.ts"
       - "*.json"
       - "vitest.config.ts"
+      - "drizzle.config.ts"
       - "/biome.json"
     outputs: []

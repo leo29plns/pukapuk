@@ -8,11 +8,12 @@ Depuis la racine du dépôt :
 pnpm install --frozen-lockfile
 pnpm exec moon run tools:lint tools:typecheck tools:test --force --output-style stream
 pnpm exec moon run shared:lint shared:typecheck shared:test shared:build --force --output-style stream
+pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream
 pnpm exec moon run api:lint api:typecheck api:test api:build --force --output-style stream
 pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream
 ```
 
-Les suites Vitest couvrent les schémas et URL partagés, l’authentification et les favoris HTTP, les repositories SQLite, l’import, les Range, les tuiles, la navigation, le rendu des composants et les exports QR. `astro check` complète le typage des templates.
+Les suites Vitest couvrent les schémas et URL partagés, les factories Faker déterministes, l’authentification et les favoris HTTP, les repositories Drizzle, la conservation d’une base legacy, le rollback transactionnel, les deux CLI compilés hors HTTP, l’import, les Range, les tuiles, la navigation, le rendu des composants et les exports QR. `astro check` complète le typage des templates.
 
 ## Vérifications effectuées pour la phase 6
 

@@ -3,18 +3,15 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { seconds, ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
-import { AlbumsModule } from "./albums/albums.module.js";
-import { AuthModule } from "./auth/auth.module.js";
-import { createAuthenticationOptions } from "./auth/authentication-options.js";
-import { OriginGuard } from "./auth/origin.guard.js";
+import { CatalogModule } from "./catalog/catalog.module.js";
 import { AppConfig } from "./config/app-config.js";
 import { AppConfigModule } from "./config/config.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { FavoritesModule } from "./favorites/favorites.module.js";
 import { HealthModule } from "./health/health.module.js";
-import { LibraryModule } from "./library/library.module.js";
-import { MediaModule } from "./media/media.module.js";
-import { UsersModule } from "./users/users.module.js";
+import { IdentityModule } from "./identity/identity.module.js";
+import { createAuthenticationOptions } from "./identity/presentation/authentication-options.js";
+import { OriginGuard } from "./identity/presentation/origin.guard.js";
 import { WebModule } from "./web/web.module.js";
 
 @Module({
@@ -30,11 +27,8 @@ import { WebModule } from "./web/web.module.js";
       throttlers: [{ name: "default", limit: 100, ttl: seconds(60) }],
       setHeaders: true,
     }),
-    UsersModule,
-    AuthModule,
-    LibraryModule,
-    AlbumsModule,
-    MediaModule,
+    IdentityModule,
+    CatalogModule,
     FavoritesModule,
     WebModule,
     HealthModule,

@@ -2,15 +2,16 @@ import { fileURLToPath } from "node:url";
 
 import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
-
+import type { User } from "@pukapuk/shared";
 import { AppConfig } from "../../src/config/app-config.js";
-import { DATABASE_OPTIONS } from "../../src/database/database-options.js";
-import { UsersService } from "../../src/users/users.service.js";
+import { CreateUser } from "../../src/identity/application/create-user.js";
 
 export interface TestApplication {
   app: NestNodeApplication;
   baseUrl: string;
-  users: UsersService;
+  users: {
+    createUser(username: string, password: string): Promise<User>;
+  };
 }
 
 export async function createTestApplication(
@@ -35,8 +36,6 @@ export async function createTestApplication(
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(AppConfig)
     .useValue(config)
-    .overrideProvider(DATABASE_OPTIONS)
-    .useValue({ filename })
     .compile();
   const app = moduleRef.createNestApplication<NestNodeApplication>(
     new NodeAdapter(),
@@ -49,9 +48,13 @@ export async function createTestApplication(
     throw new Error("The test server did not bind to a TCP port");
   }
 
+  const createUser = app.get(CreateUser);
   return {
     app,
     baseUrl: `http://127.0.0.1:${address.port}`,
-    users: app.get(UsersService),
+    users: {
+      createUser: (username, password) =>
+        createUser.execute(username, password),
+    },
   };
 }

@@ -1,24 +1,41 @@
 import { Module } from "@nestjs/common";
+import { DrizzleModule, getDrizzleToken } from "@nestjs/drizzle";
+import {
+  ClsPluginTransactional,
+  TransactionHost,
+} from "@nestjs-cls/transactional";
+import { TransactionalAdapterDrizzleOrm } from "@nestjs-cls/transactional-adapter-drizzle-orm";
+import { ClsModule } from "nestjs-cls";
 
 import { AppConfig } from "../config/app-config.js";
-import { Database } from "./database.js";
-import { DATABASE_OPTIONS, type DatabaseOptions } from "./database-options.js";
+import { AppConfigModule } from "../config/config.module.js";
+import { createDatabase, type Database } from "./database.js";
+import { DatabaseTransactionHost } from "./transaction-host.js";
 
 @Module({
-  providers: [
-    {
-      provide: DATABASE_OPTIONS,
+  imports: [
+    DrizzleModule.forRootAsync({
+      imports: [AppConfigModule],
       inject: [AppConfig],
-      useFactory: (config: AppConfig): DatabaseOptions => ({
-        filename: config.databaseFilename,
+      useFactory: (config: AppConfig) => ({
+        db: createDatabase({ filename: config.databaseFilename }),
       }),
-    },
-    {
-      provide: Database,
-      inject: [DATABASE_OPTIONS],
-      useFactory: (options: DatabaseOptions) => new Database(options),
-    },
+    }),
+    ClsModule.forRoot({
+      global: true,
+      plugins: [
+        new ClsPluginTransactional({
+          imports: [DrizzleModule],
+          adapter: new TransactionalAdapterDrizzleOrm<Database>({
+            drizzleInstanceToken: getDrizzleToken(),
+          }),
+        }),
+      ],
+    }),
   ],
-  exports: [Database, DATABASE_OPTIONS],
+  providers: [
+    { provide: DatabaseTransactionHost, useExisting: TransactionHost },
+  ],
+  exports: [DrizzleModule, ClsModule, DatabaseTransactionHost],
 })
 export class DatabaseModule {}

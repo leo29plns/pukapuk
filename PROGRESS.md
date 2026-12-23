@@ -13,10 +13,11 @@
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
 - Migration étape 1 terminée : `packages/test-data` fournit des factories Faker isolées, à graine fixe et date de référence fixe, validées par les schémas zod partagés et absentes de l’image de production.
 - Albert Sans est intégré localement en variantes variables romaine et italique dans `apps/web/public/fonts`, avec sa licence OFL, un preload et la pile `"Albert Sans", sans-serif`.
+- Migration étape 2 terminée : persistance Drizzle `node-sqlite` pour les utilisateurs, sessions, albums, médias et favoris ; contextes DDD `identity`, `catalog`, `favorites` ; ports en classes abstraites et transactions synchrones avec rollback vérifié.
 
 ## Reste à faire
 
-- Appliquer les étapes 2 à 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
+- Appliquer les étapes 3 et 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
 - Étape 5 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
 - Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
@@ -24,7 +25,7 @@
 ## Migration
 
 - Étape 1 (terminée) : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
-- Étape 2 : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
+- Étape 2 (terminée) : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
 - Étape 3 : ajouter les thèmes et modes avec préférence SSR sans JavaScript, migrer tous les styles composants vers des modules CSS Astro colocalisés, réorganiser le front par fonctionnalités et aligner design et View Transitions natives. Intégrer Albert Sans comme asset statique local avec `sans-serif` en fallback.
 - Étape 4 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
 - Étape 5 : terminer les vérifications de la phase 7 sur les volumes et le endpoint Astro `/_image`.
@@ -54,12 +55,18 @@
 - Biome ne voit pas les utilisations dans les templates Astro : `noUnusedImports` et `noUnusedVariables` sont désactivés uniquement pour `**/*.astro`. Les autres règles et projets restent inchangés.
 - Le Vitest racine ne lance que les tests racine. Les suites API, shared et web sont exécutées par leurs tâches moon respectives, ce qui évite de charger les fichiers `.astro` sans le plugin Astro et les doubles exécutions.
 - Les factories de `packages/test-data` utilisent une instance Faker par graine et une date de référence fixe, sans modifier le Faker global ni dépendre de l’horloge.
+- Drizzle ORM et Drizzle Kit sont épinglés en `1.0.0-rc.6`, car la stable `0.45.4` ne fournit pas `node-sqlite`. `@nestjs/drizzle` `0.0.2` accepte ce driver et NestJS 12 ; `nestjs-cls` `7.1.0`, `@nestjs-cls/transactional` `4.0.4` et l’adaptateur `2.0.4` sont compatibles avec ces versions.
+- La migration Drizzle initiale est générée puis rendue idempotente avec `IF NOT EXISTS` pour les bases existantes. Elle conserve les tables, identifiants, slugs, favoris et l’ancienne table `schema_migrations` ; les migrations sont appliquées au démarrage, jamais avec `drizzle-kit push`.
+- Le mode transactionnel `auto` détecte correctement le `resultKind: "sync"` de `node-sqlite` : il n’est donc pas forcé. Hash scrypt, fichiers, sharp et ffmpeg restent hors des transactions.
+- Les ports DDD sont des classes abstraites utilisées comme tokens. Les contextes sont composés par les modules et contrôleurs, sans import de Nest ou Drizzle dans le domaine ni import d’infrastructure dans les cas d’usage.
+- Les snapshots JSON générés par Drizzle Kit sont exclus de Biome pour préserver leur format généré ; les migrations SQL restent versionnées et testées.
 
 ## Fichiers des phases 1 à 6
 
 - Racine : configurations du workspace, des outils et des hooks, `README.md` et `PROGRESS.md`.
 - Contrat partagé : `packages/shared/` et configurations TypeScript dans `packages/tsconfig/`.
 - Données de test : `packages/test-data/`, avec factories Faker, tests de déterminisme et tâche moon dédiée.
+- Migration étape 2 : `apps/api/src/database/schema/`, migrations Drizzle dans `apps/api/src/database/migrations/`, et contextes `identity`, `catalog`, `favorites` séparés en `domain`, `application`, `infrastructure`, `presentation`.
 - API : `apps/api/src/{config,database,users,auth,health,cli}/`, `app.module.ts`, `main.ts`, migrations SQL et `scripts/copy-assets.mjs`.
 - Tests API : `apps/api/test/`, configurations du paquet et `apps/api/moon.yml`.
 - Phase 4 : `apps/api/src/{library,gallery,media}/`, migration `003-library.sql`, CLI `library-import.ts` et tests d’intégration de la galerie.
@@ -72,6 +79,8 @@
 - Après restauration du sandbox, `main` a été avançé sans perte de `23f8964` à `f502070`, puis les 15 tâches moon initiales ont passé : 11 tests shared, 22 tests API et 28 tests web.
 - Migration étape 1 : `pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream` réussit avec 5 tâches et 4 tests ; les versions et peer dependencies ont aussi été vérifiées avec `pnpm view`.
 - Albert Sans : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 29 tests web. Les trois fichiers sont copiés dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` et aucun appel à Google Fonts n’est présent.
+- Migration étape 2 : `pnpm exec moon run api:lint api:typecheck api:test api:build --force --output-style stream` réussit avec 25 tests API. Le rollback annule bien l’album créé avant un échec média ; une base legacy conserve identifiants, slug, favori et historique ; les vrais CLI `user:create` et `library:import` passent hors HTTP, le second important une fois puis ignorant le doublon.
+- Migration étape 2 : le vrai `dist/main.js` en production répond sur loopback avec santé `200`, login `200` et Albert Sans `200` (129000 octets), ce qui vérifie les migrations et assets copiés dans `dist`.
 - `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
