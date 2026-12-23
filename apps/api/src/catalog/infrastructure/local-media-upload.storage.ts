@@ -1,11 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, open, rename, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import { Injectable, UnsupportedMediaTypeException } from "@nestjs/common";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
-import type { DetectedMedia } from "../domain/ports/media-upload-storage.js";
+import type {
+  DetectedMedia,
+  TrashMove,
+} from "../domain/ports/media-upload-storage.js";
 import { MediaUploadStorage } from "../domain/ports/media-upload-storage.js";
 
 const HEIC_BRANDS = new Set([
@@ -121,8 +124,9 @@ export class LocalMediaUploadStorage extends MediaUploadStorage {
     return `${sourceDir}/${filename}`;
   }
 
-  async moveToTrash(paths: readonly string[]): Promise<void> {
+  async moveToTrash(paths: readonly string[]): Promise<TrashMove[]> {
     await mkdir(this.paths.trashDir, { recursive: true });
+    const moves: TrashMove[] = [];
     for (const path of paths) {
       const destination = join(
         this.paths.trashDir,
@@ -130,6 +134,21 @@ export class LocalMediaUploadStorage extends MediaUploadStorage {
       );
       try {
         await rename(path, destination);
+        moves.push({ from: path, to: destination });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          throw error;
+        }
+      }
+    }
+    return moves;
+  }
+
+  async restoreFromTrash(moves: readonly TrashMove[]): Promise<void> {
+    for (const move of [...moves].reverse()) {
+      try {
+        await mkdir(dirname(move.from), { recursive: true });
+        await rename(move.to, move.from);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
           throw error;

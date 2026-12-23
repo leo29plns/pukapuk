@@ -17,10 +17,15 @@ export class DeleteAlbum {
     if (album === null) {
       throw new NotFoundException("Album not found");
     }
-    await this.files.moveAlbumToTrash(
+    const moves = await this.files.moveAlbumToTrash(
       album,
       this.media.listMediaByAlbum(album.id),
     );
-    this.albums.delete(album.id);
+    try {
+      this.albums.delete(album.id);
+    } catch (error) {
+      await this.files.restoreFromTrash(moves);
+      throw error;
+    }
   }
 }

@@ -15,7 +15,12 @@ export class DeleteMedia {
     if (media === null) {
       throw new NotFoundException("Media not found");
     }
-    await this.files.moveMediaToTrash(media);
-    this.media.delete(id);
+    const moves = await this.files.moveMediaToTrash(media);
+    try {
+      this.media.delete(id);
+    } catch (error) {
+      await this.files.restoreFromTrash(moves);
+      throw error;
+    }
   }
 }
