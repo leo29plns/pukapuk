@@ -1,3 +1,4 @@
+import { storeTransitionType } from "../../../shared/elements/view-transition-store";
 import { type Point, swipeDirection } from "./viewer-utils";
 
 class GalleryViewerElement extends HTMLElement {
@@ -47,6 +48,23 @@ class GalleryViewerElement extends HTMLElement {
       },
       { signal },
     );
+    this.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element)) {
+          return;
+        }
+        const link = event.target.closest<HTMLAnchorElement>(
+          "[data-viewer-previous], [data-viewer-next]",
+        );
+        if (link === null) {
+          return;
+        }
+        event.preventDefault();
+        location.replace(link.href);
+      },
+      { signal },
+    );
   }
 
   disconnectedCallback(): void {
@@ -87,7 +105,12 @@ class GalleryViewerElement extends HTMLElement {
       direction === "previous"
         ? "[data-viewer-previous]"
         : "[data-viewer-next]";
-    this.querySelector<HTMLAnchorElement>(selector)?.click();
+    const link = this.querySelector<HTMLAnchorElement>(selector);
+    if (link === null) {
+      return;
+    }
+    storeTransitionType(link.dataset.transition);
+    location.replace(link.href);
   }
 }
 
