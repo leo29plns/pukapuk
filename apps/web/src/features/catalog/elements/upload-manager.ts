@@ -22,6 +22,7 @@ class UploadManagerElement extends HTMLElement {
 
   connectedCallback(): void {
     this.abort = new AbortController();
+    const signal = this.abort.signal;
     const form = this.querySelector<HTMLFormElement>("[data-upload-form]");
     form?.addEventListener(
       "submit",
@@ -29,13 +30,27 @@ class UploadManagerElement extends HTMLElement {
         event.preventDefault();
         void this.start();
       },
-      { signal: this.abort.signal },
+      { signal },
     );
+    const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
+    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
+    if (input !== null && pick !== null) {
+      this.dataset.enhanced = "true";
+      pick.hidden = false;
+      pick.addEventListener("click", () => input.click(), { signal });
+      input.addEventListener(
+        "change",
+        () => {
+          if ((input.files?.length ?? 0) > 0) {
+            void this.start();
+          }
+        },
+        { signal },
+      );
+    }
     this.querySelector<HTMLButtonElement>(
       "[data-upload-cancel]",
-    )?.addEventListener("click", () => this.cancelUpload(), {
-      signal: this.abort.signal,
-    });
+    )?.addEventListener("click", () => this.cancelUpload(), { signal });
     this.querySelector<HTMLUListElement>(
       "[data-upload-list]",
     )?.addEventListener(
@@ -52,7 +67,7 @@ class UploadManagerElement extends HTMLElement {
           void this.start(item);
         }
       },
-      { signal: this.abort.signal },
+      { signal },
     );
   }
 
@@ -231,6 +246,7 @@ class UploadManagerElement extends HTMLElement {
 
   private setBusy(busy: boolean): void {
     const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
+    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
     const submit = this.querySelector<HTMLButtonElement>(
       '[data-upload-form] button[type="submit"]',
     );
@@ -241,6 +257,9 @@ class UploadManagerElement extends HTMLElement {
     const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
     if (input !== null) {
       input.disabled = busy;
+    }
+    if (pick !== null) {
+      pick.disabled = busy;
     }
     if (submit !== null) {
       submit.disabled = busy;

@@ -37,7 +37,12 @@ const progressId = `upload-progress-${slug}`;
       />
     </label>
     <div class={styles.actions}>
-      <Button variant="primary" type="submit">Envoyer</Button>
+      <Button variant="primary" type="button" data-upload-pick hidden>
+        Ajouter des photos
+      </Button>
+      <Button variant="primary" type="submit" data-upload-submit>
+        Envoyer
+      </Button>
       <Button variant="quiet" type="button" data-upload-cancel hidden>
         Annuler
       </Button>

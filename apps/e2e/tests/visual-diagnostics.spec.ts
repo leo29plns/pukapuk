@@ -244,7 +244,6 @@ test("keeps the upload completion link readable in dark mode", async ({
     await page
       .locator("[data-upload-input]")
       .setInputFiles(fixturePath("01-photo.jpg"));
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
     const done = page.getByRole("link", { name: "Voir l’album" });
     await expect(done).toBeVisible({ timeout: 15_000 });
     await page.screenshot({

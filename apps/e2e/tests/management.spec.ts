@@ -34,7 +34,6 @@ test("manages an album and its media entirely online", async ({
   await page
     .locator("[data-upload-input]")
     .setInputFiles([heicFixture(), movFixture()]);
-  await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.locator("[data-upload-item]")).toHaveCount(2);
   await expect(
     page.locator('[data-upload-item][data-state="ready"]'),
@@ -107,7 +106,6 @@ test("retries a failed file without resubmitting the others", async ({
     await page
       .locator("[data-upload-input]")
       .setInputFiles(fixturePath("01-photo.jpg"));
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
     const item = page.locator('[data-upload-item][data-state="failed"]');
     await expect(item).toContainText("Échec de l’envoi. Réessayez.");
     await item.getByRole("button", { name: "Réessayer" }).click();
@@ -135,14 +133,13 @@ test("cancels the current request and the remaining queue", async ({
       await route.continue();
     });
     await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    const requested = page.waitForRequest("**/api/albums/*/media");
     await page
       .locator("[data-upload-input]")
       .setInputFiles([
         fixturePath("01-photo.jpg"),
         fixturePath("03-photo.jpg"),
       ]);
-    const requested = page.waitForRequest("**/api/albums/*/media");
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
     await requested;
     await page.getByRole("button", { name: "Annuler", exact: true }).click();
     release();
