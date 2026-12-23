@@ -21,7 +21,7 @@ import { DeleteMedia } from "../application/delete-media.js";
 import { GetMedia } from "../application/get-media.js";
 import { GetMediaFile } from "../application/get-media-file.js";
 import type { MediaFileVariant } from "../domain/entities/gallery.js";
-import { InvalidRangeError } from "../domain/range.js";
+import { InvalidRangeError, resolveRange } from "./range.js";
 
 @Controller("api/media")
 export class MediaController {
@@ -68,28 +68,24 @@ export class MediaController {
     response: NodeResponse,
   ): Promise<StreamableFile> {
     try {
-      const file = await this.getMediaFile.execute(
-        id,
-        variant,
-        request.headers.range,
-      );
-      const length =
-        file.range === null ? file.size : file.range.end - file.range.start + 1;
+      const file = await this.getMediaFile.execute(id, variant);
+      const range = resolveRange(request.headers.range, file.size);
+      const length = range === null ? file.size : range.end - range.start + 1;
       response.status(
-        file.range === null ? HttpStatus.OK : HttpStatus.PARTIAL_CONTENT,
+        range === null ? HttpStatus.OK : HttpStatus.PARTIAL_CONTENT,
       );
       response.set({
         "Accept-Ranges": "bytes",
         "Cache-Control": "private, max-age=3600",
         "X-Content-Type-Options": "nosniff",
-        ...(file.range === null
+        ...(range === null
           ? {}
           : {
-              "Content-Range": `bytes ${file.range.start}-${file.range.end}/${file.size}`,
+              "Content-Range": `bytes ${range.start}-${range.end}/${file.size}`,
             }),
       });
       return new StreamableFile(
-        createReadStream(file.path, file.range === null ? {} : file.range),
+        createReadStream(file.path, range === null ? {} : range),
         { type: file.contentType, length },
       );
     } catch (error) {

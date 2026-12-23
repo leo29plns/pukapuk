@@ -1,5 +1,3 @@
-import type { ByteRange } from "../range.js";
-
 export interface AlbumRecord {
   id: string;
   title: string;
@@ -56,5 +54,4 @@ export interface MediaFile {
   path: string;
   contentType: string;
   size: number;
-  range: ByteRange | null;
 }
