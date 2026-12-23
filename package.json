@@ -10,10 +10,7 @@
     "dev": "moon run api:build && moon run shared:dev api:dev api:dev-compile web:dev",
     "user:create": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-create.cli.js",
     "prepare": "husky",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "lint:fix": "biome check --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

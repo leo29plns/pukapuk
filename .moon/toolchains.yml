@@ -1,3 +1,5 @@
+# moon 2.6.8 / javascript 1.3.2 fails in parse_lock on pnpm-lock.yaml here (OS error 44).
+# Projects therefore opt out of the javascript plugin until the plugin can read the lockfile.
 javascript:
   packageManager: "pnpm"
   inferTasksFromScripts: false

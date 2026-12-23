@@ -12,12 +12,6 @@
   "files": [
     "dist"
   ],
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "lint": "biome check ."
-  },
   "dependencies": {
     "@faker-js/faker": "10.6.0",
     "@pukapuk/shared": "workspace:*"

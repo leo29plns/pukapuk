@@ -1,40 +1,23 @@
 project:
   name: "Gallery end-to-end"
   description: "Production browser journeys on mobile and desktop profiles"
+dependsOn:
+  - "shared"
+  - "test-data"
 toolchains:
   default: ["node", "pnpm"]
   javascript: false
 tasks:
-  lint:
-    command: "pnpm run lint"
-    inputs:
-      - "*.ts"
-      - "tests/**/*.ts"
-      - "*.json"
-      - "/biome.json"
-    outputs: []
-  typecheck:
-    command: "pnpm run typecheck"
-    inputs:
-      - "*.ts"
-      - "tests/**/*.ts"
-      - "tsconfig.json"
-      - "/packages/tsconfig/base.json"
-    outputs: []
-    deps:
-      - "shared:build"
-      - "test-data:build"
   e2e:
-    command: "pnpm run test"
+    command: "pnpm exec playwright test"
     inputs:
-      - "*.ts"
-      - "tests/**/*.ts"
-      - "package.json"
-      - "tsconfig.json"
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
     deps:
+      - "^:build"
       - "api:build"
       - "web:build"
-      - "test-data:build"
-      - "e2e:typecheck"
+      - "~:typecheck"
     options:
       cache: false

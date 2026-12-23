@@ -1,50 +1,15 @@
 project:
   name: "Shared contract"
   description: "Zod schemas, inferred types and URL constructors"
+tags: ["build", "vitest"]
 toolchains:
   default: ["node", "pnpm"]
   javascript: false
 tasks:
   dev:
-    command: "pnpm run dev"
+    command: "pnpm exec tsc -p tsconfig.build.json --watch"
     inputs:
-      - "src/**/*.ts"
-      - "tsconfig.build.json"
-    outputs: []
+      - "@group(sources)"
+      - "@group(configs)"
   build:
-    command: "pnpm run build"
-    inputs:
-      - "src/**/*.ts"
-      - "package.json"
-      - "tsconfig.json"
-      - "tsconfig.build.json"
-      - "/packages/tsconfig/base.json"
-    outputs:
-      - "dist/**/*"
-  typecheck:
-    command: "pnpm run typecheck"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "vitest.config.ts"
-      - "tsconfig.json"
-      - "/packages/tsconfig/base.json"
-    outputs: []
-  test:
-    command: "pnpm run test"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "vitest.config.ts"
-    outputs: []
-    deps:
-      - "shared:typecheck"
-  lint:
-    command: "pnpm run lint"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "*.json"
-      - "vitest.config.ts"
-      - "/biome.json"
-    outputs: []
+    command: "pnpm exec tsc -p tsconfig.build.json"

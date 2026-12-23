@@ -3,11 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "test": "playwright test",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check ."
-  },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@pukapuk/shared": "workspace:*",

@@ -1,71 +1,30 @@
 project:
   name: "Gallery API"
   description: "NestJS API, authentication and media library"
+dependsOn:
+  - "shared"
+tags: ["build", "vitest"]
 toolchains:
   default: ["node", "pnpm"]
   javascript: false
 tasks:
   dev:
-    command: "pnpm run dev"
+    command: "node --watch dist/main.js"
     inputs:
-      - "src/**/*.ts"
-      - "tsconfig.build.json"
-    outputs: []
+      - "@group(sources)"
+      - "@group(configs)"
     deps:
-      - "api:build"
+      - "~:build"
   dev-compile:
-    command: "pnpm run dev:compile"
+    command: "pnpm exec tsc -p tsconfig.build.json --watch --preserveWatchOutput"
     inputs:
-      - "src/**/*.ts"
-      - "tsconfig.build.json"
-    outputs: []
+      - "@group(sources)"
+      - "@group(configs)"
     deps:
-      - "api:build"
+      - "~:build"
     preset: "server"
   build:
-    command: "pnpm run build"
-    inputs:
-      - "src/**/*.ts"
-      - "src/database/migrations/**/*"
-      - "package.json"
-      - "tsconfig.json"
-      - "tsconfig.build.json"
-      - "/packages/tsconfig/base.json"
-    outputs:
-      - "dist/**/*"
-    deps:
-      - "shared:build"
-  typecheck:
-    command: "pnpm run typecheck"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "vitest.config.ts"
-      - "drizzle.config.ts"
-      - "tsconfig.json"
-      - "/packages/tsconfig/base.json"
-    outputs: []
-    deps:
-      - "shared:build"
+    script: "pnpm exec tsc -p tsconfig.build.json && node scripts/copy-assets.mjs"
   test:
-    command: "pnpm run test"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "vitest.config.ts"
-    outputs: []
     deps:
-      - "shared:build"
-      - "api:typecheck"
-      - "api:build"
-      - "web:build"
-  lint:
-    command: "pnpm run lint"
-    inputs:
-      - "src/**/*.ts"
-      - "test/**/*.ts"
-      - "*.json"
-      - "vitest.config.ts"
-      - "drizzle.config.ts"
-      - "/biome.json"
-    outputs: []
+      - "~:build"

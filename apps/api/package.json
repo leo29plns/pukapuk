@@ -4,15 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch dist/main.js",
-    "dev:compile": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "start": "node dist/main.js",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "lint": "biome check .",
-    "user:create": "pnpm run build && node dist/identity/presentation/user-create.cli.js",
-    "library:import": "pnpm run build && node dist/catalog/presentation/library-import.cli.js"
+    "user:create": "pnpm exec moon run api:build && node dist/identity/presentation/user-create.cli.js",
+    "library:import": "pnpm exec moon run api:build && node dist/catalog/presentation/library-import.cli.js"
   },
   "dependencies": {
     "@nestjs/authentication": "1.0.0",

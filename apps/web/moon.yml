@@ -1,59 +1,25 @@
 project:
   name: "Gallery web"
   description: "Astro SSR pages and browser interactions"
+dependsOn:
+  - "shared"
+tags: ["build", "vitest"]
 toolchains:
   default: ["node", "pnpm"]
   javascript: false
 tasks:
   dev:
-    command: "pnpm run dev"
+    command: "pnpm exec astro dev"
     inputs:
-      - "src/**/*"
-      - "astro.config.ts"
-      - "tsconfig.json"
-    outputs: []
+      - "@group(sources)"
+      - "@group(configs)"
     deps:
-      - "shared:build"
+      - "^:build"
   build:
-    command: "pnpm run build"
-    inputs:
-      - "src/**/*"
-      - "astro.config.ts"
-      - "package.json"
-      - "tsconfig.json"
-    outputs:
-      - "dist/**/*"
+    command: "pnpm exec astro build"
     deps:
-      - "shared:build"
-      - "web:typecheck"
+      - "~:typecheck"
   typecheck:
-    command: "pnpm run typecheck"
-    inputs:
-      - "src/**/*"
-      - "test/**/*"
-      - "astro.config.ts"
-      - "tsconfig.json"
-      - "vitest.config.ts"
-    outputs: []
-    deps:
-      - "shared:build"
-  test:
-    command: "pnpm run test"
-    inputs:
-      - "src/**/*"
-      - "test/**/*"
-      - "vitest.config.ts"
-    outputs: []
-    deps:
-      - "shared:build"
-      - "web:typecheck"
-  lint:
-    command: "pnpm run lint"
-    inputs:
-      - "src/**/*"
-      - "test/**/*"
-      - "*.json"
-      - "astro.config.ts"
-      - "vitest.config.ts"
-      - "/biome.json"
-    outputs: []
+    command: "pnpm exec astro check"
+    options:
+      mergeArgs: "replace"

@@ -1,12 +1,12 @@
 project:
   name: "Pukapuk tooling"
   description: "Workspace quality tooling"
+tags: ["vitest"]
 toolchains:
   default: ["node", "pnpm"]
   javascript: false
 tasks:
   lint:
-    command: "pnpm run lint"
     inputs:
       - "/biome.json"
       - "/package.json"
@@ -25,9 +25,7 @@ tasks:
       - "!**/test-results/**"
       - "!**/playwright-report/**"
       - "!**/.moon/cache/**"
-    outputs: []
   typecheck:
-    command: "pnpm run typecheck"
     inputs:
       - "/commitlint.config.ts"
       - "/lint-staged.config.ts"
@@ -36,14 +34,12 @@ tasks:
       - "/package.json"
       - "/pnpm-lock.yaml"
       - "/packages/tsconfig/base.json"
-    outputs: []
   test:
-    command: "pnpm run test"
+    command: "pnpm exec vitest run --passWithNoTests"
+    options:
+      mergeArgs: "replace"
     inputs:
       - "/vitest.config.ts"
       - "/package.json"
       - "/pnpm-lock.yaml"
       - "/test/**/*.{test,spec}.ts"
-    outputs: []
-    deps:
-      - "tools:typecheck"

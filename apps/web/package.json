@@ -3,13 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "typecheck": "astro check",
-    "test": "vitest run",
-    "lint": "biome check ."
-  },
   "dependencies": {
     "@astrojs/node": "11.1.15",
     "@pukapuk/shared": "workspace:*",

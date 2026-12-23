@@ -1,0 +1,13 @@
+inheritedBy:
+  tags: ["build"]
+
+tasks:
+  build:
+    inputs:
+      - "@group(sources)"
+      - "@group(configs)"
+      - "/packages/tsconfig/base.json"
+    outputs:
+      - "dist/**/*"
+    deps:
+      - "^:build"

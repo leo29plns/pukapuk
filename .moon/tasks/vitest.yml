@@ -1,0 +1,13 @@
+inheritedBy:
+  tags: ["vitest"]
+
+tasks:
+  test:
+    command: "pnpm exec vitest run"
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+    deps:
+      - "^:build"
+      - "~:typecheck"

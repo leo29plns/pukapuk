@@ -41,7 +41,7 @@ pnpm --dir apps/e2e exec playwright install chromium webkit
 pnpm exec moon run e2e:lint e2e:typecheck e2e:e2e --force --output-style stream
 ```
 
-ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste six parcours sur iPhone WebKit, Android Chromium et desktop Chromium. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
+ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste neuf parcours sur iPhone WebKit, Android Chromium et desktop Chromium, y compris l’intégration SSR et le endpoint `/_image`. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
 
 ## Persistance
 
@@ -156,7 +156,7 @@ pnpm exec moon run \
   --force --output-style stream
 ```
 
-Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. Le test SSR monte le vrai handler Astro avec `NodeAdapter`, sert les assets et laisse `/api/*` à NestJS. La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md). Les résultats et les limites de vérification sont consignés dans [PROGRESS.md](PROGRESS.md).
+Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. L’intégration SSR est exécutée par Playwright contre le build de production, qui sert les assets et laisse `/api/*` à NestJS. Les tâches moon communes sont héritées depuis `.moon/tasks/`, avec des `fileGroups` et des dépendances `^:build` ; les commandes restent dans moon via `pnpm exec`, sans scripts npm dupliqués. La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md). Les résultats et les limites de vérification sont consignés dans [PROGRESS.md](PROGRESS.md).
 
 ## Architecture
 
