@@ -35,6 +35,7 @@ import {
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
 import { MediaUploadStorage } from "./domain/ports/media-upload-storage.js";
+import { BinaryCheckService } from "./infrastructure/binary-check.service.js";
 import { BinaryRunner } from "./infrastructure/binary-runner.js";
 import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
 import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
@@ -77,6 +78,7 @@ function uploadDestination(directory: string) {
   controllers: [AlbumsController, MediaController],
   providers: [
     BinaryRunner,
+    BinaryCheckService,
     ListAlbums,
     GetAlbum,
     GetMedia,

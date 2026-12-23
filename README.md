@@ -6,7 +6,7 @@ Galerie photo et vidéo privée, mobile first, en français. Le backend NestJS e
 
 - Node.js `26.15.1`
 - pnpm `12.30.1`, installable avec `npm install --global pnpm@12.30.1`
-- ffmpeg/ffprobe et `heif-convert` fourni par `libheif-examples` pour l’import local hors conteneur
+- ffmpeg/ffprobe et `heif-convert` fourni par `libheif-examples` pour l’import local hors conteneur ; sur macOS, `brew install ffmpeg libheif`. Le démarrage signale sur les logs tout binaire absent de `PATH`.
 
 Les dépendances npm sont épinglées dans les manifestes et `pnpm-lock.yaml`. pnpm refuse les versions publiées depuis moins de 14 jours.
 
