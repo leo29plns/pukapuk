@@ -1,0 +1,64 @@
+---
+import {
+  apiMediaThumbnailPath,
+  type Media,
+  mediaPath,
+  reelsPath,
+} from "@pukapuk/shared";
+
+import { formatDuration, type PlannedTile } from "../elements/grid";
+import styles from "./MediaTile.module.css";
+
+interface Props {
+  media: Media;
+  albumSlug: string;
+  albumTitle: string;
+  index: number;
+  mobile: PlannedTile;
+  desktop: PlannedTile;
+}
+
+const { media, albumSlug, albumTitle, index, mobile, desktop } = Astro.props;
+const href =
+  media.kind === "photo"
+    ? mediaPath(albumSlug, media.id)
+    : reelsPath(albumSlug, media.id);
+const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${albumTitle}`;
+const style = [
+  `--mobile-column:${mobile.columnStart}`,
+  `--mobile-row:${mobile.rowStart}`,
+  `--mobile-columns:${mobile.columns}`,
+  `--mobile-rows:${mobile.rows}`,
+  `--desktop-column:${desktop.columnStart}`,
+  `--desktop-row:${desktop.rowStart}`,
+  `--desktop-columns:${desktop.columns}`,
+  `--desktop-rows:${desktop.rows}`,
+  `--media-transition:media-${media.id}`,
+].join(";");
+---
+
+<li class={styles.tile} style={style}>
+  <a
+    class={styles.link}
+    href={href}
+    data-transition={media.kind === "photo" ? "media-open" : "reels-open"}
+  >
+    <img
+      class={styles.image}
+      src={apiMediaThumbnailPath(media.id)}
+      alt={label}
+      loading="lazy"
+      decoding="async"
+      width={media.width}
+      height={media.height}
+    />
+    {
+      media.kind === "video" && (
+        <span class={styles.duration}>
+          <span aria-hidden="true">▶</span>
+          {formatDuration(media.durationMs)}
+        </span>
+      )
+    }
+  </a>
+</li>

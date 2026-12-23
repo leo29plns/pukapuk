@@ -1,8 +1,8 @@
-import { apiLoginPath, apiLogoutPath, loginInputSchema } from "@pukapuk/shared";
+import { loginInputSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
-import { apiRequest } from "../lib/api.js";
-import { internalNext, loginErrorPath } from "../lib/navigation.js";
+import { login, logout } from "../features/identity/api/session";
+import { internalNext, loginErrorPath } from "../shared/navigation";
 
 const redirect = (location: string, cookie?: string): Response => {
   const headers = new Headers({ location, "cache-control": "no-store" });
@@ -18,9 +18,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (action === "logout") {
     let response: Response;
     try {
-      response = await apiRequest(request, apiLogoutPath(), {
-        method: "POST",
-      });
+      response = await logout(request);
     } catch {
       return redirect("/login?error=logout");
     }
@@ -47,11 +45,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   let response: Response;
   try {
-    response = await apiRequest(request, apiLoginPath(), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(input.data),
-    });
+    response = await login(request, input.data);
   } catch {
     return redirect(loginErrorPath(next, "unavailable"));
   }

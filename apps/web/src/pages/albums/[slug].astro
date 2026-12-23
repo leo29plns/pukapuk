@@ -1,11 +1,12 @@
 ---
-import { albumPath, loginPath } from "@pukapuk/shared";
+import { loginPath } from "@pukapuk/shared";
 
-import BaseLayout from "../../components/BaseLayout.astro";
-import MediaGrid from "../../components/MediaGrid.astro";
-import QrDialog from "../../components/QrDialog.astro";
-import { loadAlbumPage } from "../../lib/album-page";
-import { currentInternalPath } from "../../lib/navigation";
+import AlbumHeader from "../../features/catalog/components/AlbumHeader.astro";
+import MediaGrid from "../../features/catalog/components/MediaGrid.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import StatusState from "../../shared/components/StatusState.astro";
+import { currentInternalPath } from "../../shared/navigation";
+import { loadAlbumPage } from "./load-album-page";
 
 const load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
 if (load.status === "unauthenticated") {
@@ -21,39 +22,23 @@ if (load.status === "not-found") {
 const title = album?.title ?? "Album";
 ---
 
-<BaseLayout title={title} user={user}>
+<BaseLayout title={title} user={user} edgeToEdge={album !== null}>
   {
     load.status === "not-found" ? (
-      <section class="empty-state">
-        <h1>Album introuvable</h1>
-        <p>Cet album n’existe pas ou n’est plus disponible.</p>
-        <a class="button button-primary" href="/">
-          Voir tous les albums
-        </a>
-      </section>
+      <StatusState
+        status="empty"
+        title="Album introuvable"
+        message="Cet album n’existe pas ou n’est plus disponible."
+      />
     ) : load.status === "error" || album === null ? (
-      <section class="error-state" role="alert">
-        <h1>Album</h1>
-        <p>Impossible de charger cet album. Réessayez dans un instant.</p>
-      </section>
+      <StatusState
+        status="error"
+        title="Album"
+        message="Impossible de charger cet album. Réessayez dans un instant."
+      />
     ) : (
       <>
-        <div class="page-heading album-heading">
-          <div>
-            <a class="back-link" href="/">
-              ← Tous les albums
-            </a>
-            <h1>{album.title}</h1>
-            <p>
-              {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
-            </p>
-          </div>
-          <QrDialog
-            path={albumPath(album.slug)}
-            filename={album.slug}
-            label={`QR code de l’album ${album.title}`}
-          />
-        </div>
+        <AlbumHeader album={album} />
         <MediaGrid
           media={album.media}
           albumSlug={album.slug}

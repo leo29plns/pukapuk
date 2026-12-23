@@ -7,7 +7,7 @@ import {
   preferencesSetCookie,
   readPreferences,
   serializePreferences,
-} from "../src/lib/preferences.js";
+} from "../src/features/preferences/api/preferences.js";
 import { POST } from "../src/pages/preferences.js";
 
 const post = (request: Request): Promise<Response> =>

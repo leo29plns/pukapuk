@@ -1,0 +1,30 @@
+@layer tokens {
+  :root[data-theme="ios"] {
+    --color-background: light-dark(#ffffff, #000000);
+    --color-surface: light-dark(#f2f2f7, #1c1c1e);
+    --color-surface-raised: light-dark(#ffffff, #2c2c2e);
+    --color-text: light-dark(#000000, #ffffff);
+    --color-muted: light-dark(#59595f, #aeaeb2);
+    --color-border: light-dark(#c7c7cc, #48484a);
+    --color-accent: light-dark(#007aff, #0a84ff);
+    --color-accent-text: light-dark(#0062cc, #0a84ff);
+    --color-accent-fill: light-dark(#0062cc, #0a84ff);
+    --color-accent-contrast: light-dark(#ffffff, #000000);
+    --color-favorite: light-dark(#ffcc00, #ffd60a);
+    --color-favorite-border: light-dark(#735c00, #ffd60a);
+    --color-danger: light-dark(#b3261e, #ffb4ab);
+    --color-overlay: light-dark(rgb(255 255 255 / 82%), rgb(28 28 30 / 82%));
+    --color-viewer-background: light-dark(#000000, #000000);
+    --color-viewer-text: light-dark(#ffffff, #ffffff);
+    --color-viewer-overlay: light-dark(rgb(0 0 0 / 60%), rgb(0 0 0 / 60%));
+    --color-viewer-border: light-dark(
+      rgb(255 255 255 / 45%),
+      rgb(255 255 255 / 45%)
+    );
+    --color-viewer-shade-start: light-dark(rgb(0 0 0 / 0%), rgb(0 0 0 / 0%));
+    --color-viewer-shade-end: light-dark(rgb(0 0 0 / 80%), rgb(0 0 0 / 80%));
+    --color-qr-background: light-dark(#ffffff, #ffffff);
+    --color-qr-foreground: light-dark(#000000, #000000);
+    --shadow-card: 0 0.5rem 2rem light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 35%));
+  }
+}

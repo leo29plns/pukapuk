@@ -4,7 +4,7 @@ import {
   adjacentIndex,
   mediaNeighbors,
   swipeDirection,
-} from "../src/lib/viewer.js";
+} from "../src/features/catalog/elements/viewer-utils.js";
 import { photo, video } from "./fixtures.js";
 
 describe("viewer navigation", () => {

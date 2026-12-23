@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   drawQrMatrix,
@@ -6,10 +6,14 @@ import {
   qrMatrix,
   qrPngMetrics,
   qrSvg,
-} from "../src/lib/qr.js";
+} from "../src/features/catalog/elements/qr.js";
 
 describe("QR generation", () => {
   const value = "https://gallery.test/albums/ete";
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it("renders different SVGs with a white margin", () => {
     const svg = qrSvg(value);
@@ -45,6 +49,10 @@ describe("QR generation", () => {
       getContext: () => context,
     } as unknown as HTMLCanvasElement;
 
+    vi.stubGlobal("getComputedStyle", () => ({
+      getPropertyValue: (name: string) =>
+        name === "--color-qr-background" ? "#ffffff" : "#000000",
+    }));
     const size = drawQrMatrix(matrix, canvas);
     const darkModules = matrix.flat().filter(Boolean).length;
     expect(canvas.width).toBe(size);

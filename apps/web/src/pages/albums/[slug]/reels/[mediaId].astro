@@ -1,10 +1,11 @@
 ---
 import { loginPath, type VideoMedia } from "@pukapuk/shared";
 
-import BaseLayout from "../../../../components/BaseLayout.astro";
-import Reels from "../../../../components/Reels.astro";
-import { loadAlbumPage } from "../../../../lib/album-page";
-import { currentInternalPath } from "../../../../lib/navigation";
+import Reels from "../../../../features/catalog/components/Reels.astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import StatusState from "../../../../shared/components/StatusState.astro";
+import { currentInternalPath } from "../../../../shared/navigation";
+import { loadAlbumPage } from "../../load-album-page";
 
 let load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
 if (load.status === "unauthenticated") {
@@ -36,18 +37,17 @@ const album = load.status === "ok" ? load.album : null;
 >
   {
     load.status === "not-found" ? (
-      <section class="empty-state">
-        <h1>Vidéo introuvable</h1>
-        <p>Cette vidéo n’existe pas dans cet album.</p>
-        <a class="button button-primary" href="/">
-          Voir tous les albums
-        </a>
-      </section>
+      <StatusState
+        status="empty"
+        title="Vidéo introuvable"
+        message="Cette vidéo n’existe pas dans cet album."
+      />
     ) : load.status === "error" ? (
-      <section class="error-state" role="alert">
-        <h1>Reels</h1>
-        <p>Impossible de charger ces vidéos. Réessayez dans un instant.</p>
-      </section>
+      <StatusState
+        status="error"
+        title="Reels"
+        message="Impossible de charger ces vidéos. Réessayez dans un instant."
+      />
     ) : album !== null ? (
       <Reels album={album} videos={videos} initialId={initialId} />
     ) : null

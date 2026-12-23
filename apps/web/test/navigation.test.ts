@@ -4,7 +4,7 @@ import {
   currentInternalPath,
   internalNext,
   loginErrorPath,
-} from "../src/lib/navigation.js";
+} from "../src/shared/navigation.js";
 
 describe("internal navigation", () => {
   it("accepts only internal paths", () => {

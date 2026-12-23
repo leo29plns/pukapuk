@@ -1,11 +1,11 @@
 ---
 import { type AlbumDetail, loginPath, type Media } from "@pukapuk/shared";
-
-import BaseLayout from "../../../components/BaseLayout.astro";
-import Viewer from "../../../components/Viewer.astro";
-import { loadAlbumPage } from "../../../lib/album-page";
-import { currentInternalPath } from "../../../lib/navigation";
-import { mediaNeighbors } from "../../../lib/viewer";
+import Viewer from "../../../features/catalog/components/Viewer.astro";
+import { mediaNeighbors } from "../../../features/catalog/elements/viewer-utils";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import StatusState from "../../../shared/components/StatusState.astro";
+import { currentInternalPath } from "../../../shared/navigation";
+import { loadAlbumPage } from "../load-album-page";
 
 interface ViewerData {
   album: AlbumDetail;
@@ -42,21 +42,24 @@ if (load.status === "not-found") {
 }
 ---
 
-<BaseLayout title={viewer?.album.title ?? "Média"} user={load.user}>
+<BaseLayout
+  title={viewer?.album.title ?? "Média"}
+  user={load.user}
+  fullBleed={viewer !== null}
+>
   {
     load.status === "not-found" ? (
-      <section class="empty-state">
-        <h1>Média introuvable</h1>
-        <p>Ce média n’existe pas dans cet album.</p>
-        <a class="button button-primary" href="/">
-          Voir tous les albums
-        </a>
-      </section>
+      <StatusState
+        status="empty"
+        title="Média introuvable"
+        message="Ce média n’existe pas dans cet album."
+      />
     ) : load.status === "error" ? (
-      <section class="error-state" role="alert">
-        <h1>Média</h1>
-        <p>Impossible de charger ce média. Réessayez dans un instant.</p>
-      </section>
+      <StatusState
+        status="error"
+        title="Média"
+        message="Impossible de charger ce média. Réessayez dans un instant."
+      />
     ) : viewer !== null ? (
       <Viewer
         album={viewer.album}

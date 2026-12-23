@@ -1,0 +1,40 @@
+---
+import Button from "./Button.astro";
+import styles from "./FavoriteControl.module.css";
+
+interface Props {
+  mediaId: string;
+  isFavorite: boolean;
+}
+
+const { mediaId, isFavorite } = Astro.props;
+const label = isFavorite ? "Retirer des favoris" : "Ajouter aux favoris";
+---
+
+<favorite-button
+  class={styles.root}
+  data-media-id={mediaId}
+  data-favorite={String(isFavorite)}
+  style={`--favorite-transition:favorite-${mediaId}`}
+>
+  <Button
+    class={styles.button}
+    variant="quiet"
+    type="button"
+    aria-pressed={isFavorite}
+    aria-label={label}
+    data-favorite-button
+  >
+    <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="m12 2.5 2.95 5.97 6.59.96-4.77 4.65 1.13 6.56L12 17.56l-5.9 3.08 1.13-6.56-4.77-4.65 6.59-.96L12 2.5Z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        data-favorite-icon></path>
+    </svg>
+    <span data-favorite-text>{isFavorite ? "Favori" : "Ajouter"}</span>
+  </Button>
+  <span class="visually-hidden" aria-live="polite" data-favorite-status></span>
+</favorite-button>

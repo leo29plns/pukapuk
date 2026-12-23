@@ -1,0 +1,29 @@
+---
+import { type AlbumDetail, albumPath } from "@pukapuk/shared";
+import styles from "./AlbumHeader.module.css";
+import QrDialog from "./QrDialog.astro";
+
+interface Props {
+  album: AlbumDetail;
+}
+
+const { album } = Astro.props;
+---
+
+<header
+  class={styles.header}
+  style={`--album-transition:album-${album.slug}`}
+>
+  <div>
+    <a class={styles.back} href="/">← Tous les albums</a>
+    <h1>{album.title}</h1>
+    <p>
+      {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
+    </p>
+  </div>
+  <QrDialog
+    path={albumPath(album.slug)}
+    filename={album.slug}
+    label={`QR code de l’album ${album.title}`}
+  />
+</header>

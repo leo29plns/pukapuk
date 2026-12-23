@@ -1,0 +1,42 @@
+---
+import { favoritesPath, type User } from "@pukapuk/shared";
+
+import styles from "./TopBar.module.css";
+
+interface Props {
+  user: User | null;
+}
+
+const { user } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<header class={user === null ? styles.anonymous : styles.bar}>
+  <a
+    class={styles.brand}
+    href="/"
+    aria-label="Pukapuk, tous les albums"
+  >
+    Pukapuk
+  </a>
+  {
+    user !== null && (
+      <nav class={styles.navigation} aria-label="Navigation principale">
+        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>
+          Albums
+        </a>
+        <a
+          href={favoritesPath()}
+          aria-current={pathname === favoritesPath() ? "page" : undefined}
+        >
+          Favoris
+        </a>
+      </nav>
+    )
+  }
+  <div class={styles.account}>
+    {user !== null && <span class={styles.username}>{user.username}</span>}
+    <slot name="preferences" />
+    <slot name="account" />
+  </div>
+</header>

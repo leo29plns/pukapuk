@@ -1,0 +1,10 @@
+---
+import Button from "../../../shared/components/Button.astro";
+import styles from "./LogoutForm.module.css";
+---
+
+<form class={styles.form} method="post" action="/session">
+  <input type="hidden" name="action" value="logout" />
+  <input type="hidden" name="next" value="/login" />
+  <Button variant="quiet" type="submit">Déconnexion</Button>
+</form>

@@ -1,0 +1,56 @@
+@layer components {
+  .tile {
+    grid-column: var(--mobile-column) / span var(--mobile-columns);
+    grid-row: var(--mobile-row) / span var(--mobile-rows);
+    min-inline-size: 0;
+    min-block-size: 0;
+    view-transition-name: var(--media-transition);
+  }
+
+  .link {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: var(--control-size);
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform 200ms;
+  }
+
+  .link:hover .image {
+    transform: scale(1.03);
+  }
+
+  .link:active .image {
+    transform: scale(0.99);
+  }
+
+  .duration {
+    position: absolute;
+    inset-block-end: 0.375rem;
+    inset-inline-end: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-viewer-overlay);
+    color: var(--color-viewer-text);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container (min-width: 48rem) {
+    .tile {
+      grid-column: var(--desktop-column) / span var(--desktop-columns);
+      grid-row: var(--desktop-row) / span var(--desktop-rows);
+    }
+  }
+}

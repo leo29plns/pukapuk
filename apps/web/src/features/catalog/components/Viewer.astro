@@ -1,0 +1,110 @@
+---
+import {
+  type AlbumDetail,
+  albumPath,
+  apiMediaFilePath,
+  type Media,
+  mediaPath,
+} from "@pukapuk/shared";
+
+import FavoriteControl from "../../../shared/components/FavoriteControl.astro";
+import QrDialog from "./QrDialog.astro";
+import styles from "./Viewer.module.css";
+
+interface Props {
+  album: AlbumDetail;
+  media: Media;
+  previous: Media;
+  next: Media;
+  index: number;
+}
+
+const { album, media, previous, next, index } = Astro.props;
+---
+
+<link
+  rel={previous.kind === "photo" ? "preload" : "prefetch"}
+  as={previous.kind === "photo" ? "image" : undefined}
+  href={apiMediaFilePath(previous.id)}
+/>
+<link
+  rel={next.kind === "photo" ? "preload" : "prefetch"}
+  as={next.kind === "photo" ? "image" : undefined}
+  href={apiMediaFilePath(next.id)}
+/>
+<gallery-viewer
+  class={styles.viewer}
+  data-album-path={albumPath(album.slug)}
+  data-controls-hidden="false"
+>
+  <div class={styles.toolbar}>
+    <a
+      class={styles.back}
+      href={albumPath(album.slug)}
+      data-viewer-back
+      data-transition="album-close"
+    >
+      ← {album.title}
+    </a>
+    <span>{index + 1} / {album.media.length}</span>
+    <QrDialog
+      path={mediaPath(album.slug, media.id)}
+      filename={`${album.slug}-${media.id}`}
+      label={`QR code de ce média de l’album ${album.title}`}
+    />
+  </div>
+  <div class={styles.stage}>
+    <a
+      class={`${styles.navigation} ${styles.previous}`}
+      href={mediaPath(album.slug, previous.id)}
+      aria-label="Média précédent"
+      data-viewer-previous
+      data-transition="media-previous"
+    >
+      ←
+    </a>
+    <div class={styles.frame}>
+      {
+        media.kind === "photo" ? (
+          <img
+            class={styles.media}
+            src={apiMediaFilePath(media.id)}
+            alt={`Photo ${index + 1} de l’album ${album.title}`}
+            width={media.width}
+            height={media.height}
+            style={`--media-transition:media-${media.id}`}
+          />
+        ) : (
+          <video
+            class={styles.media}
+            src={apiMediaFilePath(media.id)}
+            width={media.width}
+            height={media.height}
+            controls
+            playsinline
+            preload="metadata"
+            style={`--media-transition:media-${media.id}`}
+          >
+            Votre navigateur ne peut pas lire cette vidéo.
+          </video>
+        )
+      }
+    </div>
+    <a
+      class={`${styles.navigation} ${styles.next}`}
+      href={mediaPath(album.slug, next.id)}
+      aria-label="Média suivant"
+      data-viewer-next
+      data-transition="media-next"
+    >
+      →
+    </a>
+  </div>
+  <div class={styles.actions}>
+    <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />
+  </div>
+</gallery-viewer>
+
+<script>
+  import "../elements/viewer";
+</script>

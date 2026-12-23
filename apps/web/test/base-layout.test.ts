@@ -1,7 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 
-import BaseLayout from "../src/components/BaseLayout.astro";
+import PreferenceMenu from "../src/features/preferences/components/PreferenceMenu.astro";
+import BaseLayout from "../src/layouts/BaseLayout.astro";
+import { user } from "./fixtures.js";
 
 describe("BaseLayout", () => {
   it("preloads the local Albert Sans variable font", async () => {
@@ -32,6 +34,25 @@ describe("BaseLayout", () => {
     expect(html).toContain('name="theme" value="ios" checked');
     expect(html).toContain('name="mode" value="dark" checked');
     expect(html).toContain('name="next" value="/albums/ete"');
-    expect(html).not.toContain("<script");
+    const menu = await container.renderToString(PreferenceMenu, {
+      props: {
+        preferences: { theme: "ios", mode: "dark" },
+        next: "/albums/ete",
+      },
+    });
+    expect(menu).not.toContain("<script");
+  });
+
+  it("composes navigation, preferences and native logout", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(BaseLayout, {
+      props: { title: "Galerie", user },
+      request: new Request("https://gallery.test/"),
+    });
+    expect(html).toContain('aria-label="Navigation principale"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('method="post" action="/session"');
+    expect(html).toContain("Déconnexion");
+    expect(html).toContain("Choisir le thème et le mode");
   });
 });

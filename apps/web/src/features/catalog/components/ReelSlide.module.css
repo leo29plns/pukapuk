@@ -1,0 +1,92 @@
+@layer components {
+  .slide {
+    position: relative;
+    block-size: 100dvb;
+    min-block-size: 100dvb;
+    overflow: hidden;
+    background: var(--color-viewer-background);
+    color: var(--color-viewer-text);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .video {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    view-transition-name: var(--media-transition);
+  }
+
+  .shade {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    background: linear-gradient(
+      var(--color-viewer-shade-start) 45%,
+      var(--color-viewer-shade-end)
+    );
+    pointer-events: none;
+  }
+
+  .controls {
+    position: absolute;
+    inset-block-end: calc(
+      var(--control-size) +
+      max(0.5rem, env(safe-area-inset-bottom))
+    );
+    inset-inline: max(
+      1rem,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+    z-index: 2;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .count {
+    text-align: center;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .actions .control {
+    border-color: var(--color-viewer-border);
+    background: var(--color-viewer-overlay);
+    color: var(--color-viewer-text);
+    backdrop-filter: blur(1.25rem);
+  }
+
+  .progress {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 3;
+    inline-size: 100%;
+  }
+
+  .progress input {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--control-size);
+    margin: 0;
+    accent-color: var(--color-viewer-text);
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .actions .control {
+      background: var(--color-viewer-background);
+      backdrop-filter: none;
+    }
+  }
+}

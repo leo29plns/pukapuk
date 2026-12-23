@@ -1,0 +1,78 @@
+---
+import type { User } from "@pukapuk/shared";
+import FavoriteButtonElement from "../features/favorites/components/FavoriteButtonElement.astro";
+import LogoutForm from "../features/identity/components/LogoutForm.astro";
+import { readPreferences } from "../features/preferences/api/preferences";
+import PreferenceMenu from "../features/preferences/components/PreferenceMenu.astro";
+import TopBar from "../shared/components/TopBar.astro";
+import { currentInternalPath } from "../shared/navigation";
+import "../shared/styles/reset.css";
+import "../shared/styles/tokens.css";
+import "../shared/styles/themes/ios.css";
+import "../shared/styles/base.css";
+import "../shared/styles/layout.css";
+import "../shared/styles/utilities.css";
+
+interface Props {
+  title: string;
+  user?: User | null;
+  description?: string;
+  fullBleed?: boolean;
+  edgeToEdge?: boolean;
+}
+
+const {
+  title,
+  user = null,
+  description = "Galerie photo et vidéo privée",
+  fullBleed = false,
+  edgeToEdge = false,
+} = Astro.props;
+const preferences = readPreferences(Astro.request.headers.get("cookie"));
+const preferencesNext = currentInternalPath(Astro.url);
+const mainClass = fullBleed
+  ? "page page-full"
+  : edgeToEdge
+    ? "page page-edge"
+    : "page";
+Astro.response.headers.set("cache-control", "private, no-store");
+---
+
+<!doctype html>
+<html lang="fr" data-theme={preferences.theme} data-mode={preferences.mode}>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content={description} />
+    <link
+      rel="preload"
+      href="/fonts/AlbertSans-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{title} · Pukapuk</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu</a>
+    <FavoriteButtonElement />
+    {
+      !fullBleed && (
+        <TopBar user={user}>
+          <PreferenceMenu
+            slot="preferences"
+            preferences={preferences}
+            next={preferencesNext}
+          />
+          {user !== null && <LogoutForm slot="account" />}
+        </TopBar>
+      )
+    }
+    <main id="main-content" class={mainClass} tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>

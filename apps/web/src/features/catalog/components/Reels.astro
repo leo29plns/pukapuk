@@ -1,0 +1,52 @@
+---
+import { type AlbumDetail, albumPath, type VideoMedia } from "@pukapuk/shared";
+
+import ReelSlide from "./ReelSlide.astro";
+import styles from "./Reels.module.css";
+
+interface Props {
+  album: AlbumDetail;
+  videos: VideoMedia[];
+  initialId: string;
+}
+
+const { album, videos, initialId } = Astro.props;
+const selectedIndex = Math.max(
+  0,
+  videos.findIndex((video) => video.id === initialId),
+);
+---
+
+<reels-viewer
+  class={styles.reels}
+  data-initial-id={initialId}
+  data-album-path={albumPath(album.slug)}
+>
+  <a
+    class={styles.back}
+    href={albumPath(album.slug)}
+    data-reels-back
+    data-transition="reels-close"
+  >
+    ← {album.title}
+  </a>
+  <div class={styles.viewport} data-reels-viewport>
+    {
+      videos.map((video, index) => (
+        <ReelSlide
+          media={video}
+          albumSlug={album.slug}
+          albumTitle={album.title}
+          index={index}
+          total={videos.length}
+          preload={Math.abs(index - selectedIndex) <= 1}
+        />
+      ))
+    }
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-reels-status></p>
+</reels-viewer>
+
+<script>
+  import "../elements/reels";
+</script>

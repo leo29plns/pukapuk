@@ -1,8 +1,8 @@
 import { preferencesSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
-import { internalNext } from "../lib/navigation.js";
-import { preferencesSetCookie } from "../lib/preferences.js";
+import { preferencesSetCookie } from "../features/preferences/api/preferences.js";
+import { internalNext } from "../shared/navigation.js";
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();

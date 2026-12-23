@@ -1,0 +1,22 @@
+@layer components {
+  .frame {
+    container-type: inline-size;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 0.25rem) / 3);
+    grid-auto-flow: dense;
+    gap: 0.125rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: calc((100cqw - 0.625rem) / 6);
+    }
+  }
+}

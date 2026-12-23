@@ -1,13 +1,13 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 
-import AlbumCard from "../src/components/AlbumCard.astro";
-import FavoriteButton from "../src/components/FavoriteButton.astro";
-import MediaGrid from "../src/components/MediaGrid.astro";
-import QrDialog from "../src/components/QrDialog.astro";
-import Reels from "../src/components/Reels.astro";
-import TopBar from "../src/components/TopBar.astro";
-import Viewer from "../src/components/Viewer.astro";
+import AlbumCard from "../src/features/catalog/components/AlbumCard.astro";
+import MediaGrid from "../src/features/catalog/components/MediaGrid.astro";
+import QrDialog from "../src/features/catalog/components/QrDialog.astro";
+import Reels from "../src/features/catalog/components/Reels.astro";
+import Viewer from "../src/features/catalog/components/Viewer.astro";
+import FavoriteControl from "../src/shared/components/FavoriteControl.astro";
+import TopBar from "../src/shared/components/TopBar.astro";
 import { album, albumDetail, photo, user, video } from "./fixtures.js";
 
 describe("Astro components", () => {
@@ -43,11 +43,11 @@ describe("Astro components", () => {
       'href="/albums/ete/reels/00000000-0000-4000-8000-000000000031"',
     );
     expect(html).toContain("1:05");
-    expect(html).toContain("media-grid");
+    expect(html).toContain("Médias de Été");
     expect(html).toContain("--mobile-column:");
   });
 
-  it("renders semantic navigation and a native logout form", async () => {
+  it("renders semantic navigation", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(TopBar, {
       props: { user },
@@ -55,8 +55,6 @@ describe("Astro components", () => {
     });
     expect(html).toContain('aria-label="Navigation principale"');
     expect(html).toContain('aria-current="page"');
-    expect(html).toContain('method="post" action="/session"');
-    expect(html).toContain("Déconnexion");
   });
 
   it("renders native QR and favorite controls", async () => {
@@ -68,7 +66,7 @@ describe("Astro components", () => {
         label: "QR code de l’album Été",
       },
     });
-    const favorite = await container.renderToString(FavoriteButton, {
+    const favorite = await container.renderToString(FavoriteControl, {
       props: {
         mediaId: "00000000-0000-4000-8000-000000000030",
         isFavorite: true,

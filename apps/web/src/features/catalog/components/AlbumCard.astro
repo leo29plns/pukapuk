@@ -1,0 +1,78 @@
+---
+import {
+  type AlbumSummary,
+  albumPath,
+  apiMediaThumbnailPath,
+} from "@pukapuk/shared";
+import styles from "./AlbumCard.module.css";
+import QrDialog from "./QrDialog.astro";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : ""}`;
+---
+
+<article class={styles.card}>
+  <a class={styles.link} href={albumPath(album.slug)}>
+    <div
+      class={styles.cover}
+      style={`--album-transition:album-${album.slug}`}
+    >
+      {
+        album.coverMedia === null ? (
+          <svg
+            class={styles.empty}
+            viewBox="0 0 48 48"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="7"
+              y="9"
+              width="34"
+              height="30"
+              rx="5"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <circle
+              cx="17"
+              cy="18"
+              r="3"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="m10 34 9-9 7 7 5-5 7 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        ) : (
+          <img
+            src={apiMediaThumbnailPath(album.coverMedia.id)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+    </div>
+    <div class={styles.caption}>
+      <h2>{album.title}</h2>
+      <p>{countLabel}</p>
+    </div>
+  </a>
+  <div class={styles.actions}>
+    <QrDialog
+      path={albumPath(album.slug)}
+      filename={album.slug}
+      label={`QR code de l’album ${album.title}`}
+    />
+  </div>
+</article>

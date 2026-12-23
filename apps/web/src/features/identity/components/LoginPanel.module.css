@@ -1,0 +1,38 @@
+@layer components {
+  .panel {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 26rem;
+    margin-inline: auto;
+    padding-block-start: clamp(1rem, 8dvb, 5rem);
+  }
+
+  .form,
+  .field {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .form {
+    gap: 1.25rem;
+  }
+
+  .field {
+    color: var(--color-text);
+    font-weight: 650;
+  }
+
+  .field input {
+    inline-size: 100%;
+    min-block-size: var(--control-size);
+    padding-inline: 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .field input:hover {
+    border-color: var(--color-accent-text);
+  }
+}

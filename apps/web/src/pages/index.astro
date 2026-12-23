@@ -1,16 +1,10 @@
 ---
-import {
-  type AlbumSummary,
-  albumSummarySchema,
-  apiAlbumsPath,
-  loginPath,
-  type User,
-} from "@pukapuk/shared";
-
-import AlbumCard from "../components/AlbumCard.astro";
-import BaseLayout from "../components/BaseLayout.astro";
-import { apiData, currentUser } from "../lib/api";
-import { currentInternalPath } from "../lib/navigation";
+import { type AlbumSummary, loginPath, type User } from "@pukapuk/shared";
+import { listAlbums } from "../features/catalog/api/albums";
+import AlbumGrid from "../features/catalog/components/AlbumGrid.astro";
+import { currentUser } from "../features/identity/api/session";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { currentInternalPath } from "../shared/navigation";
 
 let user: User | null = null;
 let albums: AlbumSummary[] = [];
@@ -18,11 +12,7 @@ let failed = false;
 try {
   user = await currentUser(Astro.request);
   if (user !== null) {
-    albums = await apiData(
-      Astro.request,
-      apiAlbumsPath(),
-      albumSummarySchema.array(),
-    );
+    albums = await listAlbums(Astro.request);
   }
 } catch {
   failed = true;
@@ -37,25 +27,5 @@ if (failed) {
 ---
 
 <BaseLayout title="Albums" user={user}>
-  <div class="page-heading">
-    <p class="eyebrow">Votre bibliothèque</p>
-    <h1>Albums</h1>
-  </div>
-  {
-    failed ? (
-      <p class="error-state" role="alert">
-        Impossible de charger les albums. Réessayez dans un instant.
-      </p>
-    ) : albums.length === 0 ? (
-      <p class="empty-state">Aucun album n’a encore été importé.</p>
-    ) : (
-      <ul class="album-grid" aria-label="Albums">
-        {albums.map((album) => (
-          <li>
-            <AlbumCard album={album} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  <AlbumGrid albums={albums} failed={failed} />
 </BaseLayout>

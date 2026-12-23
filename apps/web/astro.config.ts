@@ -7,6 +7,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   security: { allowedDomains: [{}] },
   adapter: node({ mode: "middleware" }),
+  build: { inlineStylesheets: "never" },
   server: {
     host: "127.0.0.1",
     port: 4321,

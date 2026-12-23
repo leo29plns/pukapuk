@@ -32,7 +32,7 @@ Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WO
 
 ## Thèmes et mode
 
-Le thème `ios` et le mode `system`, `light` ou `dark` sont rendus sur `<html>` côté serveur à partir du cookie `pukapuk_preferences`, sans flash de préférence. Le menu natif `popover` contient deux groupes de boutons radio et poste sur `/preferences` : il fonctionne sans JavaScript. Les schémas zod des listes et des préférences sont dans `packages/shared`. Les couleurs sont définies avec `light-dark()` dans `apps/web/src/styles/themes/ios.css` ; seul le mode modifie `color-scheme`.
+Le thème `ios` et le mode `system`, `light` ou `dark` sont rendus sur `<html>` côté serveur à partir du cookie `pukapuk_preferences`, sans flash de préférence. Le menu natif `popover` contient deux groupes de boutons radio et poste sur `/preferences` : il fonctionne sans JavaScript. Les schémas zod des listes et des préférences sont dans `packages/shared`. Les couleurs sont définies avec `light-dark()` dans `apps/web/src/shared/styles/themes/ios.css` ; seul le mode modifie `color-scheme`.
 
 ## Persistance
 
@@ -152,9 +152,11 @@ Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vites
 ## Architecture
 
 - `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun séparé en `domain`, `application`, `infrastructure` et `presentation`, avec les modules techniques `config`, `database`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
-- `apps/web` : pages et composants Astro, CSS natif et custom elements TypeScript.
+- `apps/web` : `pages` pour le chargement, `layouts` pour la composition, fonctionnalités `identity`, `catalog`, `favorites` et `preferences`, et `shared` pour le client API unique, les composants partagés et les styles généraux. Les composants n’importent pas une autre fonctionnalité et les interactions sont des custom elements TypeScript communiquant par `CustomEvent`.
 - `packages/shared` : schémas zod, types inférés et constructeurs d’URL, sans dépendance Node ou DOM.
 - `packages/test-data` : factories Faker déterministes validées par les schémas partagés, réservées aux tests.
 - `packages/tsconfig` : configuration TypeScript stricte partagée.
 
 Les repositories Drizzle sont injectés via des classes abstraites servant de tokens et utilisent `txHost.tx`. Les écritures transactionnelles sont synchrones ; le hash, les fichiers, sharp et ffmpeg sont terminés avant leur début. `MediaProcessor` possède une implémentation photo sharp et une implémentation vidéo ffmpeg. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.
+
+Chaque composant Astro stylisé importe statiquement son `*.module.css` colocalisé dans `@layer components`. Les feuilles de `shared/styles` sont limitées à `reset`, `tokens`, thèmes, `base`, `layout` et `utilities`. `build.inlineStylesheets: "never"` garantit que le build n’injecte aucun bloc `<style>` dans le HTML.

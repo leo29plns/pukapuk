@@ -4,7 +4,7 @@ import {
   formatDuration,
   mediaTileSpan,
   planMediaGrid,
-} from "../src/lib/grid.js";
+} from "../src/features/catalog/elements/grid.js";
 import { photo, video } from "./fixtures.js";
 
 describe("media grid", () => {

@@ -1,0 +1,28 @@
+---
+import Button from "./Button.astro";
+
+interface Props {
+  status: "empty" | "error";
+  title: string;
+  message: string;
+  actionLabel?: string;
+  actionHref?: string;
+}
+
+const {
+  status,
+  title,
+  message,
+  actionLabel = "Voir tous les albums",
+  actionHref = "/",
+} = Astro.props;
+---
+
+<section
+  class={status === "error" ? "error-state" : "empty-state"}
+  role={status === "error" ? "alert" : undefined}
+>
+  <h1>{title}</h1>
+  <p>{message}</p>
+  <Button href={actionHref} variant="primary">{actionLabel}</Button>
+</section>

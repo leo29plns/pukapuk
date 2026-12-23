@@ -1,0 +1,66 @@
+@layer components {
+  .card {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .link {
+    display: grid;
+    gap: 0.5rem;
+    border-radius: var(--radius-small);
+    text-decoration: none;
+  }
+
+  .cover {
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    view-transition-name: var(--album-transition);
+  }
+
+  .cover img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform 200ms;
+  }
+
+  .link:hover .cover img {
+    transform: scale(1.03);
+  }
+
+  .link:active .cover img {
+    transform: scale(0.99);
+  }
+
+  .empty {
+    inline-size: 3rem;
+    block-size: 3rem;
+    color: var(--color-muted);
+  }
+
+  .caption {
+    display: grid;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .caption h2 {
+    font-size: 1rem;
+  }
+
+  .caption p {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .actions {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+  }
+}

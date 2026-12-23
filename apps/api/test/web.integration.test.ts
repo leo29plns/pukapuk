@@ -41,9 +41,8 @@ describe("Astro SSR integration", () => {
     expect(login.status).toBe(200);
     expect(login.headers.get("content-type")).toContain("text/html");
     const html = await login.text();
-    expect(html).toContain(
-      '<form class="login-form" method="post" action="/session">',
-    );
+    expect(html).toContain('method="post" action="/session"');
+    expect(html).not.toContain("<style");
 
     const assetPath = html.match(/(?:src|href)="(\/_astro\/[^"]+)"/)?.[1];
     expect(assetPath).toBeDefined();

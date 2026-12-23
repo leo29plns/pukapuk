@@ -1,0 +1,82 @@
+import { setFavorite } from "../api/set-favorite";
+
+class FavoriteButtonElement extends HTMLElement {
+  private abort: AbortController | undefined;
+
+  connectedCallback(): void {
+    this.abort = new AbortController();
+    const button = this.querySelector<HTMLButtonElement>(
+      "[data-favorite-button]",
+    );
+    const mediaId = this.dataset.mediaId;
+    if (button === null || mediaId === undefined) {
+      return;
+    }
+    button.addEventListener(
+      "click",
+      () => {
+        void this.toggle(button, mediaId);
+      },
+      { signal: this.abort.signal },
+    );
+  }
+
+  disconnectedCallback(): void {
+    this.abort?.abort();
+  }
+
+  private render(button: HTMLButtonElement, favorite: boolean): void {
+    const text = this.querySelector<HTMLElement>("[data-favorite-text]");
+    button.setAttribute("aria-pressed", String(favorite));
+    button.setAttribute(
+      "aria-label",
+      favorite ? "Retirer des favoris" : "Ajouter aux favoris",
+    );
+    if (text !== null) {
+      text.textContent = favorite ? "Favori" : "Ajouter";
+    }
+    this.dataset.favorite = String(favorite);
+  }
+
+  private async toggle(
+    button: HTMLButtonElement,
+    mediaId: string,
+  ): Promise<void> {
+    const previous = button.getAttribute("aria-pressed") === "true";
+    const next = !previous;
+    const status = this.querySelector<HTMLElement>("[data-favorite-status]");
+    this.render(button, next);
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    if (status !== null) {
+      status.textContent = "";
+    }
+    try {
+      const favorite = await setFavorite(mediaId, next);
+      this.render(button, favorite);
+      if (status !== null) {
+        status.textContent = favorite
+          ? "Ajouté aux favoris"
+          : "Retiré des favoris";
+      }
+      this.dispatchEvent(
+        new CustomEvent("pukapuk:favorite-change", {
+          bubbles: true,
+          detail: { mediaId, isFavorite: favorite },
+        }),
+      );
+    } catch {
+      this.render(button, previous);
+      if (status !== null) {
+        status.textContent = "Impossible de modifier le favori. Réessayez.";
+      }
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  }
+}
+
+if (customElements.get("favorite-button") === undefined) {
+  customElements.define("favorite-button", FavoriteButtonElement);
+}

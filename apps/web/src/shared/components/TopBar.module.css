@@ -1,0 +1,113 @@
+@layer components {
+  .bar,
+  .anonymous {
+    position: sticky;
+    inset-block-start: max(0.5rem, env(safe-area-inset-top));
+    z-index: 10;
+    display: grid;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem
+      max(
+        var(--space-page),
+        env(safe-area-inset-left),
+        env(safe-area-inset-right)
+      );
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-overlay);
+    backdrop-filter: blur(1.25rem);
+  }
+
+  .anonymous {
+    grid-template-columns: 1fr auto;
+    min-block-size: 3.75rem;
+  }
+
+  .bar {
+    grid-template-areas:
+      "brand account"
+      "nav nav";
+  }
+
+  .brand {
+    grid-area: brand;
+    padding-inline: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .navigation {
+    grid-area: nav;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .navigation a {
+    display: inline-grid;
+    min-block-size: var(--control-size);
+    align-items: center;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .navigation a:hover {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .navigation a[aria-current="page"] {
+    background: var(--color-surface-raised);
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+
+  .account {
+    grid-area: account;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 0.5rem;
+  }
+
+  .username {
+    display: none;
+    max-inline-size: 10rem;
+    overflow: hidden;
+    color: var(--color-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 30rem) {
+    .username {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .bar {
+      grid-template-areas: "brand nav account";
+      grid-template-columns: auto 1fr auto;
+      min-block-size: 3.75rem;
+    }
+
+    .navigation {
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .bar,
+    .anonymous {
+      background: var(--color-surface-raised);
+      backdrop-filter: none;
+    }
+  }
+}
