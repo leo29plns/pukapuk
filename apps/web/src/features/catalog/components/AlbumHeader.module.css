@@ -13,8 +13,12 @@
     view-transition-name: var(--album-transition);
   }
 
-  .header > :global(qr-dialog),
-  .header > :global(div) {
+  .heading {
+    min-inline-size: 0;
+  }
+
+  .actions,
+  .header > :global(qr-dialog) {
     flex-shrink: 0;
   }
 
