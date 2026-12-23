@@ -4,9 +4,11 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-COPY . .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install --global pnpm@12.30.1 \
-    && pnpm install --frozen-lockfile \
+    && pnpm fetch
+COPY . .
+RUN pnpm install --frozen-lockfile --offline \
     && pnpm exec moon run api:build web:build --output-style stream
 
 FROM build AS prod-deps
