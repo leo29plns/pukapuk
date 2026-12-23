@@ -1,20 +1,14 @@
-import { Global, Module } from "@nestjs/common";
-import { ConfigModule as NestConfigModule } from "@nestjs/config";
+import { ConfigModule } from "@nestjs/config";
 
-import { AppConfig } from "./app-config.js";
+import { appConfig } from "./app.config.js";
 import { envSchema } from "./env.schema.js";
+import { storageConfig } from "./storage.config.js";
+import { webConfig } from "./web.config.js";
 
-@Global()
-@Module({
-  imports: [
-    NestConfigModule.forRoot({
-      isGlobal: true,
-      cache: true,
-      envFilePath: `.env.${process.env.NODE_ENV ?? "development"}`,
-      validationSchema: envSchema,
-    }),
-  ],
-  providers: [AppConfig],
-  exports: [AppConfig, NestConfigModule],
-})
-export class AppConfigModule {}
+export const configModule = ConfigModule.forRoot({
+  isGlobal: true,
+  cache: true,
+  envFilePath: `.env.${process.env.NODE_ENV ?? "development"}`,
+  validationSchema: envSchema,
+  load: [appConfig, storageConfig, webConfig],
+});

@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 
 import { CatalogModule } from "./catalog/catalog.module.js";
-import { AppConfig } from "./config/app-config.js";
-import { AppConfigModule } from "./config/config.module.js";
+import { appConfig } from "./config/app.config.js";
+import { configModule } from "./config/config.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { FavoritesModule } from "./favorites/favorites.module.js";
 import { HealthModule } from "./health/health.module.js";
@@ -15,11 +15,10 @@ import { WebModule } from "./web/web.module.js";
 
 @Module({
   imports: [
-    AppConfigModule,
+    configModule,
     DatabaseModule,
     AuthenticationModule.forRootAsync({
-      imports: [AppConfigModule],
-      inject: [AppConfig],
+      inject: [appConfig.KEY],
       useFactory: createAuthenticationOptions,
     }),
     IdentityModule,

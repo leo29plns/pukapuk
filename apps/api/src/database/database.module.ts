@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import { DrizzleModule, getDrizzleToken } from "@nestjs/drizzle";
 import {
   ClsPluginTransactional,
@@ -7,17 +8,15 @@ import {
 import { TransactionalAdapterDrizzleOrm } from "@nestjs-cls/transactional-adapter-drizzle-orm";
 import { ClsModule } from "nestjs-cls";
 
-import { AppConfig } from "../config/app-config.js";
-import { AppConfigModule } from "../config/config.module.js";
+import { storageConfig } from "../config/storage.config.js";
 import { createDatabase, type Database } from "./database.js";
 import { DatabaseTransactionHost } from "./transaction-host.js";
 
 @Module({
   imports: [
     DrizzleModule.forRootAsync({
-      imports: [AppConfigModule],
-      inject: [AppConfig],
-      useFactory: (config: AppConfig) => ({
+      inject: [storageConfig.KEY],
+      useFactory: (config: ConfigType<typeof storageConfig>) => ({
         db: createDatabase({ filename: config.databaseFilename }),
       }),
     }),

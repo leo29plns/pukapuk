@@ -2,14 +2,15 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import type {
   NestNodeApplication,
   NodeRequest,
   NodeResponse,
 } from "@nestjs/platform-node";
 
-import { AppConfig } from "../config/app-config.js";
+import { webConfig } from "../config/web.config.js";
 
 type Next = (error?: unknown) => void;
 type AstroHandler = (
@@ -28,10 +29,13 @@ const firstHeader = (
 
 @Injectable()
 export class WebRuntime {
-  constructor(private readonly config: AppConfig) {}
+  constructor(
+    @Inject(webConfig.KEY)
+    private readonly config: ConfigType<typeof webConfig>,
+  ) {}
 
   async mount(app: NestNodeApplication): Promise<void> {
-    const distDir = this.config.webDistDir;
+    const distDir = this.config.distDir;
     const entryUrl = pathToFileURL(join(distDir, "server", "entry.mjs")).href;
     const entry = (await import(entryUrl)) as AstroEntry;
     if (typeof entry.handler !== "function") {
@@ -78,7 +82,7 @@ export class WebRuntime {
     }
     try {
       const hostname = new URL(`http://${host}`).hostname;
-      return this.config.webAllowedHosts.includes(hostname);
+      return this.config.allowedHosts.includes(hostname);
     } catch {
       return false;
     }

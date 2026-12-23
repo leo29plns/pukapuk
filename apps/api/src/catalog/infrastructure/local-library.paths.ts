@@ -1,14 +1,18 @@
 import { join } from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 
-import { AppConfig } from "../../config/app-config.js";
+import { storageConfig } from "../../config/storage.config.js";
 import type { MediaRecord } from "../domain/entities/gallery.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
 
 @Injectable()
 export class LocalLibraryPaths extends LibraryPaths {
-  constructor(private readonly config: AppConfig) {
+  constructor(
+    @Inject(storageConfig.KEY)
+    private readonly config: ConfigType<typeof storageConfig>,
+  ) {
     super();
   }
 
