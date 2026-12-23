@@ -12,6 +12,7 @@
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
 - Migration étape 1 terminée : `packages/test-data` fournit des factories Faker isolées, à graine fixe et date de référence fixe, validées par les schémas zod partagés et absentes de l’image de production.
+- Albert Sans est intégré localement en variantes variables romaine et italique dans `apps/web/public/fonts`, avec sa licence OFL, un preload et la pile `"Albert Sans", sans-serif`.
 
 ## Reste à faire
 
@@ -70,6 +71,7 @@
 
 - Après restauration du sandbox, `main` a été avançé sans perte de `23f8964` à `f502070`, puis les 15 tâches moon initiales ont passé : 11 tests shared, 22 tests API et 28 tests web.
 - Migration étape 1 : `pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream` réussit avec 5 tâches et 4 tests ; les versions et peer dependencies ont aussi été vérifiées avec `pnpm view`.
+- Albert Sans : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 29 tests web. Les trois fichiers sont copiés dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` et aucun appel à Google Fonts n’est présent.
 - `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.

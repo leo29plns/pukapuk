@@ -26,6 +26,10 @@ pnpm --dir apps/web run dev
 
 Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `http://127.0.0.1:3000`. `API_ORIGIN` indique au SSR l’origine de l’API et vaut `http://127.0.0.1:3000` par défaut.
 
+## Fonte locale
+
+Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables, romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
+
 ## Conteneur Podman
 
 ### Build et démarrage
@@ -135,6 +139,7 @@ Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vites
 - `apps/api` : modules `config`, `database`, `auth`, `users`, `albums`, `media`, `favorites`, `library`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
 - `apps/web` : pages et composants Astro, CSS natif et custom elements TypeScript.
 - `packages/shared` : schémas zod, types inférés et constructeurs d’URL, sans dépendance Node ou DOM.
+- `packages/test-data` : factories Faker déterministes validées par les schémas partagés, réservées aux tests.
 - `packages/tsconfig` : configuration TypeScript stricte partagée.
 
 Les repositories SQLite sont injectés via des interfaces et tokens. `MediaProcessor` possède une implémentation photo et une implémentation vidéo. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.
