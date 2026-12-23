@@ -43,7 +43,7 @@ describe("BaseLayout", () => {
     expect(menu).toContain('method="post" action="/preferences"');
   });
 
-  it("composes navigation, preferences and native logout", async () => {
+  it("composes navigation, account menu and native logout", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(BaseLayout, {
       props: { title: "Galerie", user },
@@ -51,9 +51,13 @@ describe("BaseLayout", () => {
     });
     expect(html).toContain('aria-label="Navigation principale"');
     expect(html).toContain('aria-current="page"');
+    expect(html).toContain('popovertarget="account-menu"');
+    expect(html).toContain('aria-label="Menu du compte alice"');
+    expect(html).toContain('id="account-menu"');
+    expect(html).toContain('method="post" action="/preferences"');
     expect(html).toContain('method="post" action="/session"');
     expect(html).toContain("Déconnexion");
-    expect(html).toContain("Choisir le thème et le mode");
+    expect(html).not.toContain("Choisir le thème et le mode");
   });
 
   it("omits the header bar when chrome is disabled", async () => {

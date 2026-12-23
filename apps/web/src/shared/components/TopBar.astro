@@ -35,8 +35,45 @@ const pathname = Astro.url.pathname;
     )
   }
   <div class={styles.account}>
-    {user !== null && <span class={styles.username}>{user.username}</span>}
-    <slot name="preferences" />
-    <slot name="account" />
+    {
+      user === null ? (
+        <>
+          <slot name="preferences" />
+          <slot name="account" />
+        </>
+      ) : (
+        <>
+          <button
+            class={styles.trigger}
+            type="button"
+            popovertarget="account-menu"
+            aria-label={`Menu du compte ${user.username}`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="8"
+                r="4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <div id="account-menu" class={styles.popover} popover>
+            <p class={styles.username}>{user.username}</p>
+            <slot name="preferences" />
+            <slot name="account" />
+          </div>
+        </>
+      )
+    }
   </div>
 </header>

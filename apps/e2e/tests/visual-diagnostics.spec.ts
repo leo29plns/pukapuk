@@ -8,6 +8,7 @@ import {
   deleteAlbumApi,
   fixturePath,
   openAlbum,
+  username,
 } from "./helpers.js";
 
 function luminance(color: string): number {
@@ -41,14 +42,14 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
     path: testInfo.outputPath("album-popover-closed.png"),
     fullPage: true,
   });
-  const preferenceTrigger = page.getByRole("button", {
-    name: "Choisir le thème et le mode",
+  const accountTrigger = page.getByRole("button", {
+    name: `Menu du compte ${username()}`,
   });
-  const preferences = page.locator("#preferences-popover");
+  const preferences = page.locator("#account-menu");
   await expect(preferences).toBeHidden();
-  await preferenceTrigger.click();
+  await accountTrigger.click();
   await expect(preferences).toBeVisible();
-  const triggerBox = await preferenceTrigger.boundingBox();
+  const triggerBox = await accountTrigger.boundingBox();
   const popoverBox = await preferences.boundingBox();
   const viewport = page.viewportSize();
   if (triggerBox === null || popoverBox === null || viewport === null) {
@@ -65,7 +66,7 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
   expect(popoverBox.y + popoverBox.height).toBeLessThanOrEqual(
     viewport.height + 1,
   );
-  await preferenceTrigger.click();
+  await accountTrigger.click();
   await expect(preferences).toBeHidden();
 
   const albumTrigger = page.getByRole("button", {

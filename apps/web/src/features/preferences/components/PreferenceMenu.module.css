@@ -3,6 +3,10 @@
     display: inline-grid;
   }
 
+  .inline {
+    display: grid;
+  }
+
   .trigger {
     anchor-name: --preferences-menu;
     display: grid;
