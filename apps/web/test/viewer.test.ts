@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   adjacentIndex,
+  formatMediaDate,
   isWithinVideoControls,
   mediaNeighbors,
   sameOriginReferrerPath,
@@ -89,5 +90,12 @@ describe("viewer navigation", () => {
     expect(isWithinVideoControls(800, 400)).toBe(false);
     expect(isWithinVideoControls(800, 790, 24)).toBe(true);
     expect(isWithinVideoControls(800, 770, 24)).toBe(false);
+  });
+
+  it("formats the media date in French and ignores missing dates", () => {
+    expect(formatMediaDate("2026-07-12T14:30:00.000Z")).toBe("12 juillet 2026");
+    expect(formatMediaDate("2026-01-01T00:00:00.000Z")).toBe("1 janvier 2026");
+    expect(formatMediaDate(null)).toBe("");
+    expect(formatMediaDate("not-a-date")).toBe("");
   });
 });

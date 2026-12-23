@@ -78,3 +78,17 @@ export function isWithinVideoControls(
 ): boolean {
   return clientY >= videoBottom - controlsHeight;
 }
+
+export function formatMediaDate(takenAt: string | null): string {
+  if (takenAt === null) {
+    return "";
+  }
+  const date = new Date(takenAt);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(date);
+}

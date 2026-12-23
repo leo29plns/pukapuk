@@ -100,6 +100,17 @@
     transform: scale(0.97);
   }
 
+  .date {
+    color: var(--color-viewer-text);
+    font-size: 0.875rem;
+  }
+
+  @media (pointer: coarse) {
+    .navigation {
+      display: none;
+    }
+  }
+
   .viewer[data-controls-hidden="true"] .toolbar,
   .viewer[data-controls-hidden="true"] .actions,
   .viewer[data-controls-hidden="true"] .navigation {

@@ -8,6 +8,7 @@ import {
 } from "@pukapuk/shared";
 
 import FavoriteControl from "../../../shared/components/FavoriteControl.astro";
+import { formatMediaDate } from "../elements/viewer-utils";
 import QrDialog from "./QrDialog.astro";
 import styles from "./Viewer.module.css";
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const { album, media, previous, next, index } = Astro.props;
+const takenAtLabel = formatMediaDate(media.takenAt);
 ---
 
 <link
@@ -46,7 +48,13 @@ const { album, media, previous, next, index } = Astro.props;
     >
       ← {album.title}
     </a>
-    <span>{index + 1} / {album.media.length}</span>
+    {
+      takenAtLabel !== "" && (
+        <time class={styles.date} datetime={media.takenAt ?? undefined}>
+          {takenAtLabel}
+        </time>
+      )
+    }
     <QrDialog
       path={mediaPath(album.slug, media.id)}
       filename={`${album.slug}-${media.id}`}
