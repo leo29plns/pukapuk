@@ -10,9 +10,9 @@ describe("BaseLayout", () => {
       props: { title: "Galerie" },
       request: new Request("https://gallery.test/"),
     });
-    expect(html).toContain('href="/fonts/AlbertSans-Variable.ttf"');
+    expect(html).toContain('href="/fonts/AlbertSans-Variable.woff2"');
     expect(html).toContain('as="font"');
-    expect(html).toContain('type="font/ttf"');
+    expect(html).toContain('type="font/woff2"');
     expect(html).not.toContain("fonts.googleapis.com");
     expect(html).not.toContain("fonts.gstatic.com");
   });

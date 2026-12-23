@@ -12,7 +12,7 @@
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
 - Toolchains moon configurées avec Node.js `26.15.1` et pnpm `12.30.1`.
 - Migration étape 1 terminée : `packages/test-data` fournit des factories Faker isolées, à graine fixe et date de référence fixe, validées par les schémas zod partagés et absentes de l’image de production.
-- Albert Sans est intégré localement en variantes variables romaine et italique dans `apps/web/public/fonts`, avec sa licence OFL, un preload et la pile `"Albert Sans", sans-serif`.
+- Albert Sans est intégré localement en variantes variables WOFF2 (sous-ensemble latin) romaine et italique dans `apps/web/public/fonts`, avec sa licence OFL, un preload et la pile `"Albert Sans", sans-serif`.
 - Migration étape 2 terminée : persistance Drizzle `node-sqlite` pour les utilisateurs, sessions, albums, médias et favoris ; contextes DDD `identity`, `catalog`, `favorites` ; ports en classes abstraites et transactions synchrones avec rollback vérifié.
 - Thèmes et modes ajoutés : `<html data-theme="ios" data-mode="system|light|dark">` est rendu côté serveur depuis un cookie validé par zod. Le menu natif `popover` propose deux groupes radio et un formulaire `/preferences` fonctionnant sans JavaScript ; les couleurs iOS et les variantes de contraste sont dans le layer `tokens`.
 
@@ -83,6 +83,7 @@
 - Migration étape 2 : `pnpm exec moon run api:lint api:typecheck api:test api:build --force --output-style stream` réussit avec 25 tests API. Le rollback annule bien l’album créé avant un échec média ; une base legacy conserve identifiants, slug, favori et historique ; les vrais CLI `user:create` et `library:import` passent hors HTTP, le second important une fois puis ignorant le doublon.
 - Migration étape 2 : le vrai `dist/main.js` en production répond sur loopback avec santé `200`, login `200` et Albert Sans `200` (129000 octets), ce qui vérifie les migrations et assets copiés dans `dist`.
 - Thèmes et modes : `pnpm exec moon run shared:lint shared:typecheck shared:test shared:build web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 13 tests shared et 34 tests web. Les tests vérifient les attributs SSR, le cookie, les deux groupes radio, le formulaire sans script, la réponse 204 de la requête améliorée et le refus des chemins externes.
+- Albert Sans WOFF2 : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 34 tests web. Les deux WOFF2 (32008 et 34268 octets, axe `wght` 100–900, sous-ensemble latin) remplacent les TTF dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` en `format("woff2")` et aucun appel à Google Fonts n’est présent.
 - `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.

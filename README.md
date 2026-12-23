@@ -28,7 +28,7 @@ Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `ht
 
 ## Fonte locale
 
-Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables, romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
+Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WOFF2 (sous-ensemble latin), romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
 
 ## Thèmes et mode
 
