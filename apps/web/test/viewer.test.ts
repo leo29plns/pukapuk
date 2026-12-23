@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   adjacentIndex,
   mediaNeighbors,
+  sameOriginReferrerPath,
   swipeDirection,
+  viewerComesFromAlbum,
 } from "../src/features/catalog/elements/viewer-utils.js";
 import { photo, video } from "./fixtures.js";
 
@@ -42,5 +44,40 @@ describe("viewer navigation", () => {
     expect(adjacentIndex(0, 3, 1)).toBe(1);
     expect(adjacentIndex(2, 3, 1)).toBe(2);
     expect(() => adjacentIndex(0, 0, 1)).toThrow("positive");
+  });
+
+  it("keeps only same-origin referrer paths", () => {
+    expect(
+      sameOriginReferrerPath(
+        "https://gallery.test/albums/ete",
+        "https://gallery.test",
+      ),
+    ).toBe("/albums/ete");
+    expect(sameOriginReferrerPath("", "https://gallery.test")).toBeNull();
+    expect(
+      sameOriginReferrerPath(
+        "https://other.test/albums/ete",
+        "https://gallery.test",
+      ),
+    ).toBeNull();
+    expect(
+      sameOriginReferrerPath("not a url", "https://gallery.test"),
+    ).toBeNull();
+  });
+
+  it("detects viewer navigation coming from the album", () => {
+    expect(viewerComesFromAlbum("/albums/ete", "/albums/ete", null)).toBe(true);
+    expect(
+      viewerComesFromAlbum("/albums/ete", "/albums/ete/photo-1", "/albums/ete"),
+    ).toBe(true);
+    expect(viewerComesFromAlbum("/albums/ete", null, "/albums/ete")).toBe(true);
+    expect(viewerComesFromAlbum("/albums/ete", null, null)).toBe(false);
+    expect(
+      viewerComesFromAlbum("/albums/ete", "/albums/autre", "/albums/ete"),
+    ).toBe(false);
+    expect(
+      viewerComesFromAlbum("/albums/ete", "/albums/ete/photo-1", null),
+    ).toBe(false);
+    expect(viewerComesFromAlbum("/albums/ete", "/", "/albums/ete")).toBe(false);
   });
 });

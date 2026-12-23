@@ -1,13 +1,22 @@
 import { storeTransitionType } from "../../../shared/elements/view-transition-store";
-import { type Point, swipeDirection } from "./viewer-utils";
+import {
+  type Point,
+  sameOriginReferrerPath,
+  swipeDirection,
+  viewerComesFromAlbum,
+} from "./viewer-utils";
+
+const ALBUM_STORAGE_KEY = "pukapuk:viewer-album";
 
 class GalleryViewerElement extends HTMLElement {
   private abort: AbortController | undefined;
   private start: Point | undefined;
+  private fromAlbum = false;
 
   connectedCallback(): void {
     this.abort = new AbortController();
     const signal = this.abort.signal;
+    this.fromAlbum = this.detectAlbumOrigin();
     document.addEventListener("keydown", (event) => this.onKeydown(event), {
       signal,
     });
@@ -54,6 +63,14 @@ class GalleryViewerElement extends HTMLElement {
         if (!(event.target instanceof Element)) {
           return;
         }
+        const back =
+          event.target.closest<HTMLAnchorElement>("[data-viewer-back]");
+        if (back !== null && this.fromAlbum) {
+          event.preventDefault();
+          this.clearAlbumOrigin();
+          history.back();
+          return;
+        }
         const link = event.target.closest<HTMLAnchorElement>(
           "[data-viewer-previous], [data-viewer-next]",
         );
@@ -69,6 +86,36 @@ class GalleryViewerElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.abort?.abort();
+  }
+
+  private detectAlbumOrigin(): boolean {
+    const albumPath = this.dataset.albumPath;
+    if (albumPath === undefined) {
+      return false;
+    }
+    const referrerPath = sameOriginReferrerPath(
+      document.referrer,
+      location.origin,
+    );
+    let stored: string | null = null;
+    try {
+      stored = sessionStorage.getItem(ALBUM_STORAGE_KEY);
+    } catch {}
+    const fromAlbum = viewerComesFromAlbum(albumPath, referrerPath, stored);
+    try {
+      if (fromAlbum) {
+        sessionStorage.setItem(ALBUM_STORAGE_KEY, albumPath);
+      } else {
+        sessionStorage.removeItem(ALBUM_STORAGE_KEY);
+      }
+    } catch {}
+    return fromAlbum;
+  }
+
+  private clearAlbumOrigin(): void {
+    try {
+      sessionStorage.removeItem(ALBUM_STORAGE_KEY);
+    } catch {}
   }
 
   private isInteractive(target: EventTarget | null): boolean {
