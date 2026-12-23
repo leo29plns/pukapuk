@@ -22,6 +22,7 @@ describe("Astro components", () => {
     expect(html).toContain(
       "/api/media/00000000-0000-4000-8000-000000000020/thumbnail",
     );
+    expect(html).not.toContain("QR");
   });
 
   it("links photos to the viewer and videos to reels", async () => {
