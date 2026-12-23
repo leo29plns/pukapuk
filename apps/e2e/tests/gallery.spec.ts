@@ -162,7 +162,13 @@ test("plays reels with sound, favorite and a single active video", async ({
 test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {
   await openAlbum(page);
   const label = `QR code de l’album ${albumTitle()}`;
-  await page.getByRole("button", { name: label }).click();
+  await page
+    .getByRole("button", { name: `Gérer l’album ${albumTitle()}` })
+    .click();
+  await page
+    .locator(`#album-actions-${albumSlug()}`)
+    .getByRole("button", { name: "QR code", exact: true })
+    .click();
   const dialog = page.getByRole("dialog", { name: label });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(appUrl(albumPath(albumSlug())));

@@ -6,6 +6,7 @@ import { readPreferences } from "../features/preferences/api/preferences";
 import PreferenceMenu from "../features/preferences/components/PreferenceMenu.astro";
 import TopBar from "../shared/components/TopBar.astro";
 import { currentInternalPath } from "../shared/navigation";
+import layersUrl from "../shared/styles/layers.css?url";
 import "../shared/styles/reset.css";
 import "../shared/styles/tokens.css";
 import "../shared/styles/themes/ios.css";
@@ -47,6 +48,7 @@ Astro.response.headers.set("cache-control", "private, no-store");
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="description" content={description} />
+    <link rel="stylesheet" href={layersUrl} />
     <link
       rel="preload"
       href="/fonts/AlbertSans-Variable.woff2"

@@ -54,6 +54,10 @@
       overlay 200ms allow-discrete;
   }
 
+  .popover:not(:popover-open) {
+    display: none;
+  }
+
   .popover:popover-open {
     opacity: 1;
     transform: translateY(0);
