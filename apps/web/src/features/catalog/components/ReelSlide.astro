@@ -44,33 +44,57 @@ const path = reelsPath(albumSlug, media.id);
   <div class={styles.shade} aria-hidden="true"></div>
   <div class={styles.controls}>
     <p class={styles.count}>{index + 1} / {total}</p>
-    <div class={styles.actions}>
-      <QrDialog
-        path={path}
-        filename={`${albumSlug}-${media.id}`}
-        label={`QR code de la vidéo ${index + 1} de l’album ${albumTitle}`}
-      />
-      <Button
-        class={styles.control}
-        variant="quiet"
-        type="button"
-        aria-pressed="false"
-        aria-label="Activer le son"
-        data-reel-sound
-      >
-        Activer le son
-      </Button>
-      <Button
-        class={styles.control}
-        variant="quiet"
-        type="button"
-        aria-label="Mettre en pause"
-        data-reel-play
-      >
-        Pause
-      </Button>
-      <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />
-    </div>
+  </div>
+  <div class={styles.actions}>
+    <QrDialog
+      path={path}
+      filename={`${albumSlug}-${media.id}`}
+      label={`QR code de la vidéo ${index + 1} de l’album ${albumTitle}`}
+      iconOnly
+    />
+    <Button
+      class={styles.control}
+      variant="quiet"
+      type="button"
+      aria-pressed="false"
+      aria-label="Activer le son"
+      data-reel-sound
+      data-sound="off"
+    >
+      <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true" data-sound-on>
+        <path
+          d="M4 9v6h4l5 4V5L8 9H4Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+      <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true" data-sound-off>
+        <path
+          d="M4 9v6h4l5 4V5L8 9H4Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m16 9 5 6m0-6-5 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+    </Button>
+    <FavoriteControl iconOnly mediaId={media.id} isFavorite={media.isFavorite} />
   </div>
   <label class={styles.progress}>
     <span class="visually-hidden">

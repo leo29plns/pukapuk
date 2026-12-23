@@ -9,6 +9,11 @@
     border-radius: 50%;
   }
 
+  .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
   .modal {
     inline-size: min(32rem, calc(100% - 2rem));
     max-block-size: calc(100dvb - 2rem);

@@ -9,6 +9,14 @@
     padding-inline: 0.875rem;
   }
 
+  .round {
+    inline-size: var(--control-size);
+    block-size: var(--control-size);
+    padding: 0;
+    place-items: center;
+    border-radius: 50%;
+  }
+
   .icon {
     inline-size: 1.25rem;
     block-size: 1.25rem;

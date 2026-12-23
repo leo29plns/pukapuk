@@ -160,6 +160,37 @@ test("plays reels with sound, favorite and a single active video", async ({
   ).toHaveCount(1);
 });
 
+test("toggles reel playback by tapping the video", async ({ page }) => {
+  await openAlbum(page);
+  await page
+    .getByRole("link", {
+      name: new RegExp(`Vidéo 2 de l’album ${albumTitle()}`),
+    })
+    .click();
+  const video = page.getByLabel(
+    `Lecture de la vidéo 1 de l’album ${albumTitle()}`,
+    { exact: true },
+  );
+  await expect(video).toBeVisible();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
+  await video.click();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(true);
+  await video.click();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
+});
+
 test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {
   await openAlbum(page);
   const label = `QR code de l’album ${albumTitle()}`;

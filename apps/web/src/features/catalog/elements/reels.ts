@@ -74,16 +74,10 @@ class ReelsViewerElement extends HTMLElement {
   private bindSlide(slide: HTMLElement, signal: AbortSignal): void {
     const video = slide.querySelector<HTMLVideoElement>("[data-reel-video]");
     const sound = slide.querySelector<HTMLButtonElement>("[data-reel-sound]");
-    const play = slide.querySelector<HTMLButtonElement>("[data-reel-play]");
     const progress = slide.querySelector<HTMLInputElement>(
       "[data-reel-progress]",
     );
-    if (
-      video === null ||
-      sound === null ||
-      play === null ||
-      progress === null
-    ) {
+    if (video === null || sound === null || progress === null) {
       return;
     }
     sound.addEventListener(
@@ -95,7 +89,7 @@ class ReelsViewerElement extends HTMLElement {
       },
       { signal },
     );
-    play.addEventListener(
+    video.addEventListener(
       "click",
       () => {
         if (video.paused) {
@@ -130,13 +124,6 @@ class ReelsViewerElement extends HTMLElement {
       },
       { signal },
     );
-    video.addEventListener("play", () => this.updatePlayButton(play, video), {
-      signal,
-    });
-    video.addEventListener("pause", () => this.updatePlayButton(play, video), {
-      signal,
-    });
-    this.updatePlayButton(play, video);
     this.updateSoundButton(sound);
   }
 
@@ -167,17 +154,10 @@ class ReelsViewerElement extends HTMLElement {
       }
     }
     void video.play().catch(() => {
-      const play =
-        this.slides()[index]?.querySelector<HTMLButtonElement>(
-          "[data-reel-play]",
-        );
-      if (play !== null && play !== undefined) {
-        this.updatePlayButton(play, video);
-      }
       const status = this.querySelector<HTMLElement>("[data-reels-status]");
       if (status !== null) {
         status.textContent =
-          "Lecture automatique bloquée. Utilisez le bouton Lecture.";
+          "Lecture automatique bloquée. Touchez la vidéo pour la lire.";
       }
     });
   }
@@ -189,16 +169,7 @@ class ReelsViewerElement extends HTMLElement {
     const label = this.soundEnabled ? "Couper le son" : "Activer le son";
     button.setAttribute("aria-pressed", String(this.soundEnabled));
     button.setAttribute("aria-label", label);
-    button.textContent = label;
-  }
-
-  private updatePlayButton(
-    button: HTMLButtonElement,
-    video: HTMLVideoElement,
-  ): void {
-    const label = video.paused ? "Lire la vidéo" : "Mettre en pause";
-    button.setAttribute("aria-label", label);
-    button.textContent = video.paused ? "Lecture" : "Pause";
+    button.dataset.sound = this.soundEnabled ? "on" : "off";
   }
 
   private onKeydown(event: KeyboardEvent): void {

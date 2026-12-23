@@ -5,9 +5,10 @@ import styles from "./FavoriteControl.module.css";
 interface Props {
   mediaId: string;
   isFavorite: boolean;
+  iconOnly?: boolean;
 }
 
-const { mediaId, isFavorite } = Astro.props;
+const { mediaId, isFavorite, iconOnly = false } = Astro.props;
 const label = isFavorite ? "Retirer des favoris" : "Ajouter aux favoris";
 ---
 
@@ -18,7 +19,7 @@ const label = isFavorite ? "Retirer des favoris" : "Ajouter aux favoris";
   style={`--favorite-transition:favorite-${mediaId}`}
 >
   <Button
-    class={styles.button}
+    class={iconOnly ? `${styles.button} ${styles.round}` : styles.button}
     variant="quiet"
     type="button"
     aria-pressed={isFavorite}
@@ -34,7 +35,7 @@ const label = isFavorite ? "Retirer des favoris" : "Ajouter aux favoris";
         stroke-linejoin="round"
         data-favorite-icon></path>
     </svg>
-    <span data-favorite-text>{isFavorite ? "Favori" : "Ajouter"}</span>
+    <span class={iconOnly ? "visually-hidden" : undefined} data-favorite-text>{isFavorite ? "Favori" : "Ajouter"}</span>
   </Button>
   <span class="visually-hidden" aria-live="polite" data-favorite-status></span>
 </favorite-button>

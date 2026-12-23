@@ -9,9 +9,10 @@ interface Props {
   filename: string;
   label: string;
   triggerId?: string;
+  iconOnly?: boolean;
 }
 
-const { path, filename, label, triggerId } = Astro.props;
+const { path, filename, label, triggerId, iconOnly = false } = Astro.props;
 if (!isInternalPath(path)) {
   throw new Error("QR paths must be internal");
 }
@@ -32,7 +33,25 @@ if (!isInternalPath(path)) {
         aria-label={label}
         data-qr-open
       >
-        QR
+        {
+          iconOnly ? (
+            <svg class={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 17.5h2.5V20H14zM17.5 14H20v2.5h-2.5z"
+                fill="currentColor"
+              />
+            </svg>
+          ) : (
+            "QR"
+          )
+        }
       </Button>
     )
   }
