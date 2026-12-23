@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { DatabaseModule } from "../database/database.module.js";
-import { FavoritesModule } from "../favorites/favorites.module.js";
+import { FavoritesModule } from "../favorites/index.js";
 import { GetAlbum } from "./application/get-album.js";
 import { GetMedia } from "./application/get-media.js";
 import { GetMediaFile } from "./application/get-media-file.js";

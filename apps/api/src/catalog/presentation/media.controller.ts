@@ -14,7 +14,7 @@ import {
 import { type NodeRequest, NodeResponse } from "@nestjs/platform-node";
 import type { Media, User } from "@pukapuk/shared";
 
-import { GetFavoriteIds } from "../../favorites/application/get-favorite-ids.js";
+import { GetFavoriteIds } from "../../favorites/index.js";
 import { GetMedia } from "../application/get-media.js";
 import { GetMediaFile } from "../application/get-media-file.js";
 import type { MediaFileVariant } from "../domain/entities/gallery.js";

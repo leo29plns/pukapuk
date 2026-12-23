@@ -2,8 +2,7 @@ import { CurrentUser } from "@nestjs/authentication";
 import { Controller, Get, Param } from "@nestjs/common";
 import type { AlbumDetail, AlbumSummary, User } from "@pukapuk/shared";
 
-import { GetFavoriteIds } from "../../favorites/application/get-favorite-ids.js";
-import { GetFavoritesAlbum } from "../../favorites/application/get-favorites-album.js";
+import { GetFavoriteIds, GetFavoritesAlbum } from "../../favorites/index.js";
 import { GetAlbum } from "../application/get-album.js";
 import { ListAlbums } from "../application/list-albums.js";
 
