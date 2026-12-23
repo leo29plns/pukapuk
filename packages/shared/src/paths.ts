@@ -54,6 +54,10 @@ export function apiAlbumDetailPath(slug: string): string {
   return `/api/albums/${encode(slug)}`;
 }
 
+export function apiAlbumMediaPath(slug: string): string {
+  return `${apiAlbumDetailPath(slug)}/media`;
+}
+
 /** Builds the media detail API path. */
 export function apiMediaDetailPath(mediaId: string): string {
   return `/api/media/${encode(mediaId)}`;

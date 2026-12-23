@@ -1,0 +1,108 @@
+@layer components {
+  .root,
+  .form,
+  .field,
+  .summary {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .root [hidden] {
+    display: none;
+  }
+
+  .field {
+    gap: 0.375rem;
+    font-weight: 650;
+  }
+
+  .field input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--control-size);
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .summary progress,
+  .list progress {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    accent-color: var(--color-accent);
+  }
+
+  .summary p,
+  .status {
+    color: var(--color-muted);
+  }
+
+  .list {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+  }
+
+  .list li > :global(span:first-child) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: 650;
+  }
+
+  .list progress {
+    grid-column: 1 / -1;
+  }
+
+  .list li[data-state="failed"] {
+    border-color: var(--color-danger);
+  }
+
+  .list li[data-state="ready"] {
+    border-color: var(--color-accent-text);
+  }
+
+  .list button {
+    min-block-size: var(--control-size);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .done {
+    display: inline-flex;
+    min-block-size: var(--control-size);
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-accent-text);
+    border-radius: var(--radius-pill);
+    background: var(--color-background);
+    color: var(--color-accent-text);
+    font-weight: 700;
+  }
+}

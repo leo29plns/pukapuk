@@ -19,8 +19,9 @@ export class GetAlbum {
       throw new NotFoundException("Album not found");
     }
     const media = this.media.listMediaByAlbum(album.id);
+    const ready = media.filter((item) => item.status === "ready");
     const cover =
-      media.find((item) => item.id === album.coverMediaId) ?? media[0] ?? null;
+      ready.find((item) => item.id === album.coverMediaId) ?? ready[0] ?? null;
     return albumDetailSchema.parse({
       id: album.id,
       title: album.title,

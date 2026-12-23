@@ -20,6 +20,16 @@ pnpm dev
 
 Le mot de passe de `pnpm user:create` est lu sur stdin. `pnpm dev` construit d’abord les dépendances, puis lance les watchers de `shared`, de l’API (compilation et serveur) et d’Astro. Astro écoute sur `http://127.0.0.1:4321` et proxifie `/api` vers NestJS sur `http://127.0.0.1:3000`. Les fichiers `.env.development` placent les données dans `apps/api/.data` et configurent l’origine de dev ; en production, `API_ORIGIN` reste optionnel et est dérivé de `PORT`.
 
+## Gestion des albums en ligne
+
+Les routes `/albums/new` et `/albums/[slug]/edit` permettent de créer, renommer, choisir une couverture, ajouter ou retirer des médias et supprimer un album. Le slug reste stable lors d’un renommage. L’album virtuel Favoris ne peut ni être modifié ni recevoir de fichier. Les suppressions déplacent les originaux et dérivés vers `trash` afin que l’import ne les recrée pas.
+
+L’upload poste directement vers `/api/albums/:slug/media`, sans relais de fichier par Astro. Avec JavaScript, `XMLHttpRequest` envoie exactement un fichier par requête et expose la progression par fichier et globale, l’annulation et le nouvel essai. Sans JavaScript, le formulaire natif `multiple` peut envoyer plusieurs fichiers dans une même requête multipart, puis suit une redirection Post/Redirect/Get vers l’éditeur ; l’API conserve une réponse JSON `202` pour les clients qui n’acceptent pas HTML et ne redirige que vers des chemins `next` internes.
+
+Les fichiers sont écrits en flux dans un répertoire temporaire créé à la première réception, inspectés par leur contenu, hashés en SHA-256 puis renommés avec un UUID. Les doublons d’un album sont signalés sans créer de second média. `MAX_UPLOAD_BYTES` limite chaque fichier à 8 Gio par défaut, avec un maximum de configuration de 1 Tio. Multer `2.5.0` reste une dépendance transitive de `@nestjs/platform-node`, utilisé via ses modules officiels ; il n’est ni une dépendance directe ni un adaptateur Express ajouté par le projet.
+
+Les conversions HEIC/MOV partagent avec l’import une file sérielle persistante. Les états `processing`, `ready` et `failed` sont conservés dans SQLite, les traitements interrompus reprennent au démarrage et l’arrêt attend la file. Les contraintes positives de dimensions existant en base imposent des valeurs temporaires `1 × 1` pendant `processing` ; les dimensions réelles remplacent ces valeurs quand le média devient `ready`.
+
 ## Fonte locale
 
 Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WOFF2 (sous-ensemble latin), romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
@@ -41,7 +51,7 @@ pnpm --dir apps/e2e exec playwright install chromium webkit
 pnpm exec moon run e2e:lint e2e:typecheck e2e:e2e --force --output-style stream
 ```
 
-ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste neuf parcours sur iPhone WebKit, Android Chromium et desktop Chromium, y compris l’intégration SSR et le endpoint `/_image`. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
+ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste dix-sept parcours sur iPhone WebKit, Android Chromium et desktop Chromium, soit 51 tests, y compris la gestion native et enrichie, les diagnostics visuels, l’intégration SSR et le endpoint `/_image`. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
 
 ## Persistance
 
@@ -51,7 +61,7 @@ Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas 
 pnpm --dir apps/api exec drizzle-kit generate
 ```
 
-Les migrations sont appliquées au démarrage. Ne pas utiliser `drizzle-kit push` en production. La migration initiale est idempotente afin de préserver les bases créées par les phases précédentes, notamment leurs identifiants, slugs et favoris.
+Les migrations sont appliquées au démarrage. Ne pas utiliser `drizzle-kit push` en production. La migration initiale est idempotente afin de préserver les bases créées par les phases précédentes, notamment leurs identifiants, slugs et favoris. La migration de gestion des médias ajoute `status` et `processing_error` par `ALTER TABLE` additif, sans recréer la table ni perdre les couvertures et favoris ; le build supprime les anciennes migrations de `dist` avant de copier les assets.
 
 ## Conteneur Podman
 
@@ -66,7 +76,7 @@ podman run --detach --name pukapuk \
   pukapuk:latest
 ```
 
-La publication ci-dessus est limitée à l’interface loopback de la machine. Le conteneur écoute sur le port 3000, exécute `USER node`, et son healthcheck interroge `/api/health`. L’import de `/data/library` démarre après l’écoute HTTP sans la bloquer. Deux `pnpm deploy --prod` isolés fournissent les dépendances de l’API et du web : les paquets Faker, Playwright, Vitest et `@pukapuk/test-data` ne sont pas installés dans l’image runtime. `sharp` est également une dépendance directe du web pour le endpoint Astro `/_image`.
+La publication ci-dessus est limitée à l’interface loopback de la machine. Le conteneur écoute sur le port 3000, exécute `USER node`, et son healthcheck interroge `/api/health`. L’import de `/data/library` démarre après l’écoute HTTP sans la bloquer. Le build copie d’abord les manifestes et lance `pnpm fetch`, puis copie les sources et installe hors ligne avec le lockfile figé afin de mettre en cache les dépendances indépendamment du code. Deux `pnpm deploy --prod` isolés fournissent les dépendances de l’API et du web : les paquets Faker, Playwright, Vitest et `@pukapuk/test-data` ne sont pas installés dans l’image runtime. `sharp` est également une dépendance directe du web pour le endpoint Astro `/_image`.
 
 ### Créer un compte
 
@@ -125,6 +135,7 @@ podman run --detach --name pukapuk \
 | `PORT`              | `3000`                                             | Port HTTP unique en production                                   |
 | `HOST`              | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
 | `DATA_DIR`          | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `MAX_UPLOAD_BYTES`  | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
 | `API_ORIGIN`        | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
 | `WEB_DIST_DIR`      | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
 | `WEB_ALLOWED_HOSTS` | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
@@ -156,7 +167,7 @@ pnpm exec moon run \
   --force --output-style stream
 ```
 
-Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. L’intégration SSR est exécutée par Playwright contre le build de production, qui sert les assets et laisse `/api/*` à NestJS. Les tâches moon communes sont héritées depuis `.moon/tasks/`, avec des `fileGroups` et des dépendances `^:build` ; les commandes restent dans moon via `pnpm exec`, sans scripts npm dupliqués. La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md). Les résultats et les limites de vérification sont consignés dans [PROGRESS.md](PROGRESS.md).
+La dernière exécution complète a terminé 22 tâches Moon avec 15 tests shared, 4 tests test-data, 29 tests API, 38 tests web et 51 tests Playwright. Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. L’intégration SSR est exécutée par Playwright contre le build de production, qui sert les assets et laisse `/api/*` à NestJS. Les tâches moon communes sont héritées depuis `.moon/tasks/`, avec des `fileGroups` et des dépendances `^:build` ; les commandes restent dans moon via `pnpm exec`, sans scripts npm dupliqués. La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md). Les résultats et les limites de vérification sont consignés dans [PROGRESS.md](PROGRESS.md).
 
 ## Architecture
 
@@ -169,4 +180,4 @@ Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vites
 
 Les repositories Drizzle sont injectés via des classes abstraites servant de tokens et utilisent `txHost.tx`. Les écritures transactionnelles sont synchrones ; le hash, les fichiers, sharp et ffmpeg sont terminés avant leur début. `MediaProcessor` possède une implémentation photo sharp et une implémentation vidéo ffmpeg. Le front lit les données uniquement par l’API HTTP et n’importe aucun code du backend.
 
-Chaque composant Astro stylisé importe statiquement son `*.module.css` colocalisé dans `@layer components`. Les feuilles de `shared/styles` sont limitées à `reset`, `tokens`, thèmes, `base`, `layout` et `utilities`. `build.inlineStylesheets: "never"` garantit que le build n’injecte aucun bloc `<style>` dans le HTML.
+Chaque composant Astro stylisé importe statiquement son `*.module.css` colocalisé dans `@layer components`. Les feuilles de `shared/styles` sont limitées à `reset`, `tokens`, thèmes, `base`, `layout` et `utilities`. `layers.css` déclare `@layer reset, tokens, base, layout, components, utilities` et est chargé par un `<link>` explicite dans `<head>` via `layers.css?url` : un import CSS à effet de bord laissait Astro émettre les composants avant cette déclaration et inversait la cascade. `build.inlineStylesheets: "never"` garantit que le build n’injecte aucun bloc `<style>` dans le HTML.

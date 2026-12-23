@@ -51,3 +51,50 @@ export async function apiData<T>(
   }
   return schema.parse(await response.json());
 }
+
+export interface ApiUploadTask<T> {
+  promise: Promise<T>;
+  cancel(): void;
+}
+
+export function apiUpload<T>(
+  path: string,
+  file: File,
+  schema: ZodType<T>,
+  onProgress?: (loaded: number, total: number) => void,
+): ApiUploadTask<T> {
+  const request = new XMLHttpRequest();
+  const body = new FormData();
+  body.append("file", file, file.name);
+  const promise = new Promise<T>((resolve, reject) => {
+    request.open("POST", new URL(path, globalThis.location.origin));
+    request.setRequestHeader("accept", "application/json");
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(event.loaded, event.total);
+      }
+    });
+    request.addEventListener("load", () => {
+      if (request.status < 200 || request.status >= 300) {
+        reject(new ApiRequestError(request.status, path));
+        return;
+      }
+      try {
+        resolve(schema.parse(JSON.parse(request.responseText)));
+      } catch (error) {
+        reject(error);
+      }
+    });
+    request.addEventListener("error", () => {
+      reject(new Error(`Upload failed: ${path}`));
+    });
+    request.addEventListener("abort", () => {
+      reject(new DOMException("Upload aborted", "AbortError"));
+    });
+    request.send(body);
+  });
+  return {
+    promise,
+    cancel: () => request.abort(),
+  };
+}

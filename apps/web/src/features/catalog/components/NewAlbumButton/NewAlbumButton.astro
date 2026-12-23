@@ -1,0 +1,21 @@
+---
+import Button from "../../../../shared/components/Button.astro";
+import NewAlbumForm from "../NewAlbumForm/NewAlbumForm.astro";
+import styles from "./NewAlbumButton.module.css";
+---
+
+<div class={styles.root}>
+  <Button
+    class={styles.trigger}
+    variant="secondary"
+    type="button"
+    aria-label="Nouvel album"
+    popovertarget="new-album-popover"
+  >
+    <span aria-hidden="true">+</span>
+  </Button>
+  <div id="new-album-popover" class={styles.popover} popover>
+    <h2>Nouvel album</h2>
+    <NewAlbumForm next="/" failed={Astro.url.searchParams.has("error")} />
+  </div>
+</div>

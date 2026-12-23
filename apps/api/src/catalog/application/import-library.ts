@@ -1,18 +1,16 @@
-import { createHash, randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { mkdir, readdir, rename, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Injectable, Logger } from "@nestjs/common";
 import { mediaKind } from "../domain/media-kind.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
-import {
-  PhotoMediaProcessor,
-  VideoMediaProcessor,
-} from "../domain/ports/media-processor.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
+import { MediaUploadStorage } from "../domain/ports/media-upload-storage.js";
 import { ImportMedia, type ImportMediaResult } from "./import-media.js";
+import { MediaProcessingQueue } from "./media-processing-queue.js";
+import { ProcessMedia } from "./process-media.js";
 
 export interface ImportReport {
   imported: number;
@@ -29,8 +27,9 @@ export class ImportLibrary {
     private readonly albums: AlbumRepository,
     private readonly media: MediaRepository,
     private readonly paths: LibraryPaths,
-    private readonly photoProcessor: PhotoMediaProcessor,
-    private readonly videoProcessor: VideoMediaProcessor,
+    private readonly uploads: MediaUploadStorage,
+    private readonly processMedia: ProcessMedia,
+    private readonly queue: MediaProcessingQueue,
     private readonly importMedia: ImportMedia,
   ) {}
 
@@ -59,10 +58,8 @@ export class ImportLibrary {
           continue;
         }
         try {
-          const result = await this.importFile(
-            entry.name,
-            file.name,
-            existingAlbum?.id,
+          const result = await this.queue.run(() =>
+            this.importFile(entry.name, file.name, existingAlbum?.id),
           );
           report[result] += 1;
         } catch (error) {
@@ -81,12 +78,9 @@ export class ImportLibrary {
     filename: string,
     existingAlbumId: string | undefined,
   ): Promise<ImportMediaResult> {
-    const kind = mediaKind(filename);
-    if (kind === null) {
-      throw new Error("Unsupported media type");
-    }
     const sourcePath = join(this.paths.libraryDir, directory, filename);
-    const contentHash = await this.hashFile(sourcePath);
+    const detected = await this.uploads.inspect(sourcePath);
+    const contentHash = await this.uploads.hash(sourcePath);
     if (
       existingAlbumId !== undefined &&
       this.media.findMediaByHash(existingAlbumId, contentHash) !== null
@@ -95,31 +89,12 @@ export class ImportLibrary {
     }
 
     const id = randomUUID();
-    const displayPath = this.paths.displayFilename(id, kind);
-    const thumbnailPath = this.paths.thumbnailFilename(id);
-    const workDir = join(this.paths.derivedDir, `.${id}.tmp`);
-    const temporaryDisplay = join(
-      workDir,
-      kind === "photo" ? "display.webp" : "display.mp4",
-    );
-    const temporaryThumbnail = join(workDir, "thumbnail.webp");
-    let published = false;
+    const input = { id, kind: detected.kind, sourcePath };
+    const processed = await this.processMedia.execute(input);
     try {
-      const processor =
-        kind === "photo" ? this.photoProcessor : this.videoProcessor;
-      const processed = await processor.process(sourcePath, {
-        displayPath: temporaryDisplay,
-        thumbnailPath: temporaryThumbnail,
-        workDir,
-      });
-      await Promise.all([
-        rename(temporaryDisplay, displayPath),
-        rename(temporaryThumbnail, thumbnailPath),
-      ]);
-      published = true;
-      const result = await (this.importMedia.execute(directory, {
+      const result = (await this.importMedia.execute(directory, {
         id,
-        kind,
+        kind: detected.kind,
         contentHash,
         sourcePath: `${directory}/${filename}`,
         width: processed.width,
@@ -127,32 +102,14 @@ export class ImportLibrary {
         durationMs: processed.durationMs,
         takenAt: processed.takenAt,
         createdAt: new Date().toISOString(),
-      }) as unknown as Promise<ImportMediaResult>);
+      })) as ImportMediaResult;
       if (result === "skipped") {
-        await Promise.all([
-          rm(displayPath, { force: true }),
-          rm(thumbnailPath, { force: true }),
-        ]);
+        await this.processMedia.cleanup(input);
       }
       return result;
     } catch (error) {
-      if (published) {
-        await Promise.all([
-          rm(displayPath, { force: true }),
-          rm(thumbnailPath, { force: true }),
-        ]);
-      }
+      await this.processMedia.cleanup(input);
       throw error;
-    } finally {
-      await rm(workDir, { recursive: true, force: true });
     }
-  }
-
-  private async hashFile(path: string): Promise<string> {
-    const hash = createHash("sha256");
-    for await (const chunk of createReadStream(path)) {
-      hash.update(chunk as Buffer);
-    }
-    return hash.digest("hex");
   }
 }

@@ -8,24 +8,34 @@ interface Props {
   path: string;
   filename: string;
   label: string;
+  triggerId?: string;
 }
 
-const { path, filename, label } = Astro.props;
+const { path, filename, label, triggerId } = Astro.props;
 if (!isInternalPath(path)) {
   throw new Error("QR paths must be internal");
 }
 ---
 
-<qr-dialog class={styles.root} data-path={path} data-filename={filename}>
-  <Button
-    class={styles.trigger}
-    variant="quiet"
-    type="button"
-    aria-label={label}
-    data-qr-open
-  >
-    QR
-  </Button>
+<qr-dialog
+  class={styles.root}
+  data-path={path}
+  data-filename={filename}
+  data-trigger-id={triggerId}
+>
+  {
+    triggerId === undefined && (
+      <Button
+        class={styles.trigger}
+        variant="quiet"
+        type="button"
+        aria-label={label}
+        data-qr-open
+      >
+        QR
+      </Button>
+    )
+  }
   <dialog class={styles.modal} aria-label={label} data-qr-dialog>
     <div class={styles.header}>
       <h2>QR code</h2>

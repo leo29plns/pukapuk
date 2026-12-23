@@ -1,0 +1,216 @@
+---
+import {
+  type AlbumDetail,
+  albumPath,
+  apiMediaThumbnailPath,
+} from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button.astro";
+import UploadManager from "../UploadManager/UploadManager.astro";
+import styles from "./AlbumEditor.module.css";
+
+interface Props {
+  album: AlbumDetail;
+}
+
+const { album } = Astro.props;
+const actionPath = `/album-actions/${encodeURIComponent(album.slug)}`;
+const coverFormId = `cover-${album.slug}`;
+const dialogTitleId = `delete-title-${album.slug}`;
+const error = Astro.url.searchParams.get("error");
+const updated = Astro.url.searchParams.get("updated");
+const uploadComplete = Astro.url.searchParams.get("upload") === "done";
+const statusLabels = {
+  processing: "Conversion en cours…",
+  ready: "Prêt",
+  failed: "Échec — utilisez « Réessayer » dans le formulaire d’envoi.",
+} as const;
+---
+
+<album-editor class={styles.root} data-selection-active="true">
+  <header class={styles.header}>
+    <div>
+      <a class={styles.back} href={albumPath(album.slug)}>← {album.title}</a>
+      <h1>Gérer l’album</h1>
+      <p>Le slug <strong>{album.slug}</strong> et les QR codes restent inchangés.</p>
+    </div>
+  </header>
+
+  {
+    error !== null && (
+      <p class={styles.error} role="alert">
+        {error === "selection"
+          ? "Sélectionnez au moins un média."
+          : "L’action a échoué. Vérifiez les champs puis réessayez."}
+      </p>
+    )
+  }
+  {
+    updated !== null && (
+      <p class={styles.notice} role="status">
+        Modifications enregistrées.
+      </p>
+    )
+  }
+
+  {
+    uploadComplete && (
+      <p class={styles.notice} role="status">
+        Fichiers reçus. Leur conversion continue en arrière-plan et ils
+        apparaîtront dès qu’ils seront prêts.
+      </p>
+    )
+  }
+
+  <section id="rename" class={styles.section} aria-labelledby="rename-title">
+    <h2 id="rename-title">Renommer</h2>
+    <form method="post" action={actionPath} class={styles.form}>
+      <input type="hidden" name="action" value="rename" />
+      <label class={styles.field}>
+        <span>Titre</span>
+        <input
+          type="text"
+          name="title"
+          value={album.title}
+          required
+          maxlength="200"
+        />
+      </label>
+      <Button variant="primary" type="submit">Enregistrer le titre</Button>
+    </form>
+  </section>
+
+  <section id="upload" class={styles.section} aria-labelledby="upload-title">
+    <h2 id="upload-title">Ajouter des photos et vidéos</h2>
+    <p>Les fichiers partent directement vers l’API, un par un avec JavaScript.</p>
+    <UploadManager slug={album.slug} />
+  </section>
+
+  <section id="media" class={styles.section} aria-labelledby="media-title">
+    <div class={styles.sectionHeading}>
+      <h2 id="media-title">Médias</h2>
+      <Button
+        variant="secondary"
+        type="button"
+        aria-pressed="false"
+        data-selection-toggle
+        hidden
+      >
+        Sélectionner
+      </Button>
+    </div>
+    {
+      album.media.length === 0 ? (
+        <p>Cet album est vide. Ajoutez un premier média ci-dessus.</p>
+      ) : (
+        <>
+          <form method="post" action={actionPath} id={coverFormId}>
+            <input type="hidden" name="action" value="cover" />
+            <Button type="submit" data-selection-only>
+              Définir la couverture
+            </Button>
+          </form>
+          <form
+            method="post"
+            action={actionPath}
+            class={styles.mediaForm}
+            data-media-form
+          >
+            <input type="hidden" name="action" value="delete-media" />
+            <ul class={styles.mediaList}>
+              {album.media.map((media, index) => (
+                <li data-status={media.status}>
+                  {media.status === "ready" ? (
+                    <img
+                      class={styles.thumbnail}
+                      src={apiMediaThumbnailPath(media.id)}
+                      alt=""
+                      loading="lazy"
+                      width={media.width}
+                      height={media.height}
+                    />
+                  ) : (
+                    <span class={styles.placeholder} aria-hidden="true">
+                      …
+                    </span>
+                  )}
+                  <div class={styles.mediaDetails}>
+                    <strong>
+                      {media.kind === "photo" ? "Photo" : "Vidéo"} {index + 1}
+                    </strong>
+                    <span>{statusLabels[media.status]}</span>
+                  </div>
+                  <label class={styles.selection} data-selection-only>
+                    <input type="checkbox" name="mediaId" value={media.id} />
+                    <span>Retirer</span>
+                  </label>
+                  {
+                    media.status === "ready" && (
+                      <label class={styles.selection} data-selection-only>
+                        <input
+                          type="radio"
+                          name="coverMediaId"
+                          value={media.id}
+                          form={coverFormId}
+                          checked={album.coverMedia?.id === media.id}
+                        />
+                        <span>Couverture</span>
+                      </label>
+                    )
+                  }
+                </li>
+              ))}
+            </ul>
+            <p role="status" aria-live="polite" data-selection-status></p>
+            <Button
+              variant="quiet"
+              type="submit"
+              class={styles.danger}
+              data-selection-only
+            >
+              Retirer les médias sélectionnés
+            </Button>
+          </form>
+        </>
+      )
+    }
+  </section>
+
+  <section id="delete" class={styles.section} aria-labelledby="delete-title">
+    <h2 id="delete-title">Supprimer l’album</h2>
+    <p>Les originaux et les dérivés seront déplacés dans la corbeille.</p>
+    <Button
+      variant="quiet"
+      type="button"
+      class={styles.danger}
+      data-dialog-open
+      hidden
+    >
+      Supprimer l’album
+    </Button>
+    <dialog
+      class={styles.dialog}
+      aria-labelledby={dialogTitleId}
+      data-album-dialog
+    >
+      <h2 id={dialogTitleId}>Supprimer « {album.title} » ?</h2>
+      <p>
+        Cette action supprime l’album et ses {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}.
+        Les fichiers seront déplacés dans la corbeille.
+      </p>
+      <form method="post" action={actionPath} class={styles.dialogActions}>
+        <input type="hidden" name="action" value="delete-album" />
+        <Button variant="secondary" type="button" data-dialog-close>
+          Annuler
+        </Button>
+        <Button variant="quiet" type="submit" class={styles.danger}>
+          Supprimer définitivement
+        </Button>
+      </form>
+    </dialog>
+  </section>
+</album-editor>
+
+<script>
+  import "../../elements/album-editor";
+</script>

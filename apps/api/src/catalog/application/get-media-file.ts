@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 
 import type {
   MediaFile,
@@ -23,6 +27,9 @@ export class GetMediaFile {
     const media = this.media.findMediaById(mediaId);
     if (media === null) {
       throw new NotFoundException("Media not found");
+    }
+    if (media.status !== "ready") {
+      throw new ConflictException("Media is not ready");
     }
     return this.storage.getFile(media, variant, rangeHeader);
   }

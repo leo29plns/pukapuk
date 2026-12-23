@@ -40,9 +40,10 @@ const title = album?.title ?? "Album";
       <>
         <AlbumHeader album={album} />
         <MediaGrid
-          media={album.media}
+          media={album.media.filter((media) => media.status === "ready")}
           albumSlug={album.slug}
           albumTitle={album.title}
+          isVirtual={album.isVirtual}
         />
       </>
     )

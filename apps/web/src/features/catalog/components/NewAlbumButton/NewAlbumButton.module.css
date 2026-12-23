@@ -1,0 +1,36 @@
+@layer components {
+  .root {
+    position: relative;
+    display: inline-grid;
+  }
+
+  .trigger {
+    inline-size: var(--control-size);
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.75rem;
+  }
+
+  .popover {
+    position: absolute;
+    inset-block-start: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    inline-size: min(24rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+  }
+
+  .popover:not(:popover-open) {
+    display: none;
+  }
+
+  .popover h2 {
+    margin-block-end: 1rem;
+    font-size: 1.25rem;
+  }
+}

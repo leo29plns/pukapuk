@@ -13,5 +13,6 @@ export function toMedia(media: MediaRecord, isFavorite: boolean): Media {
     takenAt: media.takenAt,
     position: media.position,
     isFavorite,
+    status: media.status,
   });
 }

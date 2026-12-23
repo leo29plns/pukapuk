@@ -3,7 +3,9 @@ import { createReadStream } from "node:fs";
 import { CurrentUser } from "@nestjs/authentication";
 import {
   Controller,
+  Delete,
   Get,
+  HttpCode,
   HttpException,
   HttpStatus,
   Param,
@@ -15,6 +17,7 @@ import { type NodeRequest, NodeResponse } from "@nestjs/platform-node";
 import type { Media, User } from "@pukapuk/shared";
 
 import { GetFavoriteIds } from "../../favorites/index.js";
+import { DeleteMedia } from "../application/delete-media.js";
 import { GetMedia } from "../application/get-media.js";
 import { GetMediaFile } from "../application/get-media-file.js";
 import type { MediaFileVariant } from "../domain/entities/gallery.js";
@@ -26,11 +29,18 @@ export class MediaController {
     private readonly getMedia: GetMedia,
     private readonly getMediaFile: GetMediaFile,
     private readonly getFavoriteIds: GetFavoriteIds,
+    private readonly deleteMedia: DeleteMedia,
   ) {}
 
   @Get(":id")
   detail(@Param("id") id: string, @CurrentUser() user: User): Media {
     return this.getMedia.execute(id, this.getFavoriteIds.execute(user.id));
+  }
+
+  @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param("id") id: string): Promise<void> {
+    await this.deleteMedia.execute(id);
   }
 
   @Get(":id/file")

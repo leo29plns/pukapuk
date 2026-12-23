@@ -12,6 +12,7 @@ const photo = {
   takenAt: "2026-01-02T03:04:05.000Z",
   position: 0,
   isFavorite: false,
+  status: "ready",
 };
 
 const video = {
@@ -35,6 +36,18 @@ describe("media schemas", () => {
       false,
     );
     expect(mediaSchema.safeParse({ ...photo, width: 0 }).success).toBe(false);
+  });
+
+  it("defaults existing media to ready and accepts processing states", () => {
+    expect(mediaSchema.parse({ ...photo, status: undefined }).status).toBe(
+      "ready",
+    );
+    expect(mediaSchema.parse({ ...photo, status: "processing" }).status).toBe(
+      "processing",
+    );
+    expect(mediaSchema.safeParse({ ...photo, status: "unknown" }).success).toBe(
+      false,
+    );
   });
 
   it("validates favorite state", () => {

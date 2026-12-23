@@ -7,6 +7,9 @@
 - Phase 4 terminée : import idempotent SHA-256, albums et slugs stables, photos WebP orientées, vignettes, contrat vidéo H.264/AAC `+faststart`, routes médias avec Range `206`/`416` et favoris isolés par utilisateur.
 - Phase 5 terminée : application Astro SSR, layout accessible et CSS natif, connexion/déconnexion natives sans JavaScript, grille des albums et mosaïque responsive 3/6 colonnes avec ordre de tabulation préservé.
 - Phase 6 terminée : visionneuse avec liens, clavier et swipe, vidéo native, reels verticaux à lecture unique, favoris optimistes avec rollback, QR album/média en dialogue natif et exports SVG/PNG.
+- Phase 8 implémentée et validée par les tests automatisés, avec validation sur appareil physique encore ouverte : création, renommage à slug stable, couverture, suppression, retrait multiple et upload en ligne dans `catalog` et dans le web. Les formulaires natifs fonctionnent sans JavaScript ; l’upload enrichi envoie un fichier par requête directement à `/api` avec progression, annulation et retry. Le formulaire natif `multiple` accepte plusieurs fichiers par requête et termine par une redirection `303` interne validée.
+- Uploads durcis : flux disque avec destination paresseuse, détection par contenu, noms UUID, SHA-256 et doublons, limite `MAX_UPLOAD_BYTES` de 8 Gio par défaut, statuts persistants et file de conversion sérielle reprise au démarrage. Les suppressions passent par `trash` et ne sont pas recréées par l’import.
+- Correctifs visuels phase 8 vérifiés sur les trois profils : ordre des layers chargé avant les autres feuilles, popovers fermés réellement masqués, dialogues centrés, ancres dégagées de la barre collante, absence de débordement mobile et contraste du lien de fin d’upload.
 - Checkpoint phase 7 avant migration : montage SSR Nest/Astro sur un port, modules albums/media/favorites, repositories et processeurs derrière interfaces, Containerfile multi-étapes et documentation Podman.
 - Commande `user:create <username>` fonctionnelle avec mot de passe lu sur stdin et contexte Nest sans serveur HTTP.
 - Commande `library:import` fonctionnelle ; le serveur lance aussi l’import après `listen()` sans le bloquer.
@@ -31,9 +34,9 @@
 ## Reste à faire
 
 - Revue, étape 4 : appliquer le design iOS écran par écran avec captures pour albums, album, visionneuse et reels.
-- Revue, étape 5 : revoir Playwright, la mosaïque, `exifr` et le cache du Containerfile ; exécuter aussi le build et les montages de volumes avec un moteur disponible.
+- Revue, étape 5 : exécuter le build du Containerfile et les montages de volumes avec un moteur disponible ; le cache `pnpm fetch` et les déploiements isolés sont déjà vérifiés hors démon.
 - Revue, étape 6 (bloquée) : reprendre Dagger sur une machine avec moteur de conteneur, générer le module et son lockfile, faire passer `ci` en local et ajouter le workflow minimal.
-- Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
+- Phase 8 sur appareil réel : effectuer un envoi HEIC/MOV depuis un vrai iPhone, puis les contrôles Safari/Chrome, lecteurs d’écran, zoom et scans QR physiques listés dans `TESTING.md`.
 
 ## Migration
 
@@ -48,7 +51,7 @@
 
 ## Décisions
 
-- Livrer directement sur `main`, sans pull request, à la demande du propriétaire du dépôt.
+- Les phases historiques ont été livrées directement sur `main` à la demande du propriétaire. La phase 8 utilise la branche `vibe/phase8-upload-audit-dce5d0` et une pull request draft pour permettre sa revue.
 - Résoudre chaque dépendance à sa version stable la plus récente ayant au moins 14 jours, puis l’épingler exactement. `minimumReleaseAge: 20160` et `minimumReleaseAgeStrict: true` appliquent cette règle dans pnpm.
 - Conserver `packageManager: pnpm@12.30.1` avec `pmOnFail: ignore` pour éviter le document de boot pnpm dans le lockfile. La toolchain moon continue d’imposer la version de pnpm.
 - Après l’échec reproductible de `parse_lock` dans cet environnement, les projets moon concernés déclarent uniquement les toolchains Node et pnpm. Leur cache reste actif ; ce contournement sera réévalué lors d’une mise à jour de moon.
@@ -77,6 +80,13 @@
 - `build.inlineStylesheets: "never"` est requis par la prohibition des blocs `<style>` : le défaut Astro `auto` inlinait les petits modules dans le SSR. Les propriétés CSS calculées en SSR restent limitées aux positions de mosaïque et aux noms uniques de transition ; aucun style n’est injecté au runtime.
 - `sharp 0.35.6` est une dépendance runtime directe du web car le endpoint Astro `/_image` l’importe depuis son chunk compilé. Le Containerfile utilise deux `pnpm deploy --prod` au lieu du pruning global, qui conservait Faker dans le store racine ; seuls les `node_modules` déployés de l’API et du web sont copiés dans l’image.
 - Dagger cible le CLI/moteur `v1.0.0-beta.33`, le module SDK TypeScript `v1.7.0` et `@dagger.io/core` `1.0.0-beta.33`, versions vérifiées dans les releases, la documentation 1.0 et les types npm. Le générateur officiel demande lui aussi une session moteur, y compris pour le nommage ; il ne sera pas contourné par des bindings fabriqués à la main.
+- La spécification demande à la fois un fichier par requête et un upload multiple natif. Arbitrage retenu : le JavaScript enrichi envoie exactement un fichier par requête ; le formulaire HTML `multiple` sans JavaScript peut en envoyer plusieurs dans une requête, avec un objet de résultat pour un fichier et un tableau pour plusieurs. La redirection native `303` n’a lieu que si `Accept` contient `text/html` et si `next` est un chemin interne ; les clients JSON conservent `202` et une cible externe n’est jamais suivie.
+- Écart explicite à la formulation « sans Multer » de la spécification : les mécanismes officiels `MulterModule`/`FilesInterceptor` de `@nestjs/platform-node` sont utilisés et entraînent Multer `2.5.0` en dépendance transitive. Aucun paquet Multer direct, Express ou Fastify n’a été ajouté. La destination disque est une fonction paresseuse : elle ne crée `/data/uploads` qu’à la première réception, ce qui évite un `EACCES` au démarrage avec un utilisateur non privilégié.
+- `MAX_UPLOAD_BYTES` vaut `8 * 1024 ** 3` par défaut et le schéma refuse une valeur supérieure à `1024 ** 4`. Les tests d’intégration utilisent une limite de `256 * 1024` pour reproduire le `413` avec une petite fixture.
+- Les contraintes SQL positives préexistantes sur `width` et `height` sont conservées. Un upload en `processing` utilise donc temporairement `1 × 1` (et `durationMs: 0` pour une vidéo), puis le traitement écrit les dimensions et la durée réelles avant `ready` ; ce compromis est visible dans `AddMedia` et couvert par les tests de reprise.
+- L’ordre `@layer reset, tokens, base, layout, components, utilities` est dans `layers.css`, importé avec `?url` et lié explicitement dans le `<head>`. Un simple import à effet de bord ne suffisait pas : Astro émettait la feuille des composants avant la déclaration des layers, ce qui permettait à `base` de prendre le dessus.
+- Le Containerfile lance `pnpm fetch` après la copie des seuls manifestes puis `pnpm install --frozen-lockfile --offline` après celle des sources. Le fetch a été testé dans un répertoire jetable avec 446 paquets récupérés ; le build de l’image reste néanmoins non vérifié sans démon.
+- Revue `pnpm outdated --recursive` de la phase 8 : seule la mise à jour moon CLI a été appliquée. La mise à jour du TypeScript `6.0.3` du web vers `7.0.2` est exclue par les contraintes Astro/`@astrojs/check`, et le RC Drizzle affiché par pnpm est exclu par la contrainte RC existante ; aucune autre mise à jour n’est requise.
 
 ## Fichiers des phases 1 à 6
 
@@ -94,6 +104,7 @@
 
 ## Vérifications
 
+- Audit final phase 8, après le commit `0c8c749` : la commande consolidée de `README.md` a terminé **22 tâches Moon en 1 min 31,723 s**, avec **15 tests shared, 4 test-data, 29 API, 38 web et 51 Playwright** (17 parcours × iPhone WebKit, Android Chromium et desktop Chromium). Les tests API vérifient notamment le `202` JSON, le `303` interne et le refus d’une redirection externe ; les parcours natifs vérifient le retour sur `?upload=done`, puis deux médias `ready`. Les erreurs Nest sur `broken.jpg` et le PNG corrompu sont intentionnelles, de même que les avertissements `NO_COLOR`/`FORCE_COLOR`.
 - Après restauration du sandbox, `main` a été avançé sans perte de `23f8964` à `f502070`, puis les 15 tâches moon initiales ont passé : 11 tests shared, 22 tests API et 28 tests web.
 - Migration étape 1 : `pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream` réussit avec 5 tâches et 4 tests ; les versions et peer dependencies ont aussi été vérifiées avec `pnpm view`.
 - Albert Sans : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 29 tests web. Les trois fichiers sont copiés dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` et aucun appel à Google Fonts n’est présent.
@@ -136,6 +147,6 @@
 
 - `astro check` est vérifié. Aucun îlot Svelte n’étant utilisé, `svelte-check` n’est pas applicable ; il faudra l’ajouter si un îlot justifié est introduit.
 - Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
-- Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
-- Le endpoint `/_image` et la simulation du runtime isolé sont vérifiés. Le sandbox actuel n’a ni Podman ni démon Docker accessible : le nouveau Containerfile n’a donc pas pu être buildé ni démarré avec de vrais volumes. Ces deux vérifications restent à faire en étape 5 sur une machine avec un moteur de conteneur.
+- Les vrais HEIC/MOV sont désormais convertis dans le parcours Playwright de gestion sur les trois profils, avec ffmpeg/libheif installés sur l’hôte. Les tests Vitest vidéo conservent aussi un exécutable factice pour vérifier précisément les arguments sans dépendre de ces binaires. Un envoi depuis un vrai iPhone reste à effectuer.
+- Le endpoint `/_image`, la simulation du runtime isolé et le `pnpm fetch` du cache sont vérifiés. Le sandbox actuel n’a ni Podman ni démon Docker accessible (`Cannot connect to the Docker daemon`) : le Containerfile n’a donc pas pu être buildé ni démarré avec de vrais volumes. Ces deux vérifications restent à faire en étape 5 sur une machine avec un moteur de conteneur.
 - Dagger n’est pas implémenté : la génération du module, de ses bindings et de `dagger.lock`, l’exécution locale de `ci` et le workflow GitHub Actions restent bloqués par la même absence de moteur. Les versions et commandes ont été vérifiées, mais aucune conformité d’exécution n’est revendiquée.

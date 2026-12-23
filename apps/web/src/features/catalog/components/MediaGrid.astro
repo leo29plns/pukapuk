@@ -1,6 +1,7 @@
 ---
-import type { Media } from "@pukapuk/shared";
+import { albumPath, type Media } from "@pukapuk/shared";
 
+import Button from "../../../shared/components/Button.astro";
 import { planMediaGrid } from "../elements/grid";
 import styles from "./MediaGrid.module.css";
 import MediaTile from "./MediaTile.astro";
@@ -9,9 +10,10 @@ interface Props {
   media: Media[];
   albumSlug: string;
   albumTitle: string;
+  isVirtual?: boolean;
 }
 
-const { media, albumSlug, albumTitle } = Astro.props;
+const { media, albumSlug, albumTitle, isVirtual = false } = Astro.props;
 const mobile = planMediaGrid(media, 3);
 const desktop = planMediaGrid(media, 6);
 const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
@@ -19,7 +21,23 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
 
 {
   media.length === 0 ? (
-    <p class="empty-state">Cet album ne contient aucun média.</p>
+    <div class="empty-state">
+      <p>
+        {isVirtual
+          ? "Ajoutez des étoiles aux médias pour les retrouver ici."
+          : "Cet album ne contient aucun média prêt."}
+      </p>
+      {
+        !isVirtual && (
+          <Button
+            href={`${albumPath(albumSlug)}/edit#upload`}
+            variant="primary"
+          >
+            Ajouter des médias
+          </Button>
+        )
+      }
+    </div>
   ) : (
     <div class={styles.frame}>
       <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`}>

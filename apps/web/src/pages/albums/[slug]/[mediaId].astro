@@ -22,15 +22,19 @@ if (load.status === "unauthenticated") {
 let viewer: ViewerData | null = null;
 if (load.status === "ok") {
   try {
-    const neighbors = mediaNeighbors(
-      load.album.media,
-      Astro.params.mediaId ?? "",
+    const readyMedia = load.album.media.filter(
+      (media) => media.status === "ready",
     );
-    const media = load.album.media[neighbors.index];
+    const neighbors = mediaNeighbors(readyMedia, Astro.params.mediaId ?? "");
+    const media = readyMedia[neighbors.index];
     if (media === undefined) {
       throw new Error("Media not found in album");
     }
-    viewer = { album: load.album, media, ...neighbors };
+    viewer = {
+      album: { ...load.album, media: readyMedia },
+      media,
+      ...neighbors,
+    };
   } catch {
     load = { status: "not-found", user: load.user };
   }

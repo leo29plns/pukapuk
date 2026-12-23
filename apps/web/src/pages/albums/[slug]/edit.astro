@@ -1,0 +1,43 @@
+---
+import { loginPath } from "@pukapuk/shared";
+
+import AlbumEditor from "../../../features/catalog/components/AlbumEditor/AlbumEditor.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import StatusState from "../../../shared/components/StatusState.astro";
+import { currentInternalPath } from "../../../shared/navigation";
+import { loadAlbumPage } from "../load-album-page";
+
+let load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+if (load.status === "unauthenticated") {
+  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
+}
+if (load.status === "ok" && load.album.isVirtual) {
+  load = { status: "not-found", user: load.user };
+}
+const album = load.status === "ok" ? load.album : null;
+if (load.status === "not-found") {
+  Astro.response.status = 404;
+} else if (load.status === "error") {
+  Astro.response.status = 502;
+}
+---
+
+<BaseLayout title={album === null ? "Album" : `Gérer · ${album.title}`} user={load.user}>
+  {
+    load.status === "not-found" ? (
+      <StatusState
+        status="empty"
+        title="Album non modifiable"
+        message="Cet album n’existe pas ou est un album virtuel."
+      />
+    ) : load.status === "error" || album === null ? (
+      <StatusState
+        status="error"
+        title="Album"
+        message="Impossible de charger cet album. Réessayez dans un instant."
+      />
+    ) : (
+      <AlbumEditor album={album} />
+    )
+  }
+</BaseLayout>

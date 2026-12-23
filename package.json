@@ -17,7 +17,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@commitlint/types": "21.3.0",
-    "@moonrepo/cli": "2.6.8",
+    "@moonrepo/cli": "2.6.9",
     "@types/node": "26.6.11",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",

@@ -51,7 +51,9 @@ export class ImportMedia {
       albumId: album.id,
       position: record.position ?? this.media.nextPosition(album.id),
     });
-    this.albums.setCoverMediaIfMissing(album.id, record.id);
+    if (record.status !== "processing") {
+      this.albums.setCoverMediaIfMissing(album.id, record.id);
+    }
     return "imported";
   }
 }

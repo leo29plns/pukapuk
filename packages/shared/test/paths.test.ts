@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   albumPath,
+  apiAlbumMediaPath,
   apiFavoritePath,
   apiMediaFilePath,
   apiMediaThumbnailPath,
@@ -22,6 +23,7 @@ describe("path constructors", () => {
       `/albums/week-end/reels/${mediaId}`,
     );
     expect(favoritesPath()).toBe("/albums/favoris");
+    expect(apiAlbumMediaPath("week-end")).toBe("/api/albums/week-end/media");
     expect(apiMediaFilePath(mediaId)).toBe(`/api/media/${mediaId}/file`);
     expect(apiMediaThumbnailPath(mediaId)).toBe(
       `/api/media/${mediaId}/thumbnail`,

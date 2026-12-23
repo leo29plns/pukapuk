@@ -1,5 +1,3 @@
-@layer reset, tokens, base, layout, components, utilities;
-
 @layer reset {
   *,
   *::before,
@@ -9,6 +7,10 @@
 
   * {
     margin: 0;
+  }
+
+  dialog {
+    margin: auto;
   }
 
   html {

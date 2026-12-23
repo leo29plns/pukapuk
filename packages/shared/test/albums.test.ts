@@ -4,6 +4,8 @@ import {
   albumDetailSchema,
   albumSummarySchema,
   apiErrorSchema,
+  createAlbumInputSchema,
+  updateAlbumInputSchema,
 } from "../src/index.js";
 
 const media = {
@@ -53,6 +55,21 @@ describe("album schemas", () => {
     expect(
       albumSummarySchema.safeParse({ ...album, mediaCount: -1 }).success,
     ).toBe(false);
+  });
+
+  it("validates management inputs", () => {
+    expect(createAlbumInputSchema.parse({ title: "  Été  " })).toEqual({
+      title: "Été",
+    });
+    expect(createAlbumInputSchema.safeParse({ title: " " }).success).toBe(
+      false,
+    );
+    expect(updateAlbumInputSchema.safeParse({}).success).toBe(false);
+    expect(
+      updateAlbumInputSchema.parse({
+        coverMediaId: "00000000-0000-4000-8000-000000000001",
+      }),
+    ).toEqual({ coverMediaId: "00000000-0000-4000-8000-000000000001" });
   });
 
   it("validates API errors", () => {

@@ -24,6 +24,8 @@ const mediaRowSchema = z.object({
   takenAt: z.iso.datetime({ offset: true }).nullable(),
   position: z.number().int().nonnegative(),
   createdAt: z.iso.datetime({ offset: true }),
+  status: z.enum(["processing", "ready", "failed"]).default("ready"),
+  processingError: z.string().nullable().default(null),
 });
 
 export const albumColumns = {
@@ -47,6 +49,8 @@ export const mediaColumns = {
   takenAt: media.takenAt,
   position: media.position,
   createdAt: media.createdAt,
+  status: media.status,
+  processingError: media.processingError,
 };
 
 export const toAlbumRecord = (row: unknown): AlbumRecord =>
