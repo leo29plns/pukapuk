@@ -1,7 +1,7 @@
 @layer components {
   .tile {
-    grid-column: var(--mobile-column) / span var(--mobile-columns);
-    grid-row: var(--mobile-row) / span var(--mobile-rows);
+    grid-column: span var(--mobile-columns);
+    grid-row: span var(--mobile-rows);
     min-inline-size: 0;
     min-block-size: 0;
     view-transition-name: var(--media-transition);
@@ -49,8 +49,8 @@
 
   @container (min-width: 48rem) {
     .tile {
-      grid-column: var(--desktop-column) / span var(--desktop-columns);
-      grid-row: var(--desktop-row) / span var(--desktop-rows);
+      grid-column: span var(--desktop-columns);
+      grid-row: span var(--desktop-rows);
     }
   }
 }

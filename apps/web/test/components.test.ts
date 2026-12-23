@@ -44,7 +44,10 @@ describe("Astro components", () => {
     );
     expect(html).toContain("1:05");
     expect(html).toContain("Médias de Été");
-    expect(html).toContain("--mobile-column:");
+    expect(html).toContain("--mobile-columns:1");
+    expect(html).toContain("--desktop-rows:1");
+    expect(html).not.toContain("--mobile-column:");
+    expect(html).not.toContain("--desktop-row:");
   });
 
   it("renders semantic navigation", async () => {

@@ -4,69 +4,106 @@ import {
   formatDuration,
   mediaTileSpan,
   planMediaGrid,
+  type TileSpan,
 } from "../src/features/catalog/elements/grid.js";
 import { photo, video } from "./fixtures.js";
 
+function simulateDensePlacement(spans: TileSpan[], columnCount: number) {
+  const occupied = new Set<string>();
+  let rowCount = 0;
+  for (const span of spans) {
+    let placed = false;
+    for (let row = 0; !placed; row += 1) {
+      for (let column = 0; column + span.columns <= columnCount; column += 1) {
+        let fits = true;
+        for (let rowOffset = 0; rowOffset < span.rows && fits; rowOffset += 1) {
+          for (
+            let columnOffset = 0;
+            columnOffset < span.columns;
+            columnOffset += 1
+          ) {
+            if (occupied.has(`${row + rowOffset}:${column + columnOffset}`)) {
+              fits = false;
+              break;
+            }
+          }
+        }
+        if (fits) {
+          for (let rowOffset = 0; rowOffset < span.rows; rowOffset += 1) {
+            for (
+              let columnOffset = 0;
+              columnOffset < span.columns;
+              columnOffset += 1
+            ) {
+              occupied.add(`${row + rowOffset}:${column + columnOffset}`);
+            }
+          }
+          rowCount = Math.max(rowCount, row + span.rows);
+          placed = true;
+          break;
+        }
+      }
+    }
+  }
+  const holes: string[] = [];
+  for (let row = 0; row < rowCount - 1; row += 1) {
+    for (let column = 0; column < columnCount; column += 1) {
+      if (!occupied.has(`${row}:${column}`)) {
+        holes.push(`${row}:${column}`);
+      }
+    }
+  }
+  return holes;
+}
+
 describe("media grid", () => {
-  it("adapts regular tile spans to orientation", () => {
-    expect(mediaTileSpan(photo("photo-landscape", 1200, 800), 3, 3)).toEqual({
-      columns: 2,
-      rows: 1,
-    });
-    expect(mediaTileSpan(photo("photo-portrait", 800, 1200), 4, 3)).toEqual({
-      columns: 1,
-      rows: 2,
-    });
-    expect(mediaTileSpan(video("video-square", 800, 800), 0, 3)).toEqual({
-      columns: 2,
-      rows: 2,
-    });
-    expect(mediaTileSpan(photo("photo-single"), 0, 1)).toEqual({
-      columns: 1,
-      rows: 1,
-    });
-    expect(() => mediaTileSpan(photo("photo-invalid"), 0, 0)).toThrow(
-      "positive integer",
-    );
+  it("alternates the large tile side in blocks of six", () => {
+    expect(mediaTileSpan(0, 3, 6)).toEqual({ columns: 2, rows: 2 });
+    expect(mediaTileSpan(1, 3, 6)).toEqual({ columns: 1, rows: 1 });
+    expect(mediaTileSpan(6, 3, 12)).toEqual({ columns: 1, rows: 1 });
+    expect(mediaTileSpan(7, 3, 12)).toEqual({ columns: 2, rows: 2 });
+    expect(mediaTileSpan(12, 6, 18)).toEqual({ columns: 2, rows: 2 });
+  });
+
+  it("keeps the incomplete last block and single column in 1x1", () => {
+    for (let index = 6; index < 11; index += 1) {
+      expect(mediaTileSpan(index, 3, 11)).toEqual({ columns: 1, rows: 1 });
+    }
+    expect(mediaTileSpan(0, 1, 12)).toEqual({ columns: 1, rows: 1 });
+    expect(mediaTileSpan(7, 1, 12)).toEqual({ columns: 1, rows: 1 });
+    expect(() => mediaTileSpan(0, 0, 1)).toThrow("positive integer");
     expect(() => planMediaGrid([], 0)).toThrow("positive integer");
   });
 
   it.each([3, 6])(
-    "keeps %i-column placements ordered, bounded and without overlap",
+    "leave no hole before the last row for 1 to 50 media in %i columns",
     (columnCount) => {
-      const media = Array.from({ length: 24 }, (_, index) =>
-        index % 3 === 0
-          ? video(`media-${index}`, 1920, 1080)
-          : photo(
-              `media-${index}`,
-              index % 2 === 0 ? 800 : 1200,
-              index % 2 === 0 ? 1200 : 800,
-            ),
-      );
-      const planned = planMediaGrid(media, columnCount);
-      const occupied = new Set<string>();
-      let previousPosition = -1;
-
-      for (const tile of planned) {
-        const position =
-          (tile.rowStart - 1) * columnCount + tile.columnStart - 1;
-        expect(position).toBeGreaterThan(previousPosition);
-        previousPosition = position;
-        expect(tile.columnStart).toBeGreaterThanOrEqual(1);
-        expect(tile.columnStart + tile.columns - 1).toBeLessThanOrEqual(
-          columnCount,
+      for (let count = 1; count <= 50; count += 1) {
+        const media = Array.from({ length: count }, (_, index) =>
+          index % 3 === 0
+            ? video(`media-${index}`, 1920, 1080)
+            : photo(`media-${index}`),
         );
-        for (let row = 0; row < tile.rows; row += 1) {
-          for (let column = 0; column < tile.columns; column += 1) {
-            const cell = `${tile.rowStart + row}:${tile.columnStart + column}`;
-            expect(occupied.has(cell)).toBe(false);
-            occupied.add(cell);
-          }
+        const planned = planMediaGrid(media, columnCount);
+        expect(planned.map((tile) => tile.media.id)).toEqual(
+          media.map((item) => item.id),
+        );
+        for (const tile of planned) {
+          expect(tile.columns).toBeGreaterThanOrEqual(1);
+          expect(tile.columns).toBeLessThanOrEqual(Math.min(2, columnCount));
+          expect(tile.rows).toBeGreaterThanOrEqual(1);
+          expect(tile.rows).toBeLessThanOrEqual(2);
         }
+        expect(
+          simulateDensePlacement(
+            planned.map((tile) => ({
+              columns: tile.columns,
+              rows: tile.rows,
+            })),
+            columnCount,
+          ),
+        ).toEqual([]);
       }
-      expect(planned.map((tile) => tile.media.id)).toEqual(
-        media.map((item) => item.id),
-      );
     },
   );
 
