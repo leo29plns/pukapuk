@@ -117,6 +117,26 @@ test("retries a failed file without resubmitting the others", async ({
   }
 });
 
+test("reports an unsupported file without offering a retry", async ({
+  page,
+}, testInfo) => {
+  const album = await createAlbumApi(page, `Refus ${testInfo.project.name}`);
+  try {
+    await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    await page.locator("[data-upload-input]").setInputFiles({
+      name: "notes.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("ceci n’est pas une photo"),
+    });
+    const item = page.locator('[data-upload-item][data-state="failed"]');
+    await expect(item).toContainText("Format non pris en charge");
+    await expect(item).toContainText("JPEG, PNG, WebP, HEIC, MP4 et MOV");
+    await expect(item.getByRole("button", { name: "Réessayer" })).toBeHidden();
+  } finally {
+    await deleteAlbumApi(page, album.slug);
+  }
+});
+
 test("cancels the current request and the remaining queue", async ({
   page,
 }, testInfo) => {

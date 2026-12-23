@@ -1,6 +1,9 @@
 import type { AddMediaResponse, Media } from "@pukapuk/shared";
 
-import type { ApiUploadTask } from "../../../shared/api/client";
+import {
+  ApiRequestError,
+  type ApiUploadTask,
+} from "../../../shared/api/client";
 import { addMedia, getBrowserAlbum } from "../api/albums-browser";
 
 interface UploadItem {
@@ -132,7 +135,7 @@ class UploadManagerElement extends HTMLElement {
     if (this.cancelled) {
       this.status("Envoi annulé. Vous pouvez réessayer.");
     } else {
-      this.status("Parcours terminé. Consultez l’état de chaque fichier.");
+      this.status("");
       const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
       if (done !== null) {
         done.hidden = false;
@@ -185,6 +188,13 @@ class UploadManagerElement extends HTMLElement {
         (error instanceof DOMException && error.name === "AbortError")
       ) {
         this.setState(item, "cancelled", "Annulé.");
+      } else if (error instanceof ApiRequestError && error.status === 415) {
+        this.setState(
+          item,
+          "failed",
+          "Format non pris en charge. Formats acceptés : JPEG, PNG, WebP, HEIC, MP4 et MOV.",
+        );
+        item.retry.hidden = true;
       } else {
         this.setState(item, "failed", "Échec de l’envoi. Réessayez.");
         item.retry.hidden = false;
