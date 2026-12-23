@@ -10,17 +10,24 @@ import {
   Param,
   Patch,
   Post,
+  Req,
+  Res,
   StandardSchemaValidationPipe,
   UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
-import { FilesInterceptor } from "@nestjs/platform-node";
+import {
+  FilesInterceptor,
+  type NodeRequest,
+  NodeResponse,
+} from "@nestjs/platform-node";
 import {
   type AddMediaResult,
   type AlbumDetail,
   type AlbumSummary,
   type CreateAlbumInput,
   createAlbumInputSchema,
+  isInternalPath,
   type UpdateAlbumInput,
   type User,
   updateAlbumInputSchema,
@@ -123,7 +130,9 @@ export class AlbumsController {
     @Param("slug") slug: string,
     @UploadedFiles() files: UploadedFile[] | undefined,
     @CurrentUser() user: User,
-  ): Promise<AddMediaResult | AddMediaResult[]> {
+    @Req() request: NodeRequest,
+    @Res() response: NodeResponse,
+  ): Promise<void> {
     const uploaded = files ?? [];
     try {
       this.rejectVirtualAlbum(slug);
@@ -135,7 +144,21 @@ export class AlbumsController {
       for (const file of uploaded) {
         results.push(await this.addMedia.execute(slug, file.path, favoriteIds));
       }
-      return results.length === 1 ? (results[0] as AddMediaResult) : results;
+      const result =
+        results.length === 1 ? (results[0] as AddMediaResult) : results;
+      const body: unknown = request.body;
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "next" in body &&
+        typeof body.next === "string" &&
+        isInternalPath(body.next) &&
+        request.headers.accept?.includes("text/html")
+      ) {
+        response.redirect(HttpStatus.SEE_OTHER, body.next);
+        return;
+      }
+      response.status(HttpStatus.ACCEPTED).json(result);
     } finally {
       await Promise.all(uploaded.map((file) => this.uploads.remove(file.path)));
     }

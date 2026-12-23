@@ -92,8 +92,16 @@ async function upload(
   slug: string,
   files: UploadFixture[],
   origin: string | null = application.baseUrl,
+  options: {
+    accept?: string;
+    next?: string;
+    redirect?: "manual";
+  } = {},
 ) {
   const form = new FormData();
+  if (options.next !== undefined) {
+    form.append("next", options.next);
+  }
   for (const file of files) {
     form.append(
       "file",
@@ -108,8 +116,10 @@ async function upload(
     headers: {
       cookie,
       ...(origin === null ? {} : { origin }),
+      ...(options.accept === undefined ? {} : { accept: options.accept }),
     },
     body: form,
+    ...(options.redirect === undefined ? {} : { redirect: options.redirect }),
   });
 }
 
@@ -302,6 +312,39 @@ describe("album management HTTP integration", () => {
         { timeout: 5000 },
       )
       .toBe(2);
+
+    const redirect = await upload(
+      application,
+      cookie,
+      "multiple",
+      [{ bytes: first, filename: "redirect.png" }],
+      application.baseUrl,
+      {
+        accept: "text/html",
+        next: "/albums/multiple/edit?upload=done",
+        redirect: "manual",
+      },
+    );
+    expect(redirect.status).toBe(303);
+    expect(redirect.headers.get("location")).toBe(
+      "/albums/multiple/edit?upload=done",
+    );
+
+    const external = await upload(
+      application,
+      cookie,
+      "multiple",
+      [{ bytes: first, filename: "external.png" }],
+      application.baseUrl,
+      {
+        accept: "text/html",
+        next: "https://attacker.example/after-upload",
+        redirect: "manual",
+      },
+    );
+    expect(external.status).toBe(202);
+    expect(external.headers.get("location")).toBeNull();
+    addMediaResponseSchema.parse(await external.json());
 
     const falseType = await upload(application, cookie, "multiple", [
       {

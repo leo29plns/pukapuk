@@ -20,6 +20,11 @@ const progressId = `upload-progress-${slug}`;
     class={styles.form}
     data-upload-form
   >
+    <input
+      type="hidden"
+      name="next"
+      value={`${albumPath(slug)}/edit?upload=done`}
+    />
     <label class={styles.field}>
       <span>Photos et vidéos</span>
       <input

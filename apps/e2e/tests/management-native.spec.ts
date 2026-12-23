@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addMediaResponseSchema, albumDetailSchema } from "@pukapuk/shared";
+import { albumDetailSchema } from "@pukapuk/shared";
 
 import { appUrl, deleteAlbumApi, fixturePath } from "./helpers.js";
 
@@ -34,10 +34,9 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
     const uploaded = page.waitForResponse("**/api/albums/*/media");
     await page.getByRole("button", { name: "Envoyer", exact: true }).click();
     const response = await uploaded;
-    expect(response.status()).toBe(202);
-    const result = addMediaResponseSchema.parse(await response.json());
-    expect(Array.isArray(result)).toBe(true);
-    expect(result).toHaveLength(2);
+    expect(response.status()).toBe(303);
+    await expect(page).toHaveURL(`${albumUrl}/edit?upload=done`);
+    await expect(page.getByText(/Fichiers reçus\./)).toBeVisible();
 
     await expect
       .poll(
