@@ -5,10 +5,10 @@
 **/.astro
 **/coverage
 .moon/cache
-.data
+**/.data
 /data
-.env
-.env.*
+**/.env
+**/.env.*
 *.log
 **/playwright-report
 **/test-results

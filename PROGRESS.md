@@ -23,10 +23,11 @@
 - Configuration minimale : suppression du port Astro 4321, du viewport Playwright desktop 1280×720 et des variables du conteneur qui reprennent les défauts de l’application. Seuls `NODE_ENV=production` et `HOST=0.0.0.0` restent explicitement définis dans l’image.
 - Contrat public documenté : les schémas, types et constructeurs d’URL exportés par `packages/shared` ont maintenant une JSDoc, comme les factories de `packages/test-data`.
 - Revue du 23 décembre, throttling corrigé : `ThrottlerGuard` n’est plus global et ne s’applique qu’à `login`. `ThrottlerModule` appartient à `IdentityModule`, ce qui conserve le fonctionnement des CLI. Un test avec 150 vraies miniatures échoue avant le correctif avec `429` puis réussit après, tandis que la sixième tentative de login reste refusée avec `429`.
+- Revue du 23 décembre, artefacts exclus : `.gitignore` couvre les dépendances, builds, caches, données locales, couverture, résultats de navigateurs, logs et secrets d’environnement, avec exception pour `.env.development`. `.containerignore` exclut aussi les `.data` et fichiers d’environnement imbriqués.
 
 ## Reste à faire
 
-- Revue du 23 décembre, étape 1 : ajouter `.gitignore`, compléter `.containerignore`, mettre en place `.env.development`, dériver `API_ORIGIN` et fournir un vrai `pnpm dev` avec watch.
+- Revue du 23 décembre, étape 1 : mettre en place `.env.development`, dériver `API_ORIGIN` et fournir un vrai `pnpm dev` avec watch.
 - Revue, étape 2 : migrer la configuration Nest vers `registerAs`, puis évaluer Nest CLI et le watch.
 - Revue, étape 3 : factoriser les tâches moon et réévaluer `javascript: false`.
 - Revue, étape 4 : appliquer le design iOS écran par écran avec captures pour albums, album, visionneuse et reels.
@@ -110,6 +111,7 @@
 - Dagger : `dagger version` confirme `v1.0.0-beta.33` et le moteur `image://registry.dagger.io/engine:v1.0.0-beta.33`. `dagger init --progress plain` et `dagger check --help` échouent tous deux avec `Dagger could not start the local engine using docker` ; aucun `dagger.toml`, `dagger.lock`, module ou workflow n’a été créé.
 - Audit final consolidé : les 22 tâches moon passent avec 13 tests shared, 4 tests test-data, 26 tests API, 37 tests web et 18 tests Playwright. Les audits statiques confirment les versions exactes, l’isolation des fonctionnalités et du domaine, le client API unique, les 15 modules CSS dans `@layer components`, l’absence de blocs `<style>`, de couleurs hors tokens, de `ease-in-out`, de `ClientRouter` et de `waitForTimeout`, ainsi que l’absence d’artefacts générés commités. Albert Sans WOFF2 et sa licence sont présents, aucun TTF ni crate Rust n’a été ajouté.
 - Revue du 23 décembre, throttling : les 22 tâches moon passent avec 27 tests API et 18 tests Playwright. Le test des 150 miniatures a d’abord reproduit le `429`, puis réussi après limitation du garde à `login` ; les tests des CLI compilés passent également après déplacement de `ThrottlerModule` dans `IdentityModule`.
+- Revue du 23 décembre, exclusions : `git check-ignore` confirme les chemins générés et `.env.production`, tout en laissant `.env.development` versionnable. Les 22 tâches moon et les 18 tests Playwright restent verts.
 - Toolchain moon : Node.js `26.15.1` et pnpm `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
