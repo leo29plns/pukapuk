@@ -4,6 +4,8 @@ import type { MediaRecord } from "../entities/gallery.js";
 export abstract class LibraryPaths {
   abstract get libraryDir(): string;
   abstract get derivedDir(): string;
+  abstract get trashDir(): string;
+  abstract get uploadDir(): string;
   abstract displayFilename(id: string, kind: MediaRecord["kind"]): string;
   abstract thumbnailFilename(id: string): string;
 }

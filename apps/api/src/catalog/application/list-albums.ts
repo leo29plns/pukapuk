@@ -23,9 +23,10 @@ export class ListAlbums {
 
     return this.albums.listAlbums().map((album) => {
       const albumMedia = mediaByAlbum.get(album.id) ?? [];
+      const ready = albumMedia.filter((item) => item.status === "ready");
       const cover =
-        albumMedia.find((item) => item.id === album.coverMediaId) ??
-        albumMedia[0] ??
+        ready.find((item) => item.id === album.coverMediaId) ??
+        ready[0] ??
         null;
       return albumSummarySchema.parse({
         id: album.id,

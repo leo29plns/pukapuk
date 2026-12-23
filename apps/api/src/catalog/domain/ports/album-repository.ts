@@ -6,5 +6,8 @@ export abstract class AlbumRepository {
   abstract findAlbumBySlug(slug: string): AlbumRecord | null;
   abstract findAlbumBySourceDir(sourceDir: string): AlbumRecord | null;
   abstract create(album: NewAlbumRecord): void;
+  abstract rename(albumId: string, title: string): void;
+  abstract setCoverMedia(albumId: string, mediaId: string | null): void;
   abstract setCoverMediaIfMissing(albumId: string, mediaId: string): void;
+  abstract delete(albumId: string): void;
 }

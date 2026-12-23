@@ -24,6 +24,14 @@ export class LocalLibraryPaths extends LibraryPaths {
     return join(this.config.dataDir, "derived");
   }
 
+  get trashDir(): string {
+    return join(this.config.dataDir, "trash");
+  }
+
+  get uploadDir(): string {
+    return join(this.config.dataDir, "uploads");
+  }
+
   displayFilename(id: string, kind: MediaRecord["kind"]): string {
     return join(this.derivedDir, `${id}.${kind === "photo" ? "webp" : "mp4"}`);
   }

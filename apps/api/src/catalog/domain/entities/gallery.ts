@@ -9,6 +9,8 @@ export interface AlbumRecord {
   createdAt: string;
 }
 
+export type MediaStatus = "processing" | "ready" | "failed";
+
 export interface MediaRecord {
   id: string;
   albumId: string;
@@ -21,11 +23,18 @@ export interface MediaRecord {
   takenAt: string | null;
   position: number;
   createdAt: string;
+  status: MediaStatus;
+  processingError: string | null;
 }
 
 export type NewAlbumRecord = Omit<AlbumRecord, "coverMediaId">;
-export type NewMediaRecord = Omit<MediaRecord, "takenAt"> & {
+export type NewMediaRecord = Omit<
+  MediaRecord,
+  "takenAt" | "status" | "processingError"
+> & {
   takenAt: string;
+  status?: MediaStatus;
+  processingError?: string | null;
 };
 
 export interface ProcessingPaths {

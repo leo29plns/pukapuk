@@ -21,6 +21,7 @@ export async function createTestApplication(
   filename = ":memory:",
   dataDir = "/data",
   configure?: (app: NestNodeApplication) => Promise<void> | void,
+  maxUploadBytes = 1024 ** 3,
 ): Promise<TestApplication> {
   process.env.NODE_ENV = "test";
   const { AppModule } = await import("../../src/app.module.js");
@@ -33,7 +34,11 @@ export async function createTestApplication(
       isProduction: false,
     })
     .overrideProvider(storageConfig.KEY)
-    .useValue({ dataDir, databaseFilename: filename })
+    .useValue({
+      dataDir,
+      databaseFilename: filename,
+      maxUploadBytes,
+    })
     .overrideProvider(webConfig.KEY)
     .useValue({
       distDir: fileURLToPath(new URL("../../../web/dist", import.meta.url)),

@@ -1,13 +1,30 @@
-import { Module } from "@nestjs/common";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 
+import { Module } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import { MulterModule } from "@nestjs/platform-node";
+
+import { storageConfig } from "../config/storage.config.js";
 import { DatabaseModule } from "../database/database.module.js";
 import { FavoritesModule } from "../favorites/index.js";
+import { AddMedia } from "./application/add-media.js";
+import { CompleteMediaProcessing } from "./application/complete-media-processing.js";
+import { CreateAlbum } from "./application/create-album.js";
+import { DeleteAlbum } from "./application/delete-album.js";
+import { DeleteMedia } from "./application/delete-media.js";
 import { GetAlbum } from "./application/get-album.js";
 import { GetMedia } from "./application/get-media.js";
 import { GetMediaFile } from "./application/get-media-file.js";
 import { ImportLibrary } from "./application/import-library.js";
 import { ImportMedia } from "./application/import-media.js";
 import { ListAlbums } from "./application/list-albums.js";
+import { MediaFileManager } from "./application/media-file-manager.js";
+import { MediaProcessingQueue } from "./application/media-processing-queue.js";
+import { ProcessMedia } from "./application/process-media.js";
+import { ProcessUploadedMedia } from "./application/process-uploaded-media.js";
+import { RenameAlbum } from "./application/rename-album.js";
+import { SetAlbumCover } from "./application/set-album-cover.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
 import { LibraryPaths } from "./domain/ports/library-paths.js";
 import { MediaFileStorage } from "./domain/ports/media-file-storage.js";
@@ -16,18 +33,46 @@ import {
   VideoMediaProcessor,
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
+import { MediaUploadStorage } from "./domain/ports/media-upload-storage.js";
 import { BinaryRunner } from "./infrastructure/binary-runner.js";
 import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
 import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
 import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-processor.js";
 import { LocalLibraryPaths } from "./infrastructure/local-library.paths.js";
 import { LocalMediaFileStorage } from "./infrastructure/local-media-file.storage.js";
+import { LocalMediaUploadStorage } from "./infrastructure/local-media-upload.storage.js";
 import { SharpPhotoMediaProcessor } from "./infrastructure/sharp-photo.media-processor.js";
 import { AlbumsController } from "./presentation/albums.controller.js";
 import { MediaController } from "./presentation/media.controller.js";
 
+function uploadDestination(directory: string) {
+  return (
+    _request: unknown,
+    _file: unknown,
+    callback: (error: Error | null, destination?: string) => void,
+  ): void => {
+    void mkdir(directory, { recursive: true }).then(
+      () => callback(null, directory),
+      (error: unknown) =>
+        callback(
+          error instanceof Error ? error : new Error("Upload directory failed"),
+        ),
+    );
+  };
+}
+
 @Module({
-  imports: [DatabaseModule, FavoritesModule],
+  imports: [
+    DatabaseModule,
+    FavoritesModule,
+    MulterModule.registerAsync({
+      inject: [storageConfig.KEY],
+      useFactory: (config: ConfigType<typeof storageConfig>) => ({
+        dest: uploadDestination(join(config.dataDir, "uploads")),
+        limits: { fileSize: config.maxUploadBytes, files: 1000 },
+      }),
+    }),
+  ],
   controllers: [AlbumsController, MediaController],
   providers: [
     BinaryRunner,
@@ -37,10 +82,22 @@ import { MediaController } from "./presentation/media.controller.js";
     GetMediaFile,
     ImportLibrary,
     ImportMedia,
+    CreateAlbum,
+    RenameAlbum,
+    SetAlbumCover,
+    DeleteAlbum,
+    DeleteMedia,
+    AddMedia,
+    MediaFileManager,
+    MediaProcessingQueue,
+    ProcessMedia,
+    CompleteMediaProcessing,
+    ProcessUploadedMedia,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
     { provide: LibraryPaths, useClass: LocalLibraryPaths },
     { provide: MediaFileStorage, useClass: LocalMediaFileStorage },
+    { provide: MediaUploadStorage, useClass: LocalMediaUploadStorage },
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],

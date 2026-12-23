@@ -17,6 +17,7 @@ const mediaRowSchema = z.object({
   durationMs: z.number().int().nonnegative().nullable(),
   takenAt: z.iso.datetime({ offset: true }).nullable(),
   position: z.number().int().nonnegative(),
+  status: z.enum(["processing", "ready", "failed"]).default("ready"),
 });
 
 const columns = {
@@ -28,6 +29,7 @@ const columns = {
   durationMs: media.durationMs,
   takenAt: media.takenAt,
   position: media.position,
+  status: media.status,
 };
 
 const toMedia = (row: unknown): Media => {
@@ -59,7 +61,7 @@ export class DrizzleFavoritesRepository extends FavoritesRepository {
       .select(columns)
       .from(media)
       .innerJoin(favorites, eq(favorites.mediaId, media.id))
-      .where(eq(favorites.userId, userId))
+      .where(and(eq(favorites.userId, userId), eq(media.status, "ready")))
       .orderBy(asc(favorites.createdAt), asc(media.id))
       .all()
       .map(toMedia);

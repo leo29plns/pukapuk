@@ -49,11 +49,31 @@ export class DrizzleAlbumRepository extends AlbumRepository {
       .run();
   }
 
+  rename(albumId: string, title: string): void {
+    this.txHost.tx
+      .update(albums)
+      .set({ title })
+      .where(eq(albums.id, albumId))
+      .run();
+  }
+
+  setCoverMedia(albumId: string, mediaId: string | null): void {
+    this.txHost.tx
+      .update(albums)
+      .set({ coverMediaId: mediaId })
+      .where(eq(albums.id, albumId))
+      .run();
+  }
+
   setCoverMediaIfMissing(albumId: string, mediaId: string): void {
     this.txHost.tx
       .update(albums)
       .set({ coverMediaId: mediaId })
       .where(and(eq(albums.id, albumId), isNull(albums.coverMediaId)))
       .run();
+  }
+
+  delete(albumId: string): void {
+    this.txHost.tx.delete(albums).where(eq(albums.id, albumId)).run();
   }
 }

@@ -24,6 +24,7 @@ export function photo(id: string, width = 1200, height = 800): PhotoMedia {
     takenAt: "2026-01-01T00:00:00.000Z",
     position: 0,
     isFavorite: false,
+    status: "ready",
   };
 }
 

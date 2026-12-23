@@ -37,6 +37,10 @@ export const media = sqliteTable(
     takenAt: text("taken_at"),
     position: integer().notNull(),
     createdAt: text("created_at").notNull(),
+    status: text({ enum: ["processing", "ready", "failed"] })
+      .notNull()
+      .default("ready"),
+    processingError: text("processing_error"),
   },
   (table) => [
     unique("media_album_content_hash_unique").on(
