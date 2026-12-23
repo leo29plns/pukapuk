@@ -1,0 +1,61 @@
+---
+import { albumPath, apiAlbumMediaPath } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button.astro";
+import styles from "./UploadManager.module.css";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const progressId = `upload-progress-${slug}`;
+---
+
+<upload-manager class={styles.root} data-slug={slug}>
+  <form
+    method="post"
+    action={apiAlbumMediaPath(slug)}
+    enctype="multipart/form-data"
+    class={styles.form}
+    data-upload-form
+  >
+    <label class={styles.field}>
+      <span>Photos et vidéos</span>
+      <input
+        type="file"
+        name="file"
+        accept="image/*,video/*"
+        multiple
+        required
+        data-upload-input
+      />
+    </label>
+    <div class={styles.actions}>
+      <Button variant="primary" type="submit">Envoyer</Button>
+      <Button variant="quiet" type="button" data-upload-cancel hidden>
+        Annuler
+      </Button>
+    </div>
+  </form>
+  <div class={styles.summary} data-upload-summary hidden>
+    <label for={progressId}>Progression globale</label>
+    <progress id={progressId} max="100" value="0" data-upload-global></progress>
+    <p data-upload-count role="status" aria-live="polite"></p>
+  </div>
+  <ul class={styles.list} data-upload-list aria-live="polite"></ul>
+  <p class={styles.status} role="status" aria-live="polite" data-upload-status>
+  </p>
+  <a
+    class={styles.done}
+    href={`${albumPath(slug)}?upload=done`}
+    data-upload-done
+    hidden
+  >
+    Voir l’album
+  </a>
+</upload-manager>
+
+<script>
+  import "../../elements/upload-manager";
+</script>

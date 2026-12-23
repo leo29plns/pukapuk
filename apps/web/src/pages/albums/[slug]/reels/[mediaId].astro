@@ -15,7 +15,8 @@ let videos: VideoMedia[] = [];
 const initialId = Astro.params.mediaId ?? "";
 if (load.status === "ok") {
   videos = load.album.media.filter(
-    (media): media is VideoMedia => media.kind === "video",
+    (media): media is VideoMedia =>
+      media.kind === "video" && media.status === "ready",
   );
   if (!videos.some((video) => video.id === initialId)) {
     load = { status: "not-found", user: load.user };

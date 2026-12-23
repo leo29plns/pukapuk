@@ -234,6 +234,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     try {
       await run("ffmpeg", ["-version"], binaryEnv);
       await run("ffprobe", ["-version"], binaryEnv);
+      await run("heif-convert", ["--version"], binaryEnv);
+      await run("heif-enc", ["--version"], binaryEnv);
     } catch (error) {
       throw new Error("ffmpeg and ffprobe must be available on PATH", {
         cause: error,
@@ -321,6 +323,33 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       );
     }
 
+    const uploadFixtureDir = join(dataDir, "upload-fixtures");
+    await mkdir(uploadFixtureDir, { recursive: true });
+    const heicFixture = join(uploadFixtureDir, "photo.heic");
+    const movFixture = join(uploadFixtureDir, "video.mov");
+    await run(
+      "heif-enc",
+      ["-o", heicFixture, join(albumDir, "01-photo.jpg")],
+      binaryEnv,
+    );
+    await run(
+      "ffmpeg",
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        join(albumDir, "02-video.mp4"),
+        "-c",
+        "copy",
+        "-movflags",
+        "+faststart",
+        movFixture,
+      ],
+      binaryEnv,
+    );
+
     const cliEnv = {
       ...process.env,
       DATA_DIR: dataDir,
@@ -354,6 +383,9 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     let output = "";
     const capture = (chunk: Buffer) => {
       output = `${output}${chunk.toString()}`.slice(-8000);
+      if (process.env.PUKAPUK_E2E_DEBUG === "true") {
+        process.stderr.write(chunk);
+      }
     };
     server = spawn(
       process.execPath,
@@ -410,6 +442,9 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       PUKAPUK_E2E_PASSWORD: password,
       PUKAPUK_E2E_ALBUM_SLUG: album.slug,
       PUKAPUK_E2E_ALBUM_TITLE: album.title,
+      PUKAPUK_E2E_FIXTURE_DIR: albumDir,
+      PUKAPUK_E2E_HEIC_FIXTURE: heicFixture,
+      PUKAPUK_E2E_MOV_FIXTURE: movFixture,
     });
 
     return async () => {

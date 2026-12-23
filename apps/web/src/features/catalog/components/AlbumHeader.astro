@@ -1,5 +1,6 @@
 ---
 import { type AlbumDetail, albumPath } from "@pukapuk/shared";
+import AlbumActions from "./AlbumActions/AlbumActions.astro";
 import styles from "./AlbumHeader.module.css";
 import QrDialog from "./QrDialog.astro";
 
@@ -23,9 +24,15 @@ const { album } = Astro.props;
       {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
     </p>
   </div>
-  <QrDialog
-    path={albumPath(album.slug)}
-    filename={album.slug}
-    label={`QR code de l’album ${album.title}`}
-  />
+  {
+    album.isVirtual ? (
+      <QrDialog
+        path={albumPath(album.slug)}
+        filename={album.slug}
+        label={`QR code de l’album ${album.title}`}
+      />
+    ) : (
+      <AlbumActions album={album} />
+    )
+  }
 </header>

@@ -1,7 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import {
+  type AlbumSummary,
   albumDetailSchema,
   albumPath,
+  albumSummarySchema,
+  apiAlbumDetailPath,
+  apiAlbumsPath,
   apiFavoritePath,
   favoritesPath,
 } from "@pukapuk/shared";
@@ -36,6 +40,39 @@ export function albumSlug(): string {
 
 export function albumTitle(): string {
   return requiredEnv("PUKAPUK_E2E_ALBUM_TITLE");
+}
+
+export function fixturePath(filename: string): string {
+  return `${requiredEnv("PUKAPUK_E2E_FIXTURE_DIR")}/${filename}`;
+}
+
+export function heicFixture(): string {
+  return requiredEnv("PUKAPUK_E2E_HEIC_FIXTURE");
+}
+
+export function movFixture(): string {
+  return requiredEnv("PUKAPUK_E2E_MOV_FIXTURE");
+}
+
+export async function createAlbumApi(
+  page: Page,
+  title: string,
+): Promise<AlbumSummary> {
+  const response = await page.context().request.post(appUrl(apiAlbumsPath()), {
+    headers: { origin: origin() },
+    data: { title },
+  });
+  expect(response.status()).toBe(201);
+  return albumSummarySchema.parse(await response.json());
+}
+
+export async function deleteAlbumApi(page: Page, slug: string): Promise<void> {
+  const response = await page
+    .context()
+    .request.delete(appUrl(apiAlbumDetailPath(slug)), {
+      headers: { origin: origin() },
+    });
+  expect(response.ok()).toBeTruthy();
 }
 
 export async function resetFavorites(page: Page): Promise<void> {

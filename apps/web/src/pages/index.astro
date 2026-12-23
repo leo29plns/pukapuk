@@ -27,5 +27,5 @@ if (failed) {
 ---
 
 <BaseLayout title="Albums" user={user}>
-  <AlbumGrid albums={albums} failed={failed} />
+  <AlbumGrid albums={albums} failed={failed} canManage={user !== null} />
 </BaseLayout>

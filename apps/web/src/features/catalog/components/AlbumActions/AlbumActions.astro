@@ -1,0 +1,40 @@
+---
+import { type AlbumDetail, albumPath } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button.astro";
+import QrDialog from "../QrDialog.astro";
+import styles from "./AlbumActions.module.css";
+
+interface Props {
+  album: AlbumDetail;
+}
+
+const { album } = Astro.props;
+const menuId = `album-actions-${album.slug}`;
+const qrTriggerId = `${menuId}-qr`;
+const editPath = `${albumPath(album.slug)}/edit`;
+---
+
+<div class={styles.root}>
+  <Button
+    class={styles.trigger}
+    variant="quiet"
+    type="button"
+    aria-label={`Gérer l’album ${album.title}`}
+    popovertarget={menuId}
+  >
+    <span aria-hidden="true">…</span>
+  </Button>
+  <div id={menuId} class={styles.popover} popover>
+    <a class={styles.link} href={`${editPath}#upload`}>Ajouter des photos</a>
+    <a class={styles.link} href={`${editPath}#rename`}>Renommer</a>
+    <button id={qrTriggerId} class={styles.link} type="button">QR code</button>
+    <a class={styles.link} href={`${editPath}#delete`}>Supprimer l’album</a>
+  </div>
+  <QrDialog
+    path={albumPath(album.slug)}
+    filename={album.slug}
+    label={`QR code de l’album ${album.title}`}
+    triggerId={qrTriggerId}
+  />
+</div>

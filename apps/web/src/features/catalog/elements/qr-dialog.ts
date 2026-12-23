@@ -5,15 +5,24 @@ class QrDialogElement extends HTMLElement {
 
   connectedCallback(): void {
     this.abort = new AbortController();
-    const trigger = this.querySelector<HTMLButtonElement>("[data-qr-open]");
+    const triggerId = this.dataset.triggerId;
+    const trigger =
+      triggerId === undefined
+        ? this.querySelector<HTMLButtonElement>("[data-qr-open]")
+        : document.getElementById(triggerId);
     const dialog = this.querySelector<HTMLDialogElement>("[data-qr-dialog]");
     const close = this.querySelector<HTMLButtonElement>("[data-qr-close]");
-    if (trigger === null || dialog === null || close === null) {
+    if (
+      !(trigger instanceof HTMLButtonElement) ||
+      dialog === null ||
+      close === null
+    ) {
       return;
     }
     trigger.addEventListener(
       "click",
       () => {
+        trigger.closest<HTMLElement>("[popover]")?.hidePopover();
         this.show(dialog);
       },
       { signal: this.abort.signal },

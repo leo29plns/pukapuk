@@ -13,6 +13,11 @@
     view-transition-name: var(--album-transition);
   }
 
+  .header > :global(qr-dialog),
+  .header > :global(div) {
+    flex-shrink: 0;
+  }
+
   .header p,
   .back {
     color: var(--color-muted);

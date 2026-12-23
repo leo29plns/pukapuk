@@ -3,18 +3,23 @@ import type { AlbumSummary } from "@pukapuk/shared";
 
 import AlbumCard from "./AlbumCard.astro";
 import styles from "./AlbumGrid.module.css";
+import NewAlbumButton from "./NewAlbumButton/NewAlbumButton.astro";
 
 interface Props {
   albums: AlbumSummary[];
   failed: boolean;
+  canManage: boolean;
 }
 
-const { albums, failed } = Astro.props;
+const { albums, failed, canManage } = Astro.props;
 ---
 
-<div class="page-heading">
-  <p class="eyebrow">Votre bibliothèque</p>
-  <h1>Albums</h1>
+<div class={styles.heading}>
+  <div class="page-heading">
+    <p class="eyebrow">Votre bibliothèque</p>
+    <h1>Albums</h1>
+  </div>
+  {canManage && <NewAlbumButton />}
 </div>
 {
   failed ? (
