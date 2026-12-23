@@ -38,6 +38,17 @@ Le thème `ios` et le mode `system`, `light` ou `dark` sont rendus sur `<html>` 
 
 Les navigations utilisent `@view-transition { navigation: auto; }` sans `ClientRouter`. Les liens de média transmettent leur type par `pageswap` et `pagereveal`, avec un `view-transition-name` unique par média. Les favoris et préférences utilisent `document.startViewTransition()` ; les dialogues et le menu utilisent `@starting-style`. Les contrôles durent 200 ms et les pages 300 ms, avec la courbe `ease` par défaut. `prefers-reduced-motion: reduce` supprime les animations et les transitions typées ; le swipe des reels n’en déclenche aucune.
 
+## Tests navigateur
+
+Installer une fois les navigateurs de test, puis lancer les parcours sur le build de production :
+
+```bash
+pnpm --dir apps/e2e exec playwright install chromium webkit
+pnpm exec moon run e2e:lint e2e:typecheck e2e:e2e --force --output-style stream
+```
+
+ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste six parcours sur iPhone WebKit, Android Chromium et desktop Chromium. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
+
 ## Persistance
 
 Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas par domaine sont dans `apps/api/src/database/schema`. Après une modification de schéma, générer et relire une migration, puis la committer :
@@ -148,6 +159,7 @@ pnpm exec moon run \
   test-data:lint test-data:typecheck test-data:test test-data:build \
   api:lint api:typecheck api:test api:build \
   web:lint web:typecheck web:test web:build \
+  e2e:lint e2e:typecheck e2e:e2e \
   --force --output-style stream
 ```
 
@@ -157,6 +169,7 @@ Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vites
 
 - `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun séparé en `domain`, `application`, `infrastructure` et `presentation`, avec les modules techniques `config`, `database`, `web` et `health`, avec `@nestjs/platform-node` uniquement.
 - `apps/web` : `pages` pour le chargement, `layouts` pour la composition, fonctionnalités `identity`, `catalog`, `favorites` et `preferences`, et `shared` pour le client API unique, les composants partagés et les styles généraux. Les composants n’importent pas une autre fonctionnalité et les interactions sont des custom elements TypeScript communiquant par `CustomEvent`.
+- `apps/e2e` : parcours Playwright sur le build de production, avec profils iPhone WebKit, Android Chromium et desktop Chromium.
 - `packages/shared` : schémas zod, types inférés et constructeurs d’URL, sans dépendance Node ou DOM.
 - `packages/test-data` : factories Faker déterministes validées par les schémas partagés, réservées aux tests.
 - `packages/tsconfig` : configuration TypeScript stricte partagée.

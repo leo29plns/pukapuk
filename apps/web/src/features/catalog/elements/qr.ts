@@ -44,7 +44,7 @@ export function drawQrMatrix(
   if (context === null) {
     throw new Error("Canvas 2D is unavailable");
   }
-  const styles = getComputedStyle(canvas);
+  const styles = getComputedStyle(document.documentElement);
   const background = styles.getPropertyValue("--color-qr-background").trim();
   const foreground = styles.getPropertyValue("--color-qr-foreground").trim();
   if (background === "" || foreground === "") {

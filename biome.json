@@ -10,6 +10,8 @@
       "!!**/src/database/migrations/**/snapshot.json",
       "!!**/.astro",
       "!!**/coverage",
+      "!!**/test-results",
+      "!!**/playwright-report",
       "!!**/pnpm-lock.yaml"
     ]
   },

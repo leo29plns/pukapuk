@@ -1,0 +1,20 @@
+{
+  "name": "@pukapuk/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@pukapuk/shared": "workspace:*",
+    "@pukapuk/test-data": "workspace:*",
+    "@pukapuk/tsconfig": "workspace:*",
+    "@types/node": "26.6.11",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2"
+  }
+}

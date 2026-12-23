@@ -49,6 +49,7 @@ describe("QR generation", () => {
       getContext: () => context,
     } as unknown as HTMLCanvasElement;
 
+    vi.stubGlobal("document", { documentElement: {} });
     vi.stubGlobal("getComputedStyle", () => ({
       getPropertyValue: (name: string) =>
         name === "--color-qr-background" ? "#ffffff" : "#000000",

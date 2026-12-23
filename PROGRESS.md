@@ -17,10 +17,10 @@
 - Thèmes et modes ajoutés : `<html data-theme="ios" data-mode="system|light|dark">` est rendu côté serveur depuis un cookie validé par zod. Le menu natif `popover` propose deux groupes radio et un formulaire `/preferences` fonctionnant sans JavaScript ; les couleurs iOS et les variantes de contraste sont dans le layer `tokens`.
 - Architecture front et modules CSS migrés : `pages`, `layouts`, fonctionnalités `identity`, `catalog`, `favorites`, `preferences` et `shared` ; client API unique validé par zod, custom elements dans `elements`, aucun import entre fonctionnalités. Tous les styles composants sont dans des modules colocalisés `@layer components`, les styles généraux dans `shared/styles`, sans bloc `<style>` dans le HTML de production. Le design iOS, la mosaïque bord à bord, la visionneuse sombre avec masquage des contrôles et les reels sont alignés sur les tokens.
 - View Transitions natives terminées : navigation cross-document avec `@view-transition`, types portés par `pageswap`/`pagereveal`, noms uniques par média, transitions de favori et de thème avec `startViewTransition`, `@starting-style` sur dialogue/popover, durées 200/300 ms et une alternative immédiate avec `prefers-reduced-motion`. Aucun `ClientRouter`, aucun `ease-in-out` et aucune transition pendant le swipe des reels.
+- Migration étape 4 terminée : `apps/e2e` exécute six parcours Playwright sur le build de production avec un `DATA_DIR` temporaire sur iPhone WebKit, Android Chromium et desktop Chromium, soit 18 tests réussis. Les trois modes et le thème iOS sont aussi vérifiés sans JavaScript et au rendu SSR.
 
 ## Reste à faire
 
-- Appliquer l’étape 4 de la migration ci-dessous avant de reprendre la finalisation de la phase 7.
 - Étape 5 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
 - Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
@@ -30,7 +30,7 @@
 - Étape 1 (terminée) : ajouter `packages/test-data` avec des factories Faker à graine fixe validées par zod, hors image de production.
 - Étape 2 (terminée) : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
 - Étape 3 (terminée) : thèmes et préférence SSR sans JavaScript, modules CSS Astro colocalisés, architecture par fonctionnalités, design iOS et View Transitions natives. Albert Sans est intégré comme asset statique local WOFF2 avec `sans-serif` en fallback.
-- Étape 4 : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium, puis l’intégrer à `ci`. Conserver la checklist appareils réels.
+- Étape 4 (terminée) : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium. Conserver la checklist appareils réels ; l’intégration à `ci` sera faite avec Dagger à l’étape 6.
 - Étape 5 : terminer les vérifications de la phase 7 sur les volumes et le endpoint Astro `/_image`.
 - Étape 6 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
 - Rust/WASM reste exclu sauf problème reproduit et mesuré ; dans ce cas, le justifier et le placer dans `crates/` derrière une interface TypeScript, hors image finale.
@@ -50,7 +50,7 @@
 - Les chemins source enregistrés dans SQLite sont relatifs à `DATA_DIR/library`. Aucun chemin disque fourni par un client n’est accepté.
 - `exifr` lit les dates depuis un tampon pour éviter le descripteur non refermé de son lecteur de chemin avec Node 26. L’orientation EXIF est appliquée explicitement après `heif-convert`.
 - Astro `7.4.14` et `@astrojs/node 11.1.15` sont retenus, les versions 7.5.3/11.2.2 étant trop récentes. Le web utilise TypeScript `6.0.3` car `@astrojs/check 0.9.12` refuse TypeScript 7 ; les autres projets restent en 7.0.2.
-- Playwright `1.65.2` est une dépendance de développement pour les essais Chromium et les interactions. Les versions 1.66 sont trop récentes. Les binaires de navigateur ne sont pas commités.
+- Playwright `1.65.2` est centralisé dans `apps/e2e` ; les versions 1.66 sont trop récentes. Les parcours utilisent le build de production, un `DATA_DIR` temporaire et un proxy HTTPS jetable sur loopback pour le cookie `Secure` de WebKit. Les binaires, certificats, données et états de session ne sont pas commités.
 - `uqr 0.1.3` génère les QR sans dépendance runtime transitive. Les interactions utilisent des custom elements et des scripts TypeScript dans les composants Astro ; aucun îlot Svelte n’est donc nécessaire. Le PNG est dessiné sur un canvas avec mise à l’échelle entière, marge blanche et côté minimal de 1024 pixels.
 - Le proxy de développement Astro conserve le Host et n’ajoute pas d’en-têtes forwarded. Le garde Origin compare l’origine au Host réel et ignore `X-Forwarded-Host`, qu’un client direct pourrait falsifier ; `X-Forwarded-Proto` reste utilisé pour un HTTPS en amont.
 - Le formulaire natif poste sur `/session`, endpoint Astro qui appelle l’API HTTP, transmet le cookie et ne suit que des chemins `next` internes. `API_ORIGIN` vaut `http://127.0.0.1:3000` par défaut. Le stockage de session Astro est désactivé avec `session: false`, l’authentification restant celle de l’API.
@@ -70,6 +70,7 @@
 - Racine : configurations du workspace, des outils et des hooks, `README.md` et `PROGRESS.md`.
 - Contrat partagé : `packages/shared/` et configurations TypeScript dans `packages/tsconfig/`.
 - Données de test : `packages/test-data/`, avec factories Faker, tests de déterminisme et tâche moon dédiée.
+- Tests navigateur : `apps/e2e/`, configuration Playwright, runner de production jetable et parcours par profil.
 - Migration étape 2 : `apps/api/src/database/schema/`, migrations Drizzle dans `apps/api/src/database/migrations/`, et contextes `identity`, `catalog`, `favorites` séparés en `domain`, `application`, `infrastructure`, `presentation`.
 - API : `apps/api/src/{config,database,users,auth,health,cli}/`, `app.module.ts`, `main.ts`, migrations SQL et `scripts/copy-assets.mjs`.
 - Tests API : `apps/api/test/`, configurations du paquet et `apps/api/moon.yml`.
@@ -89,7 +90,8 @@
 - Albert Sans WOFF2 : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 34 tests web. Les deux WOFF2 (32008 et 34268 octets, axe `wght` 100–900, sous-ensemble latin) remplacent les TTF dans `dist/client/fonts`, le CSS compilé contient les deux `@font-face` en `format("woff2")` et aucun appel à Google Fonts n’est présent.
 - Architecture front : les tâches web lint/typecheck/test/build passent avec 35 tests, puis les 25 tests API/SSR passent. L’intégration vérifie qu’aucun `<style>` n’apparaît dans le HTML et qu’une feuille `/_astro` est servie. L’audit statique confirme zéro import entre fonctionnalités, zéro couleur hors tokens, zéro `fetch` hors du client et `@layer components` dans chaque module.
 - View Transitions : les tâches web lint/typecheck/test/build passent avec 37 tests, puis les 25 tests API/SSR passent. Les tests unitaires couvrent le fallback à mouvement réduit et l’ajout du type natif ; l’audit confirme la présence de `pageswap`/`pagereveal`, `startViewTransition`, `@starting-style` et l’absence de `ClientRouter`, de `ease-in-out` et de blocs `<style>`.
-- `node --version` : `v26.15.1` ; `pnpm --version` : `12.30.1`.
+- Migration étape 4 : `pnpm exec moon run e2e:lint e2e:e2e --force --output-style stream` réussit avec 18 tests Playwright sur les trois profils. Les tâches `tools:lint`, `e2e:lint`, `e2e:typecheck`, `web:lint`, `web:typecheck`, `web:test`, `web:build` et `api:test` passent aussi, avec 37 tests web et 25 tests API. Les artefacts `test-results` et `playwright-report` sont exclus de Biome et des entrées moon.
+- Toolchain moon : Node.js `26.15.1` et pnpm `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
 - Phase 2 : `pnpm exec moon run shared:typecheck shared:test shared:build shared:lint --force --output-style stream` : 4 tâches et 11 tests réussis.
@@ -111,4 +113,4 @@
 - `astro check` est vérifié. Aucun îlot Svelte n’étant utilisé, `svelte-check` n’est pas applicable ; il faudra l’ajouter si un îlot justifié est introduit.
 - Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
 - Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
-- Le build du conteneur réussit, mais son démarrage avec des volumes vide et rempli reste à tester en étape 6. La résolution du sharp natif depuis le endpoint Astro `/_image`, non utilisé par les pages actuelles, reste également à corriger et vérifier.
+- Le build du conteneur réussit, mais son démarrage avec des volumes vide et rempli reste à tester en étape 5. La résolution du sharp natif depuis le endpoint Astro `/_image`, non utilisé par les pages actuelles, reste également à corriger et vérifier.

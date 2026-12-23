@@ -83,6 +83,7 @@ const { album, media, previous, next, index } = Astro.props;
             controls
             playsinline
             preload="metadata"
+            aria-label={`Vidéo ${index + 1} de l’album ${album.title}`}
             style={`--media-transition:media-${media.id}`}
           >
             Votre navigateur ne peut pas lire cette vidéo.

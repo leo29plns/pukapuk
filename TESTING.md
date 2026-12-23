@@ -11,9 +11,24 @@ pnpm exec moon run shared:lint shared:typecheck shared:test shared:build --force
 pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build --force --output-style stream
 pnpm exec moon run api:lint api:typecheck api:test api:build --force --output-style stream
 pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream
+pnpm --dir apps/e2e exec playwright install chromium webkit
+pnpm exec moon run e2e:lint e2e:typecheck e2e:e2e --force --output-style stream
 ```
 
 Les suites Vitest couvrent les schémas et URL partagés, les factories Faker déterministes, l’authentification et les favoris HTTP, les repositories Drizzle, la conservation d’une base legacy, le rollback transactionnel, les deux CLI compilés hors HTTP, l’import, les Range, les tuiles, la navigation, le rendu des composants et les exports QR. `astro check` complète le typage des templates.
+
+## Vérifications Playwright effectuées
+
+La tâche `e2e:e2e` a réussi avec **18 tests** : six parcours sur chacun des profils iPhone 13/WebKit, Pixel 7/Chromium et desktop Chromium. Elle utilise les builds de production, un `DATA_DIR` temporaire et les factories Faker à graine fixe.
+
+- Connexion et redirection vers l’album demandé, avec JavaScript désactivé.
+- Albums avec Favoris en premier, mosaïque bord à bord, visionneuse photo, vidéo native et favori persistant.
+- Reels verticaux, son, progression, favori et au plus une vidéo active.
+- Dialogue QR natif et téléchargements SVG/PNG.
+- Thème iOS et modes sombre, clair et système avec le menu amélioré.
+- Les trois modes et le thème rendu côté serveur avec JavaScript désactivé, sans flash de préférence.
+
+Le runner utilise un certificat HTTPS jetable sur loopback pour que WebKit accepte le cookie `Secure` de production. Le mot de passe aléatoire, la clé, le certificat, les données et l’état de session sont supprimés à la fin ; aucun n’est commité. Les navigateurs WebKit et Chromium automatisés sous Linux ne remplacent pas les contrôles sur appareils physiques ci-dessous.
 
 ## Vérifications effectuées pour la phase 6
 

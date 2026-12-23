@@ -35,6 +35,7 @@ const path = reelsPath(albumSlug, media.id);
     loop
     playsinline
     preload={preload ? "metadata" : "none"}
+    aria-label={`Lecture de la vidéo ${index + 1} de l’album ${albumTitle}`}
     style={`--media-transition:media-${media.id}`}
     data-reel-video
   >
