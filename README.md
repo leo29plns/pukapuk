@@ -72,7 +72,7 @@ podman run --detach --name pukapuk \
   pukapuk:latest
 ```
 
-La publication ci-dessus est limitée à l’interface loopback de la machine. Le conteneur écoute sur le port 3000, exécute `USER node`, et son healthcheck interroge `/api/health`. L’import de `/data/library` démarre après l’écoute HTTP sans la bloquer.
+La publication ci-dessus est limitée à l’interface loopback de la machine. Le conteneur écoute sur le port 3000, exécute `USER node`, et son healthcheck interroge `/api/health`. L’import de `/data/library` démarre après l’écoute HTTP sans la bloquer. Deux `pnpm deploy --prod` isolés fournissent les dépendances de l’API et du web : les paquets Faker, Playwright, Vitest et `@pukapuk/test-data` ne sont pas installés dans l’image runtime. `sharp` est également une dépendance directe du web pour le endpoint Astro `/_image`.
 
 ### Créer un compte
 

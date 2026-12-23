@@ -18,10 +18,11 @@
 - Architecture front et modules CSS migrés : `pages`, `layouts`, fonctionnalités `identity`, `catalog`, `favorites`, `preferences` et `shared` ; client API unique validé par zod, custom elements dans `elements`, aucun import entre fonctionnalités. Tous les styles composants sont dans des modules colocalisés `@layer components`, les styles généraux dans `shared/styles`, sans bloc `<style>` dans le HTML de production. Le design iOS, la mosaïque bord à bord, la visionneuse sombre avec masquage des contrôles et les reels sont alignés sur les tokens.
 - View Transitions natives terminées : navigation cross-document avec `@view-transition`, types portés par `pageswap`/`pagereveal`, noms uniques par média, transitions de favori et de thème avec `startViewTransition`, `@starting-style` sur dialogue/popover, durées 200/300 ms et une alternative immédiate avec `prefers-reduced-motion`. Aucun `ClientRouter`, aucun `ease-in-out` et aucune transition pendant le swipe des reels.
 - Migration étape 4 terminée : `apps/e2e` exécute six parcours Playwright sur le build de production avec un `DATA_DIR` temporaire sur iPhone WebKit, Android Chromium et desktop Chromium, soit 18 tests réussis. Les trois modes et le thème iOS sont aussi vérifiés sans JavaScript et au rendu SSR.
+- Correctifs phase 7 vérifiés hors démon de conteneur : `sharp` est déclaré par le web, le endpoint `/_image` transforme un vrai PNG, et deux `pnpm deploy --prod` isolent les dépendances runtime sans Faker, Playwright, Vitest ni test-data. La simulation avec répertoire de données vide puis rempli et redémarré répond `200` sur santé, login, albums et album.
 
 ## Reste à faire
 
-- Étape 5 : vérifier les volumes conteneur vide et rempli, le endpoint Astro `/_image`, puis atteindre toute la définition de terminé.
+- Étape 5 : exécuter le build et les montages de volumes vide et rempli avec un démon de conteneur disponible. Le endpoint `/_image` et la simulation runtime isolée sont déjà vérifiés.
 - Étape 6 : ajouter Dagger en dernier, faire passer `ci` en local, puis effectuer l’audit de conformité consolidé.
 - Effectuer les contrôles sur appareils réels et les scans QR physiques listés dans `TESTING.md`.
 
@@ -31,7 +32,7 @@
 - Étape 2 (terminée) : migrer SQL vers Drizzle `node-sqlite`, y compris les sessions, avec schémas par domaine et migrations générées sans perte. Réorganiser l’API en contextes DDD `identity`, `catalog`, `favorites`, avec ports abstraits et cas d’usage transactionnels synchrones. Conserver les identifiants, slugs, favoris et le contrat HTTP.
 - Étape 3 (terminée) : thèmes et préférence SSR sans JavaScript, modules CSS Astro colocalisés, architecture par fonctionnalités, design iOS et View Transitions natives. Albert Sans est intégré comme asset statique local WOFF2 avec `sans-serif` en fallback.
 - Étape 4 (terminée) : ajouter `apps/e2e` Playwright sur le build de production avec profils iPhone WebKit, Android et desktop Chromium. Conserver la checklist appareils réels ; l’intégration à `ci` sera faite avec Dagger à l’étape 6.
-- Étape 5 : terminer les vérifications de la phase 7 sur les volumes et le endpoint Astro `/_image`.
+- Étape 5 (partielle) : `/_image`, les déploiements de production isolés et les répertoires de données vide/rempli sont vérifiés ; le vrai build et les montages de volumes restent bloqués par l’absence de démon de conteneur.
 - Étape 6 : ajouter Dagger 1.0 beta avec les fonctions `lint`, `typecheck`, `test`, `e2e`, `build`, `image` et `ci`, les caches et un workflow GitHub Actions épinglé par SHA ; faire passer `ci` en local.
 - Rust/WASM reste exclu sauf problème reproduit et mesuré ; dans ce cas, le justifier et le placer dans `crates/` derrière une interface TypeScript, hors image finale.
 - Chaque étape fait l’objet d’un commit conventionnel distinct. Les versions exactes et les peer dependencies sont vérifiées avant installation.
@@ -64,6 +65,7 @@
 - Les ports DDD sont des classes abstraites utilisées comme tokens. Les contextes sont composés par les modules et contrôleurs, sans import de Nest ou Drizzle dans le domaine ni import d’infrastructure dans les cas d’usage.
 - Les snapshots JSON générés par Drizzle Kit sont exclus de Biome pour préserver leur format généré ; les migrations SQL restent versionnées et testées.
 - `build.inlineStylesheets: "never"` est requis par la prohibition des blocs `<style>` : le défaut Astro `auto` inlinait les petits modules dans le SSR. Les propriétés CSS calculées en SSR restent limitées aux positions de mosaïque et aux noms uniques de transition ; aucun style n’est injecté au runtime.
+- `sharp 0.35.6` est une dépendance runtime directe du web car le endpoint Astro `/_image` l’importe depuis son chunk compilé. Le Containerfile utilise deux `pnpm deploy --prod` au lieu du pruning global, qui conservait Faker dans le store racine ; seuls les `node_modules` déployés de l’API et du web sont copiés dans l’image.
 
 ## Fichiers des phases 1 à 6
 
@@ -91,6 +93,7 @@
 - Architecture front : les tâches web lint/typecheck/test/build passent avec 35 tests, puis les 25 tests API/SSR passent. L’intégration vérifie qu’aucun `<style>` n’apparaît dans le HTML et qu’une feuille `/_astro` est servie. L’audit statique confirme zéro import entre fonctionnalités, zéro couleur hors tokens, zéro `fetch` hors du client et `@layer components` dans chaque module.
 - View Transitions : les tâches web lint/typecheck/test/build passent avec 37 tests, puis les 25 tests API/SSR passent. Les tests unitaires couvrent le fallback à mouvement réduit et l’ajout du type natif ; l’audit confirme la présence de `pageswap`/`pagereveal`, `startViewTransition`, `@starting-style` et l’absence de `ClientRouter`, de `ease-in-out` et de blocs `<style>`.
 - Migration étape 4 : `pnpm exec moon run e2e:lint e2e:e2e --force --output-style stream` réussit avec 18 tests Playwright sur les trois profils. Les tâches `tools:lint`, `e2e:lint`, `e2e:typecheck`, `web:lint`, `web:typecheck`, `web:test`, `web:build` et `api:test` passent aussi, avec 37 tests web et 25 tests API. Les artefacts `test-results` et `playwright-report` sont exclus de Biome et des entrées moon.
+- Phase 7 hors conteneur : le endpoint `/_image` échoue d’abord avec `MissingSharp`, puis le test d’intégration réel passe après la déclaration de `sharp` dans le web. Les tâches `tools:lint`, `api:lint`, `api:typecheck`, `api:test`, `web:lint`, `web:typecheck`, `web:test` et `web:build` passent avec 26 tests API et 37 tests web. Les commandes exactes de build/deploy du Containerfile réussissent dans une copie jetable ; après suppression du store racine, santé/login/image valent `200` sur données vides, puis login/albums/album valent `200` sur deux démarrages avec les mêmes données. Aucun paquet Faker, Playwright, Vitest ou test-data n’est installé dans les déploiements.
 - Toolchain moon : Node.js `26.15.1` et pnpm `12.30.1`.
 - `pnpm install` et `pnpm install --frozen-lockfile` : réussis.
 - Phase 1 : 3 tâches moon terminées ; mauvais message de commit rejeté après lint-staged par `subject-empty` et `type-empty`.
@@ -113,4 +116,4 @@
 - `astro check` est vérifié. Aucun îlot Svelte n’étant utilisé, `svelte-check` n’est pas applicable ; il faudra l’ajouter si un îlot justifié est introduit.
 - Safari iOS et Chrome Android sur appareils réels, autoplay et plein écran mobiles, safe areas physiques, lecteur d’écran, zoom 200 % et scans QR réels restent à effectuer selon `TESTING.md`.
 - Les formats HEIC/MOV ont été vérifiés manuellement avec les binaires Bookworm locaux ; les tests Vitest vidéo conservent un exécutable factice pour rester reproductibles sans dépendre de ces binaires.
-- Le build du conteneur réussit, mais son démarrage avec des volumes vide et rempli reste à tester en étape 5. La résolution du sharp natif depuis le endpoint Astro `/_image`, non utilisé par les pages actuelles, reste également à corriger et vérifier.
+- Le endpoint `/_image` et la simulation du runtime isolé sont vérifiés. Le sandbox actuel n’a ni Podman ni démon Docker accessible : le nouveau Containerfile n’a donc pas pu être buildé ni démarré avec de vrais volumes. Ces deux vérifications restent à faire en étape 5 sur une machine avec un moteur de conteneur.

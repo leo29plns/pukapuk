@@ -7,8 +7,11 @@ RUN apt-get update \
 COPY . .
 RUN npm install --global pnpm@12.30.1 \
     && pnpm install --frozen-lockfile \
-    && pnpm exec moon run api:build web:build --output-style stream \
-    && pnpm prune --prod
+    && pnpm exec moon run api:build web:build --output-style stream
+
+FROM build AS prod-deps
+RUN pnpm --filter @pukapuk/api --prod --frozen-lockfile deploy /runtime/apps/api \
+    && pnpm --filter @pukapuk/web --prod --frozen-lockfile deploy /runtime/apps/web
 
 FROM node:26.15.1-bookworm-slim AS runtime
 
@@ -19,18 +22,12 @@ RUN apt-get update \
     && chown node:node /data
 
 WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
-COPY packages/shared/package.json ./packages/shared/package.json
-COPY packages/tsconfig/package.json ./packages/tsconfig/package.json
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/api/node_modules ./apps/api/node_modules
-COPY --from=build /app/apps/web/node_modules ./apps/web/node_modules
-COPY --from=build /app/packages/shared/node_modules ./packages/shared/node_modules
+COPY --from=prod-deps /runtime/apps/api/node_modules ./apps/api/node_modules
+COPY --from=prod-deps /runtime/apps/web/node_modules ./apps/web/node_modules
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 COPY --from=build /app/apps/web/dist ./apps/web/dist
-COPY --from=build /app/packages/shared/dist ./packages/shared/dist
 
 ENV NODE_ENV=production \
     PORT=3000 \

@@ -30,6 +30,14 @@ La tâche `e2e:e2e` a réussi avec **18 tests** : six parcours sur chacun des pr
 
 Le runner utilise un certificat HTTPS jetable sur loopback pour que WebKit accepte le cookie `Secure` de production. Le mot de passe aléatoire, la clé, le certificat, les données et l’état de session sont supprimés à la fin ; aucun n’est commité. Les navigateurs WebKit et Chromium automatisés sous Linux ne remplacent pas les contrôles sur appareils physiques ci-dessous.
 
+## Vérifications production isolées effectuées
+
+- Le test d’intégration Astro transforme un PNG de 120 × 80 en PNG de 64 pixels de large via `/_image`. Il échouait avec `MissingSharp` avant l’ajout de la dépendance runtime directe au web.
+- Les suites API et web passent avec 26 et 37 tests, ainsi que leurs lint, typages et builds.
+- Les commandes de build et les deux `pnpm deploy --prod` du Containerfile ont été exécutées dans une copie jetable. Après suppression du store racine, les déploiements ne contiennent aucun paquet Faker, Playwright, Vitest ou test-data.
+- Le serveur compilé isolé répond 200 sur la santé, le login et `/_image` avec un répertoire de données vide. Après création d’un compte et import d’une photo et d’une vidéo, deux démarrages successifs sur le même répertoire répondent 200 sur le login, les albums et l’album.
+- Cette simulation ne remplace pas un build ni un montage de volumes avec Docker/Podman : aucun démon de conteneur n’est accessible dans le sandbox actuel. Ces contrôles restent à effectuer sur une machine équipée.
+
 ## Vérifications effectuées pour la phase 6
 
 ### Tests et build
