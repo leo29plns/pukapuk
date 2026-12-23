@@ -57,6 +57,8 @@
 
 ## Décisions
 
+- Revue du 23 décembre, métadonnées EXIF : `exifr` 7.1.3 n’a plus été publié depuis le 1er mai 2022, tandis qu’`exifreader` 4.58.0 est maintenu activement (publication du 9 décembre 2026) et lit DateTimeOriginal/CreateDate sur JPEG, TIFF et HEIC. `sharp` ne parse pas les tags EXIF (buffer brut seulement) et `ffprobe` n’expose pas DateTimeOriginal des JPEG de façon fiable : ils ne remplacent pas `exifr` seul. Recommandation : migrer `photoTakenAt` vers `exifreader` dans une phase dédiée avec les tests JPEG/HEIC existants, sans urgence fonctionnelle puisque le repli sur la date du fichier couvre les absences de tags. Limite connue : les HEIC des tests sont générés par `heif-enc`, un vrai fichier d’iPhone reste à vérifier sur appareil.
+
 - Les phases historiques ont été livrées directement sur `main` à la demande du propriétaire. La phase 8 utilise la branche `vibe/phase8-upload-audit-dce5d0` et une pull request draft pour permettre sa revue.
 - Résoudre chaque dépendance à sa version stable la plus récente ayant au moins 14 jours, puis l’épingler exactement. `minimumReleaseAge: 20160` et `minimumReleaseAgeStrict: true` appliquent cette règle dans pnpm.
 - Conserver `packageManager: pnpm@12.30.1` avec `pmOnFail: ignore` pour éviter le document de boot pnpm dans le lockfile. La toolchain moon continue d’imposer la version de pnpm.
