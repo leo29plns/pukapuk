@@ -166,10 +166,11 @@ export async function chooseInAlbumMenu(
 }
 
 export async function nextMedia(page: Page): Promise<void> {
-  await settleViewTransition(page);
-  const previousPath = new URL(page.url()).pathname;
   const next = page.getByRole("link", { name: "Média suivant" });
   await expect(next).toBeAttached();
+  await page.waitForLoadState();
+  await settleViewTransition(page);
+  const previousPath = new URL(page.url()).pathname;
   await page.keyboard.press("ArrowRight");
   await page.waitForURL((url) => url.pathname !== previousPath);
   await settleViewTransition(page);
