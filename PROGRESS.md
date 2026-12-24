@@ -113,6 +113,8 @@
 
 ## Vérifications
 
+- 24 décembre, migration vers Nest CLI arrêtée à l’étape 0 : la documentation du CLI vise TypeScript 6 et `@nestjs/cli` `12.0.15` comme `12.1.0` déclarent `typescript ~6.0.2` en dépendance, sans peer dependency TypeScript 7. La stable `12.1.0`, publiée le 22 décembre, ne satisfait pas le délai minimal de 14 jours. Après `pnpm install --frozen-lockfile`, `pnpm dlx @nestjs/cli@12.0.15 build -p tsconfig.build.json` échoue avec le message explicite « The installed TypeScript version (7.0.2) does not expose the programmatic compiler API that the Nest CLI requires » et demande TypeScript 6. La migration exigerait donc de rétrograder TypeScript : aucun changement de configuration n’est conservé.
+
 - Rétablissement d’Albert Sans : `pnpm exec moon run web:lint web:typecheck web:test web:build --force --output-style stream` réussit avec 5 tâches et 48 tests web. Les deux WOFF2 et `OFL.txt` sont restaurés à l’identique, copiés dans `dist/client/fonts`, avec les deux `@font-face`, la pile `"Albert Sans", sans-serif` et le preload.
 
 - Actions v3 lots 2 à 5, vérification consolidée : les 21 tâches moon passent avec **15 tests shared, 4 test-data, 41 API et 48 web**, puis **76 tests Playwright** (projet `setup` + 25 parcours × iPhone WebKit, Android Chromium et desktop Chromium) via `pnpm exec moon run e2e:e2e --force`. Le build du `Containerfile` et le démarrage du conteneur sur volume nommé sont validés séparément (voir « Fait », étape 5).
