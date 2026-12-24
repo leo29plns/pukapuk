@@ -1,3 +1,4 @@
+import { readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -83,6 +84,10 @@ export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
       [sourcePath, convertedPath],
       signal,
     );
-    return convertedPath;
+    // A file with several images gives numbered outputs, starting at 1.
+    const images = await readdir(workDir);
+    return images.includes("converted.png")
+      ? convertedPath
+      : join(workDir, "converted-1.png");
   }
 }

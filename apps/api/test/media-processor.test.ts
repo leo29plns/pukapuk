@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { BinaryRunner } from "../src/catalog/infrastructure/binary-runner.js";
 import { FfmpegVideoMediaProcessor } from "../src/catalog/infrastructure/ffmpeg-video.media-processor.js";
+import { SharpPhotoMediaProcessor } from "../src/catalog/infrastructure/sharp-photo.media-processor.js";
 
 interface BinaryCall {
   file: string;
@@ -105,4 +106,40 @@ describe("video media processor", () => {
       await rm(directory, { recursive: true, force: true });
     }
   });
+});
+
+describe("photo media processor", () => {
+  it.each(["converted.png", "converted-1.png"])(
+    "reads %s, whatever the number of images in the HEIC file",
+    async (converted) => {
+      const directory = await mkdtemp(join(tmpdir(), "pukapuk-photo-"));
+      try {
+        const source = join(directory, "photo.heic");
+        const image = sharp({
+          create: { width: 8, height: 6, channels: 3, background: "navy" },
+        });
+        await image.clone().png().toFile(source);
+        const workDir = join(directory, "work");
+        await mkdir(workDir);
+        class FakeHeifConvert extends BinaryRunner {
+          override async run(): Promise<string> {
+            await image.clone().png().toFile(join(workDir, converted));
+            return "";
+          }
+        }
+
+        const media = await new SharpPhotoMediaProcessor(
+          new FakeHeifConvert(),
+        ).process(source, {
+          workDir,
+          displayPath: join(directory, "display.webp"),
+          thumbnailPath: join(directory, "thumbnail.webp"),
+        });
+
+        expect(media).toMatchObject({ width: 8, height: 6 });
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
 });
