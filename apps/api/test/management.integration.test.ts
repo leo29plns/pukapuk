@@ -330,19 +330,19 @@ describe("album management HTTP integration", () => {
       application.baseUrl,
       {
         accept: "text/html",
-        next: `/albums/${multipleAlbum.id}/edit?upload=done`,
+        next: `/albums/${multipleAlbum.id}`,
         redirect: "manual",
       },
     );
     expect(redirect.status).toBe(303);
     expect(redirect.headers.get("location")).toBe(
-      `/albums/${multipleAlbum.id}/edit?upload=done`,
+      `/albums/${multipleAlbum.id}`,
     );
 
     const external = await upload(
       application,
       cookie,
-      "multiple",
+      multipleAlbum.id,
       [{ bytes: first, filename: "external.png" }],
       application.baseUrl,
       {
@@ -375,7 +375,7 @@ describe("album management HTTP integration", () => {
     const crossOrigin = await upload(
       application,
       cookie,
-      "multiple",
+      multipleAlbum.id,
       [{ bytes: first, filename: "cross.png" }],
       "https://attacker.example",
     );

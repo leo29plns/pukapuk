@@ -17,7 +17,7 @@ tasks:
       - "~:build"
     preset: "server"
   dev-compile:
-    command: "pnpm exec tsc -p tsconfig.build.json --watch --preserveWatchOutput"
+    command: "tsc -p tsconfig.build.json --watch --preserveWatchOutput"
     inputs:
       - "@group(sources)"
       - "@group(configs)"
@@ -25,7 +25,7 @@ tasks:
       - "~:build"
     preset: "server"
   build:
-    script: "pnpm exec tsc -p tsconfig.build.json && node scripts/copy-assets.mjs"
+    script: "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs"
   test:
     deps:
       - "~:build"

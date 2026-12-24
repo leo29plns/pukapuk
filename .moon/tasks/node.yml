@@ -13,14 +13,14 @@ fileGroups:
 
 tasks:
   lint:
-    command: "pnpm exec biome check ."
+    command: "biome check ."
     inputs:
       - "@group(sources)"
       - "@group(tests)"
       - "@group(configs)"
       - "/biome.json"
   typecheck:
-    command: "pnpm exec tsc --noEmit"
+    command: "tsc --noEmit"
     inputs:
       - "@group(sources)"
       - "@group(tests)"

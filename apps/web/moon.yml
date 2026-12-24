@@ -9,17 +9,17 @@ toolchains:
   javascript: false
 tasks:
   dev:
-    command: "pnpm exec astro dev"
+    command: "astro dev"
     inputs:
       - "@group(sources)"
       - "@group(configs)"
     deps:
       - "^:build"
   build:
-    command: "pnpm exec astro build"
+    command: "astro build"
     deps:
       - "~:typecheck"
   typecheck:
-    command: "pnpm exec astro check"
+    command: "astro check"
     options:
       mergeArgs: "replace"

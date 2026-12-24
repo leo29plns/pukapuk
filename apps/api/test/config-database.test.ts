@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -124,51 +124,17 @@ describe("configuration and database", () => {
 
     try {
       const legacy = new DatabaseSync(filename);
-      legacy.exec(`
-        CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
-        CREATE TABLE users (
-          id TEXT PRIMARY KEY,
-          username TEXT NOT NULL UNIQUE,
-          password_hash TEXT NOT NULL,
-          created_at TEXT NOT NULL
-        );
-        CREATE TABLE sessions (
-          id TEXT PRIMARY KEY,
-          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-          created_at TEXT NOT NULL,
-          expires_at TEXT NOT NULL,
-          last_active_at TEXT NOT NULL,
-          mfa TEXT,
-          metadata TEXT
-        );
-        CREATE TABLE albums (
-          id TEXT PRIMARY KEY,
-          title TEXT NOT NULL,
-          source_dir TEXT NOT NULL UNIQUE,
-          created_at TEXT NOT NULL,
-          cover_media_id TEXT REFERENCES media(id) ON DELETE SET NULL
-        );
-        CREATE TABLE media (
-          id TEXT PRIMARY KEY,
-          album_id TEXT NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
-          kind TEXT NOT NULL CHECK (kind IN ('photo', 'video')),
-          content_hash TEXT NOT NULL,
-          source_path TEXT NOT NULL,
-          width INTEGER NOT NULL CHECK (width > 0),
-          height INTEGER NOT NULL CHECK (height > 0),
-          duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
-          taken_at TEXT,
-          position INTEGER NOT NULL CHECK (position >= 0),
-          created_at TEXT NOT NULL,
-          UNIQUE (album_id, content_hash)
-        );
-        CREATE TABLE favorites (
-          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-          media_id TEXT NOT NULL REFERENCES media(id) ON DELETE CASCADE,
-          created_at TEXT NOT NULL,
-          PRIMARY KEY (user_id, media_id)
-        );
-      `);
+      const legacyMigration = await readFile(
+        new URL(
+          "../src/database/migrations/20261223100846_special_green_goblin/migration.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      );
+      legacy.exec(legacyMigration.replaceAll("--> statement-breakpoint", ""));
+      legacy.exec(
+        "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);",
+      );
       const now = new Date().toISOString();
       for (const version of [1, 2, 3]) {
         legacy
@@ -183,10 +149,8 @@ describe("configuration and database", () => {
         )
         .run(userId, "alice", "hash", now);
       legacy
-        .prepare(
-          "INSERT INTO albums (id, title, source_dir, cover_media_id, created_at) VALUES (?, ?, ?, NULL, ?);",
-        )
-        .run(albumId, "Été", "Été", now);
+        .prepare("INSERT INTO albums VALUES (?, ?, ?, ?, NULL, ?);")
+        .run(albumId, "Été", "été", "Été", now);
       legacy
         .prepare(
           "INSERT INTO media (id, album_id, kind, content_hash, source_path, width, height, duration_ms, taken_at, position, created_at) VALUES (?, ?, 'photo', ?, ?, 10, 10, NULL, ?, 0, ?);",
@@ -207,6 +171,18 @@ describe("configuration and database", () => {
       expect(
         db.$client.prepare("SELECT id, title FROM albums;").get(),
       ).toMatchObject({ id: albumId, title: "Été" });
+      expect(
+        db.$client.prepare("SELECT cover_media_id FROM albums;").get(),
+      ).toMatchObject({ cover_media_id: mediaId });
+      expect(
+        db.$client.prepare("PRAGMA table_info(albums);").all(),
+      ).toMatchObject([
+        { name: "id" },
+        { name: "title" },
+        { name: "source_dir" },
+        { name: "cover_media_id" },
+        { name: "created_at" },
+      ]);
       expect(
         db.$client.prepare("SELECT id, album_id FROM media;").get(),
       ).toMatchObject({ id: mediaId, album_id: albumId });

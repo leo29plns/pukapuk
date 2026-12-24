@@ -19,12 +19,14 @@ export function createDatabase(options: DatabaseOptions): Database {
   client.exec("PRAGMA journal_mode = WAL;");
   client.exec("PRAGMA busy_timeout = 5000;");
   const database = drizzle({ client });
+  client.exec("PRAGMA foreign_keys = OFF;");
   try {
     migrate(database, {
       migrationsFolder:
         options.migrationsDir ??
         fileURLToPath(new URL("./migrations", import.meta.url)),
     });
+    client.exec("PRAGMA foreign_keys = ON;");
   } catch (error) {
     client.close();
     throw error;

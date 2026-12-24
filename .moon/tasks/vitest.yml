@@ -3,7 +3,7 @@ inheritedBy:
 
 tasks:
   test:
-    command: "pnpm exec vitest run"
+    command: "vitest run"
     inputs:
       - "@group(sources)"
       - "@group(tests)"

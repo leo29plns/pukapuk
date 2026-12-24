@@ -7,9 +7,9 @@ toolchains:
   javascript: false
 tasks:
   dev:
-    command: "pnpm exec tsc -p tsconfig.build.json --watch"
+    command: "tsc -p tsconfig.build.json --watch"
     inputs:
       - "@group(sources)"
       - "@group(configs)"
   build:
-    command: "pnpm exec tsc -p tsconfig.build.json"
+    command: "tsc -p tsconfig.build.json"
