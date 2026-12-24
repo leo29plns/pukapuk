@@ -59,4 +59,8 @@ Créer d’abord le dépôt privé sur Docker Hub : un dépôt créé par un pus
 
 ## Modifier la CI
 
-Le module est dans `.dagger/modules/ci/src`. Après un changement de fonction, lancer `dagger generate` et committer les fichiers produits.
+Le module est dans `.dagger/modules/ci/src`. Après chaque changement, même sans nouvelle fonction, lancer `dagger generate` et committer les fichiers produits : ils contiennent les numéros de ligne.
+
+Dagger garde chaque étape en cache sur la machine où tourne son moteur. Les outils (ffmpeg, navigateurs) sont installés avant la copie du code, donc un commit ne les retélécharge pas. Les machines de GitHub repartent de zéro à chaque fois : conserver le cache entre deux exécutions a été mesuré et ne fait rien gagner, car le restaurer prend autant de temps que refaire le travail. Pour en profiter en CI, il faudrait un moteur permanent (`DAGGER_ENGINE`), sur un serveur ou chez Dagger Cloud.
+
+Les tests de navigateur tournent à quatre en parallèle. Chaque navigateur a son propre compte, pour que ses favoris ne gênent pas les autres.

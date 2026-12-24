@@ -16,12 +16,11 @@ import {
 import { createTestDataFactories } from "@pukapuk/test-data";
 import sharp from "sharp";
 
-import { type E2EEnvironment, environmentPath } from "./env.ts";
+import { browsers, type E2EEnvironment, environmentPath } from "./env.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const resultsDir = fileURLToPath(new URL("./test-results/", import.meta.url));
 const dataDir = join(resultsDir, "data");
-const storageStatePath = join(resultsDir, "auth-state.json");
 const appPort = 3187;
 const proxyPort = 3188;
 
@@ -192,7 +191,6 @@ async function main(): Promise<void> {
   }
 
   await rm(dataDir, { recursive: true, force: true });
-  await rm(storageStatePath, { force: true });
   await mkdir(dataDir, { recursive: true });
 
   const factories = createTestDataFactories();
@@ -200,7 +198,6 @@ async function main(): Promise<void> {
     title: "Été",
     mediaCount: 4,
   });
-  const user = factories.user({ username: "alice" });
   const landscape = factories.photo({
     albumId: album.id,
     width: 640,
@@ -309,18 +306,20 @@ async function main(): Promise<void> {
     DATA_DIR: dataDir,
     NODE_ENV: "development",
   };
-  await run(
-    process.execPath,
-    [
-      join(
-        repositoryRoot,
-        "apps/api/dist/identity/presentation/user-create.cli.js",
-      ),
-      user.username,
-    ],
-    cliEnv,
-    `${password}\n`,
-  );
+  for (const username of Object.values(browsers)) {
+    await run(
+      process.execPath,
+      [
+        join(
+          repositoryRoot,
+          "apps/api/dist/identity/presentation/user-create.cli.js",
+        ),
+        username,
+      ],
+      cliEnv,
+      `${password}\n`,
+    );
+  }
   await run(
     process.execPath,
     [
@@ -396,11 +395,10 @@ async function main(): Promise<void> {
 
     const environment: E2EEnvironment = {
       baseURL: `https://localhost:${proxyPort}`,
-      username: user.username,
       password,
       albumId: await importedAlbumId(
         apiOrigin,
-        user.username,
+        browsers["Desktop Chromium"],
         password,
         album.title,
       ),
