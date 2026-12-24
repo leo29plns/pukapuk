@@ -15,7 +15,7 @@ pnpm exec moon run \
   --force --output-style stream
 ```
 
-Dernière exécution : **21 tâches réussies**, avec **40 tests API**, **49 tests web**, **15 tests shared** et **4 tests test-data**. `astro check` ne signale aucune erreur, aucun avertissement ni indication. Les builds API et web passent.
+Dernière exécution : **21 tâches réussies**, avec **42 tests API**, **49 tests web**, **15 tests shared** et **4 tests test-data**. `astro check` ne signale aucune erreur, aucun avertissement ni indication. Les builds API et web passent.
 
 Les tests API couvrent les UUID, les migrations et la conservation des données legacy, l’authentification, les favoris, les imports, les uploads natifs et enrichis, les conversions, la corbeille et les sessions. Les erreurs de fichiers corrompus affichées pendant ces tests sont attendues.
 

@@ -24,7 +24,7 @@ pnpm exec moon run \
   --force --output-style stream
 ```
 
-Résultat : **21 tâches terminées**, avec **40 tests API**, **49 tests web**, **15 tests shared** et **4 tests test-data**. Les builds API et web, `astro check`, les typages et Biome passent. Les erreurs journalisées pendant les tests de fichiers corrompus sont intentionnelles.
+Résultat : **21 tâches terminées**, avec **42 tests API**, **49 tests web**, **15 tests shared** et **4 tests test-data**. Les builds API et web, `astro check`, les typages et Biome passent. Les erreurs journalisées pendant les tests de fichiers corrompus sont intentionnelles.
 
 Les tests de composants ciblés passent également avec **8 tests**. Les scénarios Playwright n’ont pas été exécutés après les derniers changements ; aucune réussite navigateur complète n’est revendiquée.
 
