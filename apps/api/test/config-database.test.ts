@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 
 import { envSchema } from "../src/config/env.schema.js";
+import { storageConfig } from "../src/config/storage.config.js";
 import { webConfig } from "../src/config/web.config.js";
 import { createDatabase, type Database } from "../src/database/database.js";
 
@@ -24,6 +25,21 @@ describe("configuration and database", () => {
       NODE_ENV: "development",
     });
     expect(envSchema.safeParse({ PORT: "invalid" }).success).toBe(false);
+  });
+
+  it("keeps the library in a bucket only when one is given", () => {
+    vi.stubEnv("S3_ENDPOINT", "https://s3.example.com");
+    try {
+      expect(storageConfig().s3).toBeNull();
+      vi.stubEnv("S3_BUCKET", "gallery");
+      expect(storageConfig().s3).toEqual({
+        bucket: "gallery",
+        endpoint: "https://s3.example.com",
+        forcePathStyle: true,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("keeps the local addresses when a public host is allowed", () => {

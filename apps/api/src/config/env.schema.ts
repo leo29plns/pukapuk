@@ -11,6 +11,11 @@ export const envSchema = z.object({
     .max(1024 ** 4)
     .default(8 * 1024 ** 3),
   TRASH_RETENTION_DAYS: z.coerce.number().positive().optional(),
+  /** Keeps the photos and videos in this bucket instead of DATA_DIR. */
+  S3_BUCKET: z.string().min(1).optional(),
+  /** Address of a service other than Amazon. */
+  S3_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),
+  S3_REGION: z.string().min(1).optional(),
   WEB_DIST_DIR: z.string().min(1).optional(),
   WEB_ALLOWED_HOSTS: z.string().default(""),
   TRUST_PROXY: z

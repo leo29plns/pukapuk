@@ -47,6 +47,7 @@ export type NewMediaRecord = Omit<
 export interface ProcessingPaths {
   displayPath: string;
   thumbnailPath: string;
+  /** Free space for intermediate files. */
   workDir: string;
 }
 
@@ -59,15 +60,15 @@ export interface ProcessedMedia {
 
 export type MediaFileVariant = "file" | "thumbnail";
 
-/** Name of a converted file, whose extension also gives its type. */
-export function mediaFilename(
-  { id, kind }: Pick<MediaRecord, "id" | "kind">,
-  variant: MediaFileVariant,
-): string {
-  if (variant === "thumbnail") {
-    return `${id}-thumbnail.webp`;
-  }
-  return `${id}.${kind === "photo" ? "webp" : "mp4"}`;
+/** Names of the converted files, whose extensions also give their types. */
+export function mediaFilenames({
+  id,
+  kind,
+}: Pick<MediaRecord, "id" | "kind">): Record<MediaFileVariant, string> {
+  return {
+    file: `${id}.${kind === "photo" ? "webp" : "mp4"}`,
+    thumbnail: `${id}-thumbnail.webp`,
+  };
 }
 
 /** Uses the chosen cover, or the first ready medium when none is usable. */

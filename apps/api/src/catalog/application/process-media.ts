@@ -1,61 +1,64 @@
-import { mkdir, rename, rm } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type {
-  MediaRecord,
-  ProcessedMedia,
+import {
+  type MediaRecord,
+  mediaFilenames,
+  type ProcessedMedia,
 } from "../domain/entities/gallery.js";
-import { LibraryPaths } from "../domain/ports/library-paths.js";
+import { LibraryStorage } from "../domain/ports/library-storage.js";
 import {
   PhotoMediaProcessor,
   VideoMediaProcessor,
 } from "../domain/ports/media-processor.js";
+import { WorkFiles } from "../domain/ports/work-files.js";
 
-export type ProcessMediaInput = Pick<MediaRecord, "id" | "kind" | "sourcePath">;
+export type ProcessMediaInput = Pick<MediaRecord, "id" | "kind">;
 
 /** Generates the web versions of an original, published only once complete. */
 @Injectable()
 export class ProcessMedia {
   constructor(
-    private readonly paths: LibraryPaths,
+    private readonly library: LibraryStorage,
+    private readonly workFiles: WorkFiles,
     private readonly photoProcessor: PhotoMediaProcessor,
     private readonly videoProcessor: VideoMediaProcessor,
   ) {}
 
-  async execute(
-    input: ProcessMediaInput,
+  execute(
+    input: ProcessMediaInput & Pick<MediaRecord, "sourcePath">,
     signal?: AbortSignal,
   ): Promise<ProcessedMedia> {
-    const displayPath = this.paths.displayFilename(input.id, input.kind);
-    const workDir = join(this.paths.derivedDir, `.${input.id}.tmp`);
-    const work = {
-      workDir,
-      displayPath: join(workDir, `display${extname(displayPath)}`),
-      thumbnailPath: join(workDir, "thumbnail.webp"),
-    };
+    return this.library.useOriginal(
+      input.sourcePath,
+      (path) => this.convert(input, path, signal),
+      signal,
+    );
+  }
+
+  /** @param path local file of the original. */
+  convert(
+    input: ProcessMediaInput,
+    path: string,
+    signal?: AbortSignal,
+  ): Promise<ProcessedMedia> {
     const processor =
       input.kind === "photo" ? this.photoProcessor : this.videoProcessor;
-    try {
-      await mkdir(workDir, { recursive: true });
-      const processed = await processor.process(
-        join(this.paths.libraryDir, input.sourcePath),
-        work,
-        signal,
-      );
-      await rename(work.displayPath, displayPath);
-      await rename(work.thumbnailPath, this.paths.thumbnailFilename(input.id));
+    return this.workFiles.useDirectory(input.id, async (workDir) => {
+      const names = mediaFilenames(input);
+      const files = {
+        workDir,
+        displayPath: join(workDir, `display${extname(names.file)}`),
+        thumbnailPath: join(workDir, "thumbnail.webp"),
+      };
+      const processed = await processor.process(path, files, signal);
+      await this.library.publish(input, files);
       return processed;
-    } finally {
-      await rm(workDir, { recursive: true, force: true });
-    }
+    });
   }
 
   async cleanup(input: ProcessMediaInput): Promise<void> {
-    await Promise.all([
-      rm(this.paths.displayFilename(input.id, input.kind), { force: true }),
-      rm(this.paths.thumbnailFilename(input.id), { force: true }),
-    ]);
+    await this.library.unpublish(input);
   }
 }
