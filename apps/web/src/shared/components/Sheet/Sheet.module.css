@@ -5,7 +5,7 @@
     padding: 1.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--color-glass-border);
+    border: 0;
     border-radius: var(--radius-large);
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-panel);

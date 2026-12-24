@@ -16,11 +16,9 @@
     inline-size: min(28rem, 100% - 2rem);
     margin-inline: auto;
     padding: 1rem;
-    border: 1px solid var(--color-glass-border);
     border-radius: var(--radius-large);
-    background: var(--color-glass-strong);
+    background: var(--gradient-panel);
     box-shadow: var(--shadow-panel);
-    backdrop-filter: var(--glass-filter);
   }
 
   .header {

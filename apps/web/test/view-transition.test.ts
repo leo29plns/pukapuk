@@ -56,8 +56,8 @@ describe("cross-document transition hand-over", () => {
   it("hands a transition over once", () => {
     stubSessionStorage();
     expect(takeTransition()).toBeNull();
-    rememberTransition({ type: "open", key: "media-1" });
-    expect(takeTransition()).toEqual({ type: "open", key: "media-1" });
+    rememberTransition({ type: "open", key: "1", from: "/" });
+    expect(takeTransition()).toEqual({ type: "open", key: "1", from: "/" });
     expect(takeTransition()).toBeNull();
   });
 
@@ -65,7 +65,10 @@ describe("cross-document transition hand-over", () => {
     const values = stubSessionStorage();
     values.set("pukapuk:transition", "not json");
     expect(takeTransition()).toBeNull();
-    values.set("pukapuk:transition", '{"type":"unknown","key":null}');
+    values.set(
+      "pukapuk:transition",
+      '{"type":"unknown","key":null,"from":"/"}',
+    );
     expect(takeTransition()).toBeNull();
   });
 
@@ -78,7 +81,9 @@ describe("cross-document transition hand-over", () => {
       setItem: denied,
       removeItem: denied,
     });
-    expect(() => rememberTransition({ type: "next", key: null })).not.toThrow();
+    expect(() =>
+      rememberTransition({ type: "next", key: null, from: "/" }),
+    ).not.toThrow();
     expect(takeTransition()).toBeNull();
   });
 });

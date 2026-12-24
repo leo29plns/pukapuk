@@ -1,43 +1,57 @@
 @layer tokens {
   :root[data-theme="ios"] {
-    --color-background: light-dark(#ffffff, #000000);
-    --color-surface: light-dark(#f2f2f7, #1c1c1e);
-    --color-surface-raised: light-dark(#ffffff, #1c1c1e);
-    --color-fill: light-dark(rgb(118 118 128 / 12%), rgb(118 118 128 / 28%));
-    --color-segment: light-dark(#ffffff, #636366);
-    --color-text: light-dark(#000000, #ffffff);
-    --color-muted: light-dark(#59595f, #aeaeb2);
-    --color-separator: light-dark(#d1d1d6, #38383a);
-    --color-control-border: light-dark(#85858b, #7c7c80);
+    --color-background: light-dark(#fdfbf8, #12100f);
+    --color-surface: light-dark(#f4f0eb, #221f1d);
+    --color-surface-raised: light-dark(#fffdfa, #272321);
+    --color-fill: light-dark(rgb(120 104 88 / 13%), rgb(168 154 140 / 24%));
+    --color-text: light-dark(#1f1b18, #fbf7f3);
+    --color-muted: light-dark(#625b54, #b8afa6);
+    --color-separator: light-dark(#ddd6ce, #3f3a36);
+    --color-control-border: light-dark(#8a8178, #857c74);
     --color-accent: light-dark(#007aff, #0a84ff);
     --color-accent-text: light-dark(#0062cc, #64b1ff);
-    --color-accent-fill: light-dark(#0062cc, #0a84ff);
-    --color-accent-contrast: light-dark(#ffffff, #000000);
+    --color-accent-fill: #0b66cf;
+    --color-accent-contrast: #ffffff;
     --color-favorite: light-dark(#ffcc00, #ffd60a);
     --color-danger: light-dark(#c4201a, #ff6961);
     --color-danger-surface: light-dark(#fdeceb, #3a1715);
-    --color-danger-fill: light-dark(#c4201a, #ff6961);
-    --color-danger-contrast: light-dark(#ffffff, #000000);
-    --color-glass: light-dark(rgb(255 255 255 / 72%), rgb(44 44 46 / 64%));
-    --color-glass-strong: light-dark(
-      rgb(250 250 252 / 88%),
-      rgb(36 36 38 / 88%)
-    );
-    --color-glass-border: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 14%));
     --color-scrim: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 55%));
     --color-caption-shade: rgb(0 0 0 / 65%);
     --color-qr-background: #ffffff;
     --color-qr-foreground: #000000;
-    --shadow-glass: 0 0.25rem 1rem
-      light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 40%));
-    --shadow-panel: 0 1rem 3rem light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 60%));
-    --shadow-segment: 0 0.125rem 0.5rem rgb(0 0 0 / 12%);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    :root[data-theme="ios"] {
-      --color-glass: var(--color-surface);
-      --color-glass-strong: var(--color-surface);
-    }
+    --gradient-control: linear-gradient(
+      light-dark(#ffffff, #4b4541),
+      light-dark(#f3ede6, #35302d)
+    );
+    --gradient-panel: linear-gradient(
+      light-dark(#fffefc, #312c29),
+      light-dark(#f8f3ed, #272321)
+    );
+    --gradient-accent: linear-gradient(#1f76dd, #0056b8);
+    --gradient-danger: linear-gradient(#d83a31, #b01d16);
+    --gradient-play: linear-gradient(#f2683c, #cf3527);
+    --gradient-blue: linear-gradient(#5fb0ff, #1472e0);
+    --gradient-green: linear-gradient(#63d381, #1f9a48);
+    --gradient-orange: linear-gradient(#ffb84d, #ee7a0b);
+    --gradient-red: linear-gradient(#ff8177, #d8302a);
+    --gradient-gray: linear-gradient(#aba298, #776e66);
+    /* A bright upper edge and a short shadow, as on a lit object. */
+    --shadow-control:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 14%)),
+      0 0 0 0.5px light-dark(rgb(74 52 30 / 18%), rgb(0 0 0 / 60%)),
+      0 0.0625rem 0.1875rem light-dark(rgb(74 52 30 / 18%), rgb(0 0 0 / 45%));
+    --shadow-color:
+      inset 0 1px 0 rgb(255 255 255 / 32%),
+      0 0.0625rem 0.1875rem light-dark(rgb(74 52 30 / 30%), rgb(0 0 0 / 50%));
+    --shadow-field: inset 0 0.0625rem 0.125rem
+      light-dark(rgb(74 52 30 / 10%), rgb(0 0 0 / 35%));
+    --shadow-card: 0 0.125rem 0.625rem
+      light-dark(rgb(74 52 30 / 14%), rgb(0 0 0 / 45%));
+    --shadow-bar:
+      0 0 0 0.5px light-dark(rgb(74 52 30 / 16%), rgb(255 255 255 / 12%)),
+      0 0.375rem 1.25rem light-dark(rgb(74 52 30 / 16%), rgb(0 0 0 / 50%));
+    --shadow-panel:
+      0 0 0 0.5px light-dark(rgb(74 52 30 / 18%), rgb(255 255 255 / 14%)),
+      0 1rem 3rem light-dark(rgb(74 52 30 / 24%), rgb(0 0 0 / 65%));
   }
 }

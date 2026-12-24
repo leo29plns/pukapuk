@@ -5,6 +5,8 @@
   "type": "module",
   "dependencies": {
     "@astrojs/node": "11.1.15",
+    "@fontsource-variable/albert-sans": "5.3.1",
+    "@fontsource-variable/parkinsans": "5.3.1",
     "@pukapuk/shared": "workspace:*",
     "@tabler/icons": "3.54.0",
     "astro": "7.4.14",

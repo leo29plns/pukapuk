@@ -31,6 +31,7 @@
 
   .rootTitle {
     min-block-size: var(--control-size);
+    font-family: var(--font-title);
     font-size: var(--font-size-title);
     line-height: var(--control-size);
     transform-origin: 0 50%;
@@ -61,7 +62,15 @@
     padding-inline: var(--page-inset);
   }
 
+  .titleRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
   .heading h1 {
+    min-inline-size: 0;
+    font-family: var(--font-title);
     font-size: var(--font-size-title);
     overflow-wrap: anywhere;
   }

@@ -16,7 +16,7 @@ describe("base layout", () => {
       { request: request("pukapuk_preferences=ios.dark") },
     );
     expect(html).toContain('data-theme="ios" data-mode="dark"');
-    expect(html.match(/content="#000000"/g)).toHaveLength(2);
+    expect(html.match(/content="#12100f"/g)).toHaveLength(2);
     expect(html).toContain("<title>Albums · Pukapuk</title>");
   });
 
@@ -28,10 +28,10 @@ describe("base layout", () => {
     );
     expect(html).toContain('data-mode="system"');
     expect(html).toContain(
-      'media="(prefers-color-scheme: light)" content="#ffffff"',
+      'media="(prefers-color-scheme: light)" content="#fdfbf8"',
     );
     expect(html).toContain(
-      'media="(prefers-color-scheme: dark)" content="#000000"',
+      'media="(prefers-color-scheme: dark)" content="#12100f"',
     );
   });
 });

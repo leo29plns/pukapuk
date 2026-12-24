@@ -93,6 +93,49 @@ test("browses the favorites without leaving them", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${albumPath(albumId())}/`));
 });
 
+test("plays the first video from the title of the album", async ({ page }) => {
+  await openAlbum(page);
+  await page.getByRole("link", { name: "Lire la première vidéo" }).click();
+  await expect(
+    page.getByRole("article", { name: "Vidéo 1 sur 2" }),
+  ).toBeInViewport();
+  await expect.poll(() => isPaused(page, 1)).toBe(false);
+});
+
+test("moves the same picture from page to page", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.addEventListener("pagereveal", ({ viewTransition }) => {
+      void viewTransition?.ready.then(() => {
+        const moves = document.getAnimations().some(({ effect }) => {
+          const target = effect instanceof KeyframeEffect && effect;
+          return (
+            target &&
+            target.pseudoElement === "::view-transition-group(shared-media)"
+          );
+        });
+        document.documentElement.dataset.morph = String(moves);
+      });
+    });
+  });
+  const morph = page.locator("html[data-morph=true]");
+  const back = (name: string) => page.getByRole("link", { name });
+
+  await page.goto(appUrl("/"));
+  await page.getByRole("link", { name: new RegExp(albumTitle()) }).click();
+  await expect(back("Retour aux albums")).toBeVisible();
+  await expect(morph).toBeAttached();
+  await page.locator("[data-media-tile] a").first().click();
+  await expect(back(`Retour à ${albumTitle()}`)).toBeVisible();
+  await expect(morph).toBeAttached();
+  await page.waitForLoadState();
+  await back(`Retour à ${albumTitle()}`).click();
+  await expect(back("Retour aux albums")).toBeVisible();
+  await expect(morph).toBeAttached();
+  await back("Retour aux albums").click();
+  await expect(page).toHaveURL(appUrl("/"));
+  await expect(morph).toBeAttached();
+});
+
 test("plays one reel at a time, with sound and progress", async ({
   page,
   browserName,

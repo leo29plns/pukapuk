@@ -15,7 +15,7 @@ const { id, title, ...attributes } = Astro.props;
 <dialog id={id} class={styles.sheet} aria-labelledby={`${id}-title`} {...attributes}>
   <form method="dialog" class={styles.header}>
     <h2 id={`${id}-title`}>{title}</h2>
-    <IconButton type="submit" icon="close" label="Fermer" plain formnovalidate />
+    <IconButton type="submit" icon="close" label="Fermer" variant="plain" formnovalidate />
   </form>
   <slot />
 </dialog>

@@ -23,6 +23,8 @@
 - Les versions communes sont dans le `catalog` de `pnpm-workspace.yaml`.
 - `first.css` est chargée avant les autres feuilles : elle fixe l’ordre des couches et active les transitions de page. La toute première navigation, cache vide, peut se faire sans transition.
 - `security.allowedDomains` d’Astro accepte tout hôte, car `WebRuntime` refuse déjà les hôtes inconnus selon `WEB_ALLOWED_HOSTS`.
+- `page-transitions` bloque le premier affichage (`blocking="render"`) : chargé plus tard, il manquait `pagereveal` et aucune image ne se déplaçait d’une page à l’autre.
+- Polices : Albert Sans, et Parkinsans pour les grands titres, en WOFF2 servis par l’application. Les icônes Tabler sont intégrées au HTML pendant le build. Rien n’est demandé à un serveur extérieur.
 - Bibliothèques externes : `exifreader` pour la date de prise de vue, `uqr` pour les QR codes, `sharp` pour les images. Node n’a pas d’équivalent.
 
 - Une seule version pour toute l’application, portée par le `package.json` racine : les paquets ne sont pas publiés.

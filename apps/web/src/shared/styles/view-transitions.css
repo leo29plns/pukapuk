@@ -3,6 +3,14 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: 300ms;
+    animation-timing-function: ease;
+  }
+
+  /* A picture that travels needs more time than a page that fades. */
+  :root:active-view-transition-type(open, close)::view-transition-group(*),
+  :root:active-view-transition-type(open, close)::view-transition-old(*),
+  :root:active-view-transition-type(open, close)::view-transition-new(*) {
+    animation-duration: 450ms;
   }
 
   :root:active-view-transition-type(control)::view-transition-group(*),
@@ -16,6 +24,19 @@
   ::view-transition-new(shared-media) {
     block-size: 100%;
     object-fit: cover;
+    overflow: clip;
+  }
+
+  /* The larger page has the whole picture, which its box crops like the tile:
+     fading between both would show the subject twice. */
+  :root:active-view-transition-type(open)::view-transition-old(shared-media),
+  :root:active-view-transition-type(close)::view-transition-new(shared-media) {
+    display: none;
+  }
+
+  :root:active-view-transition-type(open)::view-transition-new(shared-media),
+  :root:active-view-transition-type(close)::view-transition-old(shared-media) {
+    animation: none;
   }
 
   :root:active-view-transition-type(next)::view-transition-new(root) {

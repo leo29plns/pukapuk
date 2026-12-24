@@ -13,43 +13,40 @@
     white-space: nowrap;
     transition:
       scale 200ms,
-      opacity 200ms,
-      background-color 200ms;
+      filter 200ms;
   }
 
   .primary {
-    background: var(--color-accent-fill);
+    background: var(--gradient-accent);
+    box-shadow: var(--shadow-color);
     color: var(--color-accent-contrast);
   }
 
   .secondary {
-    background: var(--color-fill);
+    background: var(--gradient-control);
+    box-shadow: var(--shadow-control);
     color: var(--color-text);
   }
 
   .danger {
-    background: var(--color-danger-fill);
-    color: var(--color-danger-contrast);
-  }
-
-  .glass {
-    border: 1px solid var(--color-glass-border);
-    background: var(--color-glass);
-    box-shadow: var(--shadow-glass);
-    color: var(--color-text);
-    backdrop-filter: var(--glass-filter);
+    background: var(--gradient-danger);
+    box-shadow: var(--shadow-color);
+    color: #ffffff;
   }
 
   .button:hover {
-    opacity: 0.85;
+    filter: brightness(1.06);
   }
 
   .button:active {
+    filter: brightness(0.94);
     scale: 0.96;
   }
 
   .button:disabled {
     cursor: default;
+    filter: none;
+    scale: none;
     opacity: 0.45;
   }
 

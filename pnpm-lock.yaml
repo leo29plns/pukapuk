@@ -351,6 +351,12 @@ importers:
       '@astrojs/node':
         specifier: 11.1.15
         version: 11.1.15(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
+      '@fontsource-variable/albert-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/parkinsans':
+        specifier: 5.3.1
+        version: 5.3.1
       '@pukapuk/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -946,6 +952,12 @@ packages:
 
   '@fastify/proxy-addr@5.1.3':
     resolution: {integrity: sha512-ptgIgB+abBNTs5lsKNvFaKMCauPaTOE6ZIjxJr3FxCLehmYQQKYGg4srwwNICR9QQlFrYw59jWAo+i9GalVCaw==}
+
+  '@fontsource-variable/albert-sans@5.3.1':
+    resolution: {integrity: sha512-2uNQ86CXh13+dDtSZZKYHGSFhzU1LUXJ2NEHS3kvHB3+HTh2LtvK/cnF7wJuSFHqFrKN92kIb7t+hzlpIeTwPQ==}
+
+  '@fontsource-variable/parkinsans@5.3.1':
+    resolution: {integrity: sha512-Gr3GuyjjUeg3ctMj6FBoAGIOsZ85pYbJVdo48ERQ6x5ceBXrxTnLG+PcO2lmkN/UxnGmczCYHTw0ztUdyXNJeg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4371,6 +4383,10 @@ snapshots:
     dependencies:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
+
+  '@fontsource-variable/albert-sans@5.3.1': {}
+
+  '@fontsource-variable/parkinsans@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

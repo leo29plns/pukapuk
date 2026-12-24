@@ -1,5 +1,5 @@
 ---
-import { albumEditPath } from "@pukapuk/shared";
+import { albumEditPath, mediaPath } from "@pukapuk/shared";
 
 import AlbumMenu from "../../../features/catalog/components/AlbumMenu/AlbumMenu.astro";
 import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
@@ -12,6 +12,7 @@ import { formatCount } from "../../../features/catalog/lib/format";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Button from "../../../shared/components/Button/Button.astro";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState.astro";
+import IconButton from "../../../shared/components/IconButton/IconButton.astro";
 import Notice from "../../../shared/components/Notice/Notice.astro";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader.astro";
 import styles from "../../_views/album.module.css";
@@ -22,6 +23,10 @@ if (collection === null) {
   return Astro.rewrite("/404");
 }
 const { path, album } = collection;
+const cover = album.coverMedia;
+const firstVideo = album.media.find(
+  ({ kind, status }) => kind === "video" && status === "ready",
+);
 const editPath = albumEditPath(album.id);
 const error = formErrorMessage(Astro.url);
 ---
@@ -29,12 +34,15 @@ const error = formErrorMessage(Astro.url);
 <BaseLayout title={album.title}>
   <PageHeader
     title={album.title}
-    back={{ href: "/", label: "Retour aux albums" }}
+    back={{
+      href: "/",
+      label: "Retour aux albums",
+      transitionKey: cover?.id,
+    }}
   >
     <Fragment slot="actions">
       <Button
         class={styles.select}
-        variant="glass"
         href={`${editPath}#media`}
         role="button"
         data-selection-toggle
@@ -43,6 +51,20 @@ const error = formErrorMessage(Astro.url);
       </Button>
       <AlbumMenu album={album} />
     </Fragment>
+    <div id="album-play" slot="title-action" data-live>
+      {
+        firstVideo !== undefined && (
+          <IconButton
+            icon="play"
+            variant="play"
+            label="Lire la première vidéo"
+            href={mediaPath(path, firstVideo)}
+            data-transition="open"
+            data-transition-key={firstVideo.id}
+          />
+        )
+      }
+    </div>
     <p id="album-count" class={styles.count} data-live>
       {formatCount(album.media.length)}
     </p>

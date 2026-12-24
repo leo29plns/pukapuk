@@ -29,8 +29,7 @@ const source = {
   width: media.width,
   height: media.height,
   style: `--placeholder:url(${apiMediaThumbnailPath(media.id)});--ratio:${media.width / media.height}`,
-  "data-transition-hero": true,
-  "data-transition-key": `media-${media.id}`,
+  "data-transition-target": media.id,
 };
 const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`;
 ---
@@ -67,7 +66,7 @@ const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l�
       href={collectionPath}
       data-viewer-back
       data-transition="close"
-      data-transition-key={`media-${media.id}`}
+      data-transition-key={media.id}
     />
     <div class={styles.caption}>
       <h1>{album.title}</h1>
