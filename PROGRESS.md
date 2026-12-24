@@ -5,10 +5,12 @@
 - API : comptes et sessions, albums, imports, envois en flux, conversions photo et vidéo, favoris, corbeille. Un média dont la conversion a échoué peut être relancé depuis sa tuile.
 - Site : albums, mosaïque, viewer, reels, favoris, QR codes, gestion des albums, thème et mode. Tout fonctionne aussi sans JavaScript.
 - Tests : unitaires et intégration (Vitest), parcours et accessibilité (Playwright et axe) sur Chromium mobile et ordinateur.
+- Conteneur : image construite et lancée avec un volume vide, création de compte, import d’un JPEG et d’un HEIC, arrêt propre.
 
 ## Reste à faire
 
 - Contrôles sur appareils réels : voir [TESTING.md](TESTING.md). Safari iOS est le plus important, WebKit n’a pas encore été testé, même automatiquement.
+- CI Dagger 1.0 : ni module ni workflow GitHub Actions pour l’instant. À créer sur une machine où les conteneurs ont accès à Internet : `dagger module install dagger.io/sdk/typescript`, puis `dagger module init typescript --name ci`. Les fonctions doivent seulement appeler les tâches moon et construire le `Containerfile`.
 - Lignes « non conforme » de [OPQUAST.md](OPQUAST.md).
 
 ## Décisions
