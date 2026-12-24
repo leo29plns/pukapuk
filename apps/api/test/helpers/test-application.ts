@@ -41,6 +41,7 @@ export async function createTestApplication(
       dataDir,
       databaseFilename: filename,
       maxUploadBytes,
+      s3: null,
     })
     .overrideProvider(webConfig.KEY)
     .useValue({

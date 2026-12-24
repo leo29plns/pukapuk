@@ -14,24 +14,25 @@ import type { ConfigType } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { PurgeTrash } from "../src/catalog/application/purge-trash.js";
-import { LocalLibraryPaths } from "../src/catalog/infrastructure/local-library.paths.js";
+import { LibraryPaths } from "../src/catalog/infrastructure/library-paths.js";
+import { LocalLibraryStorage } from "../src/catalog/infrastructure/local-library.storage.js";
 import type { storageConfig } from "../src/config/storage.config.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe("PurgeTrash", () => {
   let dataDir: string;
-  let paths: LocalLibraryPaths;
+  let paths: LibraryPaths;
   let purge: PurgeTrash;
 
   beforeEach(async () => {
     dataDir = await mkdtemp(join(tmpdir(), "pukapuk-purge-"));
-    paths = new LocalLibraryPaths({
+    paths = new LibraryPaths({
       dataDir,
       databaseFilename: join(dataDir, "db", "gallery.sqlite"),
       maxUploadBytes: 1024 ** 3,
     } as ConfigType<typeof storageConfig>);
-    purge = new PurgeTrash(paths);
+    purge = new PurgeTrash(new LocalLibraryStorage(paths));
     await mkdir(paths.trashDir, { recursive: true });
   });
 

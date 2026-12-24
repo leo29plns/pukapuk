@@ -2,9 +2,11 @@ import { Module } from "@nestjs/common";
 import { seconds, ThrottlerModule } from "@nestjs/throttler";
 
 import { DatabaseModule } from "../database/database.module.js";
+import { ChangePassword } from "./application/change-password.js";
 import { CreateUser } from "./application/create-user.js";
 import { Login } from "./application/login.js";
 import { Logout } from "./application/logout.js";
+import { SetPassword } from "./application/set-password.js";
 import { VerifyCredentials } from "./application/verify-credentials.js";
 import { SessionRepository } from "./domain/ports/session-repository.js";
 import { UsersRepository } from "./domain/ports/users-repository.js";
@@ -23,7 +25,9 @@ import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
   ],
   controllers: [AuthController],
   providers: [
+    ChangePassword,
     CreateUser,
+    SetPassword,
     VerifyCredentials,
     Login,
     Logout,

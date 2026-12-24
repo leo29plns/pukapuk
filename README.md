@@ -18,6 +18,7 @@ pnpm dev
 | -------------------------- | ----------------------------------------------------------- |
 | `pnpm dev`                 | API et site, rechargés à chaque modification                |
 | `pnpm user:create <nom>`   | Créer un compte                                             |
+| `pnpm user:password <nom>` | Remplacer un mot de passe oublié                            |
 | `pnpm library:import`      | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
 | `pnpm library:reprocess`   | Refaire toutes les conversions, sans toucher aux originaux  |
 | `pnpm trash:purge [jours]` | Vider la corbeille, 30 jours d’ancienneté par défaut        |
@@ -66,6 +67,12 @@ podman exec -it pukapuk node apps/api/dist/identity/presentation/user-create.cli
 
 Il n’y a pas d’inscription publique.
 
+Chacun change son mot de passe dans le menu du compte, « Mon compte » : ses autres appareils sont alors déconnectés. Pour un mot de passe oublié :
+
+```bash
+podman exec -it pukapuk node apps/api/dist/identity/presentation/user-password.cli.js alice
+```
+
 ### Déposer et importer des médias
 
 La structure attendue est `/data/library/<Titre de l’album>/<fichiers>`. Depuis un dossier local `library` contenant les dossiers d’albums :
@@ -107,6 +114,37 @@ Dans le conteneur, la même commande est `node apps/api/dist/catalog/presentatio
 
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 
+### Garder les photos dans un bucket S3
+
+Par défaut, tout est dans `/data`. Avec `S3_BUCKET`, les originaux, les dérivés et la corbeille vont dans un bucket privé, chez Amazon ou chez un service compatible (Cloudflare R2, Backblaze B2, Scaleway, MinIO…) :
+
+```bash
+podman run --detach --name pukapuk \
+  --publish 127.0.0.1:3000:3000 \
+  --volume pukapuk-data:/data \
+  --env S3_BUCKET=mes-photos \
+  --env S3_ENDPOINT=https://s3.fr-par.scw.cloud \
+  --env S3_REGION=fr-par \
+  --env AWS_ACCESS_KEY_ID \
+  --env AWS_SECRET_ACCESS_KEY \
+  pukapuk:latest
+```
+
+La clé doit pouvoir lister, lire, écrire et supprimer dans ce bucket. Pour Amazon, `S3_ENDPOINT` est inutile.
+
+- **Le volume `/data` reste nécessaire** : il contient la base SQLite (comptes, albums, favoris) et les fichiers en cours de traitement. Il faut donc aussi le sauvegarder.
+- Le bucket reste privé : les photos passent par l’application, qui vérifie la session.
+- L’import fonctionne pareil : déposer les fichiers sous `library/<Titre de l’album>/` dans le bucket, puis lancer la commande d’import.
+- Un fichier de plus de 5 Gio supprimé ou restauré transite par le serveur, car S3 ne sait pas le copier en une fois.
+
+Le bucket a les mêmes dossiers que `/data`. Pour y passer une galerie existante, arrêter l’application, copier les trois dossiers, puis redémarrer avec les variables ci-dessus :
+
+```bash
+for dossier in library derived trash; do
+  rclone copy /chemin/vers/data/$dossier distant:mes-photos/$dossier --exclude '.nest-storage/**'
+done
+```
+
 ## HTTPS et domaine
 
 `NODE_ENV=production` marque le cookie de session `Secure` : **un HTTPS en amont est requis** pour une exploitation réelle. Le HTTP loopback sert uniquement aux vérifications techniques.
@@ -126,18 +164,22 @@ podman run --detach --name pukapuk \
 
 ## Configuration
 
-| Variable               | Défaut                                             | Rôle                                                             |
-| ---------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `NODE_ENV`             | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
-| `PORT`                 | `3000`                                             | Port HTTP unique en production                                   |
-| `HOST`                 | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
-| `DATA_DIR`             | `/data`                                            | Originaux, dérivés et SQLite                                     |
-| `MAX_UPLOAD_BYTES`     | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
-| `TRASH_RETENTION_DAYS` | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
-| `API_ORIGIN`           | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
-| `WEB_DIST_DIR`         | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
-| `WEB_ALLOWED_HOSTS`    | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
-| `TRUST_PROXY`          | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
+| Variable                                     | Défaut                                             | Rôle                                                             |
+| -------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`                                   | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
+| `PORT`                                       | `3000`                                             | Port HTTP unique en production                                   |
+| `HOST`                                       | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
+| `DATA_DIR`                                   | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `MAX_UPLOAD_BYTES`                           | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `TRASH_RETENTION_DAYS`                       | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
+| `S3_BUCKET`                                  | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
+| `S3_ENDPOINT`                                | Amazon                                             | Adresse d’un autre service compatible S3                         |
+| `S3_REGION`                                  | `us-east-1`                                        | Région du bucket (`auto` pour Cloudflare R2)                     |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | aucun                                              | Clé d’accès au bucket                                            |
+| `API_ORIGIN`                                 | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
+| `WEB_DIST_DIR`                               | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
+| `WEB_ALLOWED_HOSTS`                          | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
+| `TRUST_PROXY`                                | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
 
 En production hors conteneur, après `pnpm exec moon run api:build web:build` :
 

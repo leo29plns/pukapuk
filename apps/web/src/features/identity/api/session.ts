@@ -2,6 +2,8 @@ import {
   apiAuthMePath,
   apiLoginPath,
   apiLogoutPath,
+  apiPasswordPath,
+  type ChangePasswordInput,
   type LoginInput,
   type User,
   userSchema,
@@ -26,6 +28,23 @@ export function login(request: Request, input: LoginInput): Promise<Response> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(input),
   });
+}
+
+export function changePassword(
+  request: Request,
+  input: ChangePasswordInput,
+): Promise<Response> {
+  return apiRequest(request, apiPasswordPath(), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+/** Passes the session cookie of an API response on to the browser. */
+export function withSessionCookie(response: Response): Record<string, string> {
+  const cookie = response.headers.get("set-cookie");
+  return cookie === null ? {} : { "set-cookie": cookie };
 }
 
 export function logout(request: Request): Promise<Response> {

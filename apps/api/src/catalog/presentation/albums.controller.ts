@@ -39,7 +39,7 @@ import { DeleteAlbum } from "../application/delete-album.js";
 import { GetAlbum } from "../application/get-album.js";
 import { ListAlbums } from "../application/list-albums.js";
 import { UpdateAlbum } from "../application/update-album.js";
-import { OriginalStorage } from "../domain/ports/original-storage.js";
+import { WorkFiles } from "../domain/ports/work-files.js";
 import { toAlbumDetail, toAlbumSummary, toMedia } from "./catalog.mapper.js";
 
 const MAX_FILES = 1000;
@@ -68,7 +68,7 @@ export class AlbumsController {
     private readonly updateAlbum: UpdateAlbum,
     private readonly deleteAlbum: DeleteAlbum,
     private readonly addMedia: AddMedia,
-    private readonly originals: OriginalStorage,
+    private readonly workFiles: WorkFiles,
   ) {}
 
   @Get()
@@ -133,7 +133,7 @@ export class AlbumsController {
         .status(HttpStatus.ACCEPTED)
         .json(others.length === 0 ? first : [first, ...others]);
     } finally {
-      await Promise.all(files.map((file) => this.originals.remove(file.path)));
+      await Promise.all(files.map((file) => this.workFiles.remove(file.path)));
     }
   }
 

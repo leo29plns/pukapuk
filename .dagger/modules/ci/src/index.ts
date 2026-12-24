@@ -1,7 +1,6 @@
 import {
   type Container,
   type Directory,
-  dag,
   type Secret,
   type Workspace,
 } from "@dagger.io/core";
@@ -9,6 +8,7 @@ import { check, func, object } from "@dagger.io/module";
 
 import { GitHub } from "./github.js";
 
+const MEDIA_TOOLS = ["ffmpeg", "libheif-examples"];
 const RELEASE_BRANCH = /^(release|hotfix)\//;
 /** The application, the API and the site, which share one version. */
 const VERSIONED = [".", "apps/api", "apps/web"];
@@ -51,22 +51,24 @@ export class Ci {
   @func()
   @check()
   async test(): Promise<void> {
-    await this.moon(this.withMediaTools(), ":test").sync();
+    const tools = this.tools(...MEDIA_TOOLS);
+    await this.moon(this.withWorkspace(tools), ":test").sync();
   }
 
   /** Browser journeys on the production build. */
   @func()
   @check()
   async e2e(): Promise<void> {
-    const browsers = this.withMediaTools()
-      .withEnvVariable("PLAYWRIGHT_BROWSERS_PATH", "/ms-playwright")
-      .withMountedCache("/ms-playwright", dag.cacheVolume("playwright"))
-      .withExec([
-        ..."pnpm --dir apps/e2e exec playwright install --with-deps".split(" "),
-        "chromium",
-        "webkit",
-      ]);
-    await this.moon(browsers, "e2e:e2e").sync();
+    const manifest = this.source.file("apps/e2e/package.json");
+    const { devDependencies } = JSON.parse(await manifest.contents()) as {
+      devDependencies: Record<string, string>;
+    };
+    const browsers = this.tools(...MEDIA_TOOLS).withExec([
+      ..."pnpm dlx".split(" "),
+      `playwright@${devDependencies["@playwright/test"]}`,
+      ..."install --with-deps chromium webkit".split(" "),
+    ]);
+    await this.moon(this.withWorkspace(browsers), "e2e:e2e").sync();
   }
 
   /** Every package, built as the image needs it. */
@@ -303,17 +305,19 @@ export class Ci {
     });
   }
 
-  private withMediaTools(): Container {
-    return this.withPackages("ffmpeg", "libheif-examples");
-  }
-
-  private withPackages(...packages: string[]): Container {
-    return this.workspace()
+  /** Does not depend on the sources, so that a commit reuses it. */
+  private tools(...packages: string[]): Container {
+    return this.source
+      .dockerBuild({ dockerfile: "Containerfile", target: "base" })
       .withExec(["apt-get", "update"])
       .withExec([
         ..."apt-get install -y --no-install-recommends".split(" "),
         ...packages,
       ]);
+  }
+
+  private withWorkspace(tools: Container): Container {
+    return tools.withDirectory("/app", this.workspace().directory("/app"));
   }
 
   private moon(container: Container, task: string): Container {
@@ -322,7 +326,7 @@ export class Ci {
 
   /** The workspace with its Git history. */
   private repository(): Container {
-    return this.withPackages("git")
+    return this.withWorkspace(this.tools("git"))
       .withDirectory(".git", this.history)
       .withExec(["git", "config", "--global", "safe.directory", "*"]);
   }

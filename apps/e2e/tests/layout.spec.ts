@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "./fixtures.js";
 import {
+  accountPath,
   albumEditPath,
   albumId,
   albumTitle,
@@ -54,6 +55,7 @@ test("never scrolls sideways, even on a small phone", async ({ page }) => {
     `/albums/${albumId()}`,
     albumEditPath(albumId()),
     "/albums/new",
+    accountPath(),
   ]) {
     await page.goto(appUrl(path));
     const overflow = await page.evaluate(

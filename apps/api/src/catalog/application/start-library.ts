@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 
-import { OriginalStorage } from "../domain/ports/original-storage.js";
+import { WorkFiles } from "../domain/ports/work-files.js";
 import { ImportLibrary } from "./import-library.js";
 import { ProcessPendingMedia } from "./process-pending-media.js";
 
@@ -16,13 +16,13 @@ export class StartLibrary {
   private readonly logger = new Logger(StartLibrary.name);
 
   constructor(
-    private readonly originals: OriginalStorage,
+    private readonly workFiles: WorkFiles,
     private readonly pending: ProcessPendingMedia,
     private readonly importLibrary: ImportLibrary,
   ) {}
 
   async execute(): Promise<void> {
-    await this.originals.removeStaleUploads(STALE_UPLOAD_MS);
+    await this.workFiles.removeStaleUploads(STALE_UPLOAD_MS);
     this.pending.resume();
     const report = await this.importLibrary.execute();
     this.logger.log(

@@ -15,6 +15,8 @@
     --color-favorite: light-dark(#ffcc00, #ffd60a);
     --color-danger: light-dark(#c4201a, #ff6961);
     --color-danger-surface: light-dark(#fdeceb, #3a1715);
+    --color-success: light-dark(#1b6b34, #6fdc8c);
+    --color-success-surface: light-dark(#e6f6ea, #12301b);
     --color-scrim: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 55%));
     --color-caption-shade: rgb(0 0 0 / 65%);
     --color-qr-background: #ffffff;

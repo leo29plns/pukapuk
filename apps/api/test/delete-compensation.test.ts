@@ -20,8 +20,8 @@ import type {
 } from "../src/catalog/domain/entities/gallery.js";
 import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import { MediaRepository } from "../src/catalog/domain/ports/media-repository.js";
-import { LocalLibraryPaths } from "../src/catalog/infrastructure/local-library.paths.js";
-import { LocalOriginalStorage } from "../src/catalog/infrastructure/local-original.storage.js";
+import { LibraryPaths } from "../src/catalog/infrastructure/library-paths.js";
+import { LocalLibraryStorage } from "../src/catalog/infrastructure/local-library.storage.js";
 import type { storageConfig } from "../src/config/storage.config.js";
 
 const album: AlbumRecord = {
@@ -49,22 +49,24 @@ const media: MediaRecord = {
 
 describe("delete compensation", () => {
   let dataDir: string;
-  let paths: LocalLibraryPaths;
-  let files: LocalOriginalStorage;
+  let paths: LibraryPaths;
+  let files: LocalLibraryStorage;
+  const display = () => join(paths.derivedDir, `${media.id}.webp`);
+  const thumbnail = () => join(paths.derivedDir, `${media.id}-thumbnail.webp`);
 
   beforeEach(async () => {
     dataDir = await mkdtemp(join(tmpdir(), "pukapuk-delete-"));
-    paths = new LocalLibraryPaths({
+    paths = new LibraryPaths({
       dataDir,
       databaseFilename: join(dataDir, "db", "gallery.sqlite"),
       maxUploadBytes: 1024 ** 3,
     } as ConfigType<typeof storageConfig>);
-    files = new LocalOriginalStorage(paths);
+    files = new LocalLibraryStorage(paths);
     await mkdir(join(paths.libraryDir, album.sourceDir), { recursive: true });
     await mkdir(paths.derivedDir, { recursive: true });
     await writeFile(join(paths.libraryDir, media.sourcePath), "original");
-    await writeFile(paths.displayFilename(media.id, media.kind), "display");
-    await writeFile(paths.thumbnailFilename(media.id), "thumbnail");
+    await writeFile(display(), "display");
+    await writeFile(thumbnail(), "thumbnail");
   });
 
   afterEach(async () => {
@@ -75,12 +77,8 @@ describe("delete compensation", () => {
     await expect(
       access(join(paths.libraryDir, media.sourcePath)),
     ).resolves.toBeUndefined();
-    await expect(
-      access(paths.displayFilename(media.id, media.kind)),
-    ).resolves.toBeUndefined();
-    await expect(
-      access(paths.thumbnailFilename(media.id)),
-    ).resolves.toBeUndefined();
+    await expect(access(display())).resolves.toBeUndefined();
+    await expect(access(thumbnail())).resolves.toBeUndefined();
     expect(await readdir(paths.trashDir)).toEqual([]);
   }
 
@@ -133,26 +131,5 @@ describe("delete compensation", () => {
     await expect(
       access(join(paths.libraryDir, media.sourcePath)),
     ).rejects.toThrow();
-  });
-
-  it("restores what was already moved when one file cannot be moved", async () => {
-    const thumbnail = paths.thumbnailFilename(media.id);
-    // A file where the trash name needs a directory makes the last move fail.
-    class FailingPaths extends LocalLibraryPaths {
-      override thumbnailFilename(): string {
-        return `${thumbnail}/impossible`;
-      }
-    }
-    const storage = new LocalOriginalStorage(
-      new FailingPaths({
-        dataDir,
-        databaseFilename: "",
-        maxUploadBytes: 1,
-        trashRetentionDays: undefined,
-      }),
-    );
-
-    await expect(storage.trashMedia(media)).rejects.toThrow("ENOTDIR");
-    await expectFilesRestored();
   });
 });

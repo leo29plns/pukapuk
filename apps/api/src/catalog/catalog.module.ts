@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Module } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { MulterModule } from "@nestjs/platform-node";
-import { LocalDisk, StorageModule } from "@nestjs/storage";
+import { StorageModule } from "@nestjs/storage";
 
 import { storageConfig } from "../config/storage.config.js";
 import { DatabaseModule } from "../database/database.module.js";
@@ -30,20 +30,24 @@ import { RetryMedia } from "./application/retry-media.js";
 import { StartLibrary } from "./application/start-library.js";
 import { UpdateAlbum } from "./application/update-album.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
-import { LibraryPaths } from "./domain/ports/library-paths.js";
+import { LibraryStorage } from "./domain/ports/library-storage.js";
 import {
   PhotoMediaProcessor,
   VideoMediaProcessor,
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
-import { OriginalStorage } from "./domain/ports/original-storage.js";
+import { WorkFiles } from "./domain/ports/work-files.js";
 import { BinaryCheckService } from "./infrastructure/binary-check.service.js";
 import { BinaryRunner } from "./infrastructure/binary-runner.js";
 import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
 import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
 import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-processor.js";
-import { LocalLibraryPaths } from "./infrastructure/local-library.paths.js";
-import { LocalOriginalStorage } from "./infrastructure/local-original.storage.js";
+import { LibraryPaths } from "./infrastructure/library-paths.js";
+import {
+  createDerivedDisk,
+  createLibraryStorage,
+} from "./infrastructure/library-storage.factory.js";
+import { LocalWorkFiles } from "./infrastructure/local-work.files.js";
 import { SharpPhotoMediaProcessor } from "./infrastructure/sharp-photo.media-processor.js";
 import { AlbumsController } from "./presentation/albums.controller.js";
 import { FavoritesController } from "./presentation/favorites.controller.js";
@@ -69,12 +73,12 @@ function uploadDestination(directory: string) {
   imports: [
     DatabaseModule,
     FavoritesModule,
-    // Only the converted files: originals keep the folders their owner made.
+    // Only the converted files, which the browser reads.
     StorageModule.forRootAsync({
       inject: [storageConfig.KEY],
-      useFactory: ({ dataDir }: ConfigType<typeof storageConfig>) => ({
+      useFactory: (config: ConfigType<typeof storageConfig>) => ({
         default: "derived",
-        disks: { derived: new LocalDisk({ root: join(dataDir, "derived") }) },
+        disks: { derived: createDerivedDisk(config) },
       }),
     }),
     MulterModule.registerAsync({
@@ -111,8 +115,13 @@ function uploadDestination(directory: string) {
     PurgeTrash,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
-    { provide: LibraryPaths, useClass: LocalLibraryPaths },
-    { provide: OriginalStorage, useClass: LocalOriginalStorage },
+    LibraryPaths,
+    {
+      provide: LibraryStorage,
+      inject: [storageConfig.KEY, LibraryPaths],
+      useFactory: createLibraryStorage,
+    },
+    { provide: WorkFiles, useClass: LocalWorkFiles },
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],

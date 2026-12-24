@@ -36,7 +36,7 @@
 Utilisés :
 
 - `@nestjs/authentication`, `config`, `drizzle`, `platform-node`, `throttler`, `testing` et `cli`.
-- `@nestjs/storage` : sert les fichiers convertis, avec lecture partielle et cache. Les originaux restent hors de ce module, car il ne sait pas déplacer un dossier d’album entier.
+- `@nestjs/storage` : sert les fichiers convertis, avec lecture partielle et cache, et parle à S3 quand `S3_BUCKET` est défini. Sur le disque, les originaux restent hors de ce module, car il ne sait pas renommer un dossier d’album entier. Les deux rangements passent les mêmes tests (`library-storage.test.ts`).
 - `@nestjs/terminus` : `/api/health` contrôle la base et signale un disque rempli à plus de 95 %.
 - `@nestjs/schedule` : vidage de la corbeille, seulement si `TRASH_RETENTION_DAYS` est défini.
 - Intégrés à Nest : protection CSRF, en-têtes de sécurité, validation par schéma zod.
