@@ -28,6 +28,7 @@ class FavoriteButtonElement extends HTMLElement {
 
   private render(button: HTMLButtonElement, favorite: boolean): void {
     const text = this.querySelector<HTMLElement>("[data-favorite-text]");
+    const icon = this.querySelector<HTMLElement>("[data-favorite-icon]");
     button.setAttribute("aria-pressed", String(favorite));
     button.setAttribute(
       "aria-label",
@@ -36,6 +37,12 @@ class FavoriteButtonElement extends HTMLElement {
     if (text !== null) {
       text.textContent = favorite ? "Favori" : "Ajouter";
     }
+    icon
+      ?.querySelector<HTMLElement>("[data-outline]")
+      ?.toggleAttribute("hidden", favorite);
+    icon
+      ?.querySelector<HTMLElement>("[data-filled]")
+      ?.toggleAttribute("hidden", !favorite);
     this.dataset.favorite = String(favorite);
   }
 

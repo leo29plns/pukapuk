@@ -2,6 +2,7 @@
 import { albumPath, type Media } from "@pukapuk/shared";
 
 import Button from "../../../shared/components/Button.astro";
+import Icon from "../../../shared/components/Icon.astro";
 import { planMediaGrid } from "../elements/grid";
 import styles from "./MediaGrid.module.css";
 import MediaTile from "./MediaTile.astro";
@@ -24,19 +25,7 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
     <div class="empty-state">
       {isVirtual ? (
         <>
-          <svg
-            class={styles.emptyIcon}
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              d="m12 2.5 2.95 5.97 6.59.96-4.77 4.65 1.13 6.56L12 17.56l-5.9 3.08 1.13-6.56-4.77-4.65 6.59-.96L12 2.5Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name="star" class={styles.emptyIcon} />
           <p>Touchez l’étoile d’une photo</p>
         </>
       ) : (
@@ -64,10 +53,10 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
               media={tile.media}
               albumId={albumId}
               albumTitle={albumTitle}
-              isVirtual={isVirtual}
               index={index}
               mobile={tile}
               desktop={desktopTile}
+              isVirtual={isVirtual}
             />
           );
         })}

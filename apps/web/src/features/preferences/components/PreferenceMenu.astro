@@ -1,5 +1,6 @@
 ---
 import type { Preferences } from "@pukapuk/shared";
+import Icon from "../../../shared/components/Icon.astro";
 import PreferenceForm from "./PreferenceForm.astro";
 import styles from "./PreferenceMenu.module.css";
 
@@ -25,11 +26,7 @@ const { preferences, next, inline = false } = Astro.props;
         popovertarget="preferences-popover"
         aria-label="Choisir le thème et le mode"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-          <path d="M12 4v16" stroke="currentColor" stroke-width="1.5"></path>
-          <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"></path>
-        </svg>
+        <Icon name="brightness" />
       </button>
       <div id="preferences-popover" class={styles.popover} popover>
         <PreferenceForm preferences={preferences} next={next} />

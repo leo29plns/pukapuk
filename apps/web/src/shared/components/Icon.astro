@@ -1,35 +1,47 @@
 ---
+import { readFile } from "node:fs/promises";
+
+export type IconName =
+  | "arrow-left"
+  | "arrow-right"
+  | "dots"
+  | "plus"
+  | "photo"
+  | "qrcode"
+  | "star"
+  | "star-filled"
+  | "user"
+  | "volume"
+  | "volume-off"
+  | "brightness";
+
 interface Props {
-  name: "arrow-left" | "arrow-right" | "ellipsis" | "plus";
+  name: IconName;
   class?: string | undefined;
+  "data-outline"?: boolean | undefined;
+  "data-filled"?: boolean | undefined;
+  hidden?: boolean | undefined;
 }
 
-const { name, class: className } = Astro.props;
+const { name, class: className, hidden = false, ...data } = Astro.props;
+const style = name === "star-filled" ? "filled" : "outline";
+const file = name === "star-filled" ? "star" : name;
+const path = new URL(
+  `../../../../node_modules/@tabler/icons/icons/${style}/${file}.svg`,
+  import.meta.url,
+);
+let svg = await readFile(path, "utf8");
+const attributes = Object.entries(data)
+  .filter(([, value]) => value === true)
+  .map(([key]) => key)
+  .join(" ");
+svg = svg
+  .replace(/^<svg\s+/, "<svg ")
+  .replace(/\sclass="[^"]*"/, "")
+  .replace(
+    /<svg/,
+    `<svg class="${className ?? ""}" aria-hidden="true"${hidden ? " hidden" : ""}${attributes === "" ? "" : ` ${attributes}`}`,
+  );
 ---
 
-<svg
-  class={className}
-  viewBox="0 0 24 24"
-  aria-hidden="true"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.8"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  {
-    name === "arrow-left" ? (
-      <path d="M14.5 5 7.5 12l7 7" />
-    ) : name === "arrow-right" ? (
-      <path d="m9.5 5 7 7-7 7" />
-    ) : name === "plus" ? (
-      <path d="M12 5v14M5 12h14" />
-    ) : (
-      <>
-        <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
-        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-        <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
-      </>
-    )
-  }
-</svg>
+<Fragment set:html={svg} />

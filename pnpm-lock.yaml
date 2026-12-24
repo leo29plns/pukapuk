@@ -144,6 +144,9 @@ importers:
       '@pukapuk/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@tabler/icons':
+        specifier: 3.54.0
+        version: 3.54.0
       astro:
         specifier: 7.4.14
         version: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
@@ -1246,6 +1249,9 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
+  '@tabler/icons@3.54.0':
+    resolution: {integrity: sha512-Qak+rt5Q89k2fa5yQOE8IulUDoUJneuzEHMJ3NOQf5mvSnmlCY5xARiCi60ba4Doxqv+KbYOhzWtCauehEitBA==}
 
   '@tokenizer/inflate@0.6.1':
     resolution: {integrity: sha512-EuqSyHdOXN61cc5/rsW6uUn1TJZJGZr56jlkUbsLwVJ6uHgvwQyFkYfOCf+zzPFAYjftPk1WeJnEhpLVvzbm1A==}
@@ -3984,6 +3990,8 @@ snapshots:
   '@simple-libs/stream-utils@2.0.0': {}
 
   '@standard-schema/spec@1.1.0': {}
+
+  '@tabler/icons@3.54.0': {}
 
   '@tokenizer/inflate@0.6.1':
     dependencies:

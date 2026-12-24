@@ -26,8 +26,13 @@
     border-color: var(--color-favorite-border);
   }
 
-  .button[aria-pressed="true"] .icon {
+  .button[aria-pressed="true"] [data-filled] {
     fill: var(--color-favorite);
     color: var(--color-favorite-border);
+  }
+
+  [data-filled][hidden],
+  [data-outline][hidden] {
+    display: none;
   }
 }

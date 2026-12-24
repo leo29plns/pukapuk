@@ -24,7 +24,7 @@ const editPath = `${albumPath(album.id)}/edit`;
     aria-label={`Gérer l’album ${album.title}`}
     popovertarget={menuId}
   >
-    <Icon name="ellipsis" class={styles.icon} />
+    <Icon name="dots" class={styles.icon} />
   </Button>
   <div id={menuId} class={styles.popover} popover>
     <a class={styles.link} href={`${editPath}#upload`} data-sheet-open="upload">Ajouter des photos</a>

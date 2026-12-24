@@ -5,6 +5,7 @@ import {
   apiMediaThumbnailPath,
   favoritesPath,
 } from "@pukapuk/shared";
+import Icon from "../../../shared/components/Icon.astro";
 import styles from "./AlbumCard.module.css";
 
 interface Props {
@@ -27,36 +28,7 @@ const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : 
     >
       {
         album.coverMedia === null ? (
-          <svg
-            class={styles.empty}
-            viewBox="0 0 48 48"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect
-              x="7"
-              y="9"
-              width="34"
-              height="30"
-              rx="5"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-            <circle
-              cx="17"
-              cy="18"
-              r="3"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-            <path
-              d="m10 34 9-9 7 7 5-5 7 7"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <Icon name={album.isVirtual ? "star" : "photo"} class={styles.empty} />
         ) : (
           <img
             src={apiMediaThumbnailPath(album.coverMedia.id)}
