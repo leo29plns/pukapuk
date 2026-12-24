@@ -53,7 +53,7 @@ describe("user:create command", () => {
 
       const duplicate = await runCli(directory, "alice", "test-password");
       expect(duplicate.code).toBe(1);
-      expect(duplicate.stderr).toContain("UNIQUE constraint failed");
+      expect(duplicate.stderr).toContain("User alice already exists");
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

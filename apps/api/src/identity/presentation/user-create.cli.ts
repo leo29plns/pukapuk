@@ -1,16 +1,16 @@
-import { text } from "node:stream/consumers";
+import { usernameSchema } from "@pukapuk/shared";
 
+import { readPassword } from "../../cli/read-password.js";
 import { runCommand } from "../../cli/run-command.js";
 import { CreateUser } from "../application/create-user.js";
 
 await runCommand(
   async () => {
-    const username = process.argv[2];
-    if (username === undefined) {
-      throw new Error("Usage: user:create <username> (password on stdin)");
+    const username = usernameSchema.safeParse(process.argv[2]);
+    if (!username.success) {
+      throw new Error("Usage: user:create <username>");
     }
-    const password = (await text(process.stdin)).replace(/\r?\n$/, "");
-    return { username, password };
+    return { username: username.data, password: await readPassword() };
   },
   async (app, { username, password }) => {
     await app.get(CreateUser).execute(username, password);

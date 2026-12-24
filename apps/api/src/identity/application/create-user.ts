@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { loginInputSchema } from "@pukapuk/shared";
 
 import type { User } from "../domain/entities/user.js";
+import { UsernameTakenError } from "../domain/errors.js";
 import { UsersRepository } from "../domain/ports/users-repository.js";
 
 /** Creates a user only after the asynchronous password hash is complete. */
@@ -15,6 +16,9 @@ export class CreateUser {
 
   async execute(username: string, password: string): Promise<User> {
     const input = loginInputSchema.parse({ username, password });
+    if (this.users.findByUsername(input.username) !== null) {
+      throw new UsernameTakenError(input.username);
+    }
     const passwordHash = await this.passwordHasher.hash(input.password);
     return this.users.create(input.username, passwordHash);
   }
