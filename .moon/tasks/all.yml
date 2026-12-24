@@ -1,6 +1,3 @@
-inheritedBy:
-  toolchains: ["node"]
-
 fileGroups:
   sources:
     - "src/**/*"

@@ -2,9 +2,6 @@ project:
   name: "Pukapuk tooling"
   description: "Workspace quality tooling"
 tags: ["vitest"]
-toolchains:
-  default: ["node", "pnpm"]
-  javascript: false
 tasks:
   lint:
     inputs:

@@ -4,9 +4,6 @@ project:
 dependsOn:
   - "shared"
   - "test-data"
-toolchains:
-  default: ["node", "pnpm"]
-  javascript: false
 tasks:
   e2e:
     command: "pnpm exec playwright test"

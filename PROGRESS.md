@@ -32,6 +32,7 @@ pnpm exec moon run e2e:lint
 Résultat : toutes les tâches listées passent, avec **42 tests API**, **15 tests shared** et **4 tests test-data**. `nest build` copie les migrations (`.sql` et `.json`) dans `dist/database/migrations/`. `nest start --watch` compile et démarre l’API sans erreur.
 
 Non vérifié dans ce environnement :
+
 - `web:typecheck`, `web:test`, `web:build`, `e2e:typecheck` échouent avec `astro: command not found` (problème pré-existant de résolution de binaire par Moon dans le sandbox, présent avant ces changements).
 - Rechargement à la modification d’un fichier dans `apps/api/src` ou `packages/shared/src` (nécessite un test manuel du mode watch).
 - Démarrage de l’API sur une base de données neuve après `api:build`.
