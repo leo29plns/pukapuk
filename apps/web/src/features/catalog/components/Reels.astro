@@ -1,6 +1,7 @@
 ---
 import { type AlbumDetail, albumPath, type VideoMedia } from "@pukapuk/shared";
 
+import Icon from "../../../shared/components/Icon.astro";
 import ReelSlide from "./ReelSlide.astro";
 import styles from "./Reels.module.css";
 
@@ -28,7 +29,8 @@ const selectedIndex = Math.max(
     data-reels-back
     data-transition="reels-close"
   >
-    ← {album.title}
+    <Icon name="arrow-left" class={styles.icon} />
+    {album.title}
   </a>
   <div class={styles.viewport} data-reels-viewport>
     {

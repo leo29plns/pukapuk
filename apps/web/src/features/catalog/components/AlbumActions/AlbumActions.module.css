@@ -8,7 +8,11 @@
     inline-size: var(--control-size);
     padding: 0;
     border-radius: 50%;
-    font-size: 1.5rem;
+  }
+
+  .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 
   .popover {

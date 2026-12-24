@@ -2,6 +2,7 @@
 import { type AlbumDetail, albumPath } from "@pukapuk/shared";
 
 import Button from "../../../../shared/components/Button.astro";
+import Icon from "../../../../shared/components/Icon.astro";
 import QrDialog from "../QrDialog.astro";
 import styles from "./AlbumActions.module.css";
 
@@ -23,7 +24,7 @@ const editPath = `${albumPath(album.slug)}/edit`;
     aria-label={`Gérer l’album ${album.title}`}
     popovertarget={menuId}
   >
-    <span aria-hidden="true">…</span>
+    <Icon name="ellipsis" class={styles.icon} />
   </Button>
   <div id={menuId} class={styles.popover} popover>
     <a class={styles.link} href={`${editPath}#upload`} data-sheet-open="upload">Ajouter des photos</a>

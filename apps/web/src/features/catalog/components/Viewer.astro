@@ -9,6 +9,7 @@ import {
 } from "@pukapuk/shared";
 
 import FavoriteControl from "../../../shared/components/FavoriteControl.astro";
+import Icon from "../../../shared/components/Icon.astro";
 import { formatMediaDate } from "../elements/viewer-utils";
 import QrDialog from "./QrDialog.astro";
 import styles from "./Viewer.module.css";
@@ -47,7 +48,8 @@ const takenAtLabel = formatMediaDate(media.takenAt);
       data-viewer-back
       data-transition="album-close"
     >
-      ← {album.title}
+      <Icon name="arrow-left" class={styles.icon} />
+      {album.title}
     </a>
     {
       takenAtLabel !== "" && (
@@ -65,7 +67,7 @@ const takenAtLabel = formatMediaDate(media.takenAt);
       data-viewer-previous
       data-transition="media-previous"
     >
-      ←
+      <Icon name="arrow-left" class={styles.icon} />
     </a>
     <div class={styles.frame}>
       {
@@ -102,7 +104,7 @@ const takenAtLabel = formatMediaDate(media.takenAt);
       data-viewer-next
       data-transition="media-next"
     >
-      →
+      <Icon name="arrow-right" class={styles.icon} />
     </a>
   </div>
   <nav class={styles.strip} aria-label={`Médias de ${album.title}`}>

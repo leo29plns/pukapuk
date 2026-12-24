@@ -65,7 +65,7 @@ test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
   });
   await expect(photo).toBeVisible();
   const back = page.getByRole("link", {
-    name: `← ${albumTitle()}`,
+    name: albumTitle(),
     exact: true,
   });
   await photo.click();

@@ -6,6 +6,7 @@ import {
 } from "@pukapuk/shared";
 
 import Button from "../../../../shared/components/Button.astro";
+import Icon from "../../../../shared/components/Icon.astro";
 import UploadManager from "../UploadManager/UploadManager.astro";
 import styles from "./AlbumEditor.module.css";
 
@@ -30,7 +31,10 @@ const statusLabels = {
 <album-editor class={styles.root} data-selection-active="true">
   <header class={styles.header}>
     <div>
-      <a class={styles.back} href={albumPath(album.slug)}>← {album.title}</a>
+      <a class={styles.back} href={albumPath(album.slug)}>
+        <Icon name="arrow-left" class={styles.icon} />
+        {album.title}
+      </a>
       <h1>Gérer l’album</h1>
       <p>Renommer ne change ni le lien de partage ni le QR code de l’album.</p>
     </div>

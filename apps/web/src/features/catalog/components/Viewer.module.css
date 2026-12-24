@@ -41,12 +41,19 @@
     display: inline-flex;
     min-block-size: var(--control-size);
     align-items: center;
+    gap: 0.375rem;
     padding-inline: 1rem;
     border-radius: var(--radius-pill);
     background: var(--color-viewer-overlay);
     color: var(--color-viewer-text);
     text-decoration: none;
     backdrop-filter: blur(1.25rem);
+  }
+
+  .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
   }
 
   .stage {

@@ -1,5 +1,6 @@
 ---
 import Button from "../../../../shared/components/Button.astro";
+import Icon from "../../../../shared/components/Icon.astro";
 import NewAlbumForm from "../NewAlbumForm/NewAlbumForm.astro";
 import styles from "./NewAlbumButton.module.css";
 ---
@@ -12,7 +13,7 @@ import styles from "./NewAlbumButton.module.css";
     aria-label="Nouvel album"
     popovertarget="new-album-popover"
   >
-    <span aria-hidden="true">+</span>
+    <Icon name="plus" class={styles.icon} />
   </Button>
   <div id="new-album-popover" class={styles.popover} popover>
     <h2>Nouvel album</h2>
