@@ -9,7 +9,8 @@ import {
 } from "../src/features/catalog/elements/qr.js";
 
 describe("QR generation", () => {
-  const value = "https://gallery.test/albums/ete";
+  const value =
+    "https://gallery.test/albums/00000000-0000-4000-8000-000000000010";
 
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -66,5 +67,8 @@ describe("QR generation", () => {
   it("creates safe title-based download names", () => {
     expect(qrFilename("Été 2026", "png")).toBe("ete-2026.png");
     expect(qrFilename("***", "svg")).toBe("pukapuk.svg");
+    expect(
+      qrFilename("***", "svg", "00000000-0000-4000-8000-000000000010"),
+    ).toBe("00000000-0000-4000-8000-000000000010.svg");
   });
 });

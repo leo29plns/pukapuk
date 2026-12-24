@@ -47,20 +47,3 @@ export class FavoritesController {
     return this.setFavorite.execute(mediaId, user.id, false);
   }
 }
-
-@Controller("api/media")
-export class MediaFavoritesController {
-  constructor(private readonly setFavorite: SetFavorite) {}
-
-  @Put(":id/favorite")
-  @HttpCode(HttpStatus.OK)
-  add(@Param("id") id: string, @CurrentUser() user: User): FavoriteState {
-    return this.setFavorite.execute(id, user.id, true);
-  }
-
-  @Delete(":id/favorite")
-  @HttpCode(HttpStatus.OK)
-  remove(@Param("id") id: string, @CurrentUser() user: User): FavoriteState {
-    return this.setFavorite.execute(id, user.id, false);
-  }
-}

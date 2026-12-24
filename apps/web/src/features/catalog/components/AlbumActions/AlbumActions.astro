@@ -35,6 +35,7 @@ const editPath = `${albumPath(album.id)}/edit`;
   <QrDialog
     path={albumPath(album.id)}
     filename={album.title}
+    fallbackId={album.id}
     label={`QR code de l’album ${album.title}`}
     triggerId={qrTriggerId}
   />

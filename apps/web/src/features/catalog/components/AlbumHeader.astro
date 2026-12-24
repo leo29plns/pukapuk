@@ -1,5 +1,5 @@
 ---
-import { type AlbumDetail, albumPath } from "@pukapuk/shared";
+import { type AlbumDetail, albumPath, favoritesPath } from "@pukapuk/shared";
 import Icon from "../../../shared/components/Icon.astro";
 import AlbumActions from "./AlbumActions/AlbumActions.astro";
 import styles from "./AlbumHeader.module.css";
@@ -19,7 +19,7 @@ const { album } = Astro.props;
   <div class={styles.heading}>
     <a class={styles.back} href="/" data-transition="album-close">
       <Icon name="arrow-left" class={styles.icon} />
-      Tous les albums
+      Retour
     </a>
     <h1>{album.title}</h1>
     <p>
@@ -29,8 +29,9 @@ const { album } = Astro.props;
   {
     album.isVirtual ? (
       <QrDialog
-        path={albumPath(album.id)}
+        path={album.isVirtual ? favoritesPath() : albumPath(album.id)}
         filename={album.title}
+        fallbackId={album.id}
         label={`QR code de l’album ${album.title}`}
       />
     ) : (

@@ -6,15 +6,14 @@ import BaseLayout from "../src/layouts/BaseLayout.astro";
 import { user } from "./fixtures.js";
 
 describe("BaseLayout", () => {
-  it("preloads the local Albert Sans variable font", async () => {
+  it("uses the system font without a font preload", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(BaseLayout, {
       props: { title: "Galerie" },
       request: new Request("https://gallery.test/"),
     });
-    expect(html).toContain('href="/fonts/AlbertSans-Variable.woff2"');
-    expect(html).toContain('as="font"');
-    expect(html).toContain('type="font/woff2"');
+    expect(html).not.toContain('rel="preload"');
+    expect(html).not.toContain("/fonts/");
     expect(html).not.toContain("fonts.googleapis.com");
     expect(html).not.toContain("fonts.gstatic.com");
   });
@@ -23,9 +22,12 @@ describe("BaseLayout", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(BaseLayout, {
       props: { title: "Galerie" },
-      request: new Request("https://gallery.test/albums/ete", {
-        headers: { cookie: "pukapuk_preferences=ios.dark" },
-      }),
+      request: new Request(
+        "https://gallery.test/albums/00000000-0000-4000-8000-000000000010",
+        {
+          headers: { cookie: "pukapuk_preferences=ios.dark" },
+        },
+      ),
     });
     expect(html).toContain('data-theme="ios"');
     expect(html).toContain('data-mode="dark"');
@@ -33,11 +35,13 @@ describe("BaseLayout", () => {
     expect(html).toContain('method="post" action="/preferences"');
     expect(html).toContain('name="theme" value="ios" checked');
     expect(html).toContain('name="mode" value="dark" checked');
-    expect(html).toContain('name="next" value="/albums/ete"');
+    expect(html).toContain(
+      'name="next" value="/albums/00000000-0000-4000-8000-000000000010"',
+    );
     const menu = await container.renderToString(PreferenceMenu, {
       props: {
         preferences: { theme: "ios", mode: "dark" },
-        next: "/albums/ete",
+        next: "/albums/00000000-0000-4000-8000-000000000010",
       },
     });
     expect(menu).toContain('method="post" action="/preferences"');
@@ -66,7 +70,6 @@ describe("BaseLayout", () => {
       props: { title: "Connexion", chrome: false },
       request: new Request("https://gallery.test/session/new"),
     });
-    expect(html).not.toContain("Pukapuk, tous les albums");
     expect(html).not.toContain("Navigation principale");
     expect(html).toContain('<main id="main-content" class="page"');
   });

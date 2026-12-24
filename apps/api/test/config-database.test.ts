@@ -144,7 +144,6 @@ describe("configuration and database", () => {
         CREATE TABLE albums (
           id TEXT PRIMARY KEY,
           title TEXT NOT NULL,
-          slug TEXT NOT NULL UNIQUE,
           source_dir TEXT NOT NULL UNIQUE,
           created_at TEXT NOT NULL,
           cover_media_id TEXT REFERENCES media(id) ON DELETE SET NULL
@@ -185,9 +184,9 @@ describe("configuration and database", () => {
         .run(userId, "alice", "hash", now);
       legacy
         .prepare(
-          "INSERT INTO albums (id, title, slug, source_dir, cover_media_id, created_at) VALUES (?, ?, ?, ?, NULL, ?);",
+          "INSERT INTO albums (id, title, source_dir, cover_media_id, created_at) VALUES (?, ?, ?, NULL, ?);",
         )
-        .run(albumId, "Été", "ete", "Été", now);
+        .run(albumId, "Été", "Été", now);
       legacy
         .prepare(
           "INSERT INTO media (id, album_id, kind, content_hash, source_path, width, height, duration_ms, taken_at, position, created_at) VALUES (?, ?, 'photo', ?, ?, 10, 10, NULL, ?, 0, ?);",
@@ -208,12 +207,6 @@ describe("configuration and database", () => {
       expect(
         db.$client.prepare("SELECT id, title FROM albums;").get(),
       ).toMatchObject({ id: albumId, title: "Été" });
-      expect(
-        db.$client
-          .prepare("PRAGMA table_info(albums);")
-          .all()
-          .some((column) => column.name === "sl" + "ug"),
-      ).toBe(false);
       expect(
         db.$client.prepare("SELECT id, album_id FROM media;").get(),
       ).toMatchObject({ id: mediaId, album_id: albumId });

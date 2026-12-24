@@ -43,10 +43,16 @@ describe("theme and mode preferences", () => {
 
   it("stores native form preferences and returns to an internal path", async () => {
     const response = await post(
-      request({ theme: "ios", mode: "dark", next: "/albums/ete" }),
+      request({
+        theme: "ios",
+        mode: "dark",
+        next: "/albums/00000000-0000-4000-8000-000000000010",
+      }),
     );
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("/albums/ete");
+    expect(response.headers.get("location")).toBe(
+      "/albums/00000000-0000-4000-8000-000000000010",
+    );
     expect(response.headers.get("set-cookie")).toContain(
       `${PREFERENCES_COOKIE}=ios.dark`,
     );

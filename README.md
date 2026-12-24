@@ -22,17 +22,17 @@ Le mot de passe de `pnpm user:create` est lu sur stdin. `pnpm dev` construit d�
 
 ## Gestion des albums en ligne
 
-Les routes `/albums/new` et `/albums/[slug]/edit` permettent de créer, renommer, choisir une couverture, ajouter ou retirer des médias et supprimer un album. Le slug reste stable lors d’un renommage. L’album virtuel Favoris ne peut ni être modifié ni recevoir de fichier. Les suppressions déplacent les originaux et dérivés vers `trash` afin que l’import ne les recrée pas.
+Les routes `/albums/new` et `/albums/[albumId]/edit` permettent de créer, renommer, choisir une couverture, ajouter ou retirer des médias et supprimer un album. L’identifiant UUID reste stable lors d’un renommage. L’album virtuel Favoris ne peut ni être modifié ni recevoir de fichier. Les suppressions déplacent les originaux et dérivés vers `trash` afin que l’import ne les recrée pas.
 
-L’upload poste directement vers `/api/albums/:slug/media`, sans relais de fichier par Astro. Avec JavaScript, `XMLHttpRequest` envoie exactement un fichier par requête et expose la progression par fichier et globale, l’annulation et le nouvel essai. Sans JavaScript, le formulaire natif `multiple` peut envoyer plusieurs fichiers dans une même requête multipart, puis suit une redirection Post/Redirect/Get vers l’éditeur ; l’API conserve une réponse JSON `202` pour les clients qui n’acceptent pas HTML et ne redirige que vers des chemins `next` internes.
+L’upload poste directement vers `/api/albums/:id/media`, sans relais de fichier par Astro. Avec JavaScript, `XMLHttpRequest` envoie exactement un fichier par requête et expose la progression par fichier et globale, l’annulation et le nouvel essai. Sans JavaScript, le formulaire natif `multiple` peut envoyer plusieurs fichiers dans une même requête multipart, puis suit une redirection Post/Redirect/Get vers l’éditeur ; l’API conserve une réponse JSON `202` pour les clients qui n’acceptent pas HTML et ne redirige que vers des chemins `next` internes.
 
 Les fichiers sont écrits en flux dans un répertoire temporaire créé à la première réception, inspectés par leur contenu, hashés en SHA-256 puis renommés avec un UUID. Les doublons d’un album sont signalés sans créer de second média. `MAX_UPLOAD_BYTES` limite chaque fichier à 8 Gio par défaut, avec un maximum de configuration de 1 Tio. Multer `2.5.0` reste une dépendance transitive de `@nestjs/platform-node`, utilisé via ses modules officiels ; il n’est ni une dépendance directe ni un adaptateur Express ajouté par le projet.
 
 Les conversions HEIC/MOV partagent avec l’import une file sérielle persistante. Les états `processing`, `ready` et `failed` sont conservés dans SQLite, les traitements interrompus reprennent au démarrage et l’arrêt attend la file. Les contraintes positives de dimensions existant en base imposent des valeurs temporaires `1 × 1` pendant `processing` ; les dimensions réelles remplacent ces valeurs quand le média devient `ready`.
 
-## Fonte locale
+## Police système
 
-Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WOFF2 (sous-ensemble latin), romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
+La pile par défaut est `-apple-system, system-ui, sans-serif`. Aucun fichier de police, service Google Fonts ou preload de fonte n’est utilisé pendant le build ou le fonctionnement de l’application.
 
 ## Thèmes et mode
 
@@ -61,7 +61,7 @@ Drizzle ORM utilise le driver synchrone `drizzle-orm/node-sqlite`. Les schémas 
 pnpm --dir apps/api exec drizzle-kit generate
 ```
 
-Les migrations sont appliquées au démarrage. Ne pas utiliser `drizzle-kit push` en production. La migration initiale est idempotente afin de préserver les bases créées par les phases précédentes, notamment leurs identifiants, slugs et favoris. La migration de gestion des médias ajoute `status` et `processing_error` par `ALTER TABLE` additif, sans recréer la table ni perdre les couvertures et favoris ; le build supprime les anciennes migrations de `dist` avant de copier les assets.
+Les migrations sont appliquées au démarrage. Ne pas utiliser `drizzle-kit push` en production. La migration initiale est idempotente afin de préserver les bases créées par les phases précédentes, notamment leurs identifiants UUID et leurs favoris. La migration de gestion des médias ajoute `status` et `processing_error` par `ALTER TABLE` additif, sans recréer la table ni perdre les couvertures et favoris ; le build supprime les anciennes migrations de `dist` avant de copier les assets.
 
 ## Conteneur Podman
 

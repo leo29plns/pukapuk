@@ -8,12 +8,14 @@ import {
 
 describe("internal navigation", () => {
   it("accepts only internal paths", () => {
-    expect(internalNext("/albums/ete?media=1")).toBe("/albums/ete?media=1");
+    expect(
+      internalNext("/albums/00000000-0000-4000-8000-000000000010?media=1"),
+    ).toBe("/albums/00000000-0000-4000-8000-000000000010?media=1");
     for (const value of [
       "https://attacker.example",
       "//attacker.example",
       "/\\attacker.example",
-      "albums/ete",
+      "albums/00000000-0000-4000-8000-000000000010",
       "/albums/\n",
       null,
     ]) {
@@ -23,8 +25,12 @@ describe("internal navigation", () => {
 
   it("keeps the current path and query for the login return", () => {
     expect(
-      currentInternalPath(new URL("https://gallery.test/albums/ete?x=1")),
-    ).toBe("/albums/ete?x=1");
+      currentInternalPath(
+        new URL(
+          "https://gallery.test/albums/00000000-0000-4000-8000-000000000010?x=1",
+        ),
+      ),
+    ).toBe("/albums/00000000-0000-4000-8000-000000000010?x=1");
   });
 
   it("builds a login error without an open redirect", () => {

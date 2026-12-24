@@ -37,12 +37,14 @@ describe("native session endpoint", () => {
         action: "login",
         username: "alice",
         password: "correct-horse",
-        next: "/albums/ete",
+        next: "/albums/00000000-0000-4000-8000-000000000010",
       }),
     );
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("/albums/ete");
+    expect(response.headers.get("location")).toBe(
+      "/albums/00000000-0000-4000-8000-000000000010",
+    );
     expect(response.headers.get("set-cookie")).toBe("session=new; HttpOnly");
     const [, init] = fetchMock.mock.calls[0] ?? [];
     expect(new Headers(init?.headers).get("cookie")).toBe("session=old");
@@ -86,7 +88,7 @@ describe("native session endpoint", () => {
         action: "login",
         username: "alice",
         password: "wrong",
-        next: "/albums/ete",
+        next: "/albums/00000000-0000-4000-8000-000000000010",
       }),
     );
     const location = new URL(
@@ -95,7 +97,9 @@ describe("native session endpoint", () => {
     );
     expect(location.pathname).toBe("/login");
     expect(location.searchParams.get("error")).toBe("credentials");
-    expect(location.searchParams.get("next")).toBe("/albums/ete");
+    expect(location.searchParams.get("next")).toBe(
+      "/albums/00000000-0000-4000-8000-000000000010",
+    );
   });
 
   it("reports an unavailable API to the native form", async () => {
@@ -110,7 +114,7 @@ describe("native session endpoint", () => {
         action: "login",
         username: "alice",
         password: "correct-horse",
-        next: "/albums/ete",
+        next: "/albums/00000000-0000-4000-8000-000000000010",
       }),
     );
     const location = new URL(
@@ -118,7 +122,9 @@ describe("native session endpoint", () => {
       "https://gallery.test",
     );
     expect(location.searchParams.get("error")).toBe("unavailable");
-    expect(location.searchParams.get("next")).toBe("/albums/ete");
+    expect(location.searchParams.get("next")).toBe(
+      "/albums/00000000-0000-4000-8000-000000000010",
+    );
   });
 
   it("logs out through the API and forwards cookie removal", async () => {

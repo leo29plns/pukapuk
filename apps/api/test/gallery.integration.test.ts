@@ -287,7 +287,7 @@ describe("gallery HTTP integration", () => {
     if (media === undefined) {
       throw new Error("The imported media is missing");
     }
-    const favoriteUrl = `${application.baseUrl}/api/media/${media.id}/favorite`;
+    const favoriteUrl = `${application.baseUrl}/api/favorites/${media.id}`;
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const response = await fetch(favoriteUrl, {

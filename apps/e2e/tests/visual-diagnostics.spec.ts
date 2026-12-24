@@ -70,9 +70,9 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
   await expect(preferences).toBeHidden();
 
   const albumTrigger = page.getByRole("button", {
-    name: "Gérer l’album Été",
+    name: `Gérer l’album ${albumTitle()}`,
   });
-  const actions = page.locator("#album-actions-ete");
+  const actions = page.locator(`#album-actions-${albumId()}`);
   await expect(actions).toBeHidden();
   await albumTrigger.click();
   await expect(actions).toBeVisible();
@@ -140,7 +140,7 @@ test("keeps album actions and new album menus inside the viewport", async ({
 test("keeps edit anchors below the sticky bar without horizontal overflow", async ({
   page,
 }, testInfo) => {
-  await page.goto(appUrl("/albums/ete/edit#rename"));
+  await page.goto(appUrl(`/albums/${albumId()}/edit#rename`));
   const bar = await page.locator("body > header").first().boundingBox();
   const section = await page.locator("#rename").boundingBox();
   if (bar === null || section === null) {

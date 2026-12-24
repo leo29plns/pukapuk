@@ -20,6 +20,8 @@ interface Props {
   class?: string | undefined;
   "data-outline"?: boolean | undefined;
   "data-filled"?: boolean | undefined;
+  "data-sound-on"?: boolean | undefined;
+  "data-sound-off"?: boolean | undefined;
   hidden?: boolean | undefined;
 }
 
@@ -27,7 +29,7 @@ const { name, class: className, hidden = false, ...data } = Astro.props;
 const style = name === "star-filled" ? "filled" : "outline";
 const file = name === "star-filled" ? "star" : name;
 const path = new URL(
-  `../../../../node_modules/@tabler/icons/icons/${style}/${file}.svg`,
+  `../../../node_modules/@tabler/icons/icons/${style}/${file}.svg`,
   import.meta.url,
 );
 let svg = await readFile(path, "utf8");

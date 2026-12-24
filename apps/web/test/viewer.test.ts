@@ -51,14 +51,14 @@ describe("viewer navigation", () => {
   it("keeps only same-origin referrer paths", () => {
     expect(
       sameOriginReferrerPath(
-        "https://gallery.test/albums/ete",
+        "https://gallery.test/albums/00000000-0000-4000-8000-000000000010",
         "https://gallery.test",
       ),
-    ).toBe("/albums/ete");
+    ).toBe("/albums/00000000-0000-4000-8000-000000000010");
     expect(sameOriginReferrerPath("", "https://gallery.test")).toBeNull();
     expect(
       sameOriginReferrerPath(
-        "https://other.test/albums/ete",
+        "https://other.test/albums/00000000-0000-4000-8000-000000000010",
         "https://gallery.test",
       ),
     ).toBeNull();
@@ -68,19 +68,55 @@ describe("viewer navigation", () => {
   });
 
   it("detects viewer navigation coming from the album", () => {
-    expect(viewerComesFromAlbum("/albums/ete", "/albums/ete", null)).toBe(true);
     expect(
-      viewerComesFromAlbum("/albums/ete", "/albums/ete/photo-1", "/albums/ete"),
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        "/albums/00000000-0000-4000-8000-000000000010",
+        null,
+      ),
     ).toBe(true);
-    expect(viewerComesFromAlbum("/albums/ete", null, "/albums/ete")).toBe(true);
-    expect(viewerComesFromAlbum("/albums/ete", null, null)).toBe(false);
     expect(
-      viewerComesFromAlbum("/albums/ete", "/albums/autre", "/albums/ete"),
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        "/albums/00000000-0000-4000-8000-000000000010/photo-1",
+        "/albums/00000000-0000-4000-8000-000000000010",
+      ),
+    ).toBe(true);
+    expect(
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        null,
+        "/albums/00000000-0000-4000-8000-000000000010",
+      ),
+    ).toBe(true);
+    expect(
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        null,
+        null,
+      ),
     ).toBe(false);
     expect(
-      viewerComesFromAlbum("/albums/ete", "/albums/ete/photo-1", null),
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        "/albums/00000000-0000-4000-8000-000000000099",
+        "/albums/00000000-0000-4000-8000-000000000010",
+      ),
     ).toBe(false);
-    expect(viewerComesFromAlbum("/albums/ete", "/", "/albums/ete")).toBe(false);
+    expect(
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        "/albums/00000000-0000-4000-8000-000000000010/photo-1",
+        null,
+      ),
+    ).toBe(false);
+    expect(
+      viewerComesFromAlbum(
+        "/albums/00000000-0000-4000-8000-000000000010",
+        "/",
+        "/albums/00000000-0000-4000-8000-000000000010",
+      ),
+    ).toBe(false);
   });
 
   it("distinguishes video body from its native control bar", () => {

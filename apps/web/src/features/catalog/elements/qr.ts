@@ -63,14 +63,19 @@ export function drawQrMatrix(
   return size;
 }
 
-export function qrFilename(value: string, extension: "svg" | "png"): string {
-  const base =
-    value
+export function qrFilename(
+  value: string,
+  extension: "svg" | "png",
+  fallback = "pukapuk",
+): string {
+  const normalize = (input: string): string =>
+    input
       .normalize("NFD")
       .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "pukapuk";
+      .replace(/^-+|-+$/g, "");
+  const base = normalize(value) || normalize(fallback) || "pukapuk";
   return `${base}.${extension}`;
 }
 

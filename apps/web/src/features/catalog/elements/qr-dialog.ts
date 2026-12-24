@@ -85,7 +85,7 @@ class QrDialogElement extends HTMLElement {
       if (extension === "svg") {
         downloadBlob(
           new Blob([qrSvg(url)], { type: "image/svg+xml;charset=utf-8" }),
-          qrFilename(base, "svg"),
+          qrFilename(base, "svg", this.dataset.fallbackId),
         );
       } else {
         const canvas = document.createElement("canvas");
@@ -99,7 +99,7 @@ class QrDialogElement extends HTMLElement {
             }
           }, "image/png");
         });
-        downloadBlob(blob, qrFilename(base, "png"));
+        downloadBlob(blob, qrFilename(base, "png", this.dataset.fallbackId));
       }
       if (status !== null) {
         status.textContent = `QR ${extension.toUpperCase()} téléchargé.`;

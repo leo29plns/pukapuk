@@ -8,12 +8,20 @@ import styles from "./QrDialog.module.css";
 interface Props {
   path: string;
   filename: string;
+  fallbackId?: string;
   label: string;
   triggerId?: string;
   iconOnly?: boolean;
 }
 
-const { path, filename, label, triggerId, iconOnly = false } = Astro.props;
+const {
+  path,
+  filename,
+  fallbackId,
+  label,
+  triggerId,
+  iconOnly = false,
+} = Astro.props;
 if (!isInternalPath(path)) {
   throw new Error("QR paths must be internal");
 }
@@ -23,6 +31,7 @@ if (!isInternalPath(path)) {
   class={styles.root}
   data-path={path}
   data-filename={filename}
+  data-fallback-id={fallbackId}
   data-trigger-id={triggerId}
 >
   {

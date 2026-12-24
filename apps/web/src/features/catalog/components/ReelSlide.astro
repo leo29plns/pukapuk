@@ -28,7 +28,7 @@ const path = reelsPath(albumId, media.id);
   aria-label={`Vidéo ${index + 1} sur ${total}`}
 >
   <video
-    class={styles.media}
+    class={styles.video}
     src={apiMediaFilePath(media.id)}
     width={media.width}
     height={media.height}
@@ -49,7 +49,8 @@ const path = reelsPath(albumId, media.id);
   <div class={styles.actions}>
     <QrDialog
       path={path}
-      filename={`${albumTitle} ${media.id}`}
+      filename={albumTitle}
+      fallbackId={media.id}
       label={`QR code de la vidéo ${index + 1} de l’album ${albumTitle}`}
       iconOnly
     />
@@ -62,8 +63,8 @@ const path = reelsPath(albumId, media.id);
       data-reel-sound
       data-sound="off"
     >
-      <Icon name="volume" class={styles.icon} />
-      <Icon name="volume-off" class={styles.icon} />
+      <Icon name="volume" class={styles.icon} data-sound-on />
+      <Icon name="volume-off" class={styles.icon} data-sound-off />
     </Button>
     <FavoriteControl iconOnly mediaId={media.id} isFavorite={media.isFavorite} />
   </div>

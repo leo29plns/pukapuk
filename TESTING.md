@@ -26,7 +26,7 @@ La dernière tâche `e2e:e2e` a réussi avec **51 tests en 1,4 min** : dix-sept 
 - Reels verticaux, son, progression, favori et au plus une vidéo active.
 - Dialogue QR natif et téléchargements SVG/PNG.
 - Création, renommage et upload multiple natif sans JavaScript, redirection `303` vers `?upload=done`, message de conversion puis deux médias `ready`.
-- Gestion enrichie complète : création, vrais HEIC et MOV envoyés séparément, progression globale, couverture, renommage à slug stable, retrait et suppression avec confirmation.
+- Gestion enrichie complète : création, vrais HEIC et MOV envoyés séparément, progression globale, couverture, renommage sans changement d’identifiant, retrait et suppression avec confirmation.
 - Nouvel essai d’un seul fichier après échec, sans renvoyer les autres, et annulation de la requête courante et de la file restante.
 - Thème iOS et modes sombre, clair et système avec le menu amélioré, puis rendu SSR sans JavaScript.
 - Popovers fermés masqués et alignés, dialogues centrés, ancres sous la barre collante et absence de débordement horizontal.
@@ -37,7 +37,7 @@ Le runner utilise un certificat HTTPS jetable sur loopback pour que WebKit accep
 
 ## Vérifications API de la gestion en ligne
 
-Les **29 tests API** passent, dont cinq parcours d’intégration de gestion. Ils couvrent la création et les collisions de slug, le renommage sans changement de slug, la session obligatoire et l’Origin, le faux type détecté par le contenu, le fichier trop volumineux, le doublon SHA-256, la couverture, la suppression suivie d’un import qui ne recrée rien, l’échec puis le retry et la reprise après redémarrage.
+Les **29 tests API** passent, dont cinq parcours d’intégration de gestion. Ils couvrent la création et les identifiants UUID uniques, le renommage sans changement d’identifiant, la session obligatoire et l’Origin, le faux type détecté par le contenu, le fichier trop volumineux, le doublon SHA-256, la couverture, la suppression suivie d’un import qui ne recrée rien, l’échec puis le retry et la reprise après redémarrage.
 
 Les requêtes JSON sans `Accept: text/html` conservent une réponse `202`. Un formulaire HTML avec un `next` interne reçoit `303` et `Location: /albums/multiple/edit?upload=done` ; une cible `https://attacker.example/...` reste sans `Location` et reçoit le résultat JSON `202`. Une requête JSON multiple retourne un tableau, tandis que le client enrichi envoie un fichier par requête.
 
@@ -59,7 +59,7 @@ Les requêtes JSON sans `Accept: text/html` conservent une réponse `202`. Un fo
 - Un vrai parcours Chromium mobile à 360 px a validé la redirection vers la connexion puis le retour à l’URL demandée, les flèches et Échap du viewer, le swipe horizontal, les contrôles vidéo natifs et le preload des voisins.
 - Dans les reels, une seule vidéo est lue à la fois, la lecture démarre en sourdine, les flèches changent de vidéo et d’URL, et les contrôles de son et de progression fonctionnent.
 - L’ajout d’un favori réel répond 200. Une suppression simulée en 500 rétablit bien `aria-pressed="true"` et annonce l’erreur. L’erreur console 500 de ce test est intentionnelle.
-- Les boutons QR ouvrent une `<dialog>` native et téléchargent les fichiers SVG et PNG avec des noms fondés sur le slug et l’UUID du média.
+- Les boutons QR ouvrent une `<dialog>` native et téléchargent les fichiers SVG et PNG avec des noms fondés sur le titre nettoyé et, si nécessaire, sur l’UUID du média ou de l’album.
 - Le PNG téléchargé mesure 1035 × 1035 pixels et possède une marge blanche. Le SVG contient bien une image vectorielle avec `viewBox`.
 - Les captures du viewer, des reels et du dialogue QR à 360 px ont été inspectées : pas de débordement horizontal ni de chevauchement de contrôles.
 
@@ -79,7 +79,7 @@ Les cases ci-dessous décrivent les contrôles à effectuer sur les appareils et
 ### Safari iOS et Chrome Android
 
 - [ ] Ouvrir un album, une photo et une vidéo sur un écran étroit et vérifier l’absence de débordement.
-- [ ] Depuis un vrai iPhone, créer un album puis envoyer un HEIC et un MOV depuis la photothèque ; vérifier la progression par fichier et globale, les états conversion/prêt, le renommage à slug stable et la conservation des QR.
+- [ ] Depuis un vrai iPhone, créer un album puis envoyer un HEIC et un MOV depuis la photothèque ; vérifier la progression par fichier et globale, les états conversion/prêt, le renommage sans changement d’identifiant et la conservation des QR.
 - [ ] Sur ce même appareil, annuler un envoi, réessayer un fichier en échec, choisir une couverture, retirer plusieurs médias et supprimer un album après confirmation.
 - [ ] Répéter la création, le renommage et l’upload multiple avec JavaScript désactivé, puis vérifier le retour sur l’éditeur et le message de conversion.
 - [ ] Dans le viewer, balayer horizontalement vers la gauche et la droite ; vérifier que le média précédent/suivant s’ouvre et que le défilement vertical reste possible.

@@ -130,7 +130,8 @@ const takenAtLabel = formatMediaDate(media.takenAt);
   <div class={styles.actions}>
     <QrDialog
       path={mediaPath(album.id, media.id)}
-      filename={`${album.title} ${media.id}`}
+      filename={album.title}
+      fallbackId={media.id}
       label={`QR code de ce média de l’album ${album.title}`}
     />
     <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />
