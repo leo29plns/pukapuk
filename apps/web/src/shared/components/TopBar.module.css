@@ -76,19 +76,70 @@
     gap: 0.5rem;
   }
 
-  .username {
-    display: none;
-    max-inline-size: 10rem;
-    overflow: hidden;
-    color: var(--color-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .trigger {
+    anchor-name: --account-menu;
+    display: grid;
+    inline-size: var(--control-size);
+    block-size: var(--control-size);
+    padding: 0.75rem;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-overlay);
+    color: var(--color-text);
+    backdrop-filter: blur(1.25rem);
+    transition:
+      transform 200ms,
+      border-color 200ms;
   }
 
-  @media (min-width: 30rem) {
-    .username {
-      display: inline;
-    }
+  .trigger:hover {
+    border-color: var(--color-accent-text);
+  }
+
+  .trigger:active {
+    transform: scale(0.97);
+  }
+
+  .trigger svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .popover {
+    position: fixed;
+    inset: auto;
+    display: grid;
+    gap: 1rem;
+    inline-size: min(20rem, calc(100vw - 2rem));
+    max-block-size: calc(100dvh - 1rem);
+    margin: 0;
+    margin-block-start: 0.5rem;
+    padding: 1rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-card);
+    position-anchor: --account-menu;
+    position-area: block-end span-inline-start;
+    align-self: start;
+    justify-self: end;
+    position-try-fallbacks: --account-menu-above, flip-inline;
+  }
+
+  .popover:not(:popover-open) {
+    display: none;
+  }
+
+  .username {
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   @media (min-width: 48rem) {
@@ -105,9 +156,25 @@
 
   @media (prefers-reduced-transparency: reduce) {
     .bar,
-    .anonymous {
+    .anonymous,
+    .trigger {
       background: var(--color-surface-raised);
       backdrop-filter: none;
+    }
+  }
+}
+
+@position-try --account-menu-above {
+  position-area: block-start span-inline-start;
+  align-self: end;
+  margin-block: 0 0.5rem;
+}
+
+@supports not (position-area: block-end) {
+  @layer components {
+    .popover {
+      inset-block-start: 0.5rem;
+      inset-inline-end: 0.5rem;
     }
   }
 }

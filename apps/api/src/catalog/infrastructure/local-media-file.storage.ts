@@ -9,7 +9,6 @@ import type {
 } from "../domain/entities/gallery.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
 import { MediaFileStorage } from "../domain/ports/media-file-storage.js";
-import { resolveRange } from "../domain/range.js";
 
 @Injectable()
 export class LocalMediaFileStorage extends MediaFileStorage {
@@ -20,7 +19,6 @@ export class LocalMediaFileStorage extends MediaFileStorage {
   async getFile(
     media: MediaRecord,
     variant: MediaFileVariant,
-    rangeHeader: string | undefined,
   ): Promise<MediaFile> {
     const path =
       variant === "thumbnail"
@@ -47,7 +45,6 @@ export class LocalMediaFileStorage extends MediaFileStorage {
           ? "image/webp"
           : "video/mp4",
       size,
-      range: resolveRange(rangeHeader, size),
     };
   }
 }

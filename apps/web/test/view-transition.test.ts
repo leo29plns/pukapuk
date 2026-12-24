@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runViewTransition } from "../src/shared/elements/view-transition.js";
+import {
+  clearStoredTransitionType,
+  storedTransitionType,
+  storeTransitionType,
+} from "../src/shared/elements/view-transition-store.js";
 
 describe("same-document view transitions", () => {
   afterEach(() => {
@@ -32,5 +37,56 @@ describe("same-document view transitions", () => {
     expect(startViewTransition).toHaveBeenCalledOnce();
     expect(callback).toHaveBeenCalledOnce();
     expect(types).toContain("theme");
+  });
+});
+
+describe("cross-document transition type store", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubSessionStorage() {
+    const values = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    });
+    return values;
+  }
+
+  it("stores known types only", () => {
+    const values = stubSessionStorage();
+    storeTransitionType("media-next");
+    storeTransitionType("unknown-type");
+    storeTransitionType(undefined);
+    expect(storedTransitionType()).toBe("media-next");
+    expect(values.size).toBe(1);
+  });
+
+  it("reads and clears the stored type", () => {
+    stubSessionStorage();
+    expect(storedTransitionType()).toBeNull();
+    storeTransitionType("media-previous");
+    expect(storedTransitionType()).toBe("media-previous");
+    clearStoredTransitionType();
+    expect(storedTransitionType()).toBeNull();
+  });
+
+  it("ignores unavailable session storage", () => {
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => {
+        throw new Error("denied");
+      },
+      setItem: () => {
+        throw new Error("denied");
+      },
+      removeItem: () => {
+        throw new Error("denied");
+      },
+    });
+    expect(storedTransitionType()).toBeNull();
+    expect(() => storeTransitionType("media-next")).not.toThrow();
+    expect(() => clearStoredTransitionType()).not.toThrow();
   });
 });

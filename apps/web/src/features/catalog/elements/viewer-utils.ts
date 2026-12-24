@@ -41,3 +41,54 @@ export function adjacentIndex(
   }
   return Math.min(length - 1, Math.max(0, current + delta));
 }
+
+export function sameOriginReferrerPath(
+  referrer: string,
+  origin: string,
+): string | null {
+  if (referrer === "") {
+    return null;
+  }
+  try {
+    const url = new URL(referrer);
+    return url.origin === origin ? url.pathname : null;
+  } catch {
+    return null;
+  }
+}
+
+export function viewerComesFromAlbum(
+  albumPath: string,
+  referrerPath: string | null,
+  storedAlbumPath: string | null,
+): boolean {
+  if (referrerPath === albumPath) {
+    return true;
+  }
+  return (
+    storedAlbumPath === albumPath &&
+    (referrerPath === null || referrerPath.startsWith(`${albumPath}/`))
+  );
+}
+
+export function isWithinVideoControls(
+  videoBottom: number,
+  clientY: number,
+  controlsHeight = 48,
+): boolean {
+  return clientY >= videoBottom - controlsHeight;
+}
+
+export function formatMediaDate(takenAt: string | null): string {
+  if (takenAt === null) {
+    return "";
+  }
+  const date = new Date(takenAt);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(date);
+}

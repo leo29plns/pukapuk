@@ -20,6 +20,7 @@ interface Props {
   description?: string;
   fullBleed?: boolean;
   edgeToEdge?: boolean;
+  chrome?: boolean;
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   description = "Galerie photo et vidéo privée",
   fullBleed = false,
   edgeToEdge = false,
+  chrome = true,
 } = Astro.props;
 const preferences = readPreferences(Astro.request.headers.get("cookie"));
 const preferencesNext = currentInternalPath(Astro.url);
@@ -62,12 +64,13 @@ Astro.response.headers.set("cache-control", "private, no-store");
     <a class="skip-link" href="#main-content">Aller au contenu</a>
     <FavoriteButtonElement />
     {
-      !fullBleed && (
+      chrome && !fullBleed && (
         <TopBar user={user}>
           <PreferenceMenu
             slot="preferences"
             preferences={preferences}
             next={preferencesNext}
+            inline={user !== null}
           />
           {user !== null && <LogoutForm slot="account" />}
         </TopBar>

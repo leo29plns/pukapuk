@@ -6,7 +6,7 @@ Galerie photo et vidéo privée, mobile first, en français. Le backend NestJS e
 
 - Node.js `26.15.1`
 - pnpm `12.30.1`, installable avec `npm install --global pnpm@12.30.1`
-- ffmpeg/ffprobe et `heif-convert` fourni par `libheif-examples` pour l’import local hors conteneur
+- ffmpeg/ffprobe et `heif-convert` fourni par `libheif-examples` pour l’import local hors conteneur ; sur macOS, `brew install ffmpeg libheif`. Le démarrage signale sur les logs tout binaire absent de `PATH`.
 
 Les dépendances npm sont épinglées dans les manifestes et `pnpm-lock.yaml`. pnpm refuse les versions publiées depuis moins de 14 jours.
 
@@ -51,7 +51,7 @@ pnpm --dir apps/e2e exec playwright install chromium webkit
 pnpm exec moon run e2e:lint e2e:typecheck e2e:e2e --force --output-style stream
 ```
 
-ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, crée un `DATA_DIR` temporaire avec des données Faker à graine fixe, puis teste dix-sept parcours sur iPhone WebKit, Android Chromium et desktop Chromium, soit 51 tests, y compris la gestion native et enrichie, les diagnostics visuels, l’intégration SSR et le endpoint `/_image`. Un proxy HTTPS jetable limité à loopback permet à WebKit de conserver le cookie `Secure` ; son certificat et l’état de session ne sont pas commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
+ffmpeg et ffprobe doivent être disponibles sur `PATH`. La tâche construit l’API et le web, puis le `webServer` Playwright exécute `apps/e2e/server.ts` : il crée un `DATA_DIR` jetable dans `test-results/data` avec des données Faker à graine fixe, démarre le build de production et un proxy HTTPS jetable limité à loopback qui permet à WebKit de conserver le cookie `Secure`. Le projet `setup` s’authentifie et écrit `test-results/auth-state.json`, que les trois profils (iPhone WebKit, Android Chromium, desktop Chromium) réutilisent via `storageState` ; les helpers lisent l’URL, les identifiants et les fixtures depuis `test-results/e2e-env.json`. Ni le certificat, ni l’état de session, ni les données ne sont commités. Les sélecteurs utilisent les rôles et les attentes automatiques de Playwright, sans temporisation fixe ; une fixture attend la fin des view transitions avant les interactions, car WebKit perd les gestes pendant une transition cross-document. Cette automatisation ne remplace pas la checklist sur appareils réels dans [TESTING.md](TESTING.md).
 
 ## Persistance
 
@@ -107,6 +107,17 @@ podman logs --follow pukapuk
 podman stop pukapuk
 podman start pukapuk
 ```
+
+### Corbeille
+
+Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. La corbeille ne se vide pas toute seule : purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
+
+```bash
+pnpm trash:purge      # entrées de plus de 30 jours
+pnpm trash:purge 7    # âge minimal de 7 jours
+```
+
+Dans le conteneur, la même commande est `node apps/api/dist/catalog/presentation/trash-purge.cli.js` avec `DATA_DIR` pointant sur le volume. Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
 
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 

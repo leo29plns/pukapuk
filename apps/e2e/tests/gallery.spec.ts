@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.js";
 
 import {
   albumPath,
@@ -6,6 +6,7 @@ import {
   albumTitle,
   appUrl,
   favoritesPath,
+  nextMedia,
   openAlbum,
   resetFavorites,
 } from "./helpers.js";
@@ -64,7 +65,7 @@ test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
   });
   await expect(photo).toBeVisible();
   const back = page.getByRole("link", {
-    name: `← ${albumTitle()}`,
+    name: albumTitle(),
     exact: true,
   });
   await photo.click();
@@ -77,7 +78,7 @@ test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
     page.getByRole("button", { name: "Retirer des favoris" }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  await page.getByRole("link", { name: "Média suivant" }).click();
+  await nextMedia(page);
   const video = page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`, {
     exact: true,
   });
@@ -157,6 +158,37 @@ test("plays reels with sound, favorite and a single active video", async ({
   await expect(
     page.getByRole("list", { name: "Médias de Favoris" }).getByRole("img"),
   ).toHaveCount(1);
+});
+
+test("toggles reel playback by tapping the video", async ({ page }) => {
+  await openAlbum(page);
+  await page
+    .getByRole("link", {
+      name: new RegExp(`Vidéo 2 de l’album ${albumTitle()}`),
+    })
+    .click();
+  const video = page.getByLabel(
+    `Lecture de la vidéo 1 de l’album ${albumTitle()}`,
+    { exact: true },
+  );
+  await expect(video).toBeVisible();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
+  await video.click();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(true);
+  await video.click();
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).paused),
+    )
+    .toBe(false);
 });
 
 test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {

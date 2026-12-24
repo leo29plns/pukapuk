@@ -1,8 +1,7 @@
 import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-
-import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { expect, test } from "./fixtures.js";
 
 import { appUrl } from "./helpers.js";
 

@@ -4,8 +4,12 @@ import {
   type CanActivate,
   type ExecutionContext,
   ForbiddenException,
+  Inject,
   Injectable,
 } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+
+import { webConfig } from "../../config/web.config.js";
 
 const firstHeader = (
   value: string | string[] | undefined,
@@ -13,6 +17,11 @@ const firstHeader = (
 
 @Injectable()
 export class OriginGuard implements CanActivate {
+  constructor(
+    @Inject(webConfig.KEY)
+    private readonly config: ConfigType<typeof webConfig>,
+  ) {}
+
   canActivate(context: ExecutionContext): boolean {
     const request = context
       .switchToHttp()
@@ -30,8 +39,9 @@ export class OriginGuard implements CanActivate {
     }
 
     const host = request.headers.host;
-    const protocol =
-      firstHeader(request.headers["x-forwarded-proto"]) ?? "http";
+    const protocol = this.config.trustProxy
+      ? (firstHeader(request.headers["x-forwarded-proto"]) ?? "http")
+      : "http";
     if (host === undefined || origin !== `${protocol}://${host}`) {
       throw new ForbiddenException("Cross-origin state changes are forbidden");
     }

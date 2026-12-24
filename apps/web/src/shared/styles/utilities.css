@@ -15,14 +15,6 @@
     transform: translateY(0);
   }
 
-  .eyebrow {
-    color: var(--color-accent-text);
-    font-size: 0.75rem;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
   .empty-state,
   .error-state {
     display: grid;

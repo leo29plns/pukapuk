@@ -25,12 +25,8 @@ const href =
     : reelsPath(albumSlug, media.id);
 const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${albumTitle}`;
 const style = [
-  `--mobile-column:${mobile.columnStart}`,
-  `--mobile-row:${mobile.rowStart}`,
   `--mobile-columns:${mobile.columns}`,
   `--mobile-rows:${mobile.rows}`,
-  `--desktop-column:${desktop.columnStart}`,
-  `--desktop-row:${desktop.rowStart}`,
   `--desktop-columns:${desktop.columns}`,
   `--desktop-rows:${desktop.rows}`,
   `--media-transition:media-${media.id}`,

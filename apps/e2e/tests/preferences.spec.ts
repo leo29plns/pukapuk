@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.js";
 
-import { appUrl, resetFavorites } from "./helpers.js";
+import { appUrl, resetFavorites, username } from "./helpers.js";
 
 test.beforeEach(async ({ page }) => {
   await resetFavorites(page);
@@ -16,7 +16,7 @@ test("changes and persists every mode with the enhanced menu", async ({
     ["Système", "system"],
   ] as const) {
     await page
-      .getByRole("button", { name: "Choisir le thème et le mode" })
+      .getByRole("button", { name: `Menu du compte ${username()}` })
       .click();
     await page.getByRole("radio", { name: label, exact: true }).check({
       force: true,
@@ -32,7 +32,7 @@ test("changes and persists every mode with the enhanced menu", async ({
   }
 
   await page
-    .getByRole("button", { name: "Choisir le thème et le mode" })
+    .getByRole("button", { name: `Menu du compte ${username()}` })
     .click();
   await expect(
     page.getByRole("radio", { name: "iOS", exact: true }),
@@ -55,7 +55,7 @@ test.describe("without JavaScript", () => {
       ["Système", "system"],
     ] as const) {
       await page
-        .getByRole("button", { name: "Choisir le thème et le mode" })
+        .getByRole("button", { name: `Menu du compte ${username()}` })
         .click();
       await page.getByRole("radio", { name: label, exact: true }).check({
         force: true,
@@ -67,7 +67,7 @@ test.describe("without JavaScript", () => {
       await expect(page.locator("html")).toHaveAttribute("data-theme", "ios");
       await expect(page.locator("html")).toHaveAttribute("data-mode", value);
       await page
-        .getByRole("button", { name: "Choisir le thème et le mode" })
+        .getByRole("button", { name: `Menu du compte ${username()}` })
         .click();
       await expect(
         page.getByRole("radio", { name: "iOS", exact: true }),
@@ -76,7 +76,7 @@ test.describe("without JavaScript", () => {
         page.getByRole("radio", { name: label, exact: true }),
       ).toBeChecked();
       await page
-        .getByRole("button", { name: "Choisir le thème et le mode" })
+        .getByRole("button", { name: `Menu du compte ${username()}` })
         .click();
     }
   });

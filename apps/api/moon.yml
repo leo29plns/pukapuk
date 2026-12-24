@@ -15,6 +15,7 @@ tasks:
       - "@group(configs)"
     deps:
       - "~:build"
+    preset: "server"
   dev-compile:
     command: "pnpm exec tsc -p tsconfig.build.json --watch --preserveWatchOutput"
     inputs:

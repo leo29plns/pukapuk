@@ -1,11 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "./fixtures.js";
 
 import {
+  albumSlug,
+  albumTitle,
   appUrl,
   createAlbumApi,
   deleteAlbumApi,
   fixturePath,
   openAlbum,
+  username,
 } from "./helpers.js";
 
 function luminance(color: string): number {
@@ -39,14 +42,14 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
     path: testInfo.outputPath("album-popover-closed.png"),
     fullPage: true,
   });
-  const preferenceTrigger = page.getByRole("button", {
-    name: "Choisir le thème et le mode",
+  const accountTrigger = page.getByRole("button", {
+    name: `Menu du compte ${username()}`,
   });
-  const preferences = page.locator("#preferences-popover");
+  const preferences = page.locator("#account-menu");
   await expect(preferences).toBeHidden();
-  await preferenceTrigger.click();
+  await accountTrigger.click();
   await expect(preferences).toBeVisible();
-  const triggerBox = await preferenceTrigger.boundingBox();
+  const triggerBox = await accountTrigger.boundingBox();
   const popoverBox = await preferences.boundingBox();
   const viewport = page.viewportSize();
   if (triggerBox === null || popoverBox === null || viewport === null) {
@@ -56,10 +59,14 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
     triggerBox.y + triggerBox.height - 1,
   );
   expect(popoverBox.x).toBeGreaterThanOrEqual(0);
+  expect(popoverBox.y).toBeGreaterThanOrEqual(0);
   expect(popoverBox.x + popoverBox.width).toBeLessThanOrEqual(
     viewport.width + 1,
   );
-  await preferenceTrigger.click();
+  expect(popoverBox.y + popoverBox.height).toBeLessThanOrEqual(
+    viewport.height + 1,
+  );
+  await accountTrigger.click();
   await expect(preferences).toBeHidden();
 
   const albumTrigger = page.getByRole("button", {
@@ -94,16 +101,46 @@ test("keeps popovers hidden and anchored and centers native dialogs", async ({
   await expect(dialog).toBeHidden();
 });
 
+test("keeps album actions and new album menus inside the viewport", async ({
+  page,
+}) => {
+  const viewport = page.viewportSize();
+  if (viewport === null) {
+    throw new Error("Viewport is unavailable");
+  }
+  const expectInsideViewport = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (box === null) {
+      throw new Error("Menu has no layout box");
+    }
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
+  };
+
+  await openAlbum(page);
+  const albumTrigger = page.getByRole("button", {
+    name: `Gérer l’album ${albumTitle()}`,
+  });
+  await albumTrigger.click();
+  const actions = page.locator(`#album-actions-${albumSlug()}`);
+  await expect(actions).toBeVisible();
+  await expectInsideViewport(actions);
+  await albumTrigger.click();
+  await expect(actions).toBeHidden();
+
+  await page.goto(appUrl("/"));
+  await page.getByRole("button", { name: "Nouvel album", exact: true }).click();
+  const newAlbum = page.locator("#new-album-popover");
+  await expect(newAlbum).toBeVisible();
+  await expectInsideViewport(newAlbum);
+});
+
 test("keeps edit anchors below the sticky bar without horizontal overflow", async ({
   page,
 }, testInfo) => {
-  await openAlbum(page);
-  await page.getByRole("button", { name: "Gérer l’album Été" }).click();
-  await page
-    .locator("#album-actions-ete")
-    .getByRole("link", { name: "Renommer" })
-    .click();
-  await expect(page).toHaveURL(/\/albums\/ete\/edit#rename$/);
+  await page.goto(appUrl("/albums/ete/edit#rename"));
   const bar = await page.locator("body > header").first().boundingBox();
   const section = await page.locator("#rename").boundingBox();
   if (bar === null || section === null) {
@@ -201,7 +238,6 @@ test("keeps the upload completion link readable in dark mode", async ({
     await page
       .locator("[data-upload-input]")
       .setInputFiles(fixturePath("01-photo.jpg"));
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
     const done = page.getByRole("link", { name: "Voir l’album" });
     await expect(done).toBeVisible({ timeout: 15_000 });
     await page.screenshot({

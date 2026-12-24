@@ -3,11 +3,14 @@ import {
   type AlbumDetail,
   albumPath,
   apiMediaFilePath,
+  apiMediaThumbnailPath,
   type Media,
   mediaPath,
 } from "@pukapuk/shared";
 
 import FavoriteControl from "../../../shared/components/FavoriteControl.astro";
+import Icon from "../../../shared/components/Icon.astro";
+import { formatMediaDate } from "../elements/viewer-utils";
 import QrDialog from "./QrDialog.astro";
 import styles from "./Viewer.module.css";
 
@@ -20,6 +23,7 @@ interface Props {
 }
 
 const { album, media, previous, next, index } = Astro.props;
+const takenAtLabel = formatMediaDate(media.takenAt);
 ---
 
 <link
@@ -44,14 +48,16 @@ const { album, media, previous, next, index } = Astro.props;
       data-viewer-back
       data-transition="album-close"
     >
-      ← {album.title}
+      <Icon name="arrow-left" class={styles.icon} />
+      {album.title}
     </a>
-    <span>{index + 1} / {album.media.length}</span>
-    <QrDialog
-      path={mediaPath(album.slug, media.id)}
-      filename={`${album.slug}-${media.id}`}
-      label={`QR code de ce média de l’album ${album.title}`}
-    />
+    {
+      takenAtLabel !== "" && (
+        <time class={styles.date} datetime={media.takenAt ?? undefined}>
+          {takenAtLabel}
+        </time>
+      )
+    }
   </div>
   <div class={styles.stage}>
     <a
@@ -61,7 +67,7 @@ const { album, media, previous, next, index } = Astro.props;
       data-viewer-previous
       data-transition="media-previous"
     >
-      ←
+      <Icon name="arrow-left" class={styles.icon} />
     </a>
     <div class={styles.frame}>
       {
@@ -98,10 +104,35 @@ const { album, media, previous, next, index } = Astro.props;
       data-viewer-next
       data-transition="media-next"
     >
-      →
+      <Icon name="arrow-right" class={styles.icon} />
     </a>
   </div>
+  <nav class={styles.strip} aria-label={`Médias de ${album.title}`}>
+    {
+      album.media.map((item, itemIndex) => (
+        <a
+          class={styles.thumbnail}
+          href={mediaPath(album.slug, item.id)}
+          aria-label={`Afficher ${item.kind === "photo" ? "la photo" : "la vidéo"} ${itemIndex + 1} de l’album ${album.title}`}
+          aria-current={item.id === media.id ? "true" : undefined}
+          data-viewer-thumb
+        >
+          <img
+            src={apiMediaThumbnailPath(item.id)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      ))
+    }
+  </nav>
   <div class={styles.actions}>
+    <QrDialog
+      path={mediaPath(album.slug, media.id)}
+      filename={`${album.slug}-${media.id}`}
+      label={`QR code de ce média de l’album ${album.title}`}
+    />
     <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />
   </div>
 </gallery-viewer>

@@ -1,5 +1,6 @@
 ---
 import { type AlbumDetail, albumPath } from "@pukapuk/shared";
+import Icon from "../../../shared/components/Icon.astro";
 import AlbumActions from "./AlbumActions/AlbumActions.astro";
 import styles from "./AlbumHeader.module.css";
 import QrDialog from "./QrDialog.astro";
@@ -15,9 +16,10 @@ const { album } = Astro.props;
   class={styles.header}
   style={`--album-transition:album-${album.slug}`}
 >
-  <div>
+  <div class={styles.heading}>
     <a class={styles.back} href="/" data-transition="album-close">
-      ← Tous les albums
+      <Icon name="arrow-left" class={styles.icon} />
+      Tous les albums
     </a>
     <h1>{album.title}</h1>
     <p>
@@ -32,7 +34,9 @@ const { album } = Astro.props;
         label={`QR code de l’album ${album.title}`}
       />
     ) : (
-      <AlbumActions album={album} />
+      <div class={styles.actions}>
+        <AlbumActions album={album} />
+      </div>
     )
   }
 </header>

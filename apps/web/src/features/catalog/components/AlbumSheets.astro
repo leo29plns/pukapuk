@@ -1,0 +1,84 @@
+---
+import type { AlbumDetail } from "@pukapuk/shared";
+
+import Button from "../../../shared/components/Button.astro";
+import styles from "./AlbumSheets.module.css";
+import UploadManager from "./UploadManager/UploadManager.astro";
+
+interface Props {
+  album: AlbumDetail;
+}
+
+const { album } = Astro.props;
+const actionPath = `/album-actions/${encodeURIComponent(album.slug)}`;
+const uploadTitleId = `sheet-upload-title-${album.slug}`;
+const renameTitleId = `sheet-rename-title-${album.slug}`;
+const deleteTitleId = `sheet-delete-title-${album.slug}`;
+---
+
+<album-sheets class={styles.root}>
+  <dialog
+    class={styles.sheet}
+    aria-labelledby={uploadTitleId}
+    data-sheet="upload"
+  >
+    <div class={styles.sheetHeader}>
+      <h2 id={uploadTitleId}>Ajouter des photos</h2>
+      <Button variant="quiet" type="button" data-sheet-close>Fermer</Button>
+    </div>
+    <UploadManager slug={album.slug} />
+  </dialog>
+  <dialog
+    class={styles.sheet}
+    aria-labelledby={renameTitleId}
+    data-sheet="rename"
+  >
+    <div class={styles.sheetHeader}>
+      <h2 id={renameTitleId}>Renommer l’album</h2>
+      <Button variant="quiet" type="button" data-sheet-close>Fermer</Button>
+    </div>
+    <form method="post" action={actionPath} class={styles.form}>
+      <input type="hidden" name="action" value="rename" />
+      <label class={styles.field}>
+        <span>Titre</span>
+        <input
+          type="text"
+          name="title"
+          value={album.title}
+          required
+          maxlength="200"
+        />
+      </label>
+      <Button variant="primary" type="submit">Enregistrer le titre</Button>
+    </form>
+  </dialog>
+  <dialog
+    class={styles.sheet}
+    aria-labelledby={deleteTitleId}
+    data-sheet="delete"
+  >
+    <div class={styles.sheetHeader}>
+      <h2 id={deleteTitleId}>Supprimer « {album.title} » ?</h2>
+      <Button variant="quiet" type="button" data-sheet-close>Fermer</Button>
+    </div>
+    <p>
+      Les {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""} seront
+      déplacés dans la corbeille.
+    </p>
+    <form method="post" action={actionPath} class={styles.form}>
+      <input type="hidden" name="action" value="delete-album" />
+      <div class={styles.actions}>
+        <Button variant="secondary" type="button" data-sheet-close>
+          Annuler
+        </Button>
+        <Button variant="quiet" type="submit" class={styles.danger}>
+          Supprimer définitivement
+        </Button>
+      </div>
+    </form>
+  </dialog>
+</album-sheets>
+
+<script>
+  import "../elements/album-sheets";
+</script>

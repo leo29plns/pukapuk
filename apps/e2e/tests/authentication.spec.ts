@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.js";
 
 import {
   albumPath,
@@ -21,7 +21,9 @@ test("redirects to login and returns to the requested album without JavaScript",
   await page.goto(appUrl(path));
   await page.waitForURL((url) => url.pathname === "/login");
   expect(new URL(page.url()).searchParams.get("next")).toBe(path);
-  await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Espace privé" }),
+  ).toBeVisible();
 
   await page
     .getByRole("textbox", { name: "Nom d’utilisateur" })

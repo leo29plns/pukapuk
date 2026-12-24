@@ -45,6 +45,7 @@
     z-index: 2;
     display: grid;
     gap: 0.5rem;
+    pointer-events: none;
   }
 
   .count {
@@ -52,14 +53,38 @@
   }
 
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
+    position: absolute;
+    inset-block-end: calc(
+      var(--control-size) +
+      max(0.5rem, env(safe-area-inset-bottom))
+    );
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    z-index: 2;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
   }
 
-  .actions .control {
+  .control {
+    inline-size: var(--control-size);
+    block-size: var(--control-size);
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .control[data-sound="on"] [data-sound-off],
+  .control[data-sound="off"] [data-sound-on] {
+    display: none;
+  }
+
+  .control,
+  .actions :global([data-qr-open]),
+  .actions :global([data-favorite-button]) {
     border-color: var(--color-viewer-border);
     background: var(--color-viewer-overlay);
     color: var(--color-viewer-text);
@@ -84,7 +109,9 @@
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .actions .control {
+    .control,
+    .actions :global([data-qr-open]),
+    .actions :global([data-favorite-button]) {
       background: var(--color-viewer-background);
       backdrop-filter: none;
     }

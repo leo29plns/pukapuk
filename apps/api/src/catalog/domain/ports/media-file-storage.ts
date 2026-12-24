@@ -4,11 +4,10 @@ import type {
   MediaRecord,
 } from "../entities/gallery.js";
 
-/** Storage port for derived media files and byte ranges. */
+/** Storage port for derived media files. */
 export abstract class MediaFileStorage {
   abstract getFile(
     media: MediaRecord,
     variant: MediaFileVariant,
-    rangeHeader: string | undefined,
   ): Promise<MediaFile>;
 }

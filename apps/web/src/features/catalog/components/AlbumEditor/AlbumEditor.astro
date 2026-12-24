@@ -6,6 +6,7 @@ import {
 } from "@pukapuk/shared";
 
 import Button from "../../../../shared/components/Button.astro";
+import Icon from "../../../../shared/components/Icon.astro";
 import UploadManager from "../UploadManager/UploadManager.astro";
 import styles from "./AlbumEditor.module.css";
 
@@ -22,17 +23,20 @@ const updated = Astro.url.searchParams.get("updated");
 const uploadComplete = Astro.url.searchParams.get("upload") === "done";
 const statusLabels = {
   processing: "Conversion en cours…",
-  ready: "Prêt",
-  failed: "Échec — utilisez « Réessayer » dans le formulaire d’envoi.",
+  ready: "",
+  failed: "Échec de conversion.",
 } as const;
 ---
 
 <album-editor class={styles.root} data-selection-active="true">
   <header class={styles.header}>
     <div>
-      <a class={styles.back} href={albumPath(album.slug)}>← {album.title}</a>
+      <a class={styles.back} href={albumPath(album.slug)}>
+        <Icon name="arrow-left" class={styles.icon} />
+        {album.title}
+      </a>
       <h1>Gérer l’album</h1>
-      <p>Le slug <strong>{album.slug}</strong> et les QR codes restent inchangés.</p>
+      <p>Renommer ne change ni le lien de partage ni le QR code de l’album.</p>
     </div>
   </header>
 
@@ -82,7 +86,7 @@ const statusLabels = {
 
   <section id="upload" class={styles.section} aria-labelledby="upload-title">
     <h2 id="upload-title">Ajouter des photos et vidéos</h2>
-    <p>Les fichiers partent directement vers l’API, un par un avec JavaScript.</p>
+    <p>Choisissez vos photos et vidéos : leur envoi démarre immédiatement.</p>
     <UploadManager slug={album.slug} />
   </section>
 
@@ -106,9 +110,6 @@ const statusLabels = {
         <>
           <form method="post" action={actionPath} id={coverFormId}>
             <input type="hidden" name="action" value="cover" />
-            <Button type="submit" data-selection-only>
-              Définir la couverture
-            </Button>
           </form>
           <form
             method="post"
@@ -117,59 +118,66 @@ const statusLabels = {
             data-media-form
           >
             <input type="hidden" name="action" value="delete-media" />
-            <ul class={styles.mediaList}>
-              {album.media.map((media, index) => (
-                <li data-status={media.status}>
-                  {media.status === "ready" ? (
-                    <img
-                      class={styles.thumbnail}
-                      src={apiMediaThumbnailPath(media.id)}
-                      alt=""
-                      loading="lazy"
-                      width={media.width}
-                      height={media.height}
-                    />
-                  ) : (
-                    <span class={styles.placeholder} aria-hidden="true">
-                      …
+            <ul class={styles.mediaGrid}>
+              {album.media.map((media, index) => {
+                const kind = media.kind === "photo" ? "Photo" : "Vidéo";
+                return (
+                  <li class={styles.tile} data-status={media.status}>
+                    {media.status === "ready" ? (
+                      <img
+                        class={styles.thumbnail}
+                        src={apiMediaThumbnailPath(media.id)}
+                        alt=""
+                        loading="lazy"
+                        width={media.width}
+                        height={media.height}
+                      />
+                    ) : (
+                      <span class={styles.placeholder} aria-hidden="true">
+                        …
+                      </span>
+                    )}
+                    <span class={styles.tileLabel}>
+                      {kind} {index + 1}
+                      {statusLabels[media.status] !== "" && (
+                        <span class={styles.tileStatus}>
+                          {statusLabels[media.status]}
+                        </span>
+                      )}
                     </span>
-                  )}
-                  <div class={styles.mediaDetails}>
-                    <strong>
-                      {media.kind === "photo" ? "Photo" : "Vidéo"} {index + 1}
-                    </strong>
-                    <span>{statusLabels[media.status]}</span>
-                  </div>
-                  <label class={styles.selection} data-selection-only>
-                    <input type="checkbox" name="mediaId" value={media.id} />
-                    <span>Retirer</span>
-                  </label>
-                  {
-                    media.status === "ready" && (
-                      <label class={styles.selection} data-selection-only>
+                    <label class={styles.tileCheck} data-selection-only>
+                      <input
+                        type="checkbox"
+                        name="mediaId"
+                        value={media.id}
+                        aria-label={`Retirer ${kind} ${index + 1}`}
+                      />
+                    </label>
+                    {media.status === "ready" && (
+                      <label class={styles.tileCover} data-selection-only>
                         <input
                           type="radio"
                           name="coverMediaId"
                           value={media.id}
                           form={coverFormId}
                           checked={album.coverMedia?.id === media.id}
+                          aria-label={`Définir ${kind} ${index + 1} comme couverture`}
                         />
-                        <span>Couverture</span>
                       </label>
-                    )
-                  }
-                </li>
-              ))}
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <p role="status" aria-live="polite" data-selection-status></p>
-            <Button
-              variant="quiet"
-              type="submit"
-              class={styles.danger}
-              data-selection-only
-            >
-              Retirer les médias sélectionnés
-            </Button>
+            <div class={styles.selectionBar} data-selection-only>
+              <Button type="submit" form={coverFormId} variant="primary">
+                Définir comme couverture
+              </Button>
+              <Button type="submit" class={styles.danger} variant="quiet">
+                Supprimer
+              </Button>
+            </div>
           </form>
         </>
       )

@@ -23,6 +23,7 @@ import { MediaFileManager } from "./application/media-file-manager.js";
 import { MediaProcessingQueue } from "./application/media-processing-queue.js";
 import { ProcessMedia } from "./application/process-media.js";
 import { ProcessUploadedMedia } from "./application/process-uploaded-media.js";
+import { PurgeTrash } from "./application/purge-trash.js";
 import { RenameAlbum } from "./application/rename-album.js";
 import { SetAlbumCover } from "./application/set-album-cover.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
@@ -34,6 +35,7 @@ import {
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
 import { MediaUploadStorage } from "./domain/ports/media-upload-storage.js";
+import { BinaryCheckService } from "./infrastructure/binary-check.service.js";
 import { BinaryRunner } from "./infrastructure/binary-runner.js";
 import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
 import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
@@ -76,6 +78,7 @@ function uploadDestination(directory: string) {
   controllers: [AlbumsController, MediaController],
   providers: [
     BinaryRunner,
+    BinaryCheckService,
     ListAlbums,
     GetAlbum,
     GetMedia,
@@ -93,6 +96,7 @@ function uploadDestination(directory: string) {
     ProcessMedia,
     CompleteMediaProcessing,
     ProcessUploadedMedia,
+    PurgeTrash,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
     { provide: LibraryPaths, useClass: LocalLibraryPaths },
@@ -101,6 +105,6 @@ function uploadDestination(directory: string) {
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],
-  exports: [ImportLibrary, AlbumRepository, MediaRepository],
+  exports: [ImportLibrary, PurgeTrash, AlbumRepository, MediaRepository],
 })
 export class CatalogModule {}

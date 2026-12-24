@@ -1,6 +1,9 @@
 import type { AddMediaResponse, Media } from "@pukapuk/shared";
 
-import type { ApiUploadTask } from "../../../shared/api/client";
+import {
+  ApiRequestError,
+  type ApiUploadTask,
+} from "../../../shared/api/client";
 import { addMedia, getBrowserAlbum } from "../api/albums-browser";
 
 interface UploadItem {
@@ -22,6 +25,7 @@ class UploadManagerElement extends HTMLElement {
 
   connectedCallback(): void {
     this.abort = new AbortController();
+    const signal = this.abort.signal;
     const form = this.querySelector<HTMLFormElement>("[data-upload-form]");
     form?.addEventListener(
       "submit",
@@ -29,13 +33,27 @@ class UploadManagerElement extends HTMLElement {
         event.preventDefault();
         void this.start();
       },
-      { signal: this.abort.signal },
+      { signal },
     );
+    const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
+    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
+    if (input !== null && pick !== null) {
+      this.dataset.enhanced = "true";
+      pick.hidden = false;
+      pick.addEventListener("click", () => input.click(), { signal });
+      input.addEventListener(
+        "change",
+        () => {
+          if ((input.files?.length ?? 0) > 0) {
+            void this.start();
+          }
+        },
+        { signal },
+      );
+    }
     this.querySelector<HTMLButtonElement>(
       "[data-upload-cancel]",
-    )?.addEventListener("click", () => this.cancelUpload(), {
-      signal: this.abort.signal,
-    });
+    )?.addEventListener("click", () => this.cancelUpload(), { signal });
     this.querySelector<HTMLUListElement>(
       "[data-upload-list]",
     )?.addEventListener(
@@ -52,7 +70,7 @@ class UploadManagerElement extends HTMLElement {
           void this.start(item);
         }
       },
-      { signal: this.abort.signal },
+      { signal },
     );
   }
 
@@ -117,7 +135,7 @@ class UploadManagerElement extends HTMLElement {
     if (this.cancelled) {
       this.status("Envoi annulé. Vous pouvez réessayer.");
     } else {
-      this.status("Parcours terminé. Consultez l’état de chaque fichier.");
+      this.status("");
       const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
       if (done !== null) {
         done.hidden = false;
@@ -170,6 +188,13 @@ class UploadManagerElement extends HTMLElement {
         (error instanceof DOMException && error.name === "AbortError")
       ) {
         this.setState(item, "cancelled", "Annulé.");
+      } else if (error instanceof ApiRequestError && error.status === 415) {
+        this.setState(
+          item,
+          "failed",
+          "Format non pris en charge. Formats acceptés : JPEG, PNG, WebP, HEIC, MP4 et MOV.",
+        );
+        item.retry.hidden = true;
       } else {
         this.setState(item, "failed", "Échec de l’envoi. Réessayez.");
         item.retry.hidden = false;
@@ -231,6 +256,7 @@ class UploadManagerElement extends HTMLElement {
 
   private setBusy(busy: boolean): void {
     const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
+    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
     const submit = this.querySelector<HTMLButtonElement>(
       '[data-upload-form] button[type="submit"]',
     );
@@ -241,6 +267,9 @@ class UploadManagerElement extends HTMLElement {
     const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
     if (input !== null) {
       input.disabled = busy;
+    }
+    if (pick !== null) {
+      pick.disabled = busy;
     }
     if (submit !== null) {
       submit.disabled = busy;

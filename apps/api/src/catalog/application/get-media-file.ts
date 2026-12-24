@@ -19,11 +19,7 @@ export class GetMediaFile {
     private readonly storage: MediaFileStorage,
   ) {}
 
-  execute(
-    mediaId: string,
-    variant: MediaFileVariant,
-    rangeHeader: string | undefined,
-  ): Promise<MediaFile> {
+  execute(mediaId: string, variant: MediaFileVariant): Promise<MediaFile> {
     const media = this.media.findMediaById(mediaId);
     if (media === null) {
       throw new NotFoundException("Media not found");
@@ -31,6 +27,6 @@ export class GetMediaFile {
     if (media.status !== "ready") {
       throw new ConflictException("Media is not ready");
     }
-    return this.storage.getFile(media, variant, rangeHeader);
+    return this.storage.getFile(media, variant);
   }
 }
