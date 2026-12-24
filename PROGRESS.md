@@ -4,13 +4,13 @@
 
 - API : comptes et sessions, albums, imports, envois en flux, conversions photo et vidéo, favoris, corbeille. Un média dont la conversion a échoué peut être relancé depuis sa tuile.
 - Site : albums, mosaïque, viewer, reels, favoris, QR codes, gestion des albums, thème et mode. Tout fonctionne aussi sans JavaScript.
-- Tests : unitaires et intégration (Vitest), parcours et accessibilité (Playwright et axe) sur Chromium mobile et ordinateur.
+- Tests : unitaires et intégration (Vitest), parcours et accessibilité (Playwright et axe) sur WebKit mobile, Chromium mobile et ordinateur.
 - Conteneur : image construite et lancée avec un volume vide, création de compte, import d’un JPEG et d’un HEIC, arrêt propre.
+- CI Dagger 1.0, versions et images : voir [RELEASING.md](RELEASING.md).
 
 ## Reste à faire
 
-- Contrôles sur appareils réels : voir [TESTING.md](TESTING.md). Safari iOS est le plus important, WebKit n’a pas encore été testé, même automatiquement.
-- CI Dagger 1.0 : ni module ni workflow GitHub Actions pour l’instant. À créer sur une machine où les conteneurs ont accès à Internet : `dagger module install dagger.io/sdk/typescript`, puis `dagger module init typescript --name ci`. Les fonctions doivent seulement appeler les tâches moon et construire le `Containerfile`.
+- Contrôles sur appareils réels : voir [TESTING.md](TESTING.md). Safari iOS est le plus important : la CI teste WebKit sous Linux, pas Safari.
 - Lignes « non conforme » de [OPQUAST.md](OPQUAST.md).
 
 ## Décisions
@@ -24,6 +24,10 @@
 - `first.css` est chargée avant les autres feuilles : elle fixe l’ordre des couches et active les transitions de page. La toute première navigation, cache vide, peut se faire sans transition.
 - `security.allowedDomains` d’Astro accepte tout hôte, car `WebRuntime` refuse déjà les hôtes inconnus selon `WEB_ALLOWED_HOSTS`.
 - Bibliothèques externes : `exifreader` pour la date de prise de vue, `uqr` pour les QR codes, `sharp` pour les images. Node n’a pas d’équivalent.
+
+- Une seule version pour toute l’application, portée par le `package.json` racine : les paquets ne sont pas publiés.
+- Changesets ne met pas ses fichiers en forme : il appelle `pnpm exec @biomejs/biome`, qui n’existe pas. Biome passe au commit et dans la CI.
+- Le test des reels retire `loop` sous WebKit : le lecteur Linux de Playwright se fige sur une vidéo en boucle. La boucle reste à vérifier sur Safari.
 
 ## Modules Nest
 
