@@ -45,7 +45,9 @@ describe("authentication HTTP integration", () => {
   it("serves public health and protects the current user route", async () => {
     const health = await fetch(`${application.baseUrl}/api/health`);
     expect(health.status).toBe(200);
-    expect(await health.json()).toEqual({ status: "ok" });
+    expect(await health.json()).toMatchObject({
+      details: { database: { status: "up" }, storage: {} },
+    });
 
     const me = await fetch(`${application.baseUrl}/api/auth/me`);
     expect(me.status).toBe(401);
@@ -91,6 +93,25 @@ describe("authentication HTTP integration", () => {
       headers: { cookie },
     });
     expect(afterLogout.status).toBe(401);
+  });
+
+  it("sends the browser protections and trusts the browser's own verdict", async () => {
+    const page = await fetch(`${application.baseUrl}/api/health`);
+    expect(page.headers.get("content-security-policy")).toContain(
+      "script-src 'self';",
+    );
+    expect(page.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(page.headers.get("referrer-policy")).toBe("same-origin");
+
+    const forged = await fetch(`${application.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "sec-fetch-site": "cross-site",
+      },
+      body: JSON.stringify({ username: "alice", password }),
+    });
+    expect(forged.status).toBe(403);
   });
 
   it("rejects a cross-origin login", async () => {

@@ -24,7 +24,9 @@ test("serves SSR pages and static assets while leaving API routes to Nest", asyn
 
   const health = await request.get(appUrl("/api/health"));
   expect(health.status()).toBe(200);
-  expect(await health.json()).toEqual({ status: "ok" });
+  expect(await health.json()).toMatchObject({
+    details: { database: { status: "up" } },
+  });
 
   const missingApi = await request.get(appUrl("/api/missing"));
   expect(missingApi.status()).toBe(404);

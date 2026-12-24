@@ -10,5 +10,6 @@ export const storageConfig = registerAs("storage", () => {
     dataDir: env.DATA_DIR,
     databaseFilename: join(env.DATA_DIR, "db", "gallery.sqlite"),
     maxUploadBytes: env.MAX_UPLOAD_BYTES,
+    trashRetentionDays: env.TRASH_RETENTION_DAYS,
   };
 });

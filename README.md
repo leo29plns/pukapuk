@@ -12,7 +12,7 @@ pnpm user:create alice
 pnpm dev
 ```
 
-`pnpm user:create` lit le mot de passe sur stdin. Le site écoute sur `http://127.0.0.1:4321` et ses données sont dans `apps/api/.data`.
+`pnpm user:create` demande le mot de passe deux fois, sans l’afficher ; il accepte aussi une entrée redirigée. Le site écoute sur `http://127.0.0.1:4321` et ses données sont dans `apps/api/.data`.
 
 | Commande                   | Rôle                                                        |
 | -------------------------- | ----------------------------------------------------------- |
@@ -58,13 +58,13 @@ La publication ci-dessus est limitée à l’interface loopback de la machine. L
 
 ### Créer un compte
 
-Le mot de passe est lu sur stdin, jamais passé en argument :
+Le mot de passe est demandé dans le terminal, jamais passé en argument :
 
 ```bash
-podman exec -i pukapuk node apps/api/dist/identity/presentation/user-create.cli.js alice
+podman exec -it pukapuk node apps/api/dist/identity/presentation/user-create.cli.js alice
 ```
 
-Saisir le mot de passe lorsque la commande le demande. Il n’y a pas d’inscription publique.
+Il n’y a pas d’inscription publique.
 
 ### Déposer et importer des médias
 
@@ -96,7 +96,7 @@ podman start pukapuk
 
 ### Corbeille
 
-Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. La corbeille ne se vide pas toute seule : purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
+Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
 
 ```bash
 pnpm trash:purge      # entrées de plus de 30 jours
@@ -122,21 +122,22 @@ podman run --detach --name pukapuk \
   pukapuk:latest
 ```
 
-`WEB_ALLOWED_HOSTS` contient des noms d’hôte séparés par des virgules, sans port. Sans proxy de confiance, `TRUST_PROXY=false` supprime les en-têtes forwarded fournis par le client. Les requêtes dont le Host n’est pas autorisé reçoivent 403. Astro conserve son propre contrôle Origin pour les formulaires et l’API vérifie Origin sur les modifications d’état.
+`WEB_ALLOWED_HOSTS` contient des noms d’hôte séparés par des virgules, sans port. Sans proxy de confiance, `TRUST_PROXY=false` supprime les en-têtes forwarded fournis par le client. Les requêtes dont le Host n’est pas autorisé reçoivent 403. Nest refuse les modifications venant d’un autre site et envoie les en-têtes de sécurité, pour l’API comme pour les pages.
 
 ## Configuration
 
-| Variable            | Défaut                                             | Rôle                                                             |
-| ------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `NODE_ENV`          | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
-| `PORT`              | `3000`                                             | Port HTTP unique en production                                   |
-| `HOST`              | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
-| `DATA_DIR`          | `/data`                                            | Originaux, dérivés et SQLite                                     |
-| `MAX_UPLOAD_BYTES`  | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
-| `API_ORIGIN`        | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
-| `WEB_DIST_DIR`      | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
-| `WEB_ALLOWED_HOSTS` | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
-| `TRUST_PROXY`       | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
+| Variable               | Défaut                                             | Rôle                                                             |
+| ---------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`             | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
+| `PORT`                 | `3000`                                             | Port HTTP unique en production                                   |
+| `HOST`                 | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
+| `DATA_DIR`             | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `MAX_UPLOAD_BYTES`     | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `TRASH_RETENTION_DAYS` | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
+| `API_ORIGIN`           | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
+| `WEB_DIST_DIR`         | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
+| `WEB_ALLOWED_HOSTS`    | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
+| `TRUST_PROXY`          | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
 
 En production hors conteneur, après `pnpm exec moon run api:build web:build` :
 

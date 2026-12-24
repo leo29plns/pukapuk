@@ -9,9 +9,11 @@ import { AppModule } from "./app.module.js";
 import { StartLibrary } from "./catalog/index.js";
 import { errorMessage } from "./cli/error-message.js";
 import { appConfig } from "./config/app.config.js";
+import { protect } from "./http/protect.js";
 import { WebRuntime } from "./web/web-runtime.js";
 
 const app = await NestFactory.create(AppModule, new NodeAdapter());
+protect(app);
 app.enableShutdownHooks();
 const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
 if (config.isProduction) {
