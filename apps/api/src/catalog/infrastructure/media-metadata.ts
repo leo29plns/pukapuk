@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 
-import exifr from "exifr";
+import * as ExifReader from "exifreader";
 import { z } from "zod";
 
 export const validDate = (value: unknown): Date | null => {
@@ -11,15 +11,35 @@ export const validDate = (value: unknown): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
+const exifDate = (value: unknown): string | null => {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("description" in value)
+  ) {
+    return null;
+  }
+  const description = value.description;
+  if (typeof description !== "string") {
+    return null;
+  }
+  const normalized = description.replace(
+    /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/,
+    "$1-$2-$3T$4:$5:$6",
+  );
+  const date = validDate(normalized);
+  return date?.toISOString() ?? null;
+};
+
 export async function photoTakenAt(sourcePath: string): Promise<string> {
-  let excerpt: unknown;
+  let tags: unknown;
   try {
-    excerpt = await exifr.parse(await readFile(sourcePath), [
-      "DateTimeOriginal",
-      "CreateDate",
-    ]);
+    const bytes = new Uint8Array(await readFile(sourcePath));
+    tags = ExifReader.load(bytes, {
+      includeTags: { exif: ["DateTimeOriginal", "CreateDate"] },
+    });
   } catch {
-    excerpt = undefined;
+    tags = undefined;
   }
   const parsed = z
     .object({
@@ -27,11 +47,11 @@ export async function photoTakenAt(sourcePath: string): Promise<string> {
       CreateDate: z.unknown().optional(),
     })
     .passthrough()
-    .safeParse(excerpt ?? {});
-  const tags = parsed.success ? parsed.data : {};
+    .safeParse(tags ?? {});
+  const parsedTags = parsed.success ? parsed.data : {};
   const takenAt =
-    validDate(tags.DateTimeOriginal) ??
-    validDate(tags.CreateDate) ??
+    validDate(exifDate(parsedTags.DateTimeOriginal)) ??
+    validDate(exifDate(parsedTags.CreateDate)) ??
     (await stat(sourcePath)).mtime;
   return takenAt.toISOString();
 }
