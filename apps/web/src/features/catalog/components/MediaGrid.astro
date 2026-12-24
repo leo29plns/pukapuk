@@ -1,5 +1,5 @@
 ---
-import { albumPath, type Media } from "@pukapuk/shared";
+import type { Media } from "@pukapuk/shared";
 
 import Button from "../../../shared/components/Button.astro";
 import Icon from "../../../shared/components/Icon.astro";
@@ -32,7 +32,7 @@ const canSelect = selectable && !isVirtual && media.length > 0;
 
 {
   media.length === 0 ? (
-    <div class="empty-state">
+    <div class="empty-state" data-upload-empty={albumId}>
       {isVirtual ? (
         <>
           <Icon name="star" class={styles.emptyIcon} />
@@ -41,15 +41,11 @@ const canSelect = selectable && !isVirtual && media.length > 0;
       ) : (
         <>
           <p>Cet album ne contient aucun média prêt.</p>
-          <Button
-            href={`${albumPath(albumId)}/edit#upload`}
-            variant="primary"
-          >
-            Ajouter des photos
-          </Button>
+          <p>Utilisez le bouton + pour ajouter des photos.</p>
         </>
       )}
     </div>
+    <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`} data-media-grid-list={albumId}></ul>
   ) : (
     <media-grid
       class={styles.root}
@@ -57,7 +53,7 @@ const canSelect = selectable && !isVirtual && media.length > 0;
       data-selectable={canSelect ? "true" : "false"}
     >
       <div class={styles.frame}>
-        <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`}>
+        <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`} data-media-grid-list={albumId}>
           {mobile.map((tile, index) => {
             const desktopTile = desktopById.get(tile.media.id);
             if (desktopTile === undefined) {

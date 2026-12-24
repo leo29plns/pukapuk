@@ -2,17 +2,26 @@
 import { albumPath, apiAlbumMediaPath } from "@pukapuk/shared";
 
 import Button from "../../../../shared/components/Button.astro";
+import Icon from "../../../../shared/components/Icon.astro";
 import styles from "./UploadManager.module.css";
 
 interface Props {
   albumId: string;
+  compact?: boolean;
 }
 
-const { albumId } = Astro.props;
-const progressId = `upload-progress-${albumId}`;
+const { albumId, compact = false } = Astro.props;
+const next = compact
+  ? `${albumPath(albumId)}?upload=done`
+  : `${albumPath(albumId)}/edit?upload=done`;
 ---
 
-<upload-manager class={styles.root} data-album-id={albumId}>
+<upload-manager
+  id={`add-photos-${albumId}`}
+  class={styles.root}
+  data-album-id={albumId}
+  data-compact={compact ? "true" : "false"}
+>
   <form
     method="post"
     action={apiAlbumMediaPath(albumId)}
@@ -20,14 +29,11 @@ const progressId = `upload-progress-${albumId}`;
     class={styles.form}
     data-upload-form
   >
-    <input
-      type="hidden"
-      name="next"
-      value={`${albumPath(albumId)}/edit?upload=done`}
-    />
+    <input type="hidden" name="next" value={next} />
     <label class={styles.field}>
-      <span>Photos et vidéos</span>
+      <span class={compact ? "visually-hidden" : undefined}>Photos et vidéos</span>
       <input
+        class={styles.input}
         type="file"
         name="file"
         accept="image/*,video/*"
@@ -37,11 +43,19 @@ const progressId = `upload-progress-${albumId}`;
       />
     </label>
     <div class={styles.actions}>
-      <Button variant="primary" type="button" data-upload-pick hidden>
-        Ajouter des photos
+      <Button
+        class={styles.pick}
+        variant="primary"
+        type="button"
+        aria-label="Ajouter des photos"
+        data-upload-pick
+        hidden
+      >
+        <Icon name="plus" />
+        {!compact && <span>Ajouter des photos</span>}
       </Button>
       <Button variant="primary" type="submit" data-upload-submit>
-        Envoyer
+        {compact ? "Ajouter" : "Envoyer"}
       </Button>
       <Button variant="quiet" type="button" data-upload-cancel hidden>
         Annuler
@@ -49,21 +63,23 @@ const progressId = `upload-progress-${albumId}`;
     </div>
   </form>
   <div class={styles.summary} data-upload-summary hidden>
-    <label for={progressId}>Progression globale</label>
-    <progress id={progressId} max="100" value="0" data-upload-global></progress>
+    <progress max="100" value="0" data-upload-global aria-label="Progression globale"></progress>
     <p data-upload-count role="status" aria-live="polite"></p>
   </div>
-  <ul class={styles.list} data-upload-list aria-live="polite"></ul>
-  <p class={styles.status} role="status" aria-live="polite" data-upload-status>
-  </p>
-  <a
-    class={styles.done}
-    href={`${albumPath(albumId)}?upload=done`}
-    data-upload-done
-    hidden
-  >
-    Voir l’album
-  </a>
+  <ul class={styles.list} data-upload-list hidden={compact}></ul>
+  <p class={styles.status} role="status" aria-live="polite" data-upload-status></p>
+  {
+    !compact && (
+      <a
+        class={styles.done}
+        href={`${albumPath(albumId)}?upload=done`}
+        data-upload-done
+        hidden
+      >
+        Voir l’album
+      </a>
+    )
+  }
 </upload-manager>
 
 <script>

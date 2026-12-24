@@ -3,7 +3,6 @@ import type { AlbumDetail } from "@pukapuk/shared";
 
 import Button from "../../../shared/components/Button.astro";
 import styles from "./AlbumSheets.module.css";
-import UploadManager from "./UploadManager/UploadManager.astro";
 
 interface Props {
   album: AlbumDetail;
@@ -11,23 +10,11 @@ interface Props {
 
 const { album } = Astro.props;
 const actionPath = `/album-actions/${encodeURIComponent(album.id)}`;
-const uploadTitleId = `sheet-upload-title-${album.id}`;
 const renameTitleId = `sheet-rename-title-${album.id}`;
 const deleteTitleId = `sheet-delete-title-${album.id}`;
 ---
 
 <album-sheets class={styles.root}>
-  <dialog
-    class={styles.sheet}
-    aria-labelledby={uploadTitleId}
-    data-sheet="upload"
-  >
-    <div class={styles.sheetHeader}>
-      <h2 id={uploadTitleId}>Ajouter des photos</h2>
-      <Button variant="quiet" type="button" data-sheet-close>Fermer</Button>
-    </div>
-    <UploadManager albumId={album.id} />
-  </dialog>
   <dialog
     class={styles.sheet}
     aria-labelledby={renameTitleId}

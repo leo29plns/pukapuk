@@ -17,6 +17,9 @@ class MediaGridElement extends HTMLElement {
     const deleteForm = this.querySelector<HTMLFormElement>(
       "[data-selection-form]",
     );
+    if (toggle !== null) {
+      toggle.hidden = false;
+    }
     const coverForm = this.querySelector<HTMLFormElement>(
       "form[id^='grid-cover-']",
     );
@@ -25,7 +28,7 @@ class MediaGridElement extends HTMLElement {
     deleteForm?.addEventListener(
       "submit",
       (event) => {
-        const selected = deleteForm.querySelectorAll<HTMLInputElement>(
+        const selected = this.querySelectorAll<HTMLInputElement>(
           'input[name="mediaId"]:checked',
         );
         if (selected.length === 0) {
@@ -46,7 +49,7 @@ class MediaGridElement extends HTMLElement {
     coverForm?.addEventListener(
       "submit",
       (event) => {
-        const selected = coverForm.querySelectorAll<HTMLInputElement>(
+        const selected = this.querySelectorAll<HTMLInputElement>(
           'input[name="coverMediaId"]:checked',
         );
         if (selected.length === 0) {

@@ -1,4 +1,9 @@
-import type { AddMediaResponse, Media } from "@pukapuk/shared";
+import {
+  type AddMediaResponse,
+  type Media,
+  mediaPath,
+  reelsPath,
+} from "@pukapuk/shared";
 
 import {
   ApiRequestError,
@@ -12,6 +17,7 @@ interface UploadItem {
   progress: HTMLProgressElement;
   status: HTMLSpanElement;
   retry: HTMLButtonElement;
+  previewUrl: string;
 }
 
 class UploadManagerElement extends HTMLElement {
@@ -54,20 +60,14 @@ class UploadManagerElement extends HTMLElement {
     this.querySelector<HTMLButtonElement>(
       "[data-upload-cancel]",
     )?.addEventListener("click", () => this.cancelUpload(), { signal });
-    this.querySelector<HTMLUListElement>(
-      "[data-upload-list]",
-    )?.addEventListener(
-      "click",
+    document.addEventListener("click", (event) => this.onDocumentClick(event), {
+      signal,
+    });
+    window.addEventListener(
+      "beforeunload",
       (event) => {
-        if (!(event.target instanceof Element)) {
-          return;
-        }
-        const button = event.target.closest<HTMLButtonElement>(
-          "[data-upload-retry]",
-        );
-        const item = button === null ? undefined : this.items.get(button);
-        if (item !== undefined) {
-          void this.start(item);
+        if (this.busy && !this.cancelled) {
+          event.preventDefault();
         }
       },
       { signal },
@@ -77,6 +77,10 @@ class UploadManagerElement extends HTMLElement {
   disconnectedCallback(): void {
     this.abort?.abort();
     this.cancelUpload();
+    for (const item of this.items.values()) {
+      URL.revokeObjectURL(item.previewUrl);
+    }
+    this.items.clear();
   }
 
   private async start(retryItem?: UploadItem): Promise<void> {
@@ -84,7 +88,7 @@ class UploadManagerElement extends HTMLElement {
       return;
     }
     const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
-    const list = this.querySelector<HTMLUListElement>("[data-upload-list]");
+    const list = this.uploadList();
     if (input === null || list === null) {
       return;
     }
@@ -92,8 +96,11 @@ class UploadManagerElement extends HTMLElement {
     if (retryItem !== undefined) {
       items = [retryItem];
     } else {
+      for (const item of this.items.values()) {
+        item.root.remove();
+        URL.revokeObjectURL(item.previewUrl);
+      }
       this.items.clear();
-      list.replaceChildren();
       items = Array.from(input.files ?? []).map((file) =>
         this.createItem(file, list),
       );
@@ -169,7 +176,7 @@ class UploadManagerElement extends HTMLElement {
       item.progress.value = 100;
       onProgress(1);
       if (result.duplicate) {
-        this.setState(item, "duplicate", "Doublon ignoré.");
+        this.markReady(item, result.media);
         return;
       }
       this.setState(item, "processing", "Conversion en arrière-plan…");
@@ -177,7 +184,7 @@ class UploadManagerElement extends HTMLElement {
       const media = await this.waitForMedia(albumId, result.media.id);
       if (media.status === "ready") {
         item.progress.value = 100;
-        this.setState(item, "ready", "Prêt.");
+        this.markReady(item, media);
       } else {
         this.setState(item, "failed", "Échec de conversion. Réessayez.");
         item.retry.hidden = false;
@@ -225,10 +232,58 @@ class UploadManagerElement extends HTMLElement {
     throw new DOMException("Upload aborted", "AbortError");
   }
 
+  private uploadList(): HTMLUListElement | null {
+    const albumId = this.dataset.albumId;
+    if (this.dataset.compact === "true" && albumId !== undefined) {
+      const grid = document.querySelector<HTMLUListElement>(
+        `[data-media-grid-list="${albumId}"]`,
+      );
+      if (grid !== null) {
+        grid.hidden = false;
+        document
+          .querySelector<HTMLElement>(`[data-upload-empty="${albumId}"]`)
+          ?.setAttribute("hidden", "");
+        return grid;
+      }
+    }
+    return this.querySelector<HTMLUListElement>("[data-upload-list]");
+  }
+
+  private markReady(item: UploadItem, media: Media): void {
+    const albumId = this.dataset.albumId;
+    if (albumId === undefined) {
+      return;
+    }
+    this.setState(item, "ready", "Prêt.");
+    item.root.dataset.mediaId = media.id;
+    item.root.querySelector("progress")?.remove();
+    item.root.querySelectorAll("span").forEach((span) => {
+      span.remove();
+    });
+    item.retry.remove();
+    const link = document.createElement("a");
+    link.href =
+      media.kind === "photo"
+        ? mediaPath(albumId, media.id)
+        : reelsPath(albumId, media.id);
+    link.dataset.mediaOpen = "";
+    link.setAttribute("aria-label", `Ouvrir ${item.file.name}`);
+    const image = item.root.querySelector("img");
+    if (image !== null) {
+      link.append(image);
+    }
+    item.root.prepend(link);
+  }
+
   private createItem(file: File, list: HTMLUListElement): UploadItem {
     const root = document.createElement("li");
     root.dataset.uploadItem = "";
     root.dataset.state = "pending";
+    const previewUrl = URL.createObjectURL(file);
+    const image = document.createElement("img");
+    image.src = previewUrl;
+    image.alt = "";
+    image.className = "upload-preview";
     const name = document.createElement("span");
     name.textContent = file.name;
     const progress = document.createElement("progress");
@@ -242,9 +297,9 @@ class UploadManagerElement extends HTMLElement {
     retry.dataset.uploadRetry = "";
     retry.textContent = "Réessayer";
     retry.hidden = true;
-    root.append(name, progress, status, retry);
+    root.append(image, name, progress, status, retry);
     list.append(root);
-    const item = { file, root, progress, status, retry };
+    const item = { file, root, progress, status, retry, previewUrl };
     this.items.set(retry, item);
     return item;
   }
@@ -303,7 +358,7 @@ class UploadManagerElement extends HTMLElement {
       progress.value = total > 0 ? (loaded / total) * 100 : 0;
     }
     if (label !== null) {
-      label.textContent = `${completed} / ${count} fichier${count > 1 ? "s" : ""} envoyé${completed > 1 ? "s" : ""}`;
+      label.textContent = `Ajout de ${completed} sur ${count}`;
     }
   }
 
@@ -323,6 +378,29 @@ class UploadManagerElement extends HTMLElement {
     }
     this.wake?.();
     this.wake = undefined;
+  }
+
+  private onDocumentClick(event: Event): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+    const albumId = this.dataset.albumId;
+    const opener =
+      albumId === undefined
+        ? null
+        : event.target.closest<HTMLElement>(`[data-upload-open="${albumId}"]`);
+    if (opener !== null) {
+      event.preventDefault();
+      this.querySelector<HTMLInputElement>("[data-upload-input]")?.click();
+      return;
+    }
+    const button = event.target.closest<HTMLButtonElement>(
+      "[data-upload-retry]",
+    );
+    const item = button === null ? undefined : this.items.get(button);
+    if (item !== undefined) {
+      void this.start(item);
+    }
   }
 }
 

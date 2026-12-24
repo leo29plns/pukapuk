@@ -27,7 +27,13 @@ const editPath = `${albumPath(album.id)}/edit`;
     <Icon name="dots" class={styles.icon} />
   </Button>
   <div id={menuId} class={styles.popover} popover>
-    <a class={styles.link} href={`${editPath}#upload`} data-sheet-open="upload">Ajouter des photos</a>
+    <a
+      class={styles.link}
+      href={`${albumPath(album.id)}#add-photos-${album.id}`}
+      data-upload-open={album.id}
+    >
+      Ajouter des photos
+    </a>
     <a class={styles.link} href={`${editPath}#rename`} data-sheet-open="rename">Renommer</a>
     <button id={qrTriggerId} class={styles.link} type="button">QR code</button>
     <a class={styles.link} href={`${editPath}#delete`} data-sheet-open="delete">Supprimer l’album</a>

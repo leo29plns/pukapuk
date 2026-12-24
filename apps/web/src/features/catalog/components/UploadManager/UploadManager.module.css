@@ -8,15 +8,6 @@
     min-inline-size: 0;
   }
 
-  .root [hidden] {
-    display: none;
-  }
-
-  .root[data-enhanced="true"] .field,
-  .root[data-enhanced="true"] [data-upload-submit] {
-    display: none;
-  }
-
   .field {
     gap: 0.375rem;
     font-weight: 650;
@@ -40,6 +31,56 @@
     gap: 0.5rem;
   }
 
+  .pick {
+    padding: 0.75rem;
+    border-radius: 50%;
+  }
+
+  .pick svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .root:not([data-compact="true"]) .pick {
+    border-radius: var(--radius-pill);
+  }
+
+  .root [hidden],
+  .root[data-enhanced="true"] .field,
+  .root[data-enhanced="true"] [data-upload-submit] {
+    display: none;
+  }
+
+  .root[data-compact="true"] {
+    display: inline-grid;
+    gap: 0.375rem;
+  }
+
+  .root[data-compact="true"] .form,
+  .root[data-compact="true"] .actions {
+    display: contents;
+  }
+
+  .root[data-compact="true"] .field {
+    max-inline-size: 12rem;
+  }
+
+  .root[data-compact="true"] .summary {
+    inline-size: max-content;
+    max-inline-size: 100%;
+    gap: 0.25rem;
+  }
+
+  .root[data-compact="true"] .summary progress {
+    inline-size: 6rem;
+    block-size: 0.25rem;
+  }
+
+  .root[data-compact="true"] .summary p,
+  .root[data-compact="true"] .status {
+    font-size: 0.75rem;
+  }
+
   .summary progress,
   .list progress {
     inline-size: 100%;
@@ -60,20 +101,28 @@
   }
 
   .list li {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
     min-inline-size: 0;
     padding: 0.75rem;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
     background: var(--color-surface);
   }
 
-  .list li > :global(span:first-child) {
+  .list li > :global(span:first-of-type) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
     font-weight: 650;
+  }
+
+  .list :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
   }
 
   .list progress {

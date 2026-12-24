@@ -8,6 +8,7 @@ import Icon from "../../../shared/components/Icon.astro";
 import AlbumActions from "./AlbumActions/AlbumActions.astro";
 import styles from "./AlbumHeader.module.css";
 import QrDialog from "./QrDialog.astro";
+import UploadManager from "./UploadManager/UploadManager.astro";
 
 interface Props {
   album: AlbumDetail;
@@ -58,7 +59,10 @@ const { album } = Astro.props;
             iconOnly
           />
         ) : (
-          <AlbumActions album={album} />
+          <>
+            <UploadManager albumId={album.id} compact />
+            <AlbumActions album={album} />
+          </>
         )
       }
     </div>

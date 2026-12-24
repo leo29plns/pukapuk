@@ -29,6 +29,71 @@
     list-style: none;
   }
 
+  .grid :global([data-upload-item]) {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: var(--control-size);
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .grid :global([data-upload-item] img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .grid :global([data-upload-item] > span) {
+    position: absolute;
+    inset-inline: 0.375rem;
+    z-index: 1;
+    overflow: hidden;
+    padding: 0.25rem 0.375rem;
+    border-radius: var(--radius-small);
+    background: var(--color-viewer-overlay);
+    color: var(--color-viewer-text);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .grid :global([data-upload-item] > span:first-of-type) {
+    inset-block-start: 0.375rem;
+  }
+
+  .grid :global([data-upload-item] > span:nth-of-type(2)) {
+    inset-block-end: 0.375rem;
+  }
+
+  .grid :global([data-upload-item] progress) {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-end: 0.375rem;
+    z-index: 2;
+    inline-size: 2rem;
+    block-size: 2rem;
+    accent-color: var(--color-accent);
+  }
+
+  .grid :global([data-upload-item] button) {
+    position: absolute;
+    inset-block-end: 0.375rem;
+    inset-inline-end: 0.375rem;
+    z-index: 2;
+    min-block-size: 2rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-viewer-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-viewer-overlay);
+    color: var(--color-viewer-text);
+    font-size: 0.75rem;
+  }
+
+  .grid :global([data-upload-item][data-state="failed"]) {
+    outline: 0.125rem solid var(--color-danger);
+    outline-offset: -0.125rem;
+  }
+
   .selectToggle {
     justify-self: end;
   }
