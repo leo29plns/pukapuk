@@ -6,7 +6,11 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/src/database/migrations/**/snapshot.json"]
+    "includes": [
+      "**",
+      "!!**/src/database/migrations/**/snapshot.json",
+      "!!.dagger/modules/*/{clients,entrypoint}"
+    ]
   },
   "formatter": {
     "indentStyle": "space"
@@ -18,7 +22,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/api/**/*.ts"],
+      "includes": ["apps/api/**/*.ts", ".dagger/**/*.ts"],
       "linter": {
         "rules": {
           "style": {
