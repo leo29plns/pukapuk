@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "baseBranch": "origin/develop",
+  "format": false,
+  "ignore": ["@pukapuk/*"],
+  "privatePackages": {
+    "version": true
+  }
+}

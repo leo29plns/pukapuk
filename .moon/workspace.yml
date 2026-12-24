@@ -5,5 +5,5 @@ projects:
   sources:
     tools: "."
 vcs:
-  defaultBranch: main
+  defaultBranch: develop
 telemetry: false
