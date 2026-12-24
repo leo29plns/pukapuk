@@ -1,29 +1,22 @@
 import { Injectable } from "@nestjs/common";
 
-import type {
-  MediaFile,
-  MediaFileVariant,
+import {
+  type MediaFileVariant,
+  mediaFilename,
 } from "../domain/entities/gallery.js";
 import { MediaNotReadyError } from "../domain/errors.js";
-import { MediaFileStorage } from "../domain/ports/media-file-storage.js";
 import { GetMedia } from "./get-media.js";
 
-/** Resolves a derived media file after checking its catalog record. */
+/** Names a derived media file after checking its catalog record. */
 @Injectable()
 export class GetMediaFile {
-  constructor(
-    private readonly getMedia: GetMedia,
-    private readonly storage: MediaFileStorage,
-  ) {}
+  constructor(private readonly getMedia: GetMedia) {}
 
-  async execute(
-    mediaId: string,
-    variant: MediaFileVariant,
-  ): Promise<MediaFile> {
+  execute(mediaId: string, variant: MediaFileVariant): string {
     const media = this.getMedia.execute(mediaId);
     if (media.status !== "ready") {
       throw new MediaNotReadyError();
     }
-    return this.storage.getFile(media, variant);
+    return mediaFilename(media, variant);
   }
 }

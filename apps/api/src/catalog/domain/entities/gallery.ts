@@ -59,12 +59,15 @@ export interface ProcessedMedia {
 
 export type MediaFileVariant = "file" | "thumbnail";
 
-export interface MediaFile {
-  path: string;
-  contentType: string;
-  size: number;
-  /** Changes whenever the content of the file changes. */
-  version: string;
+/** Name of a converted file, whose extension also gives its type. */
+export function mediaFilename(
+  { id, kind }: Pick<MediaRecord, "id" | "kind">,
+  variant: MediaFileVariant,
+): string {
+  if (variant === "thumbnail") {
+    return `${id}-thumbnail.webp`;
+  }
+  return `${id}.${kind === "photo" ? "webp" : "mp4"}`;
 }
 
 /** Uses the chosen cover, or the first ready medium when none is usable. */

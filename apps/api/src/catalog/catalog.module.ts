@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Module } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 import { MulterModule } from "@nestjs/platform-node";
+import { LocalDisk, StorageModule } from "@nestjs/storage";
 
 import { storageConfig } from "../config/storage.config.js";
 import { DatabaseModule } from "../database/database.module.js";
@@ -30,7 +31,6 @@ import { StartLibrary } from "./application/start-library.js";
 import { UpdateAlbum } from "./application/update-album.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
 import { LibraryPaths } from "./domain/ports/library-paths.js";
-import { MediaFileStorage } from "./domain/ports/media-file-storage.js";
 import {
   PhotoMediaProcessor,
   VideoMediaProcessor,
@@ -43,7 +43,6 @@ import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repositor
 import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
 import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-processor.js";
 import { LocalLibraryPaths } from "./infrastructure/local-library.paths.js";
-import { LocalMediaFileStorage } from "./infrastructure/local-media-file.storage.js";
 import { LocalOriginalStorage } from "./infrastructure/local-original.storage.js";
 import { SharpPhotoMediaProcessor } from "./infrastructure/sharp-photo.media-processor.js";
 import { AlbumsController } from "./presentation/albums.controller.js";
@@ -70,6 +69,14 @@ function uploadDestination(directory: string) {
   imports: [
     DatabaseModule,
     FavoritesModule,
+    // Only the converted files: originals keep the folders their owner made.
+    StorageModule.forRootAsync({
+      inject: [storageConfig.KEY],
+      useFactory: ({ dataDir }: ConfigType<typeof storageConfig>) => ({
+        default: "derived",
+        disks: { derived: new LocalDisk({ root: join(dataDir, "derived") }) },
+      }),
+    }),
     MulterModule.registerAsync({
       inject: [storageConfig.KEY],
       useFactory: (config: ConfigType<typeof storageConfig>) => ({
@@ -105,11 +112,10 @@ function uploadDestination(directory: string) {
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
     { provide: LibraryPaths, useClass: LocalLibraryPaths },
-    { provide: MediaFileStorage, useClass: LocalMediaFileStorage },
     { provide: OriginalStorage, useClass: LocalOriginalStorage },
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],
-  exports: [StartLibrary],
+  exports: [PurgeTrash, StartLibrary],
 })
 export class CatalogModule {}

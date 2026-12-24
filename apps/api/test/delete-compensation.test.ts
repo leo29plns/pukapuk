@@ -148,6 +148,7 @@ describe("delete compensation", () => {
         dataDir,
         databaseFilename: "",
         maxUploadBytes: 1,
+        trashRetentionDays: undefined,
       }),
     );
 

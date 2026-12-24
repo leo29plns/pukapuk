@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { PasswordHasher } from "@nestjs/authentication";
@@ -7,6 +9,7 @@ import type { User } from "@pukapuk/shared";
 import { appConfig } from "../../src/config/app.config.js";
 import { storageConfig } from "../../src/config/storage.config.js";
 import { webConfig } from "../../src/config/web.config.js";
+import { protect } from "../../src/http/protect.js";
 import { CreateUser } from "../../src/identity/application/create-user.js";
 
 export interface TestApplication {
@@ -19,7 +22,7 @@ export interface TestApplication {
 
 export async function createTestApplication(
   filename = ":memory:",
-  dataDir = "/data",
+  dataDir = join(tmpdir(), "pukapuk-test-data"),
   configure?: (app: NestNodeApplication) => Promise<void> | void,
   maxUploadBytes = 1024 ** 3,
 ): Promise<TestApplication> {
@@ -51,6 +54,7 @@ export async function createTestApplication(
   const app = moduleRef.createNestApplication<NestNodeApplication>(
     new NodeAdapter(),
   );
+  protect(app);
   await configure?.(app);
   await app.init();
   const server = await app.listen(0, "127.0.0.1");

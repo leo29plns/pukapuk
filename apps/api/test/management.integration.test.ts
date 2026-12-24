@@ -548,7 +548,9 @@ describe("album management HTTP integration", () => {
     expect(removed.status).toBe(204);
     // The queue is empty once an operation added last has run.
     await application.app.get(MediaProcessingQueue).run(async () => {});
-    expect(await readdir(join(directory, "derived"))).toEqual([]);
+    expect(await readdir(join(directory, "derived"))).toEqual([
+      ".nest-storage",
+    ]);
   });
 
   it("rejects invalid album identifiers and exposes favorites separately", async () => {

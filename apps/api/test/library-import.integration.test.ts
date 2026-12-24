@@ -78,7 +78,8 @@ describe("library:import command", () => {
       expect(database.prepare("SELECT taken_at FROM media").get()).toEqual({
         taken_at: new Date("2024-05-06T07:08:09").toISOString(),
       });
-      expect(await readdir(join(directory, "derived"))).toHaveLength(2);
+      // The display file, the thumbnail and the private folder of the disk.
+      expect(await readdir(join(directory, "derived"))).toHaveLength(3);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

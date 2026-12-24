@@ -37,6 +37,8 @@ export default defineConfig({
     host: "127.0.0.1",
   },
   vite: {
+    // The content security policy refuses inline scripts.
+    build: { assetsInlineLimit: 0 },
     server: {
       proxy: {
         "/api": {

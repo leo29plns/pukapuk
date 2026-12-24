@@ -24,3 +24,20 @@
 - `first.css` est chargée avant les autres feuilles : elle fixe l’ordre des couches et active les transitions de page. La toute première navigation, cache vide, peut se faire sans transition.
 - `security.allowedDomains` d’Astro accepte tout hôte, car `WebRuntime` refuse déjà les hôtes inconnus selon `WEB_ALLOWED_HOSTS`.
 - Bibliothèques externes : `exifreader` pour la date de prise de vue, `uqr` pour les QR codes, `sharp` pour les images. Node n’a pas d’équivalent.
+
+## Modules Nest
+
+Utilisés :
+
+- `@nestjs/authentication`, `config`, `drizzle`, `platform-node`, `throttler`, `testing` et `cli`.
+- `@nestjs/storage` : sert les fichiers convertis, avec lecture partielle et cache. Les originaux restent hors de ce module, car il ne sait pas déplacer un dossier d’album entier.
+- `@nestjs/terminus` : `/api/health` contrôle la base et signale un disque rempli à plus de 95 %.
+- `@nestjs/schedule` : vidage de la corbeille, seulement si `TRASH_RETENTION_DAYS` est défini.
+- Intégrés à Nest : protection CSRF, en-têtes de sécurité, validation par schéma zod.
+
+Écartés, faute de besoin :
+
+- `@nestjs/mail` : les comptes n’ont pas d’adresse e-mail et rien n’est envoyé. Il servira si on ajoute la réinitialisation du mot de passe.
+- `@nestjs/authorization` : tous les comptes ont les mêmes droits.
+- `@nestjs/bullmq` : demande un serveur Redis ou PostgreSQL. La file de conversion est déjà conservée dans SQLite.
+- `@nestjs/cache-manager`, `cqrs`, `event-emitter`, `http-client`, `i18n`, `swagger`, `serve-static` : une seule langue, un seul client, aucun appel extérieur.
