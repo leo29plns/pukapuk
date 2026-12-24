@@ -27,7 +27,7 @@
 - Polices : Albert Sans, et Parkinsans pour les grands titres, en WOFF2 servis par l’application. Les icônes Tabler sont intégrées au HTML pendant le build. Rien n’est demandé à un serveur extérieur.
 - Bibliothèques externes : `exifreader` pour la date de prise de vue, `uqr` pour les QR codes, `sharp` pour les images. Node n’a pas d’équivalent.
 
-- Une seule version pour toute l’application, portée par le `package.json` racine : les paquets ne sont pas publiés.
+- Une seule version pour toute l’application, portée par la racine, l’API et le site grâce à `fixed` de Changesets. Les autres paquets ne sont jamais publiés et n’ont pas de version suivie.
 - Changesets ne met pas ses fichiers en forme : il appelle `pnpm exec @biomejs/biome`, qui n’existe pas. Biome passe au commit et dans la CI.
 - Le test des reels retire `loop` sous WebKit : le lecteur Linux de Playwright se fige sur une vidéo en boucle. La boucle reste à vérifier sur Safari.
 

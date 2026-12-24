@@ -10,7 +10,18 @@ import { check, func, object } from "@dagger.io/module";
 import { GitHub } from "./github.js";
 
 const RELEASE_BRANCH = /^(release|hotfix)\//;
-const VERSION_FILES = ["package.json", "CHANGELOG.md", ".changeset"];
+/** The application, the API and the site, which share one version. */
+const VERSIONED = [".", "apps/api", "apps/web"];
+const VERSION_FILES = VERSIONED.flatMap((path) => [
+  `${path}/package.json`,
+  `${path}/CHANGELOG.md`,
+]);
+
+type Publish = (
+  source: Directory,
+  version: string,
+  tags: string[],
+) => Promise<void>;
 
 /** Checks, image and releases of Pukapuk. moon stays the source of the tasks. */
 @object()
@@ -68,7 +79,7 @@ export class Ci {
   /** The production image, built from the Containerfile. */
   @func()
   image(): Container {
-    return this.source.dockerBuild({ dockerfile: "Containerfile" });
+    return this.buildImage(this.source);
   }
 
   /** The image starts on an empty volume and reports itself healthy. */
@@ -145,11 +156,16 @@ export class Ci {
   }
 
   /**
-   * Publishes what the branch calls for: a release candidate from release/* and
-   * hotfix/*, the final version from main.
+   * Runs one step of a release:
+   * - start, on develop: creates the release branch and its first candidate;
+   * - publish, on release/* or hotfix/*: publishes the next candidate;
+   * - finalize, on release/* or hotfix/*: proposes the final version to main;
+   * - publish, on main: publishes the final version.
    */
   @func({ cache: "never" })
   async release(
+    /** Either start, publish or finalize. */
+    step: string,
     branch: string,
     /** GitHub repository, as owner/name. */
     repository: string,
@@ -158,28 +174,40 @@ export class Ci {
     username: string,
     password: Secret,
     token: Secret,
-    /** Turns the candidate into the final version and proposes it to main. */
-    finalize = false,
   ): Promise<string> {
     const github = new GitHub(repository, await token.plaintext());
-    const publish = (version: string, tags: string[]) =>
-      this.publish(repository, image, username, password, version, tags);
+    const publish: Publish = (source, version, tags) =>
+      this.publish(
+        source,
+        repository,
+        image,
+        username,
+        password,
+        version,
+        tags,
+      );
+    const isRelease = RELEASE_BRANCH.test(branch);
 
-    if (branch === "main") {
+    if (step === "start" && branch === "develop") {
+      return this.releaseCandidate(github, publish, null, repository, token);
+    }
+    if (step === "publish" && isRelease) {
+      return this.releaseCandidate(github, publish, branch, repository, token);
+    }
+    if (step === "finalize" && isRelease) {
+      return this.finalizeVersion(github, branch, repository, token);
+    }
+    if (step === "publish" && branch === "main") {
       return this.releaseFinal(github, publish);
     }
-    if (!RELEASE_BRANCH.test(branch)) {
-      throw new Error(`${branch} is not a release/* or hotfix/* branch`);
-    }
-    return finalize
-      ? this.finalizeVersion(github, branch, repository, token)
-      : this.releaseCandidate(github, publish, branch, repository, token);
+    throw new Error(`The step ${step} does not run on ${branch}`);
   }
 
+  /** Without a branch, starts one named after the version that comes next. */
   private async releaseCandidate(
     github: GitHub,
-    publish: (version: string, tags: string[]) => Promise<void>,
-    branch: string,
+    publish: Publish,
+    branch: string | null,
     repository: string,
     token: Secret,
   ): Promise<string> {
@@ -191,13 +219,21 @@ export class Ci {
       return "No new changeset: nothing to release";
     }
     const tag = `v${version}`;
-    await publish(version, [version, "rc"]);
+    const target = branch ?? `release/${version.replace(/-.*/, "")}`;
+    if (branch === null && (await github.hasBranch(target))) {
+      throw new Error(`${target} already exists: continue the release there`);
+    }
+    const source = VERSIONED.map((path) => `${path}/package.json`).reduce(
+      (directory, path) => directory.withFile(path, versioned.file(path)),
+      this.source,
+    );
+    await publish(source, version, [version, "rc"]);
     await this.push(versioned, repository, token, version, [
-      `HEAD:refs/heads/${branch}`,
+      `HEAD:refs/heads/${target}`,
       `HEAD:refs/tags/${tag}`,
     ]);
     await github.createRelease(tag, await this.notes(versioned), true);
-    return `Released ${tag}`;
+    return `Released ${tag} from ${target}`;
   }
 
   private async finalizeVersion(
@@ -227,7 +263,7 @@ export class Ci {
 
   private async releaseFinal(
     github: GitHub,
-    publish: (version: string, tags: string[]) => Promise<void>,
+    publish: Publish,
   ): Promise<string> {
     const version = await this.versionOf(this.source.file("package.json"));
     const pending = await this.source.glob(".changeset/**/*.md");
@@ -239,7 +275,7 @@ export class Ci {
       return `${tag} is already released`;
     }
     const minor = version.split(".").slice(0, 2).join(".");
-    await publish(version, [version, minor, "latest"]);
+    await publish(this.source, version, [version, minor, "latest"]);
     const repository = this.repository();
     const commit = await repository
       .withExec(["git", "rev-parse", "HEAD"])
@@ -307,11 +343,16 @@ export class Ci {
       .version;
   }
 
-  /** The latest section of the changelog, without its heading. */
+  /** What changed in the latest version, once per text. */
   private async notes(container: Container): Promise<string> {
-    const changelog = await container.file("CHANGELOG.md").contents();
-    const [, latest = ""] = changelog.split(/^## /m);
-    return latest.slice(latest.indexOf("\n")).trim();
+    const changes = await Promise.all(
+      VERSIONED.map(async (path) => {
+        const file = container.file(`${path}/CHANGELOG.md`);
+        const [, latest = ""] = (await file.contents()).split(/^## /m);
+        return latest.split("\n").filter((line) => line.startsWith("- "));
+      }),
+    );
+    return [...new Set(changes.flat())].join("\n");
   }
 
   private async push(
@@ -328,7 +369,7 @@ export class Ci {
         ..."git config --global user.email".split(" "),
         `41898282+${author}@users.noreply.github.com`,
       ])
-      .withExec(["git", "add", "--all", "--", ...VERSION_FILES])
+      .withExec(["git", "add", "--all", "--", ".changeset", ...VERSION_FILES])
       .withExec(["git", "commit", "-m", `chore(release): v${version}`])
       .withSecretVariable("TOKEN", token)
       .withExec([
@@ -341,7 +382,12 @@ export class Ci {
       .sync();
   }
 
+  private buildImage(source: Directory): Container {
+    return source.dockerBuild({ dockerfile: "Containerfile" });
+  }
+
   private async publish(
+    source: Directory,
     repository: string,
     image: string,
     username: string,
@@ -349,7 +395,7 @@ export class Ci {
     version: string,
     tags: string[],
   ): Promise<void> {
-    const container = this.image()
+    const container = this.buildImage(source)
       .withLabel(
         "org.opencontainers.image.source",
         `https://github.com/${repository}`,

@@ -129,14 +129,14 @@ async function invoke(
 
         case "release": {
           const __parent = rebuildCi(parentJson)
+          const __arg_step = args["step"] === undefined || args["step"] === null ? args["step"] : args["step"]
           const __arg_branch = args["branch"] === undefined || args["branch"] === null ? args["branch"] : args["branch"]
           const __arg_repository = args["repository"] === undefined || args["repository"] === null ? args["repository"] : args["repository"]
           const __arg_image = args["image"] === undefined || args["image"] === null ? args["image"] : args["image"]
           const __arg_username = args["username"] === undefined || args["username"] === null ? args["username"] : args["username"]
           const __arg_password = args["password"] === undefined || args["password"] === null ? args["password"] : __loadCoreObject(args["password"], "Secret")
           const __arg_token = args["token"] === undefined || args["token"] === null ? args["token"] : __loadCoreObject(args["token"], "Secret")
-          const __arg_finalize = args["finalize"]
-          const __result = await __parent.release(__arg_branch, __arg_repository, __arg_image, __arg_username, __arg_password, __arg_token, __arg_finalize)
+          const __result = await __parent.release(__arg_step, __arg_branch, __arg_repository, __arg_image, __arg_username, __arg_password, __arg_token)
           return __result
         }
 
