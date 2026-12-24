@@ -9,12 +9,16 @@ export interface PurgeTrashReport {
   purged: number;
 }
 
+/** Permanently removes what was deleted before the minimum age. */
 @Injectable()
 export class PurgeTrash {
   constructor(private readonly paths: LibraryPaths) {}
 
-  async execute(olderThanMs: number): Promise<PurgeTrashReport> {
-    const threshold = Date.now() - olderThanMs;
+  async execute(
+    olderThanMs: number,
+    now = Date.now(),
+  ): Promise<PurgeTrashReport> {
+    const threshold = now - olderThanMs;
     let names: string[];
     try {
       names = await readdir(this.paths.trashDir);
@@ -27,8 +31,10 @@ export class PurgeTrash {
     let purged = 0;
     for (const name of names) {
       const path = join(this.paths.trashDir, name);
-      const details = await stat(path);
-      if (details.mtimeMs > threshold) {
+      // Moving a file updates its change time but keeps its modification time,
+      // which may be years older than the deletion.
+      const { ctimeMs } = await stat(path);
+      if (ctimeMs > threshold) {
         continue;
       }
       await rm(path, { recursive: true, force: true });

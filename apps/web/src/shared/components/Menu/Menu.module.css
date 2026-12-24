@@ -1,0 +1,51 @@
+@layer components {
+  .root {
+    anchor-scope: --menu;
+  }
+
+  .trigger {
+    anchor-name: --menu;
+  }
+
+  .panel {
+    position-anchor: --menu;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    inline-size: min(17rem, 100vw - 2rem);
+    margin: 0;
+    margin-block: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-glass-border);
+    border-radius: var(--radius-large);
+    background: var(--color-glass-strong);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-text);
+    opacity: 0;
+    scale: 0.9;
+    transform-origin: 100% 0;
+    backdrop-filter: var(--glass-filter);
+    transition:
+      opacity 200ms,
+      scale 200ms,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  .panel:popover-open {
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @supports not (position-area: block-end) {
+    .panel {
+      inset-block-start: 4rem;
+      inset-inline-end: 1rem;
+    }
+  }
+}

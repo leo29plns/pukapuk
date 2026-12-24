@@ -1,45 +1,10 @@
 project:
   name: "Pukapuk tooling"
   description: "Workspace quality tooling"
-tags: ["vitest"]
-toolchains:
-  default: ["node", "pnpm"]
-  javascript: false
+# Every project lints itself, so only the root files are listed here.
 tasks:
   lint:
-    inputs:
-      - "/biome.json"
-      - "/package.json"
-      - "/pnpm-workspace.yaml"
-      - "/commitlint.config.ts"
-      - "/lint-staged.config.ts"
-      - "/vitest.config.ts"
-      - "/tsconfig.json"
-      - "/README.md"
-      - "/PROGRESS.md"
-      - "/apps/**/*"
-      - "/packages/**/*"
-      - "!**/node_modules/**"
-      - "!**/dist/**"
-      - "!**/coverage/**"
-      - "!**/test-results/**"
-      - "!**/playwright-report/**"
-      - "!**/.moon/cache/**"
-  typecheck:
-    inputs:
-      - "/commitlint.config.ts"
-      - "/lint-staged.config.ts"
-      - "/vitest.config.ts"
-      - "/tsconfig.json"
-      - "/package.json"
-      - "/pnpm-lock.yaml"
-      - "/packages/tsconfig/base.json"
-  test:
-    command: "pnpm exec vitest run --passWithNoTests"
+    command: "pnpm exec biome check *.json *.md *.ts"
     options:
       mergeArgs: "replace"
-    inputs:
-      - "/vitest.config.ts"
-      - "/package.json"
-      - "/pnpm-lock.yaml"
-      - "/test/**/*.{test,spec}.ts"
+      shell: true

@@ -1,0 +1,32 @@
+---
+import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
+import styles from "./Reels.module.css";
+
+interface Props {
+  collectionPath: string;
+  albumTitle: string;
+  initialId: string;
+}
+
+const { collectionPath, albumTitle, initialId } = Astro.props;
+---
+
+<video-reels class={styles.root} data-initial-id={initialId}>
+  <h1 class="visually-hidden">Vidéos de {albumTitle}</h1>
+  <div class={styles.top}>
+    <IconButton
+      icon="back"
+      label={`Retour à ${albumTitle}`}
+      href={collectionPath}
+      data-reels-back
+      data-transition="close"
+      data-transition-key={`media-${initialId}`}
+    />
+  </div>
+  <div class={styles.viewport} data-reels-viewport><slot /></div>
+  <p class="visually-hidden" role="status" data-status></p>
+</video-reels>
+
+<script>
+  import "../../elements/video-reels";
+</script>

@@ -1,19 +1,19 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import type { Media } from "@pukapuk/shared";
+import { Injectable } from "@nestjs/common";
 
-import { toMedia } from "../domain/entities/media.js";
+import type { MediaRecord } from "../domain/entities/gallery.js";
+import { MediaNotFoundError } from "../domain/errors.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
 
-/** Gets one catalog medium with its per-user favorite flag. */
+/** Gets one catalog medium. */
 @Injectable()
 export class GetMedia {
   constructor(private readonly media: MediaRepository) {}
 
-  execute(id: string, favoriteIds: Set<string>): Media {
+  execute(id: string): MediaRecord {
     const media = this.media.findMediaById(id);
     if (media === null) {
-      throw new NotFoundException("Media not found");
+      throw new MediaNotFoundError();
     }
-    return toMedia(media, favoriteIds.has(id));
+    return media;
   }
 }

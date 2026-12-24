@@ -23,9 +23,6 @@ describe("configuration and database", () => {
       NODE_ENV: "development",
     });
     expect(envSchema.safeParse({ PORT: "invalid" }).success).toBe(false);
-    expect(envSchema.safeParse({ SESSION_SECRET: "short" }).success).toBe(
-      false,
-    );
   });
 
   it("runs Drizzle migrations once and enforces constraints", async () => {

@@ -1,0 +1,36 @@
+---
+import Icon from "../Icon/Icon.astro";
+import type { IconName } from "../Icon/icons";
+import styles from "./IconButton.module.css";
+
+interface Props {
+  icon?: IconName;
+  label: string;
+  href?: string;
+  type?: "button" | "submit";
+  /** Drops the glass, for a control that already sits on a panel. */
+  plain?: boolean;
+  class?: string | undefined;
+  [attribute: string]: unknown;
+}
+
+const {
+  icon,
+  label,
+  href,
+  type = "button",
+  plain = false,
+  class: className,
+  ...attributes
+} = Astro.props;
+const Tag = href === undefined ? "button" : "a";
+---
+
+<Tag
+  class:list={[styles.button, plain ? styles.plain : styles.glass, className]}
+  aria-label={label}
+  {...href === undefined ? { type } : { href }}
+  {...attributes}
+>
+  {icon !== undefined && <Icon name={icon} />}<slot />
+</Tag>

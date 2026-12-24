@@ -8,4 +8,5 @@ export abstract class SessionRepository {
   abstract deleteSession(id: string): Promise<boolean>;
   abstract listUserSessions(userId: string): Promise<Session[]>;
   abstract deleteUserSessions(userId: string): Promise<void>;
+  abstract deleteExpiredSessions(now: Date): Promise<void>;
 }

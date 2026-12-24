@@ -1,97 +1,100 @@
-class MediaGridElement extends HTMLElement {
-  private abort: AbortController | undefined;
+import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { refreshLiveRegions } from "../../../shared/elements/live-regions";
+import { MEDIA_ADDED } from "./events";
 
-  connectedCallback(): void {
-    this.abort = new AbortController();
-    if (this.dataset.selectable !== "true") {
+const FIRST_REFRESH_DELAY = 1000;
+const LONGEST_REFRESH_DELAY = 5000;
+
+/**
+ * Handles the selection of tiles, and keeps the mosaic up to date while the
+ * server converts new media.
+ */
+class MediaGridElement extends ConnectedElement {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  protected connect(signal: AbortSignal): void {
+    document.addEventListener(MEDIA_ADDED, () => void this.refresh(signal), {
+      signal,
+    });
+    signal.addEventListener("abort", () => clearTimeout(this.timer));
+    this.scheduleRefresh(signal, FIRST_REFRESH_DELAY);
+    if (this.form === null) {
       return;
     }
-    this.dataset.selectionActive = "false";
-    const signal = this.abort.signal;
-    const toggle = this.querySelector<HTMLButtonElement>(
-      "[data-selection-toggle]",
-    );
-    const cancel = this.querySelector<HTMLButtonElement>(
-      "[data-selection-cancel]",
-    );
-    const deleteForm = this.querySelector<HTMLFormElement>(
-      "[data-selection-form]",
-    );
-    if (toggle !== null) {
-      toggle.hidden = false;
-    }
-    const coverForm = this.querySelector<HTMLFormElement>(
-      "form[id^='grid-cover-']",
-    );
-    toggle?.addEventListener("click", () => this.setActive(true), { signal });
-    cancel?.addEventListener("click", () => this.setActive(false), { signal });
-    deleteForm?.addEventListener(
-      "submit",
-      (event) => {
-        const selected = this.querySelectorAll<HTMLInputElement>(
-          'input[name="mediaId"]:checked',
-        );
-        if (selected.length === 0) {
-          event.preventDefault();
-          this.status("Sélectionnez au moins un média.");
-          return;
-        }
-        if (
-          !window.confirm(
-            `Retirer ${selected.length} média${selected.length > 1 ? "s" : ""} de cet album ?`,
-          )
-        ) {
-          event.preventDefault();
-        }
-      },
-      { signal },
-    );
-    coverForm?.addEventListener(
-      "submit",
-      (event) => {
-        const selected = this.querySelectorAll<HTMLInputElement>(
-          'input[name="coverMediaId"]:checked',
-        );
-        if (selected.length === 0) {
-          event.preventDefault();
-          this.status("Choisissez une couverture.");
-        }
-      },
-      { signal },
-    );
+
+    document.addEventListener("click", (event) => this.onClick(event), {
+      signal,
+    });
+    this.addEventListener("change", () => this.renderSelection(), { signal });
+    this.renderSelection();
   }
 
-  disconnectedCallback(): void {
-    this.abort?.abort();
+  private get form(): HTMLFormElement | null {
+    return this.querySelector("[data-selection-form]");
   }
 
-  private setActive(active: boolean): void {
-    this.dataset.selectionActive = String(active);
-    const toggle = this.querySelector<HTMLButtonElement>(
-      "[data-selection-toggle]",
-    );
-    toggle?.setAttribute("aria-pressed", String(active));
-    if (toggle !== null) {
-      toggle.textContent = active ? "Terminer" : "Sélectionner";
+  private onClick(event: Event): void {
+    if (!(event.target instanceof Element)) {
+      return;
     }
-    if (!active) {
-      for (const input of this.querySelectorAll<HTMLInputElement>(
-        "[data-selection-checkbox], [data-cover-checkbox]",
-      )) {
-        input.checked = false;
+    const toggle = event.target.closest("[data-selection-toggle]");
+    if (toggle !== null) {
+      event.preventDefault();
+      this.toggleSelection(toggle);
+    } else if (event.target.closest("[data-selection-delete]") !== null) {
+      event.preventDefault();
+      document.querySelector<HTMLDialogElement>("#delete-media")?.showModal();
+    }
+  }
+
+  private toggleSelection(toggle: Element): void {
+    const selecting = this.toggleAttribute("data-selecting");
+    toggle.textContent = selecting ? "Terminé" : "Sélectionner";
+    if (!selecting) {
+      this.form?.reset();
+    }
+    this.renderSelection();
+  }
+
+  private renderSelection(): void {
+    const count = this.querySelectorAll('[name="mediaId"]:checked').length;
+    const label =
+      count === 0
+        ? "Touchez des photos"
+        : `${count} sélectionné${count > 1 ? "s" : ""}`;
+    this.find("[data-selection-count]").textContent = label;
+    this.find<HTMLButtonElement>("[data-selection-cover]").disabled =
+      count !== 1;
+    this.find<HTMLButtonElement>("[data-selection-delete]").disabled =
+      count === 0;
+  }
+
+  private scheduleRefresh(signal: AbortSignal, delay: number): void {
+    clearTimeout(this.timer);
+    if (this.querySelector('[data-status="processing"]') !== null) {
+      this.timer = setTimeout(() => void this.refresh(signal, delay), delay);
+    }
+  }
+
+  private async refresh(signal: AbortSignal, delay = 0): Promise<void> {
+    try {
+      await refreshLiveRegions(signal);
+      if (this.form !== null) {
+        this.renderSelection();
       }
-      this.status("");
+    } catch {
+      // The next attempt, or the next visit, shows the current state.
     }
-  }
-
-  private status(message: string): void {
-    const status = this.querySelector<HTMLElement>("[data-selection-status]");
-    if (status !== null) {
-      status.textContent = message;
+    if (!signal.aborted) {
+      this.scheduleRefresh(
+        signal,
+        Math.min(
+          LONGEST_REFRESH_DELAY,
+          Math.max(FIRST_REFRESH_DELAY, delay * 1.5),
+        ),
+      );
     }
   }
 }
 
-if (customElements.get("media-grid") === undefined) {
-  customElements.define("media-grid", MediaGridElement);
-}
+customElements.define("media-grid", MediaGridElement);

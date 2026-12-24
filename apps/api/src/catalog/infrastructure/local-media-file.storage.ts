@@ -1,12 +1,13 @@
 import { stat } from "node:fs/promises";
 
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import type {
   MediaFile,
   MediaFileVariant,
   MediaRecord,
 } from "../domain/entities/gallery.js";
+import { MediaNotFoundError } from "../domain/errors.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
 import { MediaFileStorage } from "../domain/ports/media-file-storage.js";
 
@@ -20,31 +21,24 @@ export class LocalMediaFileStorage extends MediaFileStorage {
     media: MediaRecord,
     variant: MediaFileVariant,
   ): Promise<MediaFile> {
-    const path =
-      variant === "thumbnail"
-        ? this.paths.thumbnailFilename(media.id)
-        : this.paths.displayFilename(media.id, media.kind);
-    let size: number;
+    const isThumbnail = variant === "thumbnail";
+    const path = isThumbnail
+      ? this.paths.thumbnailFilename(media.id)
+      : this.paths.displayFilename(media.id, media.kind);
     try {
-      const details = await stat(path);
-      if (!details.isFile()) {
-        throw new NotFoundException("Media file not found");
-      }
-      size = details.size;
+      const { size, mtimeMs } = await stat(path);
+      return {
+        path,
+        size,
+        version: `${size.toString(36)}-${Math.trunc(mtimeMs).toString(36)}`,
+        contentType:
+          isThumbnail || media.kind === "photo" ? "image/webp" : "video/mp4",
+      };
     } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        throw new MediaNotFoundError();
       }
-      throw new NotFoundException("Media file not found", { cause: error });
+      throw error;
     }
-
-    return {
-      path,
-      contentType:
-        variant === "thumbnail" || media.kind === "photo"
-          ? "image/webp"
-          : "video/mp4",
-      size,
-    };
   }
 }

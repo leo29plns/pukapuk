@@ -5,12 +5,8 @@
     box-sizing: border-box;
   }
 
-  * {
+  :where(*:not(dialog)) {
     margin: 0;
-  }
-
-  dialog {
-    margin: auto;
   }
 
   html {
@@ -26,6 +22,11 @@
   button,
   input {
     font: inherit;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
   }
 
   button {

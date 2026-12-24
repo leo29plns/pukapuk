@@ -1,0 +1,35 @@
+---
+import { apiMediaThumbnailPath, type Media, viewerPath } from "@pukapuk/shared";
+
+import { windowAround } from "../../lib/navigation";
+import styles from "./Filmstrip.module.css";
+
+interface Props {
+  media: Media[];
+  index: number;
+  collectionPath: string;
+}
+
+const { media, index, collectionPath } = Astro.props;
+const visible = windowAround(
+  media.map((item, position) => ({ item, position })),
+  index,
+  41,
+);
+---
+
+<nav class={styles.strip} aria-label="Autres médias" data-viewer-strip>
+  {
+    visible.map(({ item, position }) => (
+      <a
+        class={styles.thumbnail}
+        href={viewerPath(collectionPath, item.id)}
+        aria-label={`${item.kind === "photo" ? "Photo" : "Vidéo"} ${position + 1}`}
+        aria-current={position === index ? "true" : undefined}
+        data-viewer-link
+      >
+        <img src={apiMediaThumbnailPath(item.id)} alt="" loading="lazy" />
+      </a>
+    ))
+  }
+</nav>

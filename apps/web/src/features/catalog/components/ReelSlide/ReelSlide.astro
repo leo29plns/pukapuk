@@ -1,0 +1,76 @@
+---
+import {
+  albumPath,
+  apiMediaFilePath,
+  apiMediaThumbnailPath,
+  mediaPath,
+  type VideoMedia,
+} from "@pukapuk/shared";
+
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
+import QrDialog from "../QrDialog/QrDialog.astro";
+import styles from "./ReelSlide.module.css";
+
+interface Props {
+  media: VideoMedia;
+  albumTitle: string;
+  collectionPath: string;
+  index: number;
+  total: number;
+  /** The video first shown, or next to it. */
+  near: boolean;
+}
+
+const { media, albumTitle, collectionPath, index, total, near } = Astro.props;
+const dialogId = `share-${media.id}`;
+---
+
+<article
+  class={styles.slide}
+  aria-label={`Vidéo ${index + 1} sur ${total}`}
+  data-reel
+  data-media-id={media.id}
+  data-path={mediaPath(collectionPath, media)}
+  data-transition-key={`media-${media.id}`}
+>
+  <video
+    class={styles.video}
+    src={apiMediaFilePath(media.id)}
+    poster={near ? apiMediaThumbnailPath(media.id) : undefined}
+    width={media.width}
+    height={media.height}
+    aria-label={`Lecture de la vidéo ${index + 1} de l’album ${albumTitle}`}
+    controls
+    loop
+    muted
+    playsinline
+    preload={near ? "metadata" : "none"}
+  >
+  </video>
+  <Icon name="play" class={styles.paused} />
+  <p class={styles.title}>{albumTitle}</p>
+  <div class={`${styles.actions} needs-script`}>
+    <slot name="actions" />
+    <IconButton class={styles.sound} label="Son" aria-pressed="false" data-reel-sound>
+      <Icon name="sound" class={styles.on} />
+      <Icon name="muted" class={styles.off} />
+    </IconButton>
+    <IconButton icon="qrcode" label="QR code de cette vidéo" data-opens={dialogId} />
+  </div>
+  <input
+    class={`${styles.progress} needs-script`}
+    type="range"
+    min="0"
+    max="1000"
+    value="0"
+    aria-label={`Progression de la vidéo ${index + 1}`}
+    aria-valuetext="0:00"
+    data-reel-progress
+  />
+  <QrDialog
+    id={dialogId}
+    path={mediaPath(albumPath(media.albumId), media)}
+    filename={albumTitle}
+  />
+</article>

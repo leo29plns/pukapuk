@@ -1,0 +1,20 @@
+---
+import styles from "./Icon.module.css";
+import { type IconName, icons } from "./icons";
+
+interface Props {
+  name: IconName;
+  class?: string | undefined;
+}
+
+const { name, class: className } = Astro.props;
+const content = icons[name].replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "");
+const filled = name === "star-filled" || name === "play";
+---
+
+<svg
+  class:list={[styles.icon, filled ? styles.filled : styles.outline, className]}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  set:html={content}
+/>

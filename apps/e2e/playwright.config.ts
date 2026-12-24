@@ -14,7 +14,6 @@ export default defineConfig({
   use: {
     ignoreHTTPSErrors: true,
     storageState,
-    trace: "retain-on-failure",
   },
   projects: [
     {

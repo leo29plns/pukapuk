@@ -2,14 +2,11 @@ import { loginInputSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
 import { login, logout } from "../features/identity/api/session";
-import { internalNext, loginErrorPath } from "../shared/navigation";
+import { internalNext, loginErrorPath, seeOther } from "../shared/navigation";
 
-const redirect = (location: string, cookie?: string): Response => {
-  const headers = new Headers({ location, "cache-control": "no-store" });
-  if (cookie !== undefined) {
-    headers.set("set-cookie", cookie);
-  }
-  return new Response(null, { status: 303, headers });
+const withCookie = (response: Response): Record<string, string> => {
+  const cookie = response.headers.get("set-cookie");
+  return cookie === null ? {} : { "set-cookie": cookie };
 };
 
 export const POST: APIRoute = async ({ request }) => {
@@ -20,18 +17,18 @@ export const POST: APIRoute = async ({ request }) => {
     try {
       response = await logout(request);
     } catch {
-      return redirect("/login?error=logout");
+      return seeOther("/login?error=logout");
     }
     if (!response.ok) {
-      return redirect("/login?error=logout");
+      return seeOther("/login?error=logout");
     }
-    return redirect(
+    return seeOther(
       internalNext(form.get("next"), "/login"),
-      response.headers.get("set-cookie") ?? undefined,
+      withCookie(response),
     );
   }
   if (action !== "login") {
-    return redirect("/login?error=request");
+    return seeOther("/login?error=unavailable");
   }
 
   const next = internalNext(form.get("next"));
@@ -40,14 +37,14 @@ export const POST: APIRoute = async ({ request }) => {
     password: form.get("password"),
   });
   if (!input.success) {
-    return redirect(loginErrorPath(next, "credentials"));
+    return seeOther(loginErrorPath(next, "credentials"));
   }
 
   let response: Response;
   try {
     response = await login(request, input.data);
   } catch {
-    return redirect(loginErrorPath(next, "unavailable"));
+    return seeOther(loginErrorPath(next, "unavailable"));
   }
   if (!response.ok) {
     const error =
@@ -56,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
         : response.status === 401
           ? "credentials"
           : "unavailable";
-    return redirect(loginErrorPath(next, error));
+    return seeOther(loginErrorPath(next, error));
   }
-  return redirect(next, response.headers.get("set-cookie") ?? undefined);
+  return seeOther(next, withCookie(response));
 };

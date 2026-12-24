@@ -1,16 +1,18 @@
 import { randomUUID } from "node:crypto";
+import type { Dirent } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Injectable, Logger } from "@nestjs/common";
+
 import { mediaKind } from "../domain/media-kind.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
-import { MediaUploadStorage } from "../domain/ports/media-upload-storage.js";
-import { ImportMedia, type ImportMediaResult } from "./import-media.js";
+import { OriginalStorage } from "../domain/ports/original-storage.js";
 import { MediaProcessingQueue } from "./media-processing-queue.js";
 import { ProcessMedia } from "./process-media.js";
+import { RegisterMedia } from "./register-media.js";
 
 export interface ImportReport {
   imported: number;
@@ -18,7 +20,7 @@ export interface ImportReport {
   failed: number;
 }
 
-/** Processes files asynchronously before delegating each database commit. */
+/** Turns every library folder into an album, without touching what already exists. */
 @Injectable()
 export class ImportLibrary {
   private readonly logger = new Logger(ImportLibrary.name);
@@ -27,89 +29,102 @@ export class ImportLibrary {
     private readonly albums: AlbumRepository,
     private readonly media: MediaRepository,
     private readonly paths: LibraryPaths,
-    private readonly uploads: MediaUploadStorage,
+    private readonly originals: OriginalStorage,
     private readonly processMedia: ProcessMedia,
     private readonly queue: MediaProcessingQueue,
-    private readonly importMedia: ImportMedia,
+    private readonly registerMedia: RegisterMedia,
   ) {}
 
   async execute(): Promise<ImportReport> {
     const report: ImportReport = { imported: 0, skipped: 0, failed: 0 };
     await mkdir(this.paths.libraryDir, { recursive: true });
-    await mkdir(this.paths.derivedDir, { recursive: true });
-    const entries = await readdir(this.paths.libraryDir, {
-      withFileTypes: true,
-    });
-
-    for (const entry of entries.sort((left, right) =>
-      left.name.localeCompare(right.name),
-    )) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      const existingAlbum = this.albums.findAlbumBySourceDir(entry.name);
-      const files = await readdir(join(this.paths.libraryDir, entry.name), {
-        withFileTypes: true,
-      });
-      for (const file of files.sort((left, right) =>
-        left.name.localeCompare(right.name),
-      )) {
-        if (!file.isFile() || mediaKind(file.name) === null) {
-          continue;
-        }
-        try {
-          const result = await this.queue.run(() =>
-            this.importFile(entry.name, file.name, existingAlbum?.id),
-          );
-          report[result] += 1;
-        } catch (error) {
-          report.failed += 1;
-          this.logger.error(
-            `Could not import ${entry.name}/${file.name}: ${error instanceof Error ? error.message : "Unknown error"}`,
-          );
-        }
+    for (const entry of await this.list(this.paths.libraryDir)) {
+      if (entry.isDirectory()) {
+        await this.importDirectory(entry.name, report);
       }
     }
     return report;
   }
 
+  private async importDirectory(
+    directory: string,
+    report: ImportReport,
+  ): Promise<void> {
+    const album = this.albums.findAlbumBySourceDir(directory);
+    // Originals never change, so a known path avoids hashing the whole library
+    // at every startup.
+    const known = new Set(
+      album === null
+        ? []
+        : this.media.listMediaByAlbum(album.id).map((item) => item.sourcePath),
+    );
+    for (const file of await this.list(
+      join(this.paths.libraryDir, directory),
+    )) {
+      if (this.queue.stopped) {
+        return;
+      }
+      if (!file.isFile() || mediaKind(file.name) === null) {
+        continue;
+      }
+      const sourcePath = `${directory}/${file.name}`;
+      if (known.has(sourcePath)) {
+        report.skipped += 1;
+        continue;
+      }
+      try {
+        const created = await this.queue.run((signal) =>
+          this.importFile(directory, sourcePath, signal),
+        );
+        report[created ? "imported" : "skipped"] += 1;
+      } catch (error) {
+        if (this.queue.stopped) {
+          return;
+        }
+        report.failed += 1;
+        this.logger.error(
+          `Could not import ${sourcePath}: ${error instanceof Error ? error.message : "Unknown error"}`,
+        );
+      }
+    }
+  }
+
   private async importFile(
     directory: string,
-    filename: string,
-    existingAlbumId: string | undefined,
-  ): Promise<ImportMediaResult> {
-    const sourcePath = join(this.paths.libraryDir, directory, filename);
-    const detected = await this.uploads.inspect(sourcePath);
-    const contentHash = await this.uploads.hash(sourcePath);
+    sourcePath: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    const path = join(this.paths.libraryDir, sourcePath);
+    const { kind } = await this.originals.inspect(path);
+    const contentHash = await this.originals.hash(path);
+    const album = this.albums.findAlbumBySourceDir(directory);
     if (
-      existingAlbumId !== undefined &&
-      this.media.findMediaByHash(existingAlbumId, contentHash) !== null
+      album !== null &&
+      this.media.findMediaByHash(album.id, contentHash) !== null
     ) {
-      return "skipped";
+      return false;
     }
 
-    const id = randomUUID();
-    const input = { id, kind: detected.kind, sourcePath };
-    const processed = await this.processMedia.execute(input);
+    const input = { id: randomUUID(), kind, sourcePath };
+    const processed = await this.processMedia.execute(input, signal);
+    let created = false;
     try {
-      const result = (await this.importMedia.execute(directory, {
-        id,
-        kind: detected.kind,
+      ({ created } = await this.registerMedia.execute(directory, {
+        ...input,
+        ...processed,
         contentHash,
-        sourcePath: `${directory}/${filename}`,
-        width: processed.width,
-        height: processed.height,
-        durationMs: processed.durationMs,
-        takenAt: processed.takenAt,
         createdAt: new Date().toISOString(),
-      })) as ImportMediaResult;
-      if (result === "skipped") {
+      }));
+    } finally {
+      if (!created) {
         await this.processMedia.cleanup(input);
       }
-      return result;
-    } catch (error) {
-      await this.processMedia.cleanup(input);
-      throw error;
     }
+    return created;
+  }
+
+  private async list(directory: string): Promise<Dirent[]> {
+    const entries = await readdir(directory, { withFileTypes: true });
+    return entries.sort((left, right) => left.name.localeCompare(right.name));
   }
 }

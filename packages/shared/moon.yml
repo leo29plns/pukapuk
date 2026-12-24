@@ -2,9 +2,6 @@ project:
   name: "Shared contract"
   description: "Zod schemas, inferred types and URL constructors"
 tags: ["build", "vitest"]
-toolchains:
-  default: ["node", "pnpm"]
-  javascript: false
 tasks:
   dev:
     command: "pnpm exec tsc -p tsconfig.build.json --watch"

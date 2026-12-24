@@ -1,12 +1,19 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Single source for versions used by several projects.
+catalog:
+  "@types/node": 26.6.11
+  sharp: 0.35.6
+  # Nest CLI and astro check both need the TypeScript 6 compiler API.
+  typescript: 6.0.3
+  vitest: 5.1.2
+  zod: 4.6.7
 saveExact: true
+engineStrict: true
 minimumReleaseAge: 20160
 minimumReleaseAgeStrict: true
-minimumReleaseAgeExclude:
-  - typescript
-  - "@typescript/*"
-pmOnFail: ignore
 allowBuilds:
   exifreader: true
+  drizzle-kit: false
+  skills: false

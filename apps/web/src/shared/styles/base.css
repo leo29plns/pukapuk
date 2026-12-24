@@ -1,12 +1,10 @@
 @layer base {
   :root {
-    font-family: var(--font-sans);
     background: var(--color-background);
     color: var(--color-text);
-  }
-
-  :root[data-mode="system"] {
     color-scheme: light dark;
+    font-family: var(--font-sans);
+    scroll-padding-block-start: 5rem;
   }
 
   :root[data-mode="light"] {
@@ -19,84 +17,29 @@
 
   body {
     min-block-size: 100dvh;
-    line-height: 1.5;
+    line-height: 1.4;
   }
 
   h1,
-  h2,
-  h3 {
+  h2 {
     line-height: 1.15;
     text-wrap: balance;
   }
 
   h1 {
-    font-size: 2.125rem;
-    font-weight: 750;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
   }
 
   a {
     color: inherit;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 0.125rem;
   }
 
-  :where(a, button, input, [tabindex]):focus-visible {
+  :focus-visible {
     outline: 0.1875rem solid var(--color-accent);
-    outline-offset: 0.1875rem;
+    outline-offset: 0.125rem;
   }
 
-  ::selection {
-    background: var(--color-accent-fill);
-    color: var(--color-accent-contrast);
-  }
-
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 300ms;
-  }
-
-  html:active-view-transition-type(control)::view-transition-group(*),
-  html:active-view-transition-type(control)::view-transition-old(*),
-  html:active-view-transition-type(control)::view-transition-new(*) {
-    animation-duration: 200ms;
-  }
-
-  html:active-view-transition-type(media-previous)::view-transition-new(root) {
-    animation-name: media-previous-enter;
-  }
-
-  html:active-view-transition-type(media-next)::view-transition-new(root) {
-    animation-name: media-next-enter;
-  }
-
-  html:active-view-transition-type(reels-open)::view-transition-new(root) {
-    animation-name: reels-enter;
-  }
-
-  @keyframes media-previous-enter {
-    from {
-      opacity: 0;
-      transform: translateX(-1rem);
-    }
-  }
-
-  @keyframes media-next-enter {
-    from {
-      opacity: 0;
-      transform: translateX(1rem);
-    }
-  }
-
-  @keyframes reels-enter {
-    from {
-      opacity: 0;
-      transform: translateY(1rem);
-    }
+  main:focus {
+    outline: none;
   }
 }

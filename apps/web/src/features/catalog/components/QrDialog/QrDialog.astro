@@ -1,0 +1,41 @@
+---
+import { isInternalPath } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
+import styles from "./QrDialog.module.css";
+
+interface Props {
+  /** Referenced by the `data-opens` attribute of its opener. */
+  id: string;
+  /** Internal path to share. */
+  path: string;
+  /** Title the downloaded files are named after. */
+  filename: string;
+}
+
+const { id, path, filename } = Astro.props;
+if (!isInternalPath(path)) {
+  throw new Error("QR paths must be internal");
+}
+---
+
+<qr-dialog
+  data-path={path}
+  data-filename={filename}
+  data-id={path.split("/").at(-1)}
+>
+  <Sheet id={id} title="QR code">
+    <div class={styles.output} data-qr-output></div>
+    <p class={styles.url} data-qr-url></p>
+    <div class={styles.actions}>
+      <Button data-qr-download="svg">Télécharger en SVG</Button>
+      <Button data-qr-download="png">Télécharger en PNG</Button>
+    </div>
+    <p class="visually-hidden" role="status" data-status></p>
+  </Sheet>
+</qr-dialog>
+
+<script>
+  import "../../elements/qr-dialog";
+</script>

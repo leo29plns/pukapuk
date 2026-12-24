@@ -4,9 +4,6 @@ project:
 dependsOn:
   - "shared"
 tags: ["build", "vitest"]
-toolchains:
-  default: ["node", "pnpm"]
-  javascript: false
 tasks:
   dev:
     command: "pnpm exec astro dev"

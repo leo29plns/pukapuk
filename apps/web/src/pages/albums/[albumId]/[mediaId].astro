@@ -1,77 +1,13 @@
 ---
-import { type AlbumDetail, loginPath, type Media } from "@pukapuk/shared";
-import Viewer from "../../../features/catalog/components/Viewer.astro";
-import { mediaNeighbors } from "../../../features/catalog/elements/viewer-utils";
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import StatusState from "../../../shared/components/StatusState.astro";
-import { currentInternalPath } from "../../../shared/navigation";
-import { loadAlbumPage } from "../load-album-page";
+import { loadAlbum } from "../../_views/collection";
+import { viewerPage } from "../../_views/media";
+import ViewerView from "../../_views/ViewerView/ViewerView.astro";
 
-interface ViewerData {
-  album: AlbumDetail;
-  media: Media;
-  previous: Media;
-  next: Media;
-  index: number;
-}
-
-let load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
-if (load.status === "unauthenticated") {
-  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
-}
-let viewer: ViewerData | null = null;
-if (load.status === "ok") {
-  try {
-    const readyMedia = load.album.media.filter(
-      (media) => media.status === "ready",
-    );
-    const neighbors = mediaNeighbors(readyMedia, Astro.params.mediaId ?? "");
-    const media = readyMedia[neighbors.index];
-    if (media === undefined) {
-      throw new Error("Media not found in album");
-    }
-    viewer = {
-      album: { ...load.album, media: readyMedia },
-      media,
-      ...neighbors,
-    };
-  } catch {
-    load = { status: "not-found", user: load.user };
-  }
-}
-if (load.status === "not-found") {
-  Astro.response.status = 404;
-} else if (load.status === "error") {
-  Astro.response.status = 502;
+const { albumId, mediaId } = Astro.params;
+const page = viewerPage(await loadAlbum(Astro.request, albumId), mediaId);
+if (page === null) {
+  return Astro.rewrite("/404");
 }
 ---
 
-<BaseLayout
-  title={viewer?.album.title ?? "Média"}
-  user={load.user}
-  fullBleed={viewer !== null}
->
-  {
-    load.status === "not-found" ? (
-      <StatusState
-        status="empty"
-        title="Média introuvable"
-        message="Ce média n’existe pas dans cet album."
-      />
-    ) : load.status === "error" ? (
-      <StatusState
-        status="error"
-        title="Média"
-        message="Impossible de charger ce média. Réessayez dans un instant."
-      />
-    ) : viewer !== null ? (
-      <Viewer
-        album={viewer.album}
-        media={viewer.media}
-        previous={viewer.previous}
-        next={viewer.next}
-        index={viewer.index}
-      />
-    ) : null
-  }
-</BaseLayout>
+<ViewerView {...page} />

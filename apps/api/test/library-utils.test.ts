@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { mediaKind } from "../src/catalog/domain/media-kind.js";
-import {
-  InvalidRangeError,
-  resolveRange,
-} from "../src/catalog/presentation/range.js";
+import { resolveRange } from "../src/catalog/presentation/range.js";
 
 describe("library utilities", () => {
   it("recognizes supported extensions case-insensitively", () => {
@@ -29,17 +26,20 @@ describe("byte ranges", () => {
     });
   });
 
-  it("rejects malformed, multiple and unsatisfiable ranges", () => {
+  it("ignores what HTTP lets a server ignore", () => {
     for (const header of [
       "bytes=",
-      "bytes=-0",
-      "bytes=1000-",
       "items=0-1",
       "bytes=0-1,3-4",
       "bytes=5-4",
     ]) {
-      expect(() => resolveRange(header, 1000)).toThrow(InvalidRangeError);
+      expect(resolveRange(header, 1000)).toBeNull();
     }
-    expect(() => resolveRange("bytes=0-0", 0)).toThrow(InvalidRangeError);
+  });
+
+  it("reports ranges outside of the file", () => {
+    expect(resolveRange("bytes=-0", 1000)).toBe("unsatisfiable");
+    expect(resolveRange("bytes=1000-", 1000)).toBe("unsatisfiable");
+    expect(resolveRange("bytes=0-0", 0)).toBe("unsatisfiable");
   });
 });

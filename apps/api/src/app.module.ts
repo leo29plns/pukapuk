@@ -1,32 +1,17 @@
-import { AuthenticationModule } from "@nestjs/authentication";
 import { Module } from "@nestjs/common";
-import { APP_GUARD } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 
-import { CatalogModule } from "./catalog/catalog.module.js";
-import { appConfig } from "./config/app.config.js";
-import { configModule } from "./config/config.module.js";
-import { DatabaseModule } from "./database/database.module.js";
-import { FavoritesModule } from "./favorites/favorites.module.js";
+import { CoreModule } from "./core.module.js";
 import { HealthModule } from "./health/health.module.js";
-import { IdentityModule } from "./identity/identity.module.js";
-import { createAuthenticationOptions } from "./identity/presentation/authentication-options.js";
-import { OriginGuard } from "./identity/presentation/origin.guard.js";
+import { DomainExceptionFilter } from "./http/domain-exception.filter.js";
+import { OriginGuard } from "./http/origin.guard.js";
 import { WebModule } from "./web/web.module.js";
 
 @Module({
-  imports: [
-    configModule,
-    DatabaseModule,
-    AuthenticationModule.forRootAsync({
-      inject: [appConfig.KEY],
-      useFactory: createAuthenticationOptions,
-    }),
-    IdentityModule,
-    CatalogModule,
-    FavoritesModule,
-    WebModule,
-    HealthModule,
+  imports: [CoreModule, WebModule, HealthModule],
+  providers: [
+    { provide: APP_GUARD, useClass: OriginGuard },
+    { provide: APP_FILTER, useClass: DomainExceptionFilter },
   ],
-  providers: [{ provide: APP_GUARD, useClass: OriginGuard }],
 })
 export class AppModule {}

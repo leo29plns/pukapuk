@@ -1,0 +1,16 @@
+---
+import type { AlbumSummary } from "@pukapuk/shared";
+
+import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
+import RenameForm from "../RenameForm/RenameForm.astro";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+---
+
+<Sheet id="rename-album" title="Renommer l’album">
+  <RenameForm album={album} />
+</Sheet>

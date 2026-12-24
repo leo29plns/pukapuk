@@ -1,8 +1,8 @@
 import { preferencesSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
-import { preferencesSetCookie } from "../features/preferences/api/preferences.js";
-import { internalNext } from "../shared/navigation.js";
+import { preferencesSetCookie } from "../features/preferences/api/preferences";
+import { internalNext, seeOther } from "../shared/navigation";
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
@@ -19,22 +19,14 @@ export const POST: APIRoute = async ({ request }) => {
         { status: 400, headers: { "cache-control": "no-store" } },
       );
     }
-    return new Response(null, {
-      status: 303,
-      headers: { location: next, "cache-control": "no-store" },
-    });
+    return seeOther(next);
   }
 
   const secure =
     new URL(request.url).protocol === "https:" ||
     request.headers.get("x-forwarded-proto") === "https";
-  const headers = new Headers({
-    "cache-control": "private, no-store",
-    "set-cookie": preferencesSetCookie(parsed.data, secure),
-  });
-  if (json) {
-    return new Response(null, { status: 204, headers });
-  }
-  headers.set("location", next);
-  return new Response(null, { status: 303, headers });
+  const headers = { "set-cookie": preferencesSetCookie(parsed.data, secure) };
+  return json
+    ? new Response(null, { status: 204, headers })
+    : seeOther(next, headers);
 };

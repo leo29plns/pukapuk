@@ -1,0 +1,128 @@
+@layer components {
+  .viewer {
+    position: fixed;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--color-background);
+    color: var(--color-text);
+    color-scheme: dark;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    translate: var(--drag, 0);
+    transition: translate var(--settle, 200ms);
+  }
+
+  /* The box has the exact shape of the picture, so transitions can grow it. */
+  .media {
+    inline-size: min(100vw, 100dvh * var(--ratio));
+    block-size: auto;
+    aspect-ratio: var(--ratio);
+    background: var(--placeholder) center / cover;
+    user-select: none;
+  }
+
+  .top,
+  .bottom,
+  .arrow {
+    transition:
+      opacity 200ms,
+      visibility 200ms;
+  }
+
+  .viewer[data-immersive] :is(.top, .bottom, .arrow) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .top {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: var(--control-size) 1fr var(--control-size);
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: max(0.5rem, env(safe-area-inset-top)) 1.5rem;
+    padding-inline: var(--page-inset);
+    background: linear-gradient(var(--color-caption-shade), transparent);
+  }
+
+  .caption {
+    min-inline-size: 0;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .caption h1 {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1.5rem max(1rem, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--color-caption-shade));
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    inline-size: min(28rem, 100%);
+    margin-inline: auto;
+    padding-inline: var(--page-inset);
+  }
+
+  .arrow {
+    position: absolute;
+    inset-block-start: calc(50% - var(--control-size) / 2);
+  }
+
+  .previous {
+    inset-inline-start: 1rem;
+  }
+
+  .next {
+    inset-inline-end: 1rem;
+  }
+
+  /* Touch screens swipe instead. */
+  @media (pointer: coarse) {
+    .arrow:not(:focus-visible) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* Keeps the native controls of a video above the filmstrip. */
+  .stage:has(video) {
+    inset-block-end: calc(9rem + env(safe-area-inset-bottom));
+    inset-block-start: calc(4rem + env(safe-area-inset-top));
+  }
+
+  .stage:has(video) .media {
+    inline-size: min(
+      100vw,
+      (
+        100dvh -
+        13rem -
+        env(safe-area-inset-bottom) -
+        env(safe-area-inset-top)
+      ) *
+      var(--ratio)
+    );
+  }
+}

@@ -1,0 +1,52 @@
+const STORAGE_KEY = "pukapuk:transition";
+
+/** Direction of a page change, exposed to CSS as a view transition type. */
+export const transitionTypes = ["open", "close", "previous", "next"] as const;
+
+export type TransitionType = (typeof transitionTypes)[number];
+
+/** Page change to animate, handed from the page left to the page entered. */
+export interface PendingTransition {
+  type: TransitionType;
+  /** Identifies the element shown on both pages, if any. */
+  key: string | null;
+}
+
+export function isTransitionType(
+  value: string | undefined,
+): value is TransitionType {
+  return transitionTypes.some((type) => type === value);
+}
+
+export function rememberTransition(transition: PendingTransition): void {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(transition));
+  } catch {
+    // Without storage the page changes with the default cross-fade.
+  }
+}
+
+/** Returns the pending transition and forgets it. */
+export function takeTransition(): PendingTransition | null {
+  try {
+    const stored = sessionStorage.getItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+    const value: unknown = stored === null ? null : JSON.parse(stored);
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      "type" in value &&
+      "key" in value &&
+      typeof value.type === "string" &&
+      isTransitionType(value.type)
+    ) {
+      return {
+        type: value.type,
+        key: typeof value.key === "string" ? value.key : null,
+      };
+    }
+  } catch {
+    // Same fallback as an absent value.
+  }
+  return null;
+}

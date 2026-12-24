@@ -3,46 +3,35 @@ export interface ByteRange {
   end: number;
 }
 
-export class InvalidRangeError extends Error {
-  constructor(readonly size: number) {
-    super("The requested range is not satisfiable");
-    this.name = "InvalidRangeError";
-  }
-}
-
+/**
+ * Resolves a Range header against a file size.
+ *
+ * @returns null when the whole file must be sent: HTTP asks servers to ignore
+ * malformed headers and unknown units, and allows ignoring multiple ranges.
+ * "unsatisfiable" calls for a 416 response.
+ */
 export function resolveRange(
   header: string | undefined,
   size: number,
-): ByteRange | null {
-  if (header === undefined) {
+): ByteRange | "unsatisfiable" | null {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? "");
+  const [, first = "", last = ""] = match ?? [];
+  if (first === "" && last === "") {
     return null;
   }
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
-  if (match === null || size <= 0) {
-    throw new InvalidRangeError(size);
+  if (first === "") {
+    const length = Math.min(Number(last), size);
+    return length === 0
+      ? "unsatisfiable"
+      : { start: size - length, end: size - 1 };
   }
 
-  const startValue = match[1] ?? "";
-  const endValue = match[2] ?? "";
-  if (startValue === "" && endValue === "") {
-    throw new InvalidRangeError(size);
+  const start = Number(first);
+  const end = last === "" ? Number.POSITIVE_INFINITY : Number(last);
+  if (end < start) {
+    return null;
   }
-
-  if (startValue === "") {
-    const suffixLength = Number(endValue);
-    if (suffixLength <= 0) {
-      throw new InvalidRangeError(size);
-    }
-    return {
-      start: Math.max(size - suffixLength, 0),
-      end: size - 1,
-    };
-  }
-
-  const start = Number(startValue);
-  const requestedEnd = endValue === "" ? size - 1 : Number(endValue);
-  if (start >= size || requestedEnd < start || Number.isNaN(requestedEnd)) {
-    throw new InvalidRangeError(size);
-  }
-  return { start, end: Math.min(requestedEnd, size - 1) };
+  return start >= size
+    ? "unsatisfiable"
+    : { start, end: Math.min(end, size - 1) };
 }

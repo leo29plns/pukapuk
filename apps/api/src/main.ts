@@ -6,26 +6,23 @@ import { NestFactory } from "@nestjs/core";
 import { NodeAdapter } from "@nestjs/platform-node";
 
 import { AppModule } from "./app.module.js";
-import { ImportLibrary } from "./catalog/application/import-library.js";
+import { StartLibrary } from "./catalog/index.js";
 import { errorMessage } from "./cli/error-message.js";
 import { appConfig } from "./config/app.config.js";
 import { WebRuntime } from "./web/web-runtime.js";
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, new NodeAdapter());
-  app.enableShutdownHooks();
-  const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
-  if (config.isProduction) {
-    await app.get(WebRuntime).mount(app);
-  }
-  await app.listen(config.port, config.host);
-  const logger = new Logger("LibraryImport");
-  void app
-    .get(ImportLibrary)
-    .execute()
-    .catch((error: unknown) => {
-      logger.error(errorMessage(error));
-    });
+const app = await NestFactory.create(AppModule, new NodeAdapter());
+app.enableShutdownHooks();
+const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
+if (config.isProduction) {
+  await app.get(WebRuntime).mount(app);
 }
+await app.listen(config.port, config.host);
 
-await bootstrap();
+// The gallery stays usable while the library catches up in the background.
+app
+  .get(StartLibrary)
+  .execute()
+  .catch((error: unknown) => {
+    new Logger("StartLibrary").error(errorMessage(error));
+  });

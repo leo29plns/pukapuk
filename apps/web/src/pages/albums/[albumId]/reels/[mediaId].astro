@@ -1,56 +1,13 @@
 ---
-import { loginPath, type VideoMedia } from "@pukapuk/shared";
+import { loadAlbum } from "../../../_views/collection";
+import { reelsPage } from "../../../_views/media";
+import ReelsView from "../../../_views/ReelsView/ReelsView.astro";
 
-import Reels from "../../../../features/catalog/components/Reels.astro";
-import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import StatusState from "../../../../shared/components/StatusState.astro";
-import { currentInternalPath } from "../../../../shared/navigation";
-import { loadAlbumPage } from "../../load-album-page";
-
-let load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
-if (load.status === "unauthenticated") {
-  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
+const { albumId, mediaId = "" } = Astro.params;
+const page = reelsPage(await loadAlbum(Astro.request, albumId), mediaId);
+if (page === null) {
+  return Astro.rewrite("/404");
 }
-let videos: VideoMedia[] = [];
-const initialId = Astro.params.mediaId ?? "";
-if (load.status === "ok") {
-  videos = load.album.media.filter(
-    (media): media is VideoMedia =>
-      media.kind === "video" && media.status === "ready",
-  );
-  if (!videos.some((video) => video.id === initialId)) {
-    load = { status: "not-found", user: load.user };
-    videos = [];
-  }
-}
-if (load.status === "not-found") {
-  Astro.response.status = 404;
-} else if (load.status === "error") {
-  Astro.response.status = 502;
-}
-const album = load.status === "ok" ? load.album : null;
 ---
 
-<BaseLayout
-  title={album === null ? "Reels" : `Reels · ${album.title}`}
-  user={load.user}
-  fullBleed={album !== null}
->
-  {
-    load.status === "not-found" ? (
-      <StatusState
-        status="empty"
-        title="Vidéo introuvable"
-        message="Cette vidéo n’existe pas dans cet album."
-      />
-    ) : load.status === "error" ? (
-      <StatusState
-        status="error"
-        title="Reels"
-        message="Impossible de charger ces vidéos. Réessayez dans un instant."
-      />
-    ) : album !== null ? (
-      <Reels album={album} videos={videos} initialId={initialId} />
-    ) : null
-  }
-</BaseLayout>
+<ReelsView {...page} initialId={mediaId} />

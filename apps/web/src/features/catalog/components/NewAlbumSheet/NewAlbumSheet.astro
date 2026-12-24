@@ -1,0 +1,15 @@
+---
+import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
+import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
+import NewAlbumForm from "../NewAlbumForm/NewAlbumForm.astro";
+---
+
+<IconButton
+  icon="plus"
+  label="Nouvel album"
+  href="/albums/new"
+  data-opens="new-album"
+/>
+<Sheet id="new-album" title="Nouvel album">
+  <NewAlbumForm />
+</Sheet>

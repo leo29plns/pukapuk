@@ -1,0 +1,24 @@
+---
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
+import styles from "./FavoriteButton.module.css";
+
+interface Props {
+  mediaId: string;
+  isFavorite: boolean;
+}
+
+const { mediaId, isFavorite } = Astro.props;
+---
+
+<favorite-button class="needs-script" data-media-id={mediaId}>
+  <IconButton class={styles.button} label="Favori" aria-pressed={String(isFavorite)}>
+    <Icon name="star" class={styles.off} />
+    <Icon name="star-filled" class={styles.on} />
+  </IconButton>
+  <span class="visually-hidden" role="status" data-status></span>
+</favorite-button>
+
+<script>
+  import "../../elements/favorite-button";
+</script>

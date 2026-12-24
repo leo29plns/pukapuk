@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { BinaryRunner } from "../src/catalog/infrastructure/binary-runner.js";
 import { FfmpegVideoMediaProcessor } from "../src/catalog/infrastructure/ffmpeg-video.media-processor.js";
+import { SharpPhotoMediaProcessor } from "../src/catalog/infrastructure/sharp-photo.media-processor.js";
 
 interface BinaryCall {
   file: string;
@@ -59,12 +60,14 @@ describe("video media processor", () => {
   it("probes metadata and requests H264/AAC faststart transcoding", async () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
     try {
+      const workDir = join(directory, "work");
+      await mkdir(workDir);
       const binaries = new FakeBinaryRunner();
       const processor = new FfmpegVideoMediaProcessor(binaries);
       const result = await processor.process(join(directory, "source.mov"), {
         displayPath: join(directory, "display.mp4"),
         thumbnailPath: join(directory, "thumbnail.webp"),
-        workDir: join(directory, "work"),
+        workDir,
       });
 
       expect(result).toEqual({
@@ -86,7 +89,8 @@ describe("video media processor", () => {
           "libx264",
           "aac",
           "+faststart",
-          "yuv420p",
+          "scale=1920:1080,format=yuv420p",
+          "-map_metadata",
           "0:a:0?",
         ]),
       );
@@ -95,11 +99,47 @@ describe("video media processor", () => {
       ).metadata();
       expect(thumbnail).toMatchObject({
         format: "webp",
-        width: 512,
-        height: 288,
+        width: 768,
+        height: 432,
       });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
   });
+});
+
+describe("photo media processor", () => {
+  it.each(["converted.png", "converted-1.png"])(
+    "reads %s, whatever the number of images in the HEIC file",
+    async (converted) => {
+      const directory = await mkdtemp(join(tmpdir(), "pukapuk-photo-"));
+      try {
+        const source = join(directory, "photo.heic");
+        const image = sharp({
+          create: { width: 8, height: 6, channels: 3, background: "navy" },
+        });
+        await image.clone().png().toFile(source);
+        const workDir = join(directory, "work");
+        await mkdir(workDir);
+        class FakeHeifConvert extends BinaryRunner {
+          override async run(): Promise<string> {
+            await image.clone().png().toFile(join(workDir, converted));
+            return "";
+          }
+        }
+
+        const media = await new SharpPhotoMediaProcessor(
+          new FakeHeifConvert(),
+        ).process(source, {
+          workDir,
+          displayPath: join(directory, "display.webp"),
+          thumbnailPath: join(directory, "thumbnail.webp"),
+        });
+
+        expect(media).toMatchObject({ width: 8, height: 6 });
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
 });

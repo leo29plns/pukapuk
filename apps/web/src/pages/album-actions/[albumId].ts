@@ -1,7 +1,7 @@
 import {
+  albumEditPath,
   albumPath,
   idSchema,
-  isInternalPath,
   updateAlbumInputSchema,
 } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
@@ -9,78 +9,91 @@ import type { APIRoute } from "astro";
 import {
   deleteAlbum,
   deleteMedia,
+  retryMedia,
   updateAlbum,
 } from "../../features/catalog/api/albums";
+import {
+  type AlbumAction,
+  albumActions,
+  selectedMediaIds,
+} from "../../features/catalog/lib/album-forms";
+import { internalNext, seeOther, withParameter } from "../../shared/navigation";
 
-const redirect = (location: string): Response =>
-  new Response(null, {
-    status: 303,
-    headers: { location, "cache-control": "no-store" },
-  });
+interface ActionContext {
+  request: Request;
+  albumId: string;
+  form: FormData;
+  mediaIds: string[];
+  /** Page the form was sent from. */
+  origin: string;
+}
+
+/** Each action returns the page to show next. */
+const actions: Record<
+  AlbumAction,
+  (context: ActionContext) => Promise<string>
+> = {
+  async rename({ request, albumId, form }) {
+    const input = updateAlbumInputSchema.safeParse({
+      title: form.get("title"),
+    });
+    if (!input.success) {
+      return withParameter(albumEditPath(albumId), "error", "title");
+    }
+    await updateAlbum(request, albumId, input.data);
+    return albumPath(albumId);
+  },
+  async "delete-album"({ request, albumId }) {
+    await deleteAlbum(request, albumId);
+    return "/";
+  },
+  async cover({ request, albumId, mediaIds, origin }) {
+    const [coverMediaId] = mediaIds;
+    if (coverMediaId === undefined) {
+      return withParameter(origin, "error", "selection");
+    }
+    await updateAlbum(request, albumId, { coverMediaId });
+    return origin;
+  },
+  async "delete-media"({ request, mediaIds, origin }) {
+    if (mediaIds.length === 0) {
+      return withParameter(origin, "error", "selection");
+    }
+    for (const id of mediaIds) {
+      await deleteMedia(request, id);
+    }
+    return origin;
+  },
+  async "retry-media"({ request, mediaIds, origin }) {
+    for (const id of mediaIds) {
+      await retryMedia(request, id);
+    }
+    return origin;
+  },
+};
 
 export const POST: APIRoute = async ({ request, params }) => {
   const albumId = params.albumId ?? "";
   if (!idSchema.safeParse(albumId).success) {
-    return new Response("Album not found", { status: 404 });
+    return new Response(null, { status: 404 });
   }
-  const editPath = `/albums/${encodeURIComponent(albumId)}/edit`;
   const form = await request.formData();
-  const action = form.get("action");
-  const requestedReturn = form.get("returnTo");
-  const returnPath =
-    typeof requestedReturn === "string" && isInternalPath(requestedReturn)
-      ? requestedReturn
-      : albumPath(albumId);
-  const failurePath = action === "rename" ? editPath : returnPath;
-  const withQuery = (path: string, query: string): string =>
-    `${path}${path.includes("?") ? "&" : "?"}${query}`;
-
-  try {
-    if (action === "rename" || action === "cover") {
-      const input = updateAlbumInputSchema.safeParse(
-        action === "rename"
-          ? { title: form.get("title") }
-          : {
-              coverMediaId:
-                typeof form.get("coverMediaId") === "string" &&
-                form.get("coverMediaId") !== ""
-                  ? form.get("coverMediaId")
-                  : null,
-            },
-      );
-      if (!input.success) {
-        return redirect(withQuery(failurePath, "error=validation"));
-      }
-      await updateAlbum(request, albumId, input.data);
-      return redirect(action === "rename" ? albumPath(albumId) : returnPath);
-    }
-
-    if (action === "delete-album") {
-      const response = await deleteAlbum(request, albumId);
-      if (!response.ok) {
-        throw new Error("Album deletion failed");
-      }
-      return redirect("/?deleted=album");
-    }
-
-    if (action === "delete-media") {
-      const ids = form
-        .getAll("mediaId")
-        .filter((value): value is string => typeof value === "string")
-        .filter((value) => idSchema.safeParse(value).success);
-      if (ids.length === 0) {
-        return redirect(withQuery(failurePath, "error=selection"));
-      }
-      for (const id of ids) {
-        const response = await deleteMedia(request, id);
-        if (!response.ok) {
-          throw new Error("Media deletion failed");
-        }
-      }
-      return redirect(returnPath);
-    }
-  } catch {
-    return redirect(withQuery(failurePath, "error=action"));
+  const origin = internalNext(form.get("returnTo"), albumPath(albumId));
+  const action = albumActions.find((name) => name === form.get("action"));
+  if (action === undefined) {
+    return seeOther(withParameter(origin, "error", "action"));
   }
-  return redirect(withQuery(failurePath, "error=action"));
+  try {
+    return seeOther(
+      await actions[action]({
+        request,
+        albumId,
+        form,
+        mediaIds: selectedMediaIds(form),
+        origin,
+      }),
+    );
+  } catch {
+    return seeOther(withParameter(origin, "error", "action"));
+  }
 };

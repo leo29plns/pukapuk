@@ -1,0 +1,10 @@
+@layer components {
+  .on {
+    color: var(--color-favorite);
+  }
+
+  .button[aria-pressed="true"] .off,
+  .button[aria-pressed="false"] .on {
+    display: none;
+  }
+}

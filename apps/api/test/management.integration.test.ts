@@ -22,6 +22,8 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ImportLibrary } from "../src/catalog/application/import-library.js";
+import { MediaProcessingQueue } from "../src/catalog/application/media-processing-queue.js";
+import { ProcessPendingMedia } from "../src/catalog/application/process-pending-media.js";
 import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import { MediaRepository } from "../src/catalog/domain/ports/media-repository.js";
 import {
@@ -461,6 +463,7 @@ describe("album management HTTP integration", () => {
       undefined,
       maxUploadBytes,
     );
+    application.app.get(ProcessPendingMedia).resume();
     await expect
       .poll(
         () => application.app.get(MediaRepository).findMediaById(id)?.status,
@@ -475,6 +478,77 @@ describe("album management HTTP integration", () => {
     ).toMatchObject({
       coverMediaId: id,
     });
+  });
+
+  it("converts a failed medium again without a new upload", async () => {
+    const album = await createAlbum(application, cookie, "Relance");
+    const response = await upload(application, cookie, album.id, [
+      {
+        bytes: Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          Buffer.from("invalid"),
+        ]),
+        filename: "broken.png",
+      },
+    ]);
+    const { media } = uploadedMedia(
+      addMediaResponseSchema.parse(await response.json()),
+    );
+    const status = async () =>
+      (await albumDetail(application, cookie, album.id)).media[0]?.status;
+    await expect.poll(status, { timeout: 5000 }).toBe("failed");
+
+    await writeFile(
+      join(directory, "library", album.id, `${media.id}.png`),
+      await photo({ r: 7, g: 7, b: 7 }),
+    );
+    const retried = await fetch(
+      `${application.baseUrl}/api/media/${media.id}/retry`,
+      { method: "POST", headers: { cookie, origin: application.baseUrl } },
+    );
+    expect(retried.status).toBe(202);
+    await expect.poll(status, { timeout: 5000 }).toBe("ready");
+  });
+
+  it("applies album changes all or nothing", async () => {
+    const album = await createAlbum(application, cookie, "Avant");
+    const response = await fetch(
+      `${application.baseUrl}/api/albums/${album.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          cookie,
+          origin: application.baseUrl,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ title: "Après", coverMediaId: randomUUID() }),
+      },
+    );
+    expect(response.status).toBe(400);
+    expect((await albumDetail(application, cookie, album.id)).title).toBe(
+      "Avant",
+    );
+  });
+
+  it("leaves no file behind when a medium is deleted during its conversion", async () => {
+    const album = await createAlbum(application, cookie, "Rapide");
+    const response = await upload(application, cookie, album.id, [
+      { bytes: await photo({ r: 9, g: 9, b: 9 }), filename: "a.png" },
+    ]);
+    const { media } = uploadedMedia(
+      addMediaResponseSchema.parse(await response.json()),
+    );
+    const removed = await fetch(
+      `${application.baseUrl}/api/media/${media.id}`,
+      {
+        method: "DELETE",
+        headers: { cookie, origin: application.baseUrl },
+      },
+    );
+    expect(removed.status).toBe(204);
+    // The queue is empty once an operation added last has run.
+    await application.app.get(MediaProcessingQueue).run(async () => {});
+    expect(await readdir(join(directory, "derived"))).toEqual([]);
   });
 
   it("rejects invalid album identifiers and exposes favorites separately", async () => {

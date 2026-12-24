@@ -1,0 +1,44 @@
+@layer base {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 300ms;
+  }
+
+  :root:active-view-transition-type(control)::view-transition-group(*),
+  :root:active-view-transition-type(control)::view-transition-old(*),
+  :root:active-view-transition-type(control)::view-transition-new(*) {
+    animation-duration: 200ms;
+  }
+
+  /* A cropped tile and its full picture share one box while it grows. */
+  ::view-transition-old(shared-media),
+  ::view-transition-new(shared-media) {
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  :root:active-view-transition-type(next)::view-transition-new(root) {
+    animation-name: slide-in;
+  }
+
+  :root:active-view-transition-type(previous)::view-transition-new(root) {
+    animation-name: slide-in;
+    --slide-from: -4rem;
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      translate: var(--slide-from, 4rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+}

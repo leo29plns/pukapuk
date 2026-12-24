@@ -1,0 +1,9 @@
+@layer components {
+  .count {
+    color: var(--color-muted);
+  }
+
+  :global(main:not(:has([data-media-tile]))) .select {
+    display: none;
+  }
+}

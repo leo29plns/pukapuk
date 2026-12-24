@@ -2,12 +2,13 @@ import { getSecret } from "astro:env/server";
 import type { ZodType } from "zod";
 
 import {
+  ApiRequestError,
   apiData as clientApiData,
   apiRequest as clientApiRequest,
 } from "./client";
 import { resolveApiOrigin } from "./origin";
 
-export { ApiRequestError } from "./client";
+export { ApiRequestError };
 
 function apiOrigin(): string {
   return resolveApiOrigin({
@@ -31,4 +32,16 @@ export function apiData<T>(
   init: RequestInit = {},
 ): Promise<T> {
   return clientApiData(request, path, schema, init, apiOrigin());
+}
+
+/** Sends a request whose answer has no useful body. */
+export async function apiCommand(
+  request: Request,
+  path: string,
+  init: RequestInit,
+): Promise<void> {
+  const response = await apiRequest(request, path, init);
+  if (!response.ok) {
+    throw new ApiRequestError(response.status, path);
+  }
 }

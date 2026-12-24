@@ -1,5 +1,7 @@
 import { extname } from "node:path";
 
+import type { MediaKind } from "./entities/gallery.js";
+
 const PHOTO_EXTENSIONS = new Set([
   ".jpg",
   ".jpeg",
@@ -10,7 +12,7 @@ const PHOTO_EXTENSIONS = new Set([
 ]);
 const VIDEO_EXTENSIONS = new Set([".mp4", ".mov", ".hevc"]);
 
-export function mediaKind(filename: string): "photo" | "video" | null {
+export function mediaKind(filename: string): MediaKind | null {
   const extension = extname(filename).toLowerCase();
   if (PHOTO_EXTENSIONS.has(extension)) {
     return "photo";

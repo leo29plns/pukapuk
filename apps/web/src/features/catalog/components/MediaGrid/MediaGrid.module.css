@@ -1,0 +1,38 @@
+@layer components {
+  .root {
+    display: block;
+  }
+
+  .root[data-selecting] {
+    --selection-display: grid;
+  }
+
+  .frame {
+    container-type: inline-size;
+  }
+
+  .grid {
+    --column-count: 3;
+    --gap: 0.125rem;
+
+    display: grid;
+    grid-auto-flow: dense;
+    grid-auto-rows: calc(
+      (100cqi - (var(--column-count) - 1) * var(--gap)) /
+      var(--column-count)
+    );
+    grid-template-columns: repeat(var(--column-count), 1fr);
+    gap: var(--gap);
+  }
+
+  @container (min-width: 48rem) {
+    .grid {
+      --column-count: 6;
+    }
+  }
+
+  .grid:not(:has(li)),
+  .root:has(li) .empty {
+    display: none;
+  }
+}

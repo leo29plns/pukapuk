@@ -1,113 +1,92 @@
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
 
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { type AddMediaResult, addMediaResultSchema } from "@pukapuk/shared";
+import { Injectable } from "@nestjs/common";
 
-import { toMedia } from "../domain/entities/media.js";
+import type { MediaRecord } from "../domain/entities/gallery.js";
+import { AlbumNotFoundError, MediaNotFoundError } from "../domain/errors.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
-import { LibraryPaths } from "../domain/ports/library-paths.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
-import { MediaUploadStorage } from "../domain/ports/media-upload-storage.js";
-import { ImportMedia, type ImportMediaResult } from "./import-media.js";
-import { ProcessUploadedMedia } from "./process-uploaded-media.js";
+import { OriginalStorage } from "../domain/ports/original-storage.js";
+import { ProcessPendingMedia } from "./process-pending-media.js";
+import { RegisterMedia } from "./register-media.js";
 
+export interface AddedMedia {
+  media: MediaRecord;
+  duplicate: boolean;
+}
+
+/** Adds one received file to an album and schedules its conversion. */
 @Injectable()
 export class AddMedia {
   constructor(
     private readonly albums: AlbumRepository,
     private readonly media: MediaRepository,
-    private readonly paths: LibraryPaths,
-    private readonly uploads: MediaUploadStorage,
-    private readonly importMedia: ImportMedia,
-    private readonly processor: ProcessUploadedMedia,
+    private readonly originals: OriginalStorage,
+    private readonly registerMedia: RegisterMedia,
+    private readonly pending: ProcessPendingMedia,
   ) {}
 
-  async execute(
-    albumId: string,
-    path: string,
-    favoriteIds: Set<string>,
-  ): Promise<AddMediaResult> {
-    const album = this.albums.findAlbumById(albumId);
-    if (album === null) {
-      throw new NotFoundException("Album not found");
-    }
-
-    let movedPath: string | undefined;
+  /** @param path temporary file, always removed or moved before returning. */
+  async execute(albumId: string, path: string): Promise<AddedMedia> {
     try {
-      const detected = await this.uploads.inspect(path);
-      const contentHash = await this.uploads.hash(path);
-      const existing = this.media.findMediaByHash(album.id, contentHash);
-      if (existing !== null) {
-        if (existing.status === "failed") {
-          this.media.markProcessing(existing.id);
-          const retry = this.media.findMediaById(existing.id);
-          if (retry === null) {
-            throw new NotFoundException("Media not found");
-          }
-          void this.processor.execute(retry.id);
-          return addMediaResultSchema.parse({
-            media: toMedia(retry, favoriteIds.has(retry.id)),
-            duplicate: false,
-          });
-        }
-        return addMediaResultSchema.parse({
-          media: toMedia(existing, favoriteIds.has(existing.id)),
-          duplicate: true,
-        });
+      const album = this.albums.findAlbumById(albumId);
+      if (album === null) {
+        throw new AlbumNotFoundError();
       }
-
+      const detected = await this.originals.inspect(path);
+      const contentHash = await this.originals.hash(path);
       const id = randomUUID();
-      const sourcePath = await this.uploads.moveToAlbum(
-        path,
+      const now = new Date().toISOString();
+      // The record comes first: a library import running at the same time then
+      // recognizes the file by its path instead of adopting it.
+      const { media, created } = await this.registerMedia.execute(
         album.sourceDir,
-        id,
-        detected.extension,
+        {
+          id,
+          kind: detected.kind,
+          contentHash,
+          sourcePath: `${album.sourceDir}/${id}${detected.extension}`,
+          // Placeholders until the conversion reports the real values.
+          width: 1,
+          height: 1,
+          durationMs: detected.kind === "photo" ? null : 0,
+          takenAt: now,
+          createdAt: now,
+          status: "processing",
+        },
       );
-      movedPath = join(this.paths.libraryDir, sourcePath);
-      const result = (await this.importMedia.execute(album.sourceDir, {
-        id,
-        kind: detected.kind,
-        contentHash,
-        sourcePath,
-        width: 1,
-        height: 1,
-        durationMs: detected.kind === "photo" ? null : 0,
-        takenAt: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
-        status: "processing",
-        processingError: null,
-      })) as ImportMediaResult;
-      if (result === "skipped") {
-        await this.uploads.remove(movedPath);
-        movedPath = undefined;
-        const duplicate = this.media.findMediaByHash(album.id, contentHash);
-        if (duplicate === null) {
-          throw new NotFoundException("Media not found");
-        }
-        return addMediaResultSchema.parse({
-          media: toMedia(duplicate, favoriteIds.has(duplicate.id)),
-          duplicate: true,
-        });
+      if (!created && media.status !== "failed") {
+        return { media, duplicate: true };
       }
 
-      movedPath = undefined;
-      const created = this.media.findMediaById(id);
-      if (created === null) {
-        throw new NotFoundException("Media not found");
-      }
-      void this.processor.execute(id);
-      return addMediaResultSchema.parse({
-        media: toMedia(created, favoriteIds.has(id)),
-        duplicate: false,
-      });
+      await this.storeOriginal(path, media, created);
+      return { media: this.submit(media.id), duplicate: false };
+    } finally {
+      await this.originals.remove(path);
+    }
+  }
+
+  private async storeOriginal(
+    path: string,
+    media: MediaRecord,
+    created: boolean,
+  ): Promise<void> {
+    try {
+      await this.originals.store(path, media.sourcePath);
     } catch (error) {
-      if (movedPath !== undefined) {
-        await this.uploads.remove(movedPath);
+      if (created) {
+        this.media.delete(media.id);
       }
       throw error;
-    } finally {
-      await this.uploads.remove(path);
     }
+  }
+
+  private submit(id: string): MediaRecord {
+    this.pending.submit(id);
+    const submitted = this.media.findMediaById(id);
+    if (submitted === null) {
+      throw new MediaNotFoundError();
+    }
+    return submitted;
   }
 }

@@ -1,0 +1,41 @@
+---
+import IconButton from "../IconButton/IconButton.astro";
+import styles from "./PageHeader.module.css";
+
+interface Props {
+  title: string;
+  /** Parent page. Without it, the title sits in the bar and shrinks there. */
+  back?: { href: string; label: string };
+}
+
+const { title, back } = Astro.props;
+---
+
+<div class={styles.bar}>
+  {
+    back === undefined ? (
+      <h1 class={styles.rootTitle}>{title}</h1>
+    ) : (
+      <>
+        <IconButton
+          icon="back"
+          href={back.href}
+          label={back.label}
+          data-transition="close"
+        />
+        <span class={styles.compactTitle} aria-hidden="true">
+          {title}
+        </span>
+      </>
+    )
+  }
+  <div class={styles.actions}><slot name="actions" /></div>
+</div>
+{
+  back !== undefined && (
+    <div class={styles.heading}>
+      <h1>{title}</h1>
+      <slot />
+    </div>
+  )
+}

@@ -1,166 +1,114 @@
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 
-import AlbumCard from "../src/features/catalog/components/AlbumCard.astro";
-import MediaGrid from "../src/features/catalog/components/MediaGrid.astro";
-import QrDialog from "../src/features/catalog/components/QrDialog.astro";
-import Reels from "../src/features/catalog/components/Reels.astro";
-import UploadManager from "../src/features/catalog/components/UploadManager/UploadManager.astro";
-import Viewer from "../src/features/catalog/components/Viewer.astro";
-import FavoriteControl from "../src/shared/components/FavoriteControl.astro";
-import TopBar from "../src/shared/components/TopBar.astro";
-import { album, albumDetail, photo, user, video } from "./fixtures.js";
+import AlbumCard from "../src/features/catalog/components/AlbumCard/AlbumCard.astro";
+import MediaGrid from "../src/features/catalog/components/MediaGrid/MediaGrid.astro";
+import QrDialog from "../src/features/catalog/components/QrDialog/QrDialog.astro";
+import ReelSlide from "../src/features/catalog/components/ReelSlide/ReelSlide.astro";
+import Viewer from "../src/features/catalog/components/Viewer/Viewer.astro";
+import { locateMedia } from "../src/features/catalog/lib/navigation";
+import FavoriteButton from "../src/features/favorites/components/FavoriteButton/FavoriteButton.astro";
+import { album, albumDetail, photo, video } from "./fixtures";
+import { render } from "./render";
 
-describe("Astro components", () => {
-  it("renders an album card with its cover, title and count", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(AlbumCard, {
-      props: { album: album() },
-    });
-    expect(html).toContain(`href="/albums/${album().id}"`);
+const albumPath = `/albums/${album().id}`;
+const first = "00000000-0000-4000-8000-000000000030";
+const second = "00000000-0000-4000-8000-000000000031";
+
+describe("album card", () => {
+  it("links to the album with its cover, title and count", async () => {
+    const html = await render(AlbumCard, { album: album() });
+    expect(html).toContain(`href="${albumPath}"`);
     expect(html).toContain("Été");
     expect(html).toContain("1 élément");
-    expect(html).toContain(
-      "/api/media/00000000-0000-4000-8000-000000000020/thumbnail",
-    );
-    expect(html).not.toContain("QR");
+    expect(html).toContain(`/api/media/${album().coverMedia?.id}/thumbnail`);
   });
+});
 
-  it("renders the empty favorites hint with a star icon", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(MediaGrid, {
-      props: {
-        albumId: "00000000-0000-4000-8000-000000000001",
-        albumTitle: "Favoris",
-        media: [],
-        isVirtual: true,
-      },
+describe("media grid", () => {
+  it("opens photos in the viewer and videos in the reels", async () => {
+    const html = await render(MediaGrid, {
+      album: albumDetail([photo(first), video(second)]),
+      collectionPath: albumPath,
     });
-    expect(html).toContain("Touchez l’étoile d’une photo");
-    expect(html).toContain("<svg");
-    expect(html).not.toContain("Sélectionner");
-  });
-
-  it("links photos to the viewer and videos to reels", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(MediaGrid, {
-      props: {
-        albumId: album().id,
-        albumTitle: "Été",
-        media: [
-          photo("00000000-0000-4000-8000-000000000030"),
-          video("00000000-0000-4000-8000-000000000031"),
-        ],
-      },
-    });
-    expect(html).toContain(
-      `href="/albums/${album().id}/00000000-0000-4000-8000-000000000030"`,
-    );
-    expect(html).toContain(
-      `href="/albums/${album().id}/reels/00000000-0000-4000-8000-000000000031"`,
-    );
+    expect(html).toContain(`href="${albumPath}/${first}"`);
+    expect(html).toContain(`href="${albumPath}/reels/${second}"`);
     expect(html).toContain("1:05");
-    expect(html).toContain("Médias de Été");
-    expect(html).toContain("--mobile-columns:1");
-    expect(html).toContain("--desktop-rows:1");
-    expect(html).not.toContain("--mobile-column:");
-    expect(html).not.toContain("--desktop-row:");
   });
 
-  it("renders one native add control without a separate upload summary", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(UploadManager, {
-      props: { albumId: album().id, compact: true },
+  it("keeps browsing inside the favorites", async () => {
+    const html = await render(MediaGrid, {
+      album: { ...albumDetail([photo(first)]), isVirtual: true },
+      collectionPath: "/favoris",
     });
-    expect(html).toContain('type="file"');
-    expect(html).toContain("multiple");
-    expect(html.match(/data-upload-pick/g)).toHaveLength(1);
-    expect(html).not.toContain("Envoyer");
-    expect(html).not.toContain("Progression globale");
-    expect(html).not.toContain("Voir l’album");
+    expect(html).toContain(`href="/favoris/${first}"`);
+    expect(html).not.toContain('type="checkbox"');
   });
 
-  it("renders semantic navigation", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(TopBar, {
-      props: { user },
-      request: new Request("https://gallery.test/"),
+  it("shows a conversion in progress and offers to retry a failed one", async () => {
+    const html = await render(MediaGrid, {
+      album: albumDetail([
+        { ...photo(first), status: "processing" },
+        { ...photo(second), status: "failed" },
+      ]),
+      collectionPath: albumPath,
     });
-    expect(html).toContain('aria-label="Navigation principale"');
-    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("Conversion…");
+    expect(html).toContain('value="retry-media"');
+    expect(html).not.toContain(`/api/media/${first}/thumbnail`);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2);
+  });
+});
+
+describe("viewer", () => {
+  it("links to the neighbors and stops at the ends of the album", async () => {
+    const detail = albumDetail([photo(first), video(second)]);
+    const html = await render(Viewer, {
+      album: detail,
+      position: locateMedia(detail.media, second),
+      collectionPath: albumPath,
+    });
+    expect(html).toContain('aria-label="Média précédent"');
+    expect(html).not.toContain('aria-label="Média suivant"');
+    expect(html).toMatch(/<video[^>]*controls/);
+    expect(html).toContain('rel="prefetch"');
+  });
+});
+
+describe("reel", () => {
+  it("plays inline and muted, and only preloads near the first video", async () => {
+    const props = {
+      media: video(first),
+      albumTitle: "Été",
+      collectionPath: "/favoris",
+      index: 0,
+      total: 4,
+    };
+    const near = await render(ReelSlide, { ...props, near: true });
+    expect(near).toMatch(/<video[^>]*muted[^>]*playsinline/);
+    expect(near).toContain('preload="metadata"');
+    expect(near).toContain(`data-path="/favoris/reels/${first}"`);
+    expect(near).toContain(`qr-dialog data-path="${albumPath}/reels/${first}"`);
+    const far = await render(ReelSlide, { ...props, near: false });
+    expect(far).toContain('preload="none"');
+  });
+});
+
+describe("shared controls", () => {
+  it("exposes the favorite state", async () => {
+    const html = await render(FavoriteButton, {
+      mediaId: first,
+      isFavorite: true,
+    });
+    expect(html).toContain('aria-pressed="true"');
   });
 
-  it("renders native QR and favorite controls", async () => {
-    const container = await AstroContainer.create();
-    const qr = await container.renderToString(QrDialog, {
-      props: {
-        path: `/albums/${album().id}`,
-        filename: album().title,
-        label: "QR code de l’album Été",
-      },
-    });
-    const favorite = await container.renderToString(FavoriteControl, {
-      props: {
-        mediaId: "00000000-0000-4000-8000-000000000030",
-        isFavorite: true,
-      },
-    });
-    expect(qr).toContain("<dialog");
-    expect(qr).toContain(`data-path="/albums/${album().id}"`);
-    expect(qr).toContain("Télécharger en PNG");
-    expect(favorite).toContain('aria-pressed="true"');
-    expect(favorite).toContain("Retirer des favoris");
+  it("only builds QR codes for internal paths", async () => {
     await expect(
-      container.renderToString(QrDialog, {
-        props: {
-          path: "https://attacker.example",
-          filename: "attack",
-          label: "Invalid",
-        },
+      render(QrDialog, {
+        id: "share",
+        path: "https://attacker.example",
+        filename: "attack",
       }),
     ).rejects.toThrow("internal");
-  });
-
-  it("renders viewer links, prefetch and native video controls", async () => {
-    const container = await AstroContainer.create();
-    const first = photo("00000000-0000-4000-8000-000000000030");
-    const second = video("00000000-0000-4000-8000-000000000031");
-    const detail = albumDetail([first, second]);
-    const html = await container.renderToString(Viewer, {
-      props: {
-        album: detail,
-        media: second,
-        previous: first,
-        next: first,
-        index: 1,
-      },
-    });
-    expect(html).toContain("<video");
-    expect(html).toContain("controls");
-    expect(html).toContain('rel="preload"');
-    expect(html).toContain('aria-label="Média précédent"');
-    expect(html).toContain('aria-label="Média suivant"');
-  });
-
-  it("renders muted inline reels and limits preload to neighbors", async () => {
-    const container = await AstroContainer.create();
-    const videos = Array.from({ length: 4 }, (_, index) =>
-      video(`00000000-0000-4000-8000-0000000000${40 + index}`),
-    );
-    const html = await container.renderToString(Reels, {
-      props: {
-        album: albumDetail(videos),
-        videos,
-        initialId: videos[1]?.id ?? "",
-      },
-    });
-    expect(html.match(/data-reel-slide/g)).toHaveLength(4);
-    expect(html).toContain("muted");
-    expect(html).toContain("controls");
-    expect(html).toContain('role="status"');
-    expect(html).toContain("playsinline");
-    expect(html).toContain('type="range"');
-    expect(html.match(/preload="none"/g)).toHaveLength(1);
-    expect(html).toContain("reels-viewport");
   });
 });

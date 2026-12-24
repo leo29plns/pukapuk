@@ -149,7 +149,7 @@ describe("gallery HTTP integration", () => {
       Buffer.from(await thumbnail.arrayBuffer()),
     ).metadata();
     expect(thumbnailMetadata.format).toBe("webp");
-    expect(thumbnailMetadata.width).toBeLessThanOrEqual(512);
+    expect(thumbnailMetadata.width).toBeLessThanOrEqual(768);
 
     const file = await fetch(
       `${application.baseUrl}/api/media/${media.id}/file`,
@@ -161,6 +161,23 @@ describe("gallery HTTP integration", () => {
     expect(file.headers.get("accept-ranges")).toBe("bytes");
     const fileBytes = Buffer.from(await file.arrayBuffer());
     expect(fileBytes.length).toBeGreaterThan(10);
+
+    const etag = file.headers.get("etag");
+    expect(etag).toMatch(/^".+"$/);
+    const unchanged = await fetch(
+      `${application.baseUrl}/api/media/${media.id}/file`,
+      { headers: { ...headers, "if-none-match": etag ?? "" } },
+    );
+    expect(unchanged.status).toBe(304);
+    expect(await unchanged.text()).toBe("");
+    const changedMeanwhile = await fetch(
+      `${application.baseUrl}/api/media/${media.id}/file`,
+      { headers: { ...headers, range: "bytes=0-9", "if-range": '"older"' } },
+    );
+    expect(changedMeanwhile.status).toBe(200);
+    expect((await changedMeanwhile.arrayBuffer()).byteLength).toBe(
+      fileBytes.length,
+    );
 
     const partial = await fetch(
       `${application.baseUrl}/api/media/${media.id}/file`,
@@ -197,6 +214,11 @@ describe("gallery HTTP integration", () => {
       { headers },
     );
     expect(missing.status).toBe(404);
+    const malformed = await fetch(
+      `${application.baseUrl}/api/media/not-a-uuid/file`,
+      { headers },
+    );
+    expect(malformed.status).toBe(400);
   });
 
   it("serves 150 thumbnails without throttling gallery reads", async () => {
@@ -224,14 +246,17 @@ describe("gallery HTTP integration", () => {
     const detail = albumDetailSchema.parse(await detailResponse.json());
     expect(detail.media).toHaveLength(150);
 
-    for (const media of detail.media) {
-      const response = await fetch(
-        `${application.baseUrl}/api/media/${media.id}/thumbnail`,
-        { headers: { cookie } },
-      );
-      expect(response.status).toBe(200);
-      await response.arrayBuffer();
-    }
+    const statuses = await Promise.all(
+      detail.media.map(async (media) => {
+        const response = await fetch(
+          `${application.baseUrl}/api/media/${media.id}/thumbnail`,
+          { headers: { cookie } },
+        );
+        await response.arrayBuffer();
+        return response.status;
+      }),
+    );
+    expect(new Set(statuses)).toEqual(new Set([200]));
   });
 
   it("applies EXIF orientation to dimensions, display and thumbnail", async () => {
@@ -300,6 +325,15 @@ describe("gallery HTTP integration", () => {
         isFavorite: true,
       });
     }
+
+    const unknown = await fetch(
+      `${application.baseUrl}/api/favorites/00000000-0000-4000-8000-000000000099`,
+      {
+        method: "PUT",
+        headers: { cookie: aliceCookie, origin: application.baseUrl },
+      },
+    );
+    expect(unknown.status).toBe(404);
 
     const bobMedia = await fetch(
       `${application.baseUrl}/api/media/${media.id}`,

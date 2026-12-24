@@ -1,0 +1,10 @@
+/*
+ * Loaded before every other stylesheet. The layer order must be known first, and
+ * Chromium gives up on a page transition if the first stylesheet it applies does
+ * not opt in.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@view-transition {
+  navigation: auto;
+}

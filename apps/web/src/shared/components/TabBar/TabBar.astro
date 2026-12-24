@@ -1,0 +1,26 @@
+---
+import { favoritesPath } from "@pukapuk/shared";
+
+import Icon from "../Icon/Icon.astro";
+import styles from "./TabBar.module.css";
+
+const tabs = [
+  { href: "/", icon: "photo", label: "Albums" },
+  { href: favoritesPath(), icon: "star", label: "Favoris" },
+] as const;
+---
+
+<nav class={styles.bar} aria-label="Navigation principale">
+  {
+    tabs.map((tab) => (
+      <a
+        class={styles.tab}
+        href={tab.href}
+        aria-current={Astro.url.pathname === tab.href ? "page" : undefined}
+      >
+        <Icon name={tab.icon} />
+        {tab.label}
+      </a>
+    ))
+  }
+</nav>

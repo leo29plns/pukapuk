@@ -122,5 +122,8 @@ describe("authentication HTTP integration", () => {
       expect((await login(application, "alice", "wrong")).status).toBe(401);
     }
     expect((await login(application, "alice", "wrong")).status).toBe(429);
+    expect((await login(application, " Alice ", "wrong")).status).toBe(429);
+    // Someone mistyping their password does not lock the others out.
+    expect((await login(application, "bob", "wrong")).status).toBe(401);
   });
 });

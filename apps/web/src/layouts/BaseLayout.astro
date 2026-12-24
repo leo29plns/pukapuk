@@ -1,80 +1,62 @@
 ---
-import type { User } from "@pukapuk/shared";
-import FavoriteButtonElement from "../features/favorites/components/FavoriteButtonElement.astro";
-import LogoutForm from "../features/identity/components/LogoutForm.astro";
 import { readPreferences } from "../features/preferences/api/preferences";
-import PreferenceMenu from "../features/preferences/components/PreferenceMenu.astro";
-import TopBar from "../shared/components/TopBar.astro";
-import { currentInternalPath } from "../shared/navigation";
-import layersUrl from "../shared/styles/layers.css?url";
+import { themeColor } from "../features/preferences/theme-colors";
+import firstUrl from "../shared/styles/first.css?url";
 import "../shared/styles/reset.css";
 import "../shared/styles/tokens.css";
 import "../shared/styles/themes/ios.css";
 import "../shared/styles/base.css";
 import "../shared/styles/layout.css";
 import "../shared/styles/utilities.css";
+import "../shared/styles/view-transitions.css";
 
 interface Props {
   title: string;
-  user?: User | null;
-  description?: string;
-  fullBleed?: boolean;
-  edgeToEdge?: boolean;
-  chrome?: boolean;
+  /** Full-screen dark page: viewer and reels. */
+  immersive?: boolean;
 }
 
-const {
-  title,
-  user = null,
-  description = "Galerie photo et vidéo privée",
-  fullBleed = false,
-  edgeToEdge = false,
-  chrome = true,
-} = Astro.props;
-const preferences = readPreferences(Astro.request.headers.get("cookie"));
-const preferencesNext = currentInternalPath(Astro.url);
-const mainClass = fullBleed
-  ? "page page-full"
-  : edgeToEdge
-    ? "page page-edge"
-    : "page";
-Astro.response.headers.set("cache-control", "private, no-store");
+const { title, immersive = false } = Astro.props;
+const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
 ---
 
 <!doctype html>
-<html lang="fr" data-theme={preferences.theme} data-mode={preferences.mode}>
+<html lang="fr" data-theme={theme} data-mode={mode}>
   <head>
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="description" content={description} />
-    <link rel="stylesheet" href={layersUrl} />
+    <meta name="robots" content="noindex" />
+    {
+      (["light", "dark"] as const).map((scheme) => (
+        <meta
+          name="theme-color"
+          media={`(prefers-color-scheme: ${scheme})`}
+          content={themeColor(theme, immersive ? "dark" : mode, scheme)}
+        />
+      ))
+    }
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="stylesheet" href={firstUrl} />
     <title>{title} · Pukapuk</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
-    <FavoriteButtonElement />
-    {
-      chrome && !fullBleed && (
-        <TopBar user={user}>
-          <PreferenceMenu
-            slot="preferences"
-            preferences={preferences}
-            next={preferencesNext}
-            inline={user !== null}
-          />
-          {user !== null && <LogoutForm slot="account" />}
-        </TopBar>
-      )
-    }
-    <main id="main-content" class={mainClass} tabindex="-1">
+    <main
+      id="main-content"
+      class={immersive ? "page-immersive" : "page"}
+      tabindex="-1"
+    >
       <slot />
     </main>
+    <slot name="navigation" />
   </body>
 </html>
 
 <script>
-  import "../shared/elements/view-transitions";
+  import "../shared/elements/page-transitions";
 </script>

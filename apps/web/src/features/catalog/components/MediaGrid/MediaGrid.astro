@@ -1,0 +1,61 @@
+---
+import type { AlbumDetail } from "@pukapuk/shared";
+
+import { mediaTileSpan } from "../../lib/mosaic";
+import MediaTile from "../MediaTile/MediaTile.astro";
+import SelectionBar from "../SelectionBar/SelectionBar.astro";
+import styles from "./MediaGrid.module.css";
+
+interface Props {
+  album: AlbumDetail;
+  /** Path of the album or of the favorites being browsed. */
+  collectionPath: string;
+  /** Starts with the selection open, which also works without JavaScript. */
+  selecting?: boolean;
+}
+
+const { album, collectionPath, selecting = false } = Astro.props;
+const { media } = album;
+const formId = "media-selection";
+const tiles = media.map((item, index) => ({
+  media: item,
+  label: `${item.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`,
+  mobile: mediaTileSpan(index, 3, media.length),
+  desktop: mediaTileSpan(index, 6, media.length),
+}));
+---
+
+<media-grid class={styles.root} data-selecting={selecting ? "" : undefined}>
+  <div class={styles.frame}>
+    <ul
+      id="media-list"
+      class={styles.grid}
+      aria-label={`Médias de ${album.title}`}
+      data-live
+    >
+      {
+        tiles.map((tile) => (
+          <MediaTile
+            {...tile}
+            collectionPath={collectionPath}
+            selectionForm={album.isVirtual ? undefined : formId}
+          />
+        ))
+      }
+    </ul>
+  </div>
+  <div class={styles.empty}><slot name="empty" /></div>
+  {
+    !album.isVirtual && (
+      <SelectionBar
+        albumId={album.id}
+        formId={formId}
+        returnTo={Astro.url.pathname}
+      />
+    )
+  }
+</media-grid>
+
+<script>
+  import "../../elements/media-grid";
+</script>

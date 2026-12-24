@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Pukapuk</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#4da3ff" />
+      <stop offset="1" stop-color="#0062cc" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)" />
+  <circle cx="352" cy="164" r="46" fill="#ffd60a" />
+  <path
+    fill="#fff"
+    d="M72 400 192 214a20 20 0 0 1 34 0l66 104 32-46a20 20 0 0 1 33 0l83 128Z"
+  />
+</svg>

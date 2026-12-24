@@ -1,8 +1,12 @@
-import type { AlbumRecord, NewAlbumRecord } from "../entities/gallery.js";
+import type {
+  AlbumOverview,
+  AlbumRecord,
+  NewAlbumRecord,
+} from "../entities/gallery.js";
 
 /** Persistence port for physical albums. */
 export abstract class AlbumRepository {
-  abstract listAlbums(): AlbumRecord[];
+  abstract listOverviews(): AlbumOverview[];
   abstract findAlbumById(albumId: string): AlbumRecord | null;
   abstract findAlbumBySourceDir(sourceDir: string): AlbumRecord | null;
   abstract create(album: NewAlbumRecord): void;

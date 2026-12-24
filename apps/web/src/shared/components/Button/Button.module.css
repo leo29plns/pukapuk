@@ -1,0 +1,59 @@
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: var(--control-size);
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      scale 200ms,
+      opacity 200ms,
+      background-color 200ms;
+  }
+
+  .primary {
+    background: var(--color-accent-fill);
+    color: var(--color-accent-contrast);
+  }
+
+  .secondary {
+    background: var(--color-fill);
+    color: var(--color-text);
+  }
+
+  .danger {
+    background: var(--color-danger-fill);
+    color: var(--color-danger-contrast);
+  }
+
+  .glass {
+    border: 1px solid var(--color-glass-border);
+    background: var(--color-glass);
+    box-shadow: var(--shadow-glass);
+    color: var(--color-text);
+    backdrop-filter: var(--glass-filter);
+  }
+
+  .button:hover {
+    opacity: 0.85;
+  }
+
+  .button:active {
+    scale: 0.96;
+  }
+
+  .button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .button[aria-busy="true"] {
+    cursor: progress;
+  }
+}

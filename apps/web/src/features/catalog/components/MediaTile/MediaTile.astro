@@ -1,0 +1,104 @@
+---
+import { apiMediaThumbnailPath, type Media, mediaPath } from "@pukapuk/shared";
+
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import { albumActionPath } from "../../lib/album-forms";
+import { formatDuration } from "../../lib/format";
+import type { TileSpan } from "../../lib/mosaic";
+import styles from "./MediaTile.module.css";
+
+interface Props {
+  media: Media;
+  /** Accessible name, such as « Photo 3 ». */
+  label: string;
+  /** Path of the album or of the favorites the medium is browsed from. */
+  collectionPath: string;
+  mobile: TileSpan;
+  desktop: TileSpan;
+  /** Id of the form that receives the selection, if there is one. */
+  selectionForm?: string | undefined;
+}
+
+const { media, label, collectionPath, mobile, desktop, selectionForm } =
+  Astro.props;
+const spans = [
+  `--columns:${mobile.columns}`,
+  `--rows:${mobile.rows}`,
+  `--wide-columns:${desktop.columns}`,
+  `--wide-rows:${desktop.rows}`,
+].join(";");
+---
+
+<li
+  id={`media-${media.id}`}
+  class={styles.tile}
+  style={spans}
+  data-media-tile
+  data-status={media.status}
+>
+  {
+    media.status === "ready" && (
+      <a
+        class={styles.link}
+        href={mediaPath(collectionPath, media)}
+        data-transition="open"
+        data-transition-key={`media-${media.id}`}
+      >
+        <img
+          class={styles.image}
+          src={apiMediaThumbnailPath(media.id)}
+          alt={label}
+          width={media.width}
+          height={media.height}
+          loading="lazy"
+          decoding="async"
+        />
+        {media.kind === "video" && (
+          <span class={styles.duration}>
+            {formatDuration(media.durationMs)}
+          </span>
+        )}
+      </a>
+    )
+  }
+  {
+    media.status === "processing" && (
+      <p class={styles.state}>
+        <span class={styles.spinner} />
+        Conversion…
+      </p>
+    )
+  }
+  {
+    media.status === "failed" && (
+      <form
+        method="post"
+        action={albumActionPath(media.albumId)}
+        class={styles.state}
+      >
+        <input type="hidden" name="action" value="retry-media" />
+        <input type="hidden" name="mediaId" value={media.id} />
+        <button class={styles.retry} type="submit">
+          <Icon name="alert" />
+          Conversion échouée
+          <span class={styles.retryAction}>Réessayer</span>
+        </button>
+      </form>
+    )
+  }
+  {
+    selectionForm !== undefined && (
+      <label class={styles.check}>
+        <input
+          class="visually-hidden"
+          type="checkbox"
+          name="mediaId"
+          value={media.id}
+          form={selectionForm}
+          aria-label={`Sélectionner ${label}`}
+        />
+        <Icon name="check" />
+      </label>
+    )
+  }
+</li>

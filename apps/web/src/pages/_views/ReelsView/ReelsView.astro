@@ -1,0 +1,46 @@
+---
+import type { VideoMedia } from "@pukapuk/shared";
+
+import ReelSlide from "../../../features/catalog/components/ReelSlide/ReelSlide.astro";
+import Reels from "../../../features/catalog/components/Reels/Reels.astro";
+import FavoriteButton from "../../../features/favorites/components/FavoriteButton/FavoriteButton.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import type { Collection } from "../collection";
+
+interface Props {
+  collection: Collection;
+  videos: VideoMedia[];
+  initialId: string;
+}
+
+const { collection, videos, initialId } = Astro.props;
+const initial = videos.findIndex(({ id }) => id === initialId);
+const { title } = collection.album;
+---
+
+<BaseLayout title={`Vidéos · ${title}`} immersive>
+  <Reels
+    collectionPath={collection.path}
+    albumTitle={title}
+    initialId={initialId}
+  >
+    {
+      videos.map((media, index) => (
+        <ReelSlide
+          media={media}
+          albumTitle={title}
+          collectionPath={collection.path}
+          index={index}
+          total={videos.length}
+          near={Math.abs(index - initial) <= 1}
+        >
+          <FavoriteButton
+            slot="actions"
+            mediaId={media.id}
+            isFavorite={media.isFavorite}
+          />
+        </ReelSlide>
+      ))
+    }
+  </Reels>
+</BaseLayout>

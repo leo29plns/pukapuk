@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import {
   type AlbumSummary,
   albumDetailSchema,
+  albumEditPath,
   albumPath,
   albumSummarySchema,
   apiAlbumDetailPath,
@@ -154,17 +155,24 @@ export async function createPhotoAlbum(
   return album;
 }
 
+/** Opens the album menu and chooses one of its entries. */
+export async function chooseInAlbumMenu(
+  page: Page,
+  title: string,
+  entry: string,
+): Promise<void> {
+  await page.getByRole("button", { name: `Gérer l’album ${title}` }).click();
+  await page.locator("#album-menu").getByText(entry, { exact: true }).click();
+}
+
 export async function nextMedia(page: Page): Promise<void> {
   await settleViewTransition(page);
   const previousPath = new URL(page.url()).pathname;
   const next = page.getByRole("link", { name: "Média suivant" });
-  if (await next.isVisible()) {
-    await next.click();
-  } else {
-    await page.keyboard.press("ArrowRight");
-  }
+  await expect(next).toBeAttached();
+  await page.keyboard.press("ArrowRight");
   await page.waitForURL((url) => url.pathname !== previousPath);
   await settleViewTransition(page);
 }
 
-export { albumPath, favoritesPath };
+export { albumEditPath, albumPath, favoritesPath };

@@ -1,13 +1,18 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import {
+  albumSummarySchema,
+  apiAlbumsPath,
+  apiLoginPath,
+} from "@pukapuk/shared";
 import { createTestDataFactories } from "@pukapuk/test-data";
 import sharp from "sharp";
 
@@ -147,6 +152,32 @@ async function waitForHealth(
   throw new Error(`Production server did not start: ${String(lastError)}`);
 }
 
+/** The import gives the album its id, so it is only known from the API. */
+async function importedAlbumId(
+  apiOrigin: string,
+  username: string,
+  password: string,
+  title: string,
+): Promise<string> {
+  const login = await fetch(`${apiOrigin}${apiLoginPath()}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: apiOrigin },
+    body: JSON.stringify({ username, password }),
+  });
+  const cookie = login.headers.get("set-cookie")?.split(";", 1)[0] ?? "";
+  const albums = await fetch(`${apiOrigin}${apiAlbumsPath()}`, {
+    headers: { cookie },
+  });
+  const album = albumSummarySchema
+    .array()
+    .parse(await albums.json())
+    .find((item) => item.title === title);
+  if (album === undefined) {
+    throw new Error("The fixture album was not imported");
+  }
+  return album.id;
+}
+
 async function main(): Promise<void> {
   const binaryEnv = { ...process.env };
   try {
@@ -155,7 +186,7 @@ async function main(): Promise<void> {
     await run("heif-convert", ["--version"], binaryEnv);
     await run("heif-enc", ["--version"], binaryEnv);
   } catch (error) {
-    throw new Error("ffmpeg and ffprobe must be available on PATH", {
+    throw new Error("ffmpeg, ffprobe and libheif must be available on PATH", {
       cause: error,
     });
   }
@@ -246,6 +277,8 @@ async function main(): Promise<void> {
 
   const uploadFixtureDir = join(dataDir, "upload-fixtures");
   await mkdir(uploadFixtureDir, { recursive: true });
+  // Uploads come from a plain ASCII path, unlike the imported album.
+  await cp(albumDir, uploadFixtureDir, { recursive: true });
   const heicFixture = join(uploadFixtureDir, "photo.heic");
   const movFixture = join(uploadFixtureDir, "video.mov");
   await run(
@@ -365,9 +398,14 @@ async function main(): Promise<void> {
       baseURL: `https://localhost:${proxyPort}`,
       username: user.username,
       password,
-      albumId: album.id,
+      albumId: await importedAlbumId(
+        apiOrigin,
+        user.username,
+        password,
+        album.title,
+      ),
       albumTitle: album.title,
-      fixtureDir: albumDir,
+      fixtureDir: uploadFixtureDir,
       heicFixture,
       movFixture,
     };

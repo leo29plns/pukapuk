@@ -2,41 +2,41 @@
 import type { User } from "@pukapuk/shared";
 
 import { currentUser } from "../features/identity/api/session";
-import LoginPanel from "../features/identity/components/LoginPanel.astro";
+import LoginForm from "../features/identity/components/LoginForm/LoginForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../shared/components/Icon/Icon.astro";
+import Notice from "../shared/components/Notice/Notice.astro";
 import { internalNext } from "../shared/navigation";
+import styles from "./_views/login.module.css";
 
-const requestedNext = Astro.url.searchParams.get("next");
-const next = internalNext(requestedNext);
-const invalidNext = requestedNext !== null && requestedNext !== next;
-const error = Astro.url.searchParams.get("error");
+const messages: Record<string, string> = {
+  credentials: "Nom d’utilisateur ou mot de passe incorrect.",
+  throttle: "Trop de tentatives. Attendez une minute avant de réessayer.",
+  unavailable: "La connexion est momentanément indisponible. Réessayez.",
+  logout: "La déconnexion a échoué. Réessayez.",
+};
+
+const next = internalNext(Astro.url.searchParams.get("next"));
+let error = Astro.url.searchParams.get("error");
 let user: User | null = null;
-let unavailable = false;
 try {
   user = await currentUser(Astro.request);
 } catch {
-  unavailable = true;
+  error = "unavailable";
 }
 if (user !== null) {
   return Astro.redirect(next);
 }
-
-const errors: Record<string, string> = {
-  credentials: "Nom d’utilisateur ou mot de passe incorrect.",
-  throttle: "Trop de tentatives. Attendez une minute avant de réessayer.",
-  unavailable: "Le service de connexion est momentanément indisponible.",
-  logout: "La déconnexion a échoué. Réessayez.",
-  request: "La demande de connexion est invalide.",
-};
-const errorMessage = invalidNext
-  ? "Le chemin de retour est invalide."
-  : unavailable
-    ? errors.unavailable
-    : error === null
-      ? undefined
-      : errors[error];
 ---
 
-<BaseLayout title="Connexion" user={null} chrome={false}>
-  <LoginPanel next={next} errorMessage={errorMessage} />
+<BaseLayout title="Connexion">
+  <div class={styles.panel}>
+    <header class={styles.header}>
+      <span class={styles.mark}><Icon name="photo" /></span>
+      <h1>Pukapuk</h1>
+      <p>Connectez-vous pour retrouver vos photos et vos vidéos.</p>
+    </header>
+    {error !== null && <Notice>{messages[error] ?? messages.unavailable}</Notice>}
+    <LoginForm next={next} />
+  </div>
 </BaseLayout>

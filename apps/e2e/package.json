@@ -9,8 +9,8 @@
     "@pukapuk/shared": "workspace:*",
     "@pukapuk/test-data": "workspace:*",
     "@pukapuk/tsconfig": "workspace:*",
-    "@types/node": "26.6.11",
-    "sharp": "0.35.6",
-    "typescript": "7.1.2"
+    "@types/node": "catalog:",
+    "sharp": "catalog:",
+    "typescript": "catalog:"
   }
 }

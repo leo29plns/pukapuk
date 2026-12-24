@@ -1,95 +1,45 @@
+import { ConnectedElement } from "../../../shared/elements/connected-element";
 import { runViewTransition } from "../../../shared/elements/view-transition";
 import { setFavorite } from "../api/set-favorite";
 
-class FavoriteButtonElement extends HTMLElement {
-  private abort: AbortController | undefined;
+/** Toggles a favorite at once and reverts it if the server refuses. */
+class FavoriteButtonElement extends ConnectedElement {
+  private saving = false;
 
-  connectedCallback(): void {
-    this.abort = new AbortController();
-    const button = this.querySelector<HTMLButtonElement>(
-      "[data-favorite-button]",
-    );
-    const mediaId = this.dataset.mediaId;
-    if (button === null || mediaId === undefined) {
+  protected connect(signal: AbortSignal): void {
+    this.button.addEventListener("click", () => void this.toggle(), { signal });
+  }
+
+  private get button(): HTMLButtonElement {
+    return this.find("button");
+  }
+
+  private async toggle(): Promise<void> {
+    if (this.saving) {
       return;
     }
-    button.addEventListener(
-      "click",
-      () => {
-        void this.toggle(button, mediaId);
-      },
-      { signal: this.abort.signal },
-    );
-  }
-
-  disconnectedCallback(): void {
-    this.abort?.abort();
-  }
-
-  private render(button: HTMLButtonElement, favorite: boolean): void {
-    const text = this.querySelector<HTMLElement>("[data-favorite-text]");
-    const icon = this.querySelector<HTMLElement>("[data-favorite-icon]");
-    button.setAttribute("aria-pressed", String(favorite));
-    button.setAttribute(
-      "aria-label",
-      favorite ? "Retirer des favoris" : "Ajouter aux favoris",
-    );
-    if (text !== null) {
-      text.textContent = favorite ? "Favori" : "Ajouter";
-    }
-    icon
-      ?.querySelector<HTMLElement>("[data-outline]")
-      ?.toggleAttribute("hidden", favorite);
-    icon
-      ?.querySelector<HTMLElement>("[data-filled]")
-      ?.toggleAttribute("hidden", !favorite);
-    this.dataset.favorite = String(favorite);
-  }
-
-  private update(button: HTMLButtonElement, favorite: boolean): Promise<void> {
-    return runViewTransition(() => this.render(button, favorite), "control");
-  }
-
-  private async toggle(
-    button: HTMLButtonElement,
-    mediaId: string,
-  ): Promise<void> {
-    const previous = button.getAttribute("aria-pressed") === "true";
-    const next = !previous;
-    const status = this.querySelector<HTMLElement>("[data-favorite-status]");
-    if (status !== null) {
-      status.textContent = "";
-    }
-    const updating = this.update(button, next);
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
+    this.saving = true;
+    const status = this.find("[data-status]");
+    const previous = this.button.getAttribute("aria-pressed") === "true";
     try {
-      await updating;
-      const favorite = await setFavorite(mediaId, next);
-      await this.update(button, favorite);
-      if (status !== null) {
-        status.textContent = favorite
-          ? "Ajouté aux favoris"
-          : "Retiré des favoris";
-      }
-      this.dispatchEvent(
-        new CustomEvent("pukapuk:favorite-change", {
-          bubbles: true,
-          detail: { mediaId, isFavorite: favorite },
-        }),
-      );
+      await this.render(!previous);
+      const favorite = await setFavorite(this.dataset.mediaId ?? "", !previous);
+      status.textContent = favorite
+        ? "Ajouté aux favoris."
+        : "Retiré des favoris.";
     } catch {
-      await this.update(button, previous);
-      if (status !== null) {
-        status.textContent = "Impossible de modifier le favori. Réessayez.";
-      }
+      await this.render(previous);
+      status.textContent = "Le favori n’a pas pu être modifié. Réessayez.";
     } finally {
-      button.disabled = false;
-      button.removeAttribute("aria-busy");
+      this.saving = false;
     }
+  }
+
+  private render(favorite: boolean): Promise<void> {
+    return runViewTransition(() => {
+      this.button.setAttribute("aria-pressed", String(favorite));
+    }, "control");
   }
 }
 
-if (customElements.get("favorite-button") === undefined) {
-  customElements.define("favorite-button", FavoriteButtonElement);
-}
+customElements.define("favorite-button", FavoriteButtonElement);

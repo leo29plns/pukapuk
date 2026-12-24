@@ -1,83 +1,41 @@
-import { expect, test } from "./fixtures.js";
+import { expect, type Page, test } from "./fixtures.js";
+import { appUrl, username } from "./helpers.js";
 
-import { appUrl, resetFavorites, username } from "./helpers.js";
+const choices = [
+  ["Sombre", "dark"],
+  ["Clair", "light"],
+  ["Système", "system"],
+] as const;
 
-test.beforeEach(async ({ page }) => {
-  await resetFavorites(page);
-});
-
-test("changes and persists every mode with the enhanced menu", async ({
-  page,
-}) => {
-  await page.goto(appUrl("/"));
-  for (const [label, value] of [
-    ["Sombre", "dark"],
-    ["Clair", "light"],
-    ["Système", "system"],
-  ] as const) {
-    await page
-      .getByRole("button", { name: `Menu du compte ${username()}` })
-      .click();
-    await page.getByRole("radio", { name: label, exact: true }).check({
-      force: true,
-    });
-    await page.getByRole("button", { name: "Appliquer" }).click();
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.dataset.mode))
-      .toBe(value);
-    await page.reload();
-    expect(
-      await page.evaluate(() => document.documentElement.dataset.mode),
-    ).toBe(value);
-  }
-
+async function chooseMode(page: Page, label: string): Promise<void> {
   await page
     .getByRole("button", { name: `Menu du compte ${username()}` })
     .click();
-  await expect(
-    page.getByRole("radio", { name: "iOS", exact: true }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("radio", { name: "Système", exact: true }),
-  ).toBeChecked();
+  await page.locator("#account-menu").getByText(label, { exact: true }).click();
+}
+
+test("applies each mode at once and keeps it", async ({ page }) => {
+  await page.goto(appUrl("/"));
+  for (const [label, mode] of choices) {
+    const saved = page.waitForResponse("**/preferences");
+    await chooseMode(page, label);
+    await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
+    await saved;
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
+  }
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("stores every mode through native forms and renders it on the server", async ({
-    page,
-  }) => {
+  test("saves each mode with the form", async ({ page }) => {
     await page.goto(appUrl("/"));
-    for (const [label, value] of [
-      ["Sombre", "dark"],
-      ["Clair", "light"],
-      ["Système", "system"],
-    ] as const) {
-      await page
-        .getByRole("button", { name: `Menu du compte ${username()}` })
-        .click();
-      await page.getByRole("radio", { name: label, exact: true }).check({
-        force: true,
-      });
-      const navigated = page.waitForEvent("framenavigated");
+    for (const [label, mode] of choices) {
+      await chooseMode(page, label);
       await page.getByRole("button", { name: "Appliquer" }).click();
-      await navigated;
-
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "ios");
-      await expect(page.locator("html")).toHaveAttribute("data-mode", value);
-      await page
-        .getByRole("button", { name: `Menu du compte ${username()}` })
-        .click();
-      await expect(
-        page.getByRole("radio", { name: "iOS", exact: true }),
-      ).toBeChecked();
-      await expect(
-        page.getByRole("radio", { name: label, exact: true }),
-      ).toBeChecked();
-      await page
-        .getByRole("button", { name: `Menu du compte ${username()}` })
-        .click();
+      await expect(page.locator("html")).toHaveAttribute("data-mode", mode);
+      await expect(page.locator("#account-menu")).toBeHidden();
     }
   });
 });

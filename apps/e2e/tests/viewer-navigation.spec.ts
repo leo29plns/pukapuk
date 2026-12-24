@@ -10,36 +10,23 @@ import {
   openAlbum,
 } from "./helpers.js";
 
-test("returns to the album with a single back after several next", async ({
+test("moves with links and keys, stops at the end, goes back once", async ({
   page,
 }) => {
   await openAlbum(page);
-  await page
-    .getByRole("link", {
-      name: `Photo 1 de l’album ${albumTitle()}`,
-      exact: true,
-    })
-    .click();
-  await expect(page.locator("gallery-viewer")).toBeVisible();
+  await page.locator("[data-media-tile] a").first().click();
+  await expect(page.getByLabel("Média précédent")).toHaveCount(0);
 
-  for (const mode of ["link", "keyboard", "link"] as const) {
-    await settleViewTransition(page);
-    const previousPath = new URL(page.url()).pathname;
-    const next = page.getByRole("link", { name: "Média suivant" });
-    if (mode === "keyboard" || !(await next.isVisible())) {
-      await page.keyboard.press("ArrowRight");
-    } else {
-      await next.click();
-    }
-    await page.waitForURL((url) => url.pathname !== previousPath);
-    await expect(page.locator("gallery-viewer")).toBeVisible();
-  }
+  await nextMedia(page);
+  await page.getByRole("link", { name: /^(Photo|Vidéo) 3$/ }).click();
+  await expect(
+    page.getByRole("img", { name: `Photo 3 de l’album ${albumTitle()}` }),
+  ).toBeVisible();
+  await nextMedia(page);
+  await expect(page.getByLabel("Média suivant")).toHaveCount(0);
 
   await page.goBack();
   await expect(page).toHaveURL(appUrl(albumPath(albumId())));
-  await expect(
-    page.getByRole("list", { name: `Médias de ${albumTitle()}` }),
-  ).toBeVisible();
 });
 
 test("swipes from a video to its neighbor outside the control bar", async ({

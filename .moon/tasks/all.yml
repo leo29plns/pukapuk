@@ -1,0 +1,27 @@
+fileGroups:
+  sources:
+    - "src/**/*"
+  tests:
+    - "test/**/*"
+    - "tests/**/*"
+  configs:
+    - "*.json"
+    - "*.ts"
+
+tasks:
+  lint:
+    command: "pnpm exec biome check ."
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+      - "/biome.json"
+  typecheck:
+    command: "pnpm exec tsc --noEmit"
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+      - "/packages/tsconfig/base.json"
+    deps:
+      - "^:build"

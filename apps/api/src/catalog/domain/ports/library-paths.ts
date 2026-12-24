@@ -1,4 +1,4 @@
-import type { MediaRecord } from "../entities/gallery.js";
+import type { MediaKind } from "../entities/gallery.js";
 
 /** Filesystem locations used by import and media delivery. */
 export abstract class LibraryPaths {
@@ -6,6 +6,6 @@ export abstract class LibraryPaths {
   abstract get derivedDir(): string;
   abstract get trashDir(): string;
   abstract get uploadDir(): string;
-  abstract displayFilename(id: string, kind: MediaRecord["kind"]): string;
+  abstract displayFilename(id: string, kind: MediaKind): string;
   abstract thumbnailFilename(id: string): string;
 }

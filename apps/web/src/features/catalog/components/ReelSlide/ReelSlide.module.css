@@ -1,0 +1,90 @@
+@layer components {
+  .slide {
+    position: relative;
+    block-size: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .paused {
+    --icon-size: 4.5rem;
+
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    filter: drop-shadow(0 0 1rem rgb(0 0 0 / 50%));
+    pointer-events: none;
+    transition: opacity 200ms;
+  }
+
+  .slide[data-paused] .paused {
+    opacity: 0.85;
+  }
+
+  .title {
+    position: absolute;
+    inset-block-end: calc(2rem + env(safe-area-inset-bottom));
+    inset-inline: var(--page-inset) 5rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 0.5rem rgb(0 0 0 / 80%);
+    white-space: nowrap;
+  }
+
+  .actions {
+    position: absolute;
+    inset-block-end: calc(3rem + env(safe-area-inset-bottom));
+    inset-inline-end: var(--page-inset);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .sound[aria-pressed="true"] .off,
+  .sound[aria-pressed="false"] .on {
+    display: none;
+  }
+
+  /* A thin line in a target tall enough for a finger. */
+  .progress {
+    --played: 0%;
+
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: calc(1.5rem + env(safe-area-inset-bottom));
+    margin: 0;
+    appearance: none;
+    background:
+      linear-gradient(to right, #ffffff var(--played), rgb(255 255 255 / 30%) 0)
+      0 100% / 100% 0.1875rem no-repeat;
+    cursor: pointer;
+    transition: background-size 200ms;
+  }
+
+  .progress:is(:hover, :focus-visible, :active) {
+    background-size: 100% 0.5rem;
+  }
+
+  .progress::-webkit-slider-thumb {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    appearance: none;
+  }
+
+  .progress::-moz-range-thumb {
+    border: 0;
+    background: none;
+  }
+}

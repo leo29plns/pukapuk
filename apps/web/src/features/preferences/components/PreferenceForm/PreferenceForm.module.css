@@ -1,0 +1,16 @@
+@layer components {
+  .form {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .status {
+    color: var(--color-danger);
+    font-size: 0.875rem;
+  }
+
+  .status:empty {
+    display: none;
+  }
+}

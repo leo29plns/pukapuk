@@ -14,7 +14,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DeleteAlbum } from "../src/catalog/application/delete-album.js";
 import { DeleteMedia } from "../src/catalog/application/delete-media.js";
-import { MediaFileManager } from "../src/catalog/application/media-file-manager.js";
 import type {
   AlbumRecord,
   MediaRecord,
@@ -22,7 +21,7 @@ import type {
 import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import { MediaRepository } from "../src/catalog/domain/ports/media-repository.js";
 import { LocalLibraryPaths } from "../src/catalog/infrastructure/local-library.paths.js";
-import { LocalMediaUploadStorage } from "../src/catalog/infrastructure/local-media-upload.storage.js";
+import { LocalOriginalStorage } from "../src/catalog/infrastructure/local-original.storage.js";
 import type { storageConfig } from "../src/config/storage.config.js";
 
 const album: AlbumRecord = {
@@ -51,7 +50,7 @@ const media: MediaRecord = {
 describe("delete compensation", () => {
   let dataDir: string;
   let paths: LocalLibraryPaths;
-  let files: MediaFileManager;
+  let files: LocalOriginalStorage;
 
   beforeEach(async () => {
     dataDir = await mkdtemp(join(tmpdir(), "pukapuk-delete-"));
@@ -60,7 +59,7 @@ describe("delete compensation", () => {
       databaseFilename: join(dataDir, "db", "gallery.sqlite"),
       maxUploadBytes: 1024 ** 3,
     } as ConfigType<typeof storageConfig>);
-    files = new MediaFileManager(paths, new LocalMediaUploadStorage(paths));
+    files = new LocalOriginalStorage(paths);
     await mkdir(join(paths.libraryDir, album.sourceDir), { recursive: true });
     await mkdir(paths.derivedDir, { recursive: true });
     await writeFile(join(paths.libraryDir, media.sourcePath), "original");
@@ -134,5 +133,25 @@ describe("delete compensation", () => {
     await expect(
       access(join(paths.libraryDir, media.sourcePath)),
     ).rejects.toThrow();
+  });
+
+  it("restores what was already moved when one file cannot be moved", async () => {
+    const thumbnail = paths.thumbnailFilename(media.id);
+    // A file where the trash name needs a directory makes the last move fail.
+    class FailingPaths extends LocalLibraryPaths {
+      override thumbnailFilename(): string {
+        return `${thumbnail}/impossible`;
+      }
+    }
+    const storage = new LocalOriginalStorage(
+      new FailingPaths({
+        dataDir,
+        databaseFilename: "",
+        maxUploadBytes: 1,
+      }),
+    );
+
+    await expect(storage.trashMedia(media)).rejects.toThrow("ENOTDIR");
+    await expectFilesRestored();
   });
 });

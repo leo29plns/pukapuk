@@ -1,13 +1,20 @@
 import { Injectable } from "@nestjs/common";
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { albums } from "../../database/schema/catalog.js";
+import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { albums, media } from "../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../database/transaction-host.js";
 import type {
+  AlbumOverview,
   AlbumRecord,
+  MediaRecord,
   NewAlbumRecord,
 } from "../domain/entities/gallery.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
-import { albumColumns, toAlbumRecord } from "./records.js";
+import {
+  albumColumns,
+  mediaColumns,
+  toAlbumRecord,
+  toMediaRecord,
+} from "./records.js";
 
 @Injectable()
 export class DrizzleAlbumRepository extends AlbumRepository {
@@ -15,13 +22,26 @@ export class DrizzleAlbumRepository extends AlbumRepository {
     super();
   }
 
-  listAlbums(): AlbumRecord[] {
+  listOverviews(): AlbumOverview[] {
+    const counts = new Map(
+      this.txHost.tx
+        .select({ albumId: media.albumId, total: count() })
+        .from(media)
+        .groupBy(media.albumId)
+        .all()
+        .map((row) => [row.albumId, row.total]),
+    );
     return this.txHost.tx
       .select(albumColumns)
       .from(albums)
       .orderBy(asc(albums.createdAt), asc(albums.id))
       .all()
-      .map(toAlbumRecord);
+      .map(toAlbumRecord)
+      .map((album) => ({
+        album,
+        cover: this.findCover(album),
+        mediaCount: counts.get(album.id) ?? 0,
+      }));
   }
 
   findAlbumById(albumId: string): AlbumRecord | null {
@@ -75,5 +95,22 @@ export class DrizzleAlbumRepository extends AlbumRepository {
 
   delete(albumId: string): void {
     this.txHost.tx.delete(albums).where(eq(albums.id, albumId)).run();
+  }
+
+  /** Same rule as `selectCover`, without loading the whole album. */
+  private findCover(album: AlbumRecord): MediaRecord | null {
+    const row = this.txHost.tx
+      .select(mediaColumns)
+      .from(media)
+      .where(and(eq(media.albumId, album.id), eq(media.status, "ready")))
+      .orderBy(
+        desc(sql`${media.id} = ${album.coverMediaId ?? ""}`),
+        asc(media.position),
+        asc(media.createdAt),
+        asc(media.id),
+      )
+      .limit(1)
+      .get();
+    return row === undefined ? null : toMediaRecord(row);
   }
 }

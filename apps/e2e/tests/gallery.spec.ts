@@ -1,220 +1,161 @@
-import { expect, test } from "./fixtures.js";
-
+import { expect, type Page, test } from "./fixtures.js";
 import {
   albumId,
   albumPath,
   albumTitle,
   appUrl,
+  chooseInAlbumMenu,
   favoritesPath,
   nextMedia,
   openAlbum,
   resetFavorites,
 } from "./helpers.js";
 
+const videoTile = (page: Page, position: number) =>
+  page.getByRole("link", {
+    name: new RegExp(`Vidéo ${position} de l’album ${albumTitle()}`),
+  });
+
+const isPaused = (page: Page, position: number) =>
+  page
+    .getByLabel(`Lecture de la vidéo ${position} de l’album ${albumTitle()}`)
+    .evaluate((video: HTMLVideoElement) => video.paused);
+
 test.beforeEach(async ({ page }) => {
   await resetFavorites(page);
 });
 
-test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
+test("goes from the albums to a photo and marks it as a favorite", async ({
   page,
 }) => {
   await page.goto(appUrl("/"));
-  const albums = page.getByRole("list", { name: "Albums" });
-  await expect(albums).toBeVisible();
-  const items = albums.getByRole("listitem");
-  await expect(items).toHaveCount(2);
-  await expect(items.first()).toContainText("Favoris");
-  await expect(items.nth(1)).toContainText(albumTitle());
-  const first = await items.first().boundingBox();
-  const second = await items.nth(1).boundingBox();
-  expect(first).not.toBeNull();
-  expect(second).not.toBeNull();
-  if (first === null || second === null) {
-    throw new Error("Album cards have no layout box");
-  }
-  expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+  const albums = page
+    .getByRole("list", { name: "Albums" })
+    .getByRole("listitem");
+  await expect(albums.first()).toContainText("Favoris");
+  const [first, second] = await Promise.all([
+    albums.first().boundingBox(),
+    albums.nth(1).boundingBox(),
+  ]);
+  expect(first?.y).toBe(second?.y);
 
   await page.getByRole("link", { name: new RegExp(albumTitle()) }).click();
-  await page.waitForURL((url) => url.pathname === albumPath(albumId()));
-  const grid = page.getByRole("list", {
-    name: `Médias de ${albumTitle()}`,
-  });
-  await expect(grid).toBeVisible();
+  await expect(page).toHaveURL(appUrl(albumPath(albumId())));
+  const grid = page.getByRole("list", { name: `Médias de ${albumTitle()}` });
   await expect(grid.getByRole("img")).toHaveCount(4);
-  expect(await grid.evaluate((element) => getComputedStyle(element).gap)).toBe(
-    "2px",
+  const box = await grid.boundingBox();
+  expect(box?.width).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
   );
-  const gridBox = await grid.boundingBox();
-  const viewport = page.viewportSize();
-  expect(gridBox).not.toBeNull();
-  expect(viewport).not.toBeNull();
-  if (gridBox === null || viewport === null) {
-    throw new Error("Mosaic has no layout box");
-  }
-  expect(Math.abs(gridBox.width - viewport.width)).toBeLessThanOrEqual(2);
 
-  await page
-    .getByRole("link", {
-      name: `Photo 1 de l’album ${albumTitle()}`,
-      exact: true,
-    })
-    .click();
-  const photo = page.getByRole("img", {
-    name: `Photo 1 de l’album ${albumTitle()}`,
-    exact: true,
-  });
-  await expect(photo).toBeVisible();
-  const back = page.getByRole("link", {
-    name: albumTitle(),
-    exact: true,
-  });
+  const photoName = `Photo 1 de l’album ${albumTitle()}`;
+  await page.getByRole("link", { name: photoName }).click();
+  const photo = page.getByRole("img", { name: photoName });
+  const back = page.getByRole("link", { name: `Retour à ${albumTitle()}` });
+  await expect(back).toBeVisible();
   await photo.click();
   await expect(back).toBeHidden();
   await photo.click();
   await expect(back).toBeVisible();
 
-  await page.getByRole("button", { name: "Ajouter aux favoris" }).click();
-  await expect(
-    page.getByRole("button", { name: "Retirer des favoris" }),
-  ).toHaveAttribute("aria-pressed", "true");
-
-  await nextMedia(page);
-  const video = page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`, {
-    exact: true,
-  });
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute("controls", "");
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).readyState),
-    )
-    .toBeGreaterThanOrEqual(1);
-
-  await page.goto(appUrl(favoritesPath()));
-  await expect(
-    page.getByRole("list", { name: "Médias de Favoris" }).getByRole("img"),
-  ).toHaveCount(1);
+  const favorite = page.getByRole("button", { name: "Favori" });
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Ajouté aux favoris.")).toBeAttached();
 });
 
-test("plays reels with sound, favorite and a single active video", async ({
-  page,
-}) => {
+test("browses the favorites without leaving them", async ({ page }) => {
   await openAlbum(page);
-  await page
-    .getByRole("link", {
-      name: new RegExp(`Vidéo 2 de l’album ${albumTitle()}`),
-    })
-    .click();
-  const first = page.getByRole("article", { name: "Vidéo 1 sur 2" });
-  await expect(first).toBeVisible();
-  const firstPath = new URL(page.url()).pathname;
-  const video = page.getByLabel(
-    `Lecture de la vidéo 1 de l’album ${albumTitle()}`,
-    { exact: true },
-  );
-  await expect(video).toBeVisible();
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).readyState),
-    )
-    .toBeGreaterThanOrEqual(1);
-  await expect(
-    first.getByRole("slider", { name: /Progression de la vidéo 1/ }),
-  ).toHaveAttribute("max", "1000");
+  await page.locator("[data-media-tile] a").first().click();
+  await page.getByRole("button", { name: "Favori" }).click();
+  await expect(page.getByText("Ajouté aux favoris.")).toBeAttached();
 
-  await first.getByRole("button", { name: "Activer le son" }).click();
+  await page.goto(appUrl(favoritesPath()));
+  const tile = page
+    .getByRole("list", { name: "Médias de Favoris" })
+    .getByRole("link");
+  await expect(tile).toHaveCount(1);
+  await tile.click();
+  await expect(page).toHaveURL(new RegExp(`${favoritesPath()}/[^/]+$`));
+  const favoriteUrl = page.url();
+  await page.getByRole("button", { name: "Favori" }).click();
+  await expect(page.getByText("Retiré des favoris.")).toBeAttached();
+  await page.getByRole("link", { name: "Retour à Favoris" }).click();
+  await expect(page).toHaveURL(appUrl(favoritesPath()));
+  await page.reload();
+  await expect(page.getByText("Aucun favori")).toBeVisible();
+
+  await page.goto(favoriteUrl);
+  await expect(page).toHaveURL(new RegExp(`${albumPath(albumId())}/`));
+});
+
+test("plays one reel at a time, with sound and progress", async ({ page }) => {
+  await openAlbum(page);
+  await videoTile(page, 2).click();
+  const first = page.getByRole("article", { name: "Vidéo 1 sur 2" });
+  await expect(first).toBeInViewport();
+  const firstUrl = page.url();
+  await expect.poll(() => isPaused(page, 1)).toBe(false);
   await expect(
-    first.getByRole("button", { name: "Couper le son" }),
-  ).toBeVisible();
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).muted),
-    )
-    .toBe(false);
-  await first.getByRole("button", { name: "Ajouter aux favoris" }).click();
-  await expect(
-    first.getByRole("button", { name: "Retirer des favoris" }),
-  ).toHaveAttribute("aria-pressed", "true");
+    first.getByRole("slider", { name: "Progression de la vidéo 1" }),
+  ).not.toHaveValue("0");
+
+  const video = first.locator("video");
+  await video.click();
+  expect(await isPaused(page, 1)).toBe(true);
+  await video.click();
+  await expect.poll(() => isPaused(page, 1)).toBe(false);
+
+  await first.getByRole("button", { name: "Son" }).click();
+  expect(
+    await video.evaluate((element: HTMLVideoElement) => element.muted),
+  ).toBe(false);
 
   await page.keyboard.press("ArrowDown");
-  await page.waitForURL(
-    (url) => url.pathname.includes("/reels/") && url.pathname !== firstPath,
-  );
   await expect(
     page.getByRole("article", { name: "Vidéo 2 sur 2" }),
-  ).toBeInViewport();
-  const videos = page.getByLabel(/Lecture de la vidéo/);
-  await expect
-    .poll(() =>
-      videos.evaluateAll(
-        (elements) =>
-          elements.filter((element) => !(element as HTMLVideoElement).paused)
-            .length,
-      ),
-    )
-    .toBeLessThanOrEqual(1);
+  ).toBeInViewport({ ratio: 0.9 });
+  await expect(page).not.toHaveURL(firstUrl);
+  await expect.poll(() => isPaused(page, 2)).toBe(false);
+  expect(await isPaused(page, 1)).toBe(true);
 
-  await page.goto(appUrl(favoritesPath()));
-  await expect(
-    page.getByRole("list", { name: "Médias de Favoris" }).getByRole("img"),
-  ).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(appUrl(albumPath(albumId())));
 });
 
-test("toggles reel playback by tapping the video", async ({ page }) => {
+test("exports the QR code of the album as SVG and PNG", async ({ page }) => {
   await openAlbum(page);
-  await page
-    .getByRole("link", {
-      name: new RegExp(`Vidéo 2 de l’album ${albumTitle()}`),
-    })
-    .click();
-  const video = page.getByLabel(
-    `Lecture de la vidéo 1 de l’album ${albumTitle()}`,
-    { exact: true },
-  );
-  await expect(video).toBeVisible();
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).paused),
-    )
-    .toBe(false);
-  await video.click();
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).paused),
-    )
-    .toBe(true);
-  await video.click();
-  await expect
-    .poll(() =>
-      video.evaluate((element) => (element as HTMLVideoElement).paused),
-    )
-    .toBe(false);
-});
-
-test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {
-  await openAlbum(page);
-  const label = `QR code de l’album ${albumTitle()}`;
-  await page
-    .getByRole("button", { name: `Gérer l’album ${albumTitle()}` })
-    .click();
-  await page
-    .locator(`#album-actions-${albumId()}`)
-    .getByRole("button", { name: "QR code", exact: true })
-    .click();
-  const dialog = page.getByRole("dialog", { name: label });
-  await expect(dialog).toBeVisible();
+  await chooseInAlbumMenu(page, albumTitle(), "QR code");
+  const dialog = page.getByRole("dialog", { name: "QR code" });
   await expect(dialog).toContainText(appUrl(albumPath(albumId())));
-
-  for (const extension of ["svg", "png"] as const) {
+  for (const extension of ["svg", "png"]) {
     const pending = page.waitForEvent("download");
     await dialog
-      .getByRole("button", {
-        name: `Télécharger en ${extension.toUpperCase()}`,
-      })
+      .getByRole("button", { name: `en ${extension.toUpperCase()}` })
       .click();
-    const download = await pending;
-    expect(download.suggestedFilename()).toBe(`${albumId()}.${extension}`);
+    expect((await pending).suggestedFilename()).toBe(`ete.${extension}`);
   }
   await dialog.getByRole("button", { name: "Fermer" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("shows a video of the viewer with native controls", async ({ page }) => {
+  await openAlbum(page);
+  await page.locator("[data-media-tile] a").first().click();
+  await nextMedia(page);
+  await expect(
+    page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`),
+  ).toHaveAttribute("controls");
+});
+
+test("answers an unknown page or medium with a helpful 404", async ({
+  page,
+}) => {
+  for (const path of ["/nulle-part", `${albumPath(albumId())}/inconnu`]) {
+    const response = await page.goto(appUrl(path));
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: "Introuvable" }),
+    ).toBeVisible();
+  }
 });

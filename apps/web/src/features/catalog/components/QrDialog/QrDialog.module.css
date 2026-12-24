@@ -1,0 +1,27 @@
+@layer components {
+  .output {
+    padding: 0.5rem;
+    border-radius: var(--radius-medium);
+    background: var(--color-qr-background);
+  }
+
+  .output svg {
+    display: block;
+    inline-size: min(100%, 18rem);
+    block-size: auto;
+    margin-inline: auto;
+  }
+
+  .url {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.5rem;
+  }
+}

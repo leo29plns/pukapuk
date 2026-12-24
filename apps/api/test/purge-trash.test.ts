@@ -2,6 +2,7 @@ import {
   mkdir,
   mkdtemp,
   readdir,
+  rename,
   rm,
   utimes,
   writeFile,
@@ -38,26 +39,27 @@ describe("PurgeTrash", () => {
     await rm(dataDir, { recursive: true, force: true });
   });
 
-  it("removes only entries older than the minimum age", async () => {
-    const oldFile = join(paths.trashDir, "old-photo.jpg");
-    const recentFile = join(paths.trashDir, "recent-photo.jpg");
-    await writeFile(oldFile, "old");
-    await writeFile(recentFile, "recent");
-    const old = new Date(Date.now() - 40 * DAY_MS);
-    await utimes(oldFile, old, old);
+  const inDays = (days: number): number => Date.now() + days * DAY_MS;
 
-    expect(await purge.execute(30 * DAY_MS)).toEqual({ purged: 1 });
-    expect(await readdir(paths.trashDir)).toEqual(["recent-photo.jpg"]);
+  it("counts the age from the deletion, not from the age of the file", async () => {
+    const source = join(dataDir, "photo.jpg");
+    await writeFile(source, "taken years ago, deleted today");
+    const old = new Date("2015-01-01");
+    await utimes(source, old, old);
+    await rename(source, join(paths.trashDir, "photo.jpg"));
+
+    expect(await purge.execute(30 * DAY_MS)).toEqual({ purged: 0 });
+    expect(await purge.execute(30 * DAY_MS, inDays(29))).toEqual({ purged: 0 });
+    expect(await purge.execute(30 * DAY_MS, inDays(31))).toEqual({ purged: 1 });
+    expect(await readdir(paths.trashDir)).toEqual([]);
   });
 
   it("removes old directories recursively", async () => {
-    const oldDirectory = join(paths.trashDir, "old-album");
-    await mkdir(oldDirectory);
-    await writeFile(join(oldDirectory, "photo.jpg"), "old");
-    const old = new Date(Date.now() - 40 * DAY_MS);
-    await utimes(oldDirectory, old, old);
+    const directory = join(paths.trashDir, "album");
+    await mkdir(directory);
+    await writeFile(join(directory, "photo.jpg"), "photo");
 
-    expect(await purge.execute(30 * DAY_MS)).toEqual({ purged: 1 });
+    expect(await purge.execute(30 * DAY_MS, inDays(31))).toEqual({ purged: 1 });
     expect(await readdir(paths.trashDir)).toEqual([]);
   });
 

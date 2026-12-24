@@ -129,6 +129,15 @@ export class DrizzleSessionStore
     });
   }
 
+  deleteExpiredSessions(now: Date): Promise<void> {
+    return this.resolve(() => {
+      this.txHost.tx
+        .delete(sessions)
+        .where(lt(sessions.expiresAt, now.toISOString()))
+        .run();
+    });
+  }
+
   private resolve<T>(operation: () => T): Promise<T> {
     try {
       return Promise.resolve(operation());

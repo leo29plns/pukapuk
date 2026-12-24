@@ -1,0 +1,21 @@
+---
+import type { IconName } from "../Icon/icons";
+import IconButton from "../IconButton/IconButton.astro";
+import styles from "./Menu.module.css";
+
+interface Props {
+  id: string;
+  icon: IconName;
+  /** Accessible name of the button that opens the menu. */
+  label: string;
+}
+
+const { id, icon, label } = Astro.props;
+---
+
+<div class={styles.root}>
+  <IconButton icon={icon} label={label} class={styles.trigger} popovertarget={id} />
+  <div id={id} class={styles.panel} popover>
+    <slot />
+  </div>
+</div>

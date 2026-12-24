@@ -1,0 +1,23 @@
+---
+import Icon from "../Icon/Icon.astro";
+import type { IconName } from "../Icon/icons";
+import styles from "./EmptyState.module.css";
+
+interface Props {
+  icon: IconName;
+  title: string;
+  message: string;
+  /** The page has no other title. */
+  pageTitle?: boolean;
+}
+
+const { icon, title, message, pageTitle = false } = Astro.props;
+const Heading = pageTitle ? "h1" : "h2";
+---
+
+<div class={styles.root}>
+  <Icon name={icon} class={styles.icon} />
+  <Heading class={styles.title}>{title}</Heading>
+  <p>{message}</p>
+  <slot />
+</div>

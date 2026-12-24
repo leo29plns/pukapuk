@@ -1,9 +1,8 @@
-import { mkdir, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
 import sharp from "sharp";
-import { z } from "zod";
 
 import type {
   ProcessedMedia,
@@ -11,23 +10,10 @@ import type {
 } from "../domain/entities/gallery.js";
 import { VideoMediaProcessor } from "../domain/ports/media-processor.js";
 import { BinaryRunner } from "./binary-runner.js";
-import { validDate } from "./media-metadata.js";
+import { writeThumbnail } from "./thumbnail.js";
+import { PROBE_ARGUMENTS, parseProbe, videoFilters } from "./video-probe.js";
 
-const probeSchema = z.object({
-  streams: z.array(
-    z.object({
-      codec_type: z.string().optional(),
-      width: z.number().int().positive().optional(),
-      height: z.number().int().positive().optional(),
-      tags: z.object({ creation_time: z.string().optional() }).optional(),
-    }),
-  ),
-  format: z.object({
-    duration: z.string().optional(),
-    tags: z.object({ creation_time: z.string().optional() }).optional(),
-  }),
-});
-
+/** Converts any video into an H.264/AAC file that every browser can stream. */
 @Injectable()
 export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
   constructor(private readonly binaries: BinaryRunner) {
@@ -37,99 +23,65 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
   async process(
     sourcePath: string,
     paths: ProcessingPaths,
+    signal?: AbortSignal,
   ): Promise<ProcessedMedia> {
-    await mkdir(paths.workDir, { recursive: true });
-    const probe = probeSchema.parse(
-      JSON.parse(
-        await this.binaries.run("ffprobe", [
-          "-v",
-          "error",
-          "-show_entries",
-          "format=duration:stream=codec_type,width,height:format_tags=creation_time:stream_tags=creation_time",
-          "-of",
-          "json",
-          sourcePath,
-        ]),
+    const probe = parseProbe(
+      await this.binaries.run(
+        "ffprobe",
+        [...PROBE_ARGUMENTS, sourcePath],
+        signal,
       ),
     );
-    const video = probe.streams.find((stream) => stream.codec_type === "video");
-    if (
-      video?.width === undefined ||
-      video.height === undefined ||
-      probe.format.duration === undefined
-    ) {
-      throw new Error("The video has no valid dimensions or duration");
-    }
-
-    const durationMs = Math.max(
-      0,
-      Math.round(Number(probe.format.duration) * 1000),
-    );
-    if (!Number.isFinite(durationMs)) {
-      throw new Error("The video has an invalid duration");
-    }
+    const filters = videoFilters(probe);
 
     const framePath = join(paths.workDir, "frame.png");
-    await this.binaries.run("ffmpeg", [
-      "-v",
-      "error",
-      "-y",
-      "-ss",
-      String(durationMs / 2000),
-      "-i",
-      sourcePath,
-      "-map",
-      "0:v:0",
-      "-frames:v",
-      "1",
-      "-update",
-      "1",
-      framePath,
-    ]);
-    await sharp(framePath)
-      .resize({
-        width: 512,
-        height: 512,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 76 })
-      .toFile(paths.thumbnailPath);
-    await this.binaries.run("ffmpeg", [
-      "-v",
-      "error",
-      "-y",
-      "-i",
-      sourcePath,
-      "-map",
-      "0:v:0",
-      "-map",
-      "0:a:0?",
-      "-c:v",
-      "libx264",
-      "-preset",
-      "medium",
-      "-crf",
-      "23",
-      "-pix_fmt",
-      "yuv420p",
-      "-c:a",
-      "aac",
-      "-b:a",
-      "128k",
-      "-movflags",
-      "+faststart",
-      paths.displayPath,
-    ]);
+    await this.ffmpeg(
+      [
+        ["-ss", String(probe.durationMs / 2000)],
+        ["-i", sourcePath],
+        ["-map", "0:v:0"],
+        ["-vf", filters],
+        ["-frames:v", "1"],
+        ["-update", "1", framePath],
+      ],
+      signal,
+    );
+    await writeThumbnail(sharp(framePath), paths.thumbnailPath);
 
-    const creationDate =
-      validDate(probe.format.tags?.creation_time) ??
-      validDate(video.tags?.creation_time);
+    await this.ffmpeg(
+      [
+        ["-i", sourcePath],
+        ["-map", "0:v:0"],
+        ["-map", "0:a:0?"],
+        // Original metadata may include the GPS position of the phone.
+        ["-map_metadata", "-1"],
+        ["-vf", filters],
+        ["-c:v", "libx264"],
+        ["-preset", "fast"],
+        ["-crf", "23"],
+        ["-c:a", "aac"],
+        ["-b:a", "128k"],
+        ["-movflags", "+faststart", paths.displayPath],
+      ],
+      signal,
+    );
+
     return {
-      width: video.width,
-      height: video.height,
-      durationMs,
-      takenAt: (creationDate ?? (await stat(sourcePath)).mtime).toISOString(),
+      width: probe.width,
+      height: probe.height,
+      durationMs: probe.durationMs,
+      takenAt: (probe.takenAt ?? (await stat(sourcePath)).mtime).toISOString(),
     };
+  }
+
+  private ffmpeg(
+    options: readonly string[][],
+    signal: AbortSignal | undefined,
+  ): Promise<string> {
+    return this.binaries.run(
+      "ffmpeg",
+      ["-v", "error", "-nostdin", "-y", ...options.flat()],
+      signal,
+    );
   }
 }

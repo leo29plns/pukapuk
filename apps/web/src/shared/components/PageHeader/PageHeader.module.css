@@ -1,0 +1,96 @@
+@layer components {
+  .bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
+    padding-inline: var(--page-inset);
+    pointer-events: none;
+  }
+
+  /* The content fades out under the bar instead of meeting a hard edge. */
+  .bar::before {
+    position: absolute;
+    inset: 0;
+    inset-block-end: -1rem;
+    z-index: -1;
+    background: linear-gradient(
+      var(--color-background) 30%,
+      color-mix(in srgb, var(--color-background) 60%, transparent) 65%,
+      transparent
+    );
+    content: "";
+  }
+
+  .bar > * {
+    pointer-events: auto;
+  }
+
+  .rootTitle {
+    min-block-size: var(--control-size);
+    font-size: var(--font-size-title);
+    line-height: var(--control-size);
+    transform-origin: 0 50%;
+  }
+
+  .compactTitle {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+
+  .heading {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.5rem 1rem;
+    padding-inline: var(--page-inset);
+  }
+
+  .heading h1 {
+    font-size: var(--font-size-title);
+    overflow-wrap: anywhere;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rootTitle {
+        animation: shrink linear both;
+        animation-range: 0 5rem;
+        animation-timeline: scroll();
+      }
+    }
+
+    .compactTitle {
+      animation: appear linear both;
+      animation-range: 3rem 6rem;
+      animation-timeline: scroll();
+    }
+  }
+
+  @keyframes shrink {
+    to {
+      scale: 0.6;
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+}

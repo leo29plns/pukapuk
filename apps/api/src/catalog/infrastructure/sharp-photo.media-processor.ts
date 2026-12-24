@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -11,6 +11,7 @@ import type {
 import { PhotoMediaProcessor } from "../domain/ports/media-processor.js";
 import { BinaryRunner } from "./binary-runner.js";
 import { photoTakenAt } from "./media-metadata.js";
+import { writeThumbnail } from "./thumbnail.js";
 
 const applyOrientation = (
   image: ReturnType<typeof sharp>,
@@ -39,32 +40,25 @@ export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
   async process(
     sourcePath: string,
     paths: ProcessingPaths,
+    signal?: AbortSignal,
   ): Promise<ProcessedMedia> {
-    await mkdir(paths.workDir, { recursive: true });
     const metadata = await sharp(sourcePath).metadata();
     const inputPath = this.isHeic(sourcePath)
-      ? await this.convertHeic(sourcePath, paths.workDir)
+      ? await this.convertHeic(sourcePath, paths.workDir, signal)
       : sourcePath;
-    const display = applyOrientation(sharp(inputPath), metadata.orientation)
-      .resize({
-        width: 2048,
-        height: 2048,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 82 });
-    const thumbnail = applyOrientation(sharp(inputPath), metadata.orientation)
-      .resize({
-        width: 512,
-        height: 512,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 76 });
-
+    const oriented = applyOrientation(sharp(inputPath), metadata.orientation);
     await Promise.all([
-      display.toFile(paths.displayPath),
-      thumbnail.toFile(paths.thumbnailPath),
+      oriented
+        .clone()
+        .resize({
+          width: 2048,
+          height: 2048,
+          fit: "inside",
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 82 })
+        .toFile(paths.displayPath),
+      writeThumbnail(oriented.clone(), paths.thumbnailPath),
     ]);
 
     return {
@@ -82,9 +76,18 @@ export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
   private async convertHeic(
     sourcePath: string,
     workDir: string,
+    signal: AbortSignal | undefined,
   ): Promise<string> {
     const convertedPath = join(workDir, "converted.png");
-    await this.binaries.run("heif-convert", [sourcePath, convertedPath]);
-    return convertedPath;
+    await this.binaries.run(
+      "heif-convert",
+      [sourcePath, convertedPath],
+      signal,
+    );
+    // A file with several images gives numbered outputs, starting at 1.
+    const images = await readdir(workDir);
+    return images.includes("converted.png")
+      ? convertedPath
+      : join(workDir, "converted-1.png");
   }
 }

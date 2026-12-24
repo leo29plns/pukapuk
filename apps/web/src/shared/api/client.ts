@@ -52,6 +52,19 @@ export async function apiData<T>(
   return schema.parse(await response.json());
 }
 
+/** Returns a fresh server render of the page being viewed. */
+export async function fetchCurrentPage(signal: AbortSignal): Promise<string> {
+  const response = await fetch(globalThis.location.href, {
+    cache: "no-store",
+    redirect: "error",
+    signal,
+  });
+  if (!response.ok) {
+    throw new ApiRequestError(response.status, globalThis.location.pathname);
+  }
+  return response.text();
+}
+
 export interface ApiUploadTask<T> {
   promise: Promise<T>;
   cancel(): void;
