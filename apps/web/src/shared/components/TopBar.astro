@@ -13,28 +13,6 @@ const pathname = Astro.url.pathname;
 ---
 
 <header class={user === null ? styles.anonymous : styles.bar}>
-  <a
-    class={styles.brand}
-    href="/"
-    aria-label="Pukapuk, tous les albums"
-  >
-    Pukapuk
-  </a>
-  {
-    user !== null && (
-      <nav class={styles.navigation} aria-label="Navigation principale">
-        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>
-          Albums
-        </a>
-        <a
-          href={favoritesPath()}
-          aria-current={pathname === favoritesPath() ? "page" : undefined}
-        >
-          Favoris
-        </a>
-      </nav>
-    )
-  }
   <div class={styles.account}>
     {
       user === null ? (
@@ -61,4 +39,21 @@ const pathname = Astro.url.pathname;
       )
     }
   </div>
+  {
+    user !== null && (
+      <nav class={styles.navigation} aria-label="Navigation principale">
+        <a href="/" aria-current={pathname === "/" ? "page" : undefined}>
+          <Icon name="photo" />
+          Albums
+        </a>
+        <a
+          href={favoritesPath()}
+          aria-current={pathname === favoritesPath() ? "page" : undefined}
+        >
+          <Icon name="star" />
+          Favoris
+        </a>
+      </nav>
+    )
+  }
 </header>

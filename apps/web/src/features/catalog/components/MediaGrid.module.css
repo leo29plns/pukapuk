@@ -1,4 +1,14 @@
 @layer components {
+  .root {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .root [hidden],
+  .root[data-selection-active="false"] [data-selection-only] {
+    display: none;
+  }
+
   .frame {
     container-type: inline-size;
   }
@@ -19,10 +29,46 @@
     list-style: none;
   }
 
+  .selectToggle {
+    justify-self: end;
+  }
+
+  .selectionForm {
+    display: contents;
+  }
+
+  .selectionBar {
+    position: sticky;
+    inset-block-end: calc(5.5rem + env(safe-area-inset-bottom));
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    background: var(--color-overlay);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(1.25rem);
+  }
+
+  .danger {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
   @container (min-width: 48rem) {
     .grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
       grid-auto-rows: calc((100cqw - 0.625rem) / 6);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .selectionBar {
+      background: var(--color-surface-raised);
+      backdrop-filter: none;
     }
   }
 }

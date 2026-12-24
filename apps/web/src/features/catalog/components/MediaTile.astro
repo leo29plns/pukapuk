@@ -17,6 +17,7 @@ interface Props {
   mobile: PlannedTile;
   desktop: PlannedTile;
   isVirtual?: boolean;
+  selectable?: boolean;
 }
 
 const {
@@ -27,6 +28,7 @@ const {
   mobile,
   desktop,
   isVirtual = false,
+  selectable = false,
 } = Astro.props;
 const tileAlbumId = isVirtual ? media.albumId : albumId;
 const href =
@@ -43,11 +45,12 @@ const style = [
 ].join(";");
 ---
 
-<li class={styles.tile} style={style}>
+<li class={styles.tile} style={style} data-media-tile data-media-id={media.id}>
   <a
     class={styles.link}
     href={href}
     data-transition={media.kind === "photo" ? "media-open" : "reels-open"}
+    data-media-open
   >
     <img
       class={styles.image}
@@ -67,4 +70,30 @@ const style = [
       )
     }
   </a>
+  {
+    selectable && (
+      <>
+        <label class={styles.tileCheck} data-selection-only>
+          <input
+            type="checkbox"
+            name="mediaId"
+            value={media.id}
+            form={`grid-delete-${albumId}`}
+            aria-label={`Sélectionner ${label}`}
+            data-selection-checkbox
+          />
+        </label>
+        <label class={styles.tileCover} data-selection-only>
+          <input
+            type="radio"
+            name="coverMediaId"
+            value={media.id}
+            form={`grid-cover-${albumId}`}
+            aria-label={`Définir ${label} comme couverture`}
+            data-cover-checkbox
+          />
+        </label>
+      </>
+    )
+  }
 </li>

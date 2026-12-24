@@ -1,5 +1,9 @@
 ---
-import { type AlbumDetail, albumPath, favoritesPath } from "@pukapuk/shared";
+import {
+  type AlbumDetail,
+  apiMediaThumbnailPath,
+  favoritesPath,
+} from "@pukapuk/shared";
 import Icon from "../../../shared/components/Icon.astro";
 import AlbumActions from "./AlbumActions/AlbumActions.astro";
 import styles from "./AlbumHeader.module.css";
@@ -16,28 +20,51 @@ const { album } = Astro.props;
   class={styles.header}
   style={`--album-transition:album-${album.id}`}
 >
-  <div class={styles.heading}>
-    <a class={styles.back} href="/" data-transition="album-close">
+  <div class={styles.cover}>
+    {
+      album.coverMedia === null ? (
+        <Icon
+          name={album.isVirtual ? "star" : "photo"}
+          class={styles.empty}
+        />
+      ) : (
+        <img
+          class={styles.image}
+          src={apiMediaThumbnailPath(album.coverMedia.id)}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+      )
+    }
+    <div class={styles.shade} aria-hidden="true"></div>
+    <a
+      class={styles.back}
+      href="/"
+      aria-label="Retour aux albums"
+      data-transition="album-close"
+    >
       <Icon name="arrow-left" class={styles.icon} />
-      Retour
+      <span class="visually-hidden">Retour</span>
     </a>
-    <h1>{album.title}</h1>
-    <p>
-      {album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}
-    </p>
+    <div class={styles.actions}>
+      {
+        album.isVirtual ? (
+          <QrDialog
+            path={favoritesPath()}
+            filename={album.title}
+            fallbackId={album.id}
+            label={`QR code de l’album ${album.title}`}
+            iconOnly
+          />
+        ) : (
+          <AlbumActions album={album} />
+        )
+      }
+    </div>
+    <div class={styles.heading}>
+      <h1>{album.title}</h1>
+      <p>{album.mediaCount} élément{album.mediaCount > 1 ? "s" : ""}</p>
+    </div>
   </div>
-  {
-    album.isVirtual ? (
-      <QrDialog
-        path={album.isVirtual ? favoritesPath() : albumPath(album.id)}
-        filename={album.title}
-        fallbackId={album.id}
-        label={`QR code de l’album ${album.title}`}
-      />
-    ) : (
-      <div class={styles.actions}>
-        <AlbumActions album={album} />
-      </div>
-    )
-  }
 </header>

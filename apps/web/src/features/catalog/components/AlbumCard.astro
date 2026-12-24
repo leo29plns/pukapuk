@@ -26,6 +26,7 @@ const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : 
       class={styles.cover}
       style={`--album-transition:album-${album.id}`}
     >
+      {album.isVirtual && <Icon name="star-filled" class={styles.favorite} />}
       {
         album.coverMedia === null ? (
           <Icon name={album.isVirtual ? "star" : "photo"} class={styles.empty} />

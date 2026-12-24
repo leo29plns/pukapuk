@@ -1,10 +1,16 @@
 @layer components {
   .tile {
+    position: relative;
     grid-column: span var(--mobile-columns);
     grid-row: span var(--mobile-rows);
     min-inline-size: 0;
     min-block-size: 0;
     view-transition-name: var(--media-transition);
+  }
+
+  :global(media-grid[data-selection-active="true"]) .tile {
+    outline: 0.125rem solid var(--color-accent);
+    outline-offset: -0.125rem;
   }
 
   .link {
@@ -45,6 +51,37 @@
     color: var(--color-viewer-text);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tileCheck,
+  .tileCover {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    z-index: 2;
+    display: grid;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-viewer-overlay);
+    cursor: pointer;
+  }
+
+  .tileCheck {
+    inset-inline-start: 0.375rem;
+  }
+
+  .tileCover {
+    inset-inline-end: 0.375rem;
+  }
+
+  .tileCheck input,
+  .tileCover input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
   }
 
   @container (min-width: 48rem) {

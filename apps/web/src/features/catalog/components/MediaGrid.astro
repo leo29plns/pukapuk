@@ -12,12 +12,22 @@ interface Props {
   albumId: string;
   albumTitle: string;
   isVirtual?: boolean;
+  selectable?: boolean;
 }
 
-const { media, albumId, albumTitle, isVirtual = false } = Astro.props;
+const {
+  media,
+  albumId,
+  albumTitle,
+  isVirtual = false,
+  selectable = false,
+} = Astro.props;
 const mobile = planMediaGrid(media, 3);
 const desktop = planMediaGrid(media, 6);
 const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
+const actionPath = `/album-actions/${encodeURIComponent(albumId)}`;
+const coverFormId = `grid-cover-${albumId}`;
+const canSelect = selectable && !isVirtual && media.length > 0;
 ---
 
 {
@@ -35,32 +45,81 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
             href={`${albumPath(albumId)}/edit#upload`}
             variant="primary"
           >
-            Ajouter des médias
+            Ajouter des photos
           </Button>
         </>
       )}
     </div>
   ) : (
-    <div class={styles.frame}>
-      <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`}>
-        {mobile.map((tile, index) => {
-          const desktopTile = desktopById.get(tile.media.id);
-          if (desktopTile === undefined) {
-            throw new Error("Missing desktop tile placement");
-          }
-          return (
-            <MediaTile
-              media={tile.media}
-              albumId={albumId}
-              albumTitle={albumTitle}
-              index={index}
-              mobile={tile}
-              desktop={desktopTile}
-              isVirtual={isVirtual}
-            />
-          );
-        })}
-      </ul>
-    </div>
+    <media-grid
+      class={styles.root}
+      data-selection-active="false"
+      data-selectable={canSelect ? "true" : "false"}
+    >
+      <div class={styles.frame}>
+        <ul class={styles.grid} aria-label={`Médias de ${albumTitle}`}>
+          {mobile.map((tile, index) => {
+            const desktopTile = desktopById.get(tile.media.id);
+            if (desktopTile === undefined) {
+              throw new Error("Missing desktop tile placement");
+            }
+            return (
+              <MediaTile
+                media={tile.media}
+                albumId={albumId}
+                albumTitle={albumTitle}
+                index={index}
+                mobile={tile}
+                desktop={desktopTile}
+                isVirtual={isVirtual}
+                selectable={canSelect}
+              />
+            );
+          })}
+        </ul>
+      </div>
+      {canSelect && (
+        <>
+          <Button
+            class={styles.selectToggle}
+            variant="secondary"
+            type="button"
+            aria-pressed="false"
+            data-selection-toggle
+            hidden
+          >
+            Sélectionner
+          </Button>
+          <form method="post" action={actionPath} id={coverFormId}>
+            <input type="hidden" name="action" value="cover" />
+          </form>
+          <form
+            method="post"
+            action={actionPath}
+            id={`grid-delete-${albumId}`}
+            class={styles.selectionForm}
+            data-selection-form
+          >
+            <input type="hidden" name="action" value="delete-media" />
+            <p class="visually-hidden" role="status" aria-live="polite" data-selection-status></p>
+            <div class={styles.selectionBar} data-selection-only>
+              <Button type="submit" form={coverFormId} variant="primary">
+                Couverture
+              </Button>
+              <Button type="submit" class={styles.danger} variant="quiet">
+                Supprimer
+              </Button>
+              <Button type="button" variant="quiet" data-selection-cancel>
+                Annuler
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
+    </media-grid>
   )
 }
+
+<script>
+  import "../elements/media-grid";
+</script>

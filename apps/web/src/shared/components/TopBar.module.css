@@ -1,60 +1,55 @@
 @layer components {
   .bar,
   .anonymous {
-    position: sticky;
-    inset-block-start: max(0.5rem, env(safe-area-inset-top));
-    z-index: 10;
-    display: grid;
+    position: static;
+    z-index: 20;
+  }
+
+  .account {
+    position: fixed;
+    inset-block-start: max(0.75rem, env(safe-area-inset-top));
+    inset-inline-end: max(var(--space-page), env(safe-area-inset-right));
+    z-index: 30;
+    display: flex;
     align-items: center;
-    gap: 0.5rem 1rem;
-    margin: 0.5rem
-      max(
-        var(--space-page),
-        env(safe-area-inset-left),
-        env(safe-area-inset-right)
-      );
-    padding: 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-large);
-    background: var(--color-overlay);
-    backdrop-filter: blur(1.25rem);
-  }
-
-  .anonymous {
-    grid-template-columns: 1fr auto;
-    min-block-size: 3.75rem;
-  }
-
-  .bar {
-    grid-template-areas:
-      "brand account"
-      "nav nav";
-  }
-
-  .brand {
-    grid-area: brand;
-    padding-inline: 0.75rem;
-    font-size: 1.25rem;
-    font-weight: 750;
-    letter-spacing: -0.03em;
-    text-decoration: none;
+    justify-content: end;
+    gap: 0.5rem;
   }
 
   .navigation {
-    grid-area: nav;
+    position: fixed;
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    inset-inline-start: 50%;
+    z-index: 20;
     display: flex;
-    flex-wrap: wrap;
     gap: 0.25rem;
+    max-inline-size: calc(100% - 2rem);
+    padding: 0.375rem;
+    transform: translateX(-50%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-overlay);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(1.25rem);
   }
 
   .navigation a {
-    display: inline-grid;
+    display: inline-flex;
     min-block-size: var(--control-size);
     align-items: center;
-    padding-inline: 0.75rem;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: 0.875rem;
     border-radius: var(--radius-pill);
     color: var(--color-muted);
     text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .navigation a svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
   }
 
   .navigation a:hover {
@@ -66,14 +61,6 @@
     background: var(--color-surface-raised);
     color: var(--color-accent-text);
     font-weight: 700;
-  }
-
-  .account {
-    grid-area: account;
-    display: flex;
-    align-items: center;
-    justify-content: end;
-    gap: 0.5rem;
   }
 
   .trigger {
@@ -99,11 +86,6 @@
 
   .trigger:active {
     transform: scale(0.97);
-  }
-
-  .trigger svg {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
   }
 
   .popover {
@@ -142,21 +124,14 @@
     white-space: nowrap;
   }
 
-  @media (min-width: 48rem) {
-    .bar {
-      grid-template-areas: "brand nav account";
-      grid-template-columns: auto 1fr auto;
-      min-block-size: 3.75rem;
-    }
-
-    .navigation {
-      justify-content: center;
+  @media (max-width: 24rem) {
+    .navigation a {
+      padding-inline: 0.625rem;
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .bar,
-    .anonymous,
+    .navigation,
     .trigger {
       background: var(--color-surface-raised);
       backdrop-filter: none;
