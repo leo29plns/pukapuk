@@ -3,9 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { envSchema } from "../src/config/env.schema.js";
+import { webConfig } from "../src/config/web.config.js";
 import { createDatabase, type Database } from "../src/database/database.js";
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -18,11 +19,24 @@ describe("configuration and database", () => {
       PORT: 3000,
       HOST: "127.0.0.1",
       DATA_DIR: "/data",
-      WEB_ALLOWED_HOSTS: "127.0.0.1,localhost",
+      WEB_ALLOWED_HOSTS: "",
       TRUST_PROXY: false,
       NODE_ENV: "development",
     });
     expect(envSchema.safeParse({ PORT: "invalid" }).success).toBe(false);
+  });
+
+  it("keeps the local addresses when a public host is allowed", () => {
+    vi.stubEnv("WEB_ALLOWED_HOSTS", "gallery.example.com, ");
+    try {
+      expect(webConfig().allowedHosts).toEqual([
+        "127.0.0.1",
+        "localhost",
+        "gallery.example.com",
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("runs Drizzle migrations once and enforces constraints", async () => {

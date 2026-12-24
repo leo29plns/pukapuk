@@ -12,7 +12,7 @@ export const envSchema = z.object({
     .default(8 * 1024 ** 3),
   TRASH_RETENTION_DAYS: z.coerce.number().positive().optional(),
   WEB_DIST_DIR: z.string().min(1).optional(),
-  WEB_ALLOWED_HOSTS: z.string().min(1).default("127.0.0.1,localhost"),
+  WEB_ALLOWED_HOSTS: z.string().default(""),
   TRUST_PROXY: z
     .enum(["true", "false"])
     .default("false")
