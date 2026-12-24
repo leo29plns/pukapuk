@@ -480,6 +480,36 @@ describe("album management HTTP integration", () => {
     });
   });
 
+  it("converts a failed medium again without a new upload", async () => {
+    const album = await createAlbum(application, cookie, "Relance");
+    const response = await upload(application, cookie, album.id, [
+      {
+        bytes: Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          Buffer.from("invalid"),
+        ]),
+        filename: "broken.png",
+      },
+    ]);
+    const { media } = uploadedMedia(
+      addMediaResponseSchema.parse(await response.json()),
+    );
+    const status = async () =>
+      (await albumDetail(application, cookie, album.id)).media[0]?.status;
+    await expect.poll(status, { timeout: 5000 }).toBe("failed");
+
+    await writeFile(
+      join(directory, "library", album.id, `${media.id}.png`),
+      await photo({ r: 7, g: 7, b: 7 }),
+    );
+    const retried = await fetch(
+      `${application.baseUrl}/api/media/${media.id}/retry`,
+      { method: "POST", headers: { cookie, origin: application.baseUrl } },
+    );
+    expect(retried.status).toBe(202);
+    await expect.poll(status, { timeout: 5000 }).toBe("ready");
+  });
+
   it("applies album changes all or nothing", async () => {
     const album = await createAlbum(application, cookie, "Avant");
     const response = await fetch(

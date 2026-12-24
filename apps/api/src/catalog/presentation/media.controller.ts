@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Post,
   Req,
   Res,
   StreamableFile,
@@ -20,6 +21,7 @@ import { IdParam } from "../../http/id-param.decorator.js";
 import { DeleteMedia } from "../application/delete-media.js";
 import { GetMedia } from "../application/get-media.js";
 import { GetMediaFile } from "../application/get-media-file.js";
+import { RetryMedia } from "../application/retry-media.js";
 import type { MediaFile } from "../domain/entities/gallery.js";
 import { toMedia } from "./catalog.mapper.js";
 import { resolveRange } from "./range.js";
@@ -31,6 +33,7 @@ export class MediaController {
     private readonly getMediaFile: GetMediaFile,
     private readonly getFavoriteIds: GetFavoriteIds,
     private readonly deleteMedia: DeleteMedia,
+    private readonly retryMedia: RetryMedia,
   ) {}
 
   @Get(":id")
@@ -45,6 +48,15 @@ export class MediaController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@IdParam() id: string): Promise<void> {
     await this.deleteMedia.execute(id);
+  }
+
+  @Post(":id/retry")
+  @HttpCode(HttpStatus.ACCEPTED)
+  retry(@IdParam() id: string, @CurrentUser() user: User): Media {
+    return toMedia(
+      this.retryMedia.execute(id),
+      this.getFavoriteIds.execute(user.id),
+    );
   }
 
   @Get(":id/file")

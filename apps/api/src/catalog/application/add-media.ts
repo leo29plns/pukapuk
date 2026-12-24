@@ -60,7 +60,7 @@ export class AddMedia {
       }
 
       await this.storeOriginal(path, media, created);
-      return { media: this.schedule(media), duplicate: false };
+      return { media: this.submit(media.id), duplicate: false };
     } finally {
       await this.originals.remove(path);
     }
@@ -81,13 +81,12 @@ export class AddMedia {
     }
   }
 
-  private schedule(media: MediaRecord): MediaRecord {
-    this.media.markProcessing(media.id);
-    const scheduled = this.media.findMediaById(media.id);
-    if (scheduled === null) {
+  private submit(id: string): MediaRecord {
+    this.pending.submit(id);
+    const submitted = this.media.findMediaById(id);
+    if (submitted === null) {
       throw new MediaNotFoundError();
     }
-    this.pending.schedule(media.id);
-    return scheduled;
+    return submitted;
   }
 }

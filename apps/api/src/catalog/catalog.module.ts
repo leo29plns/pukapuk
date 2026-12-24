@@ -25,6 +25,7 @@ import { ProcessPendingMedia } from "./application/process-pending-media.js";
 import { PurgeTrash } from "./application/purge-trash.js";
 import { RegisterMedia } from "./application/register-media.js";
 import { ReprocessLibrary } from "./application/reprocess-library.js";
+import { RetryMedia } from "./application/retry-media.js";
 import { StartLibrary } from "./application/start-library.js";
 import { UpdateAlbum } from "./application/update-album.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
@@ -98,6 +99,7 @@ function uploadDestination(directory: string) {
     CompleteMediaProcessing,
     ProcessPendingMedia,
     ReprocessLibrary,
+    RetryMedia,
     StartLibrary,
     PurgeTrash,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },

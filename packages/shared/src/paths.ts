@@ -20,19 +20,34 @@ export function albumPath(albumId: string): string {
   return `/albums/${encode(albumId)}`;
 }
 
-/** Builds the viewer path of a media item. */
-export function mediaPath(albumId: string, mediaId: string): string {
-  return `${albumPath(albumId)}/${encode(mediaId)}`;
-}
-
-/** Builds the reels path of a video. */
-export function reelsPath(albumId: string, mediaId: string): string {
-  return `${albumPath(albumId)}/reels/${encode(mediaId)}`;
-}
-
 /** Builds the favorites page path. */
 export function favoritesPath(): string {
   return "/favoris";
+}
+
+/**
+ * Builds the page path of a media item: photos open in the viewer, videos in
+ * the reels.
+ *
+ * @param collectionPath album or favorites path the item is browsed from.
+ */
+export function mediaPath(
+  collectionPath: string,
+  media: { id: string; kind: "photo" | "video" },
+): string {
+  return media.kind === "photo"
+    ? viewerPath(collectionPath, media.id)
+    : `${collectionPath}/reels/${encode(media.id)}`;
+}
+
+/** Builds the viewer path of a photo or video, inside a collection. */
+export function viewerPath(collectionPath: string, mediaId: string): string {
+  return `${collectionPath}/${encode(mediaId)}`;
+}
+
+/** Builds the management page path of an album. */
+export function albumEditPath(albumId: string): string {
+  return `${albumPath(albumId)}/edit`;
 }
 
 /** Builds the login path with an optional validated return path. */
@@ -76,6 +91,11 @@ export function apiMediaFilePath(mediaId: string): string {
 /** Builds the media thumbnail API path. */
 export function apiMediaThumbnailPath(mediaId: string): string {
   return `${apiMediaDetailPath(mediaId)}/thumbnail`;
+}
+
+/** Builds the API path that converts a failed media item again. */
+export function apiMediaRetryPath(mediaId: string): string {
+  return `${apiMediaDetailPath(mediaId)}/retry`;
 }
 
 /** Builds the favorite API path of a media item. */

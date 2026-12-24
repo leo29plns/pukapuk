@@ -24,7 +24,13 @@ export class ProcessPendingMedia {
     }
   }
 
-  schedule(id: string): void {
+  /** Marks a medium as processing, then converts it in the background. */
+  submit(id: string): void {
+    this.media.markProcessing(id);
+    this.schedule(id);
+  }
+
+  private schedule(id: string): void {
     this.queue
       .run((signal) => this.process(id, signal))
       .catch((error: unknown) => {
