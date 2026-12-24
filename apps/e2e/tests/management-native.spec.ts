@@ -24,7 +24,7 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
   }
 
   try {
-    await page.goto(`${albumUrl}/edit`);
+    await page.goto(albumUrl);
     await page
       .locator("[data-upload-input]")
       .setInputFiles([
@@ -32,11 +32,12 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
         fixturePath("02-video.mp4"),
       ]);
     const uploaded = page.waitForResponse("**/api/albums/*/media");
-    await page.getByRole("button", { name: "Envoyer", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Ajouter des photos", exact: true })
+      .click();
     const response = await uploaded;
     expect(response.status()).toBe(303);
-    await expect(page).toHaveURL(`${albumUrl}/edit?upload=done`);
-    await expect(page.getByText(/Fichiers reçus\./)).toBeVisible();
+    await expect(page).toHaveURL(albumUrl);
 
     await expect
       .poll(
@@ -51,9 +52,10 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
         { timeout: 90_000 },
       )
       .toBe(2);
-    await page.goto(`${albumUrl}/edit`);
-    await expect(page.locator('[data-status="ready"]')).toHaveCount(2);
+    await page.goto(albumUrl);
+    await expect(page.locator("[data-media-tile]")).toHaveCount(2);
     const renamed = `${title} renommé`;
+    await page.goto(`${albumUrl}/edit`);
     await page.getByLabel("Titre", { exact: true }).fill(renamed);
     await page.getByRole("button", { name: "Enregistrer le titre" }).click();
     await expect(

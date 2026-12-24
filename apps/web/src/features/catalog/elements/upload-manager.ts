@@ -356,6 +356,7 @@ class UploadManagerElement extends HTMLElement {
         : event.target.closest<HTMLElement>(`[data-upload-open="${albumId}"]`);
     if (opener !== null) {
       event.preventDefault();
+      opener.closest<HTMLElement>("[popover]")?.hidePopover();
       this.querySelector<HTMLInputElement>("[data-upload-input]")?.click();
       return;
     }

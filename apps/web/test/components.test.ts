@@ -5,6 +5,7 @@ import AlbumCard from "../src/features/catalog/components/AlbumCard.astro";
 import MediaGrid from "../src/features/catalog/components/MediaGrid.astro";
 import QrDialog from "../src/features/catalog/components/QrDialog.astro";
 import Reels from "../src/features/catalog/components/Reels.astro";
+import UploadManager from "../src/features/catalog/components/UploadManager/UploadManager.astro";
 import Viewer from "../src/features/catalog/components/Viewer.astro";
 import FavoriteControl from "../src/shared/components/FavoriteControl.astro";
 import TopBar from "../src/shared/components/TopBar.astro";
@@ -37,7 +38,7 @@ describe("Astro components", () => {
     });
     expect(html).toContain("Touchez l’étoile d’une photo");
     expect(html).toContain("<svg");
-    expect(html).not.toContain("Ajouter des médias");
+    expect(html).not.toContain("Sélectionner");
   });
 
   it("links photos to the viewer and videos to reels", async () => {
@@ -64,6 +65,19 @@ describe("Astro components", () => {
     expect(html).toContain("--desktop-rows:1");
     expect(html).not.toContain("--mobile-column:");
     expect(html).not.toContain("--desktop-row:");
+  });
+
+  it("renders one native add control without a separate upload summary", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(UploadManager, {
+      props: { albumId: album().id, compact: true },
+    });
+    expect(html).toContain('type="file"');
+    expect(html).toContain("multiple");
+    expect(html.match(/data-upload-pick/g)).toHaveLength(1);
+    expect(html).not.toContain("Envoyer");
+    expect(html).not.toContain("Progression globale");
+    expect(html).not.toContain("Voir l’album");
   });
 
   it("renders semantic navigation", async () => {

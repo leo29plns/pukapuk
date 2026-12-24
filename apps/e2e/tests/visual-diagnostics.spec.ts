@@ -6,7 +6,6 @@ import {
   appUrl,
   createAlbumApi,
   deleteAlbumApi,
-  fixturePath,
   openAlbum,
   username,
 } from "./helpers.js";
@@ -225,7 +224,7 @@ test("loads cascade layers first and keeps viewer icons visible", async ({
   expect(qrColor).toBe("rgb(255, 255, 255)");
 });
 
-test("keeps the upload completion link readable in dark mode", async ({
+test("keeps the add button readable in dark mode", async ({
   page,
 }, testInfo) => {
   const album = await createAlbumApi(
@@ -234,17 +233,17 @@ test("keeps the upload completion link readable in dark mode", async ({
   );
   try {
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto(appUrl(`/albums/${album.id}/edit`));
-    await page
-      .locator("[data-upload-input]")
-      .setInputFiles(fixturePath("01-photo.jpg"));
-    const done = page.getByRole("link", { name: "Voir l’album" });
-    await expect(done).toBeVisible({ timeout: 15_000 });
+    await page.goto(appUrl(`/albums/${album.id}`));
+    const add = page.getByRole("button", {
+      name: "Ajouter des photos",
+      exact: true,
+    });
+    await expect(add).toBeVisible();
     await page.screenshot({
-      path: testInfo.outputPath("upload-complete.png"),
+      path: testInfo.outputPath("upload-add.png"),
       fullPage: true,
     });
-    const colors = await done.evaluate((element) => ({
+    const colors = await add.evaluate((element) => ({
       foreground: getComputedStyle(element).color,
       background: getComputedStyle(element).backgroundColor,
     }));
