@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Catch,
   ConflictException,
+  ForbiddenException,
   type HttpException,
   NotFoundException,
   UnauthorizedException,
@@ -19,6 +20,7 @@ const httpExceptions: Record<
   ) => HttpException
 > = {
   conflict: ConflictException,
+  forbidden: ForbiddenException,
   invalid: BadRequestException,
   "not-found": NotFoundException,
   unauthenticated: UnauthorizedException,

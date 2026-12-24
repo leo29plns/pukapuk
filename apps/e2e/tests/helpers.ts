@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
   type AlbumSummary,
+  accountPath,
   albumDetailSchema,
   albumEditPath,
   albumPath,
@@ -176,4 +177,4 @@ export async function nextMedia(page: Page): Promise<void> {
   await settleViewTransition(page);
 }
 
-export { albumEditPath, albumPath, favoritesPath };
+export { accountPath, albumEditPath, albumPath, favoritesPath };

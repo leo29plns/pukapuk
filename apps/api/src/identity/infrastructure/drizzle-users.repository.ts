@@ -75,4 +75,12 @@ export class DrizzleUsersRepository extends UsersRepository {
       .run();
     return user;
   }
+
+  setPasswordHash(id: string, passwordHash: string): void {
+    this.txHost.tx
+      .update(users)
+      .set({ passwordHash })
+      .where(eq(users.id, id))
+      .run();
+  }
 }

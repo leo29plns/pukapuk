@@ -16,7 +16,12 @@ import {
 import { createTestDataFactories } from "@pukapuk/test-data";
 import sharp from "sharp";
 
-import { browsers, type E2EEnvironment, environmentPath } from "./env.ts";
+import {
+  browsers,
+  changingUsername,
+  type E2EEnvironment,
+  environmentPath,
+} from "./env.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const resultsDir = fileURLToPath(new URL("./test-results/", import.meta.url));
@@ -306,7 +311,11 @@ async function main(): Promise<void> {
     DATA_DIR: dataDir,
     NODE_ENV: "development",
   };
-  for (const username of Object.values(browsers)) {
+  const usernames = Object.values(browsers).flatMap((username) => [
+    username,
+    changingUsername(username),
+  ]);
+  for (const username of usernames) {
     await run(
       process.execPath,
       [

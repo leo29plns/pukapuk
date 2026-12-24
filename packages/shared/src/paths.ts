@@ -50,6 +50,11 @@ export function albumEditPath(albumId: string): string {
   return `${albumPath(albumId)}/edit`;
 }
 
+/** Builds the account page path. */
+export function accountPath(): string {
+  return "/compte";
+}
+
 /** Builds the login path with an optional validated return path. */
 export function loginPath(next?: string): string {
   if (next !== undefined && !isInternalPath(next)) {
@@ -111,6 +116,11 @@ export function apiLoginPath(): string {
 /** Builds the logout API path. */
 export function apiLogoutPath(): string {
   return "/api/auth/logout";
+}
+
+/** Builds the password change API path. */
+export function apiPasswordPath(): string {
+  return "/api/auth/password";
 }
 
 /** Builds the current-user API path. */
