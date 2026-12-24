@@ -35,7 +35,7 @@ tasks:
       - "/pnpm-lock.yaml"
       - "/packages/tsconfig/base.json"
   test:
-    command: "vitest run --passWithNoTests"
+    command: "pnpm exec vitest run --passWithNoTests"
     options:
       mergeArgs: "replace"
     inputs:

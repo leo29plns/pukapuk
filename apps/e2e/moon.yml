@@ -9,7 +9,7 @@ toolchains:
   javascript: false
 tasks:
   e2e:
-    command: "playwright test"
+    command: "pnpm exec playwright test"
     inputs:
       - "@group(sources)"
       - "@group(tests)"

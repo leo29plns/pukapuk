@@ -9,4 +9,4 @@ toolchains:
   javascript: false
 tasks:
   build:
-    command: "tsc -p tsconfig.build.json"
+    command: "pnpm exec tsc -p tsconfig.build.json"
