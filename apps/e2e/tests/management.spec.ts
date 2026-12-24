@@ -1,10 +1,10 @@
-import { expect, test } from "./fixtures.js";
-
+import { expect, type Page, test } from "./fixtures.js";
 import {
-  albumId,
   albumTitle,
   appUrl,
+  chooseInAlbumMenu,
   createAlbumApi,
+  createPhotoAlbum,
   deleteAlbumApi,
   fixturePath,
   heicFixture,
@@ -12,202 +12,207 @@ import {
   openAlbum,
 } from "./helpers.js";
 
-test("opens rename and delete sheets and the native picker from the album menu", async ({
+const fileInput = (page: Page) => page.locator("[data-upload-input]");
+const uploads = (page: Page) => page.getByRole("region", { name: "Envois" });
+const readyTiles = (page: Page) =>
+  page.locator('[data-media-tile][data-status="ready"]');
+
+test("opens the sheets and the file picker from the album menu", async ({
   page,
 }) => {
   await openAlbum(page);
   const albumUrl = page.url();
-  const menu = page.getByRole("button", {
-    name: `Gérer l’album ${albumTitle()}`,
-  });
-  const menuPanel = page.locator(`#album-actions-${albumId()}`);
 
-  await menu.click();
-  await menuPanel.getByRole("link", { name: "Renommer" }).click();
+  await chooseInAlbumMenu(page, albumTitle(), "Renommer");
   const rename = page.getByRole("dialog", { name: "Renommer l’album" });
-  await expect(rename).toBeVisible();
-  expect(page.url()).toBe(albumUrl);
-  await rename.getByRole("button", { name: "Fermer" }).click();
+  await expect(rename.getByLabel("Nom de l’album")).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(rename).toBeHidden();
 
-  await menu.click();
-  const fileChooser = page.waitForEvent("filechooser");
-  await menuPanel.getByRole("link", { name: "Ajouter des photos" }).click();
-  await fileChooser;
-  expect(page.url()).toBe(albumUrl);
-  await expect(menuPanel).toBeHidden();
+  const picker = page.waitForEvent("filechooser");
+  await chooseInAlbumMenu(page, albumTitle(), "Ajouter des photos");
+  expect((await picker).isMultiple()).toBe(true);
+  await expect(page.locator("#album-menu")).toBeHidden();
 
-  await menu.click();
-  await menuPanel.getByRole("link", { name: "Supprimer l’album" }).click();
+  await chooseInAlbumMenu(page, albumTitle(), "Supprimer l’album");
   const remove = page.getByRole("dialog", {
     name: `Supprimer « ${albumTitle()} » ?`,
   });
   await expect(remove).toBeVisible();
-  expect(page.url()).toBe(albumUrl);
-  await remove.getByRole("button", { name: "Annuler" }).click();
+  await page.mouse.click(2, 2);
   await expect(remove).toBeHidden();
+  expect(page.url()).toBe(albumUrl);
 });
 
-test("manages an album and its media from the mosaic", async ({
+test("creates an album, fills it, edits it and deletes it", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(90_000);
   const title = `Gestion ${testInfo.project.name}`;
   await page.goto(appUrl("/"));
-  await page.getByRole("button", { name: "Nouvel album", exact: true }).click();
+  await page.getByRole("link", { name: "Nouvel album" }).click();
   await page.getByLabel("Nom de l’album").fill(title);
   await page.getByRole("button", { name: "Créer l’album" }).click();
-  await expect(
-    page.getByRole("heading", { name: title, exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Album vide")).toBeVisible();
   const albumUrl = page.url();
-  const albumId = new URL(albumUrl).pathname.split("/").filter(Boolean).at(-1);
-  if (albumId === undefined) {
-    throw new Error("The created album albumId is missing");
-  }
 
-  await page
-    .locator("[data-upload-input]")
-    .setInputFiles([heicFixture(), movFixture()]);
-  await expect(page.locator("[data-upload-item]")).toHaveCount(2);
-  await expect(
-    page.locator('[data-upload-item][data-state="ready"]'),
-  ).toHaveCount(2, { timeout: 30_000 });
-  await expect(page.locator("[data-upload-count]")).toHaveText(
-    "Ajout de 2 sur 2",
-  );
-  await page.reload();
+  await fileInput(page).setInputFiles([heicFixture(), movFixture()]);
+  await expect(page.locator("[data-media-tile]")).toHaveCount(2);
+  // The converted media appear without reloading the page.
+  await expect(readyTiles(page)).toHaveCount(2, { timeout: 45_000 });
+  await expect(page.getByText("2 éléments", { exact: true })).toBeVisible();
+  await expect(uploads(page)).toBeHidden();
 
-  await page.getByRole("button", { name: "Sélectionner", exact: true }).click();
-  await page.locator('input[name="coverMediaId"]').first().check();
-  await page.getByRole("button", { name: "Couverture", exact: true }).click();
+  const select = page.getByRole("button", { name: "Sélectionner" });
+  await select.click();
+  await page.locator("[data-media-tile] label").last().click();
+  await expect(page.getByText("1 sélectionné")).toBeVisible();
+  await page.getByRole("button", { name: "Couverture" }).click();
   await expect(page).toHaveURL(albumUrl);
 
-  const renamed = `${title} renommé`;
-  await page.getByRole("button", { name: `Gérer l’album ${title}` }).click();
-  await page
-    .locator(`#album-actions-${albumId}`)
-    .getByRole("link", { name: "Renommer" })
-    .click();
-  const rename = page.getByRole("dialog", { name: "Renommer l’album" });
-  await rename.getByLabel("Titre", { exact: true }).fill(renamed);
-  await rename.getByRole("button", { name: "Enregistrer le titre" }).click();
-  await expect(page).toHaveURL(albumUrl);
+  await chooseInAlbumMenu(page, title, "Renommer");
+  await page.getByLabel("Nom de l’album").fill(`${title} renommé`);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
-    page.getByRole("heading", { name: renamed, exact: true }),
+    page.getByRole("heading", { name: `${title} renommé`, exact: true }),
   ).toBeVisible();
+  expect(page.url()).toBe(albumUrl);
 
-  await page.getByRole("button", { name: "Sélectionner", exact: true }).click();
-  const selections = page.locator('input[name="mediaId"]');
-  await expect(selections).toHaveCount(2);
-  await selections.last().check();
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
-  await expect(page).toHaveURL(albumUrl);
+  await select.click();
+  await page.locator("[data-media-tile] label").first().click();
+  await page
+    .locator("[data-selection-form]")
+    .getByRole("button", { name: "Supprimer" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Supprimer la sélection ?" })
+    .getByRole("button", { name: "Supprimer" })
+    .click();
   await expect(page.locator("[data-media-tile]")).toHaveCount(1);
 
-  await page.getByRole("button", { name: `Gérer l’album ${renamed}` }).click();
+  await chooseInAlbumMenu(page, `${title} renommé`, "Supprimer l’album");
   await page
-    .locator(`#album-actions-${albumId}`)
-    .getByRole("link", { name: "Supprimer l’album" })
+    .getByRole("dialog")
+    .getByRole("button", { name: "Supprimer l’album" })
     .click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(renamed);
-  await expect(dialog).toContainText("1 élément");
-  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
-  await expect(page).toHaveURL(appUrl("/?deleted=album"));
-  await expect(
-    page.getByRole("heading", { name: renamed, exact: true }),
-  ).toHaveCount(0);
+  await expect(page).toHaveURL(appUrl("/"));
+  await expect(page.getByText(title)).toHaveCount(0);
 });
 
-test("retries a failed file without resubmitting the others", async ({
+test("leaves the selection without keeping any choice", async ({
+  page,
+}, testInfo) => {
+  const album = await createPhotoAlbum(
+    page,
+    `Sélection ${testInfo.project.name}`,
+    3,
+  );
+  try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await page.getByRole("button", { name: "Sélectionner" }).click();
+    const cover = page.getByRole("button", { name: "Couverture" });
+    await expect(cover).toBeDisabled();
+    const checks = page.locator("[data-media-tile] label");
+    await checks.nth(0).click();
+    await expect(cover).toBeEnabled();
+    await checks.nth(1).click();
+    await expect(page.getByText("2 sélectionnés")).toBeVisible();
+    await expect(cover).toBeDisabled();
+    await page.getByRole("button", { name: "Terminé" }).click();
+    await expect(cover).toBeHidden();
+    await page.getByRole("button", { name: "Sélectionner" }).click();
+    await expect(page.getByText("Touchez des photos")).toBeVisible();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("retries only the file whose upload failed", async ({
   page,
 }, testInfo) => {
   const album = await createAlbumApi(page, `Retry ${testInfo.project.name}`);
   try {
     await page.goto(appUrl(`/albums/${album.id}`));
-    let fail = true;
-    await page.route("**/api/albums/*/media", async (route) => {
-      if (fail) {
-        fail = false;
-        await route.fulfill({
-          status: 500,
-          contentType: "application/json",
-          body: JSON.stringify({ message: "Temporary failure" }),
-        });
-      } else {
-        await route.continue();
-      }
+    await page.route("**/api/albums/*/media", (route) => route.abort(), {
+      times: 1,
     });
-    await page
-      .locator("[data-upload-input]")
-      .setInputFiles(fixturePath("01-photo.jpg"));
-    const item = page.locator('[data-upload-item][data-state="failed"]');
-    await expect(item).toContainText("Échec de l’envoi. Réessayez.");
-    await item.getByRole("button", { name: "Réessayer" }).click();
-    await expect(
-      page.locator('[data-upload-item][data-state="ready"]'),
-    ).toHaveCount(1, { timeout: 15_000 });
+    await fileInput(page).setInputFiles(fixturePath("01-photo.jpg"));
+    await expect(uploads(page)).toContainText("L’envoi a échoué");
+    await uploads(page).getByRole("button", { name: "Réessayer" }).click();
+    await expect(readyTiles(page)).toHaveCount(1, { timeout: 15_000 });
+    await expect(uploads(page)).toBeHidden();
+
+    await fileInput(page).setInputFiles(fixturePath("01-photo.jpg"));
+    await expect(uploads(page)).toContainText("Déjà dans l’album");
   } finally {
     await deleteAlbumApi(page, album.id);
   }
 });
 
-test("reports an unsupported file without offering a retry", async ({
-  page,
-}, testInfo) => {
+test("explains why a file is refused", async ({ page }, testInfo) => {
   const album = await createAlbumApi(page, `Refus ${testInfo.project.name}`);
   try {
     await page.goto(appUrl(`/albums/${album.id}`));
-    await page.locator("[data-upload-input]").setInputFiles({
+    await fileInput(page).setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("ceci n’est pas une photo"),
     });
-    const item = page.locator('[data-upload-item][data-state="failed"]');
-    await expect(item).toContainText("Format non pris en charge");
-    await expect(item).toContainText("JPEG, PNG, WebP, HEIC, MP4 et MOV");
-    await expect(item.getByRole("button", { name: "Réessayer" })).toBeHidden();
+    await expect(uploads(page)).toContainText("Format non pris en charge");
+    await expect(
+      uploads(page).getByRole("button", { name: "Réessayer" }),
+    ).toBeHidden();
+    await uploads(page)
+      .getByRole("button", { name: "Fermer les envois" })
+      .click();
+    await expect(uploads(page)).toBeHidden();
   } finally {
     await deleteAlbumApi(page, album.id);
   }
 });
 
-test("cancels the current request and the remaining queue", async ({
+test("offers to convert a damaged file again, or to delete it", async ({
+  page,
+}, testInfo) => {
+  const album = await createAlbumApi(page, `Abîmé ${testInfo.project.name}`);
+  try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await fileInput(page).setInputFiles({
+      name: "damaged.png",
+      mimeType: "image/png",
+      buffer: Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        Buffer.from("damaged"),
+      ]),
+    });
+    const retry = page.getByRole("button", { name: /Conversion échouée/ });
+    await expect(retry).toBeVisible({ timeout: 15_000 });
+    await retry.click();
+    await expect(page).toHaveURL(appUrl(`/albums/${album.id}`));
+    await expect(retry).toBeVisible({ timeout: 15_000 });
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("cancels every upload that is not finished", async ({
   page,
 }, testInfo) => {
   const album = await createAlbumApi(page, `Cancel ${testInfo.project.name}`);
-  let release: () => void = () => {
-    throw new Error("The request gate is not initialized");
-  };
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
   try {
-    await page.route("**/api/albums/*/media", async (route) => {
-      await gate;
-      await route.continue();
-    });
     await page.goto(appUrl(`/albums/${album.id}`));
-    const requested = page.waitForRequest("**/api/albums/*/media");
-    await page
-      .locator("[data-upload-input]")
-      .setInputFiles([
-        fixturePath("01-photo.jpg"),
-        fixturePath("03-photo.jpg"),
-      ]);
-    await requested;
-    await page.getByRole("button", { name: "Annuler", exact: true }).click();
-    release();
+    await page.route("**/api/albums/*/media", () => undefined);
+    await fileInput(page).setInputFiles([
+      fixturePath("01-photo.jpg"),
+      fixturePath("02-video.mp4"),
+      fixturePath("03-photo.jpg"),
+    ]);
+    await uploads(page).getByRole("button", { name: "Annuler" }).click();
+    await expect(uploads(page).getByText("Annulé")).toHaveCount(3);
     await expect(
-      page.getByText("Envoi annulé. Vous pouvez réessayer."),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-upload-item][data-state="cancelled"]').first(),
-    ).toBeVisible();
+      uploads(page).getByRole("button", { name: "Réessayer" }),
+    ).toHaveCount(3);
   } finally {
-    release();
     await page.unroute("**/api/albums/*/media");
     await deleteAlbumApi(page, album.id);
   }
