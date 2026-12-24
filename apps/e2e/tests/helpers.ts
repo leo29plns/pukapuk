@@ -12,48 +12,47 @@ import {
 } from "@pukapuk/shared";
 import sharp from "sharp";
 
-function requiredEnv(name: string): string {
-  const value = process.env[name];
-  if (value === undefined || value === "") {
-    throw new Error(`Missing E2E environment variable ${name}`);
-  }
-  return value;
+import { readEnvironment } from "../env.ts";
+import { settleViewTransition } from "./fixtures.js";
+
+function environment() {
+  return readEnvironment();
 }
 
 export function appUrl(path: string): string {
-  return new URL(path, requiredEnv("PUKAPUK_E2E_BASE_URL")).href;
+  return new URL(path, environment().baseURL).href;
 }
 
 export function origin(): string {
-  return new URL(requiredEnv("PUKAPUK_E2E_BASE_URL")).origin;
+  return new URL(environment().baseURL).origin;
 }
 
 export function username(): string {
-  return requiredEnv("PUKAPUK_E2E_USERNAME");
+  return environment().username;
 }
 
 export function password(): string {
-  return requiredEnv("PUKAPUK_E2E_PASSWORD");
+  return environment().password;
 }
 
 export function albumSlug(): string {
-  return requiredEnv("PUKAPUK_E2E_ALBUM_SLUG");
+  return environment().albumSlug;
 }
 
 export function albumTitle(): string {
-  return requiredEnv("PUKAPUK_E2E_ALBUM_TITLE");
+  return environment().albumTitle;
 }
 
 export function fixturePath(filename: string): string {
-  return `${requiredEnv("PUKAPUK_E2E_FIXTURE_DIR")}/${filename}`;
+  return `${environment().fixtureDir}/${filename}`;
 }
 
 export function heicFixture(): string {
-  return requiredEnv("PUKAPUK_E2E_HEIC_FIXTURE");
+  return environment().heicFixture;
 }
 
 export function movFixture(): string {
-  return requiredEnv("PUKAPUK_E2E_MOV_FIXTURE");
+  return environment().movFixture;
 }
 
 export async function createAlbumApi(
@@ -98,6 +97,7 @@ export async function openAlbum(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: albumTitle(), exact: true }),
   ).toBeVisible();
+  await settleViewTransition(page);
 }
 
 export async function createPhotoAlbum(
@@ -154,6 +154,7 @@ export async function createPhotoAlbum(
 }
 
 export async function nextMedia(page: Page): Promise<void> {
+  await settleViewTransition(page);
   const previousPath = new URL(page.url()).pathname;
   const next = page.getByRole("link", { name: "Média suivant" });
   if (await next.isVisible()) {
@@ -162,6 +163,7 @@ export async function nextMedia(page: Page): Promise<void> {
     await page.keyboard.press("ArrowRight");
   }
   await page.waitForURL((url) => url.pathname !== previousPath);
+  await settleViewTransition(page);
 }
 
 export { albumPath, favoritesPath };

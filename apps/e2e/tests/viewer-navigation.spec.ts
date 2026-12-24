@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, settleViewTransition, test } from "./fixtures.js";
 import {
   albumPath,
   albumSlug,
@@ -24,6 +23,7 @@ test("returns to the album with a single back after several next", async ({
   await expect(page.locator("gallery-viewer")).toBeVisible();
 
   for (const mode of ["link", "keyboard", "link"] as const) {
+    await settleViewTransition(page);
     const previousPath = new URL(page.url()).pathname;
     const next = page.getByRole("link", { name: "Média suivant" });
     if (mode === "keyboard" || !(await next.isVisible())) {
@@ -140,6 +140,7 @@ test("restores the album scroll position when leaving a photo", async ({
 
     await target.getByRole("link").click();
     await expect(page.locator("gallery-viewer")).toBeVisible();
+    await settleViewTransition(page);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(appUrl(albumPath(album.slug)));
 
