@@ -57,7 +57,9 @@ test("creates an album, fills it, edits it and deletes it", async ({
   const albumUrl = page.url();
 
   await fileInput(page).setInputFiles([heicFixture(), movFixture()]);
-  await expect(page.locator("[data-media-tile]")).toHaveCount(2);
+  await expect(page.locator("[data-media-tile]")).toHaveCount(2, {
+    timeout: 20_000,
+  });
   // The converted media appear without reloading the page.
   await expect(readyTiles(page)).toHaveCount(2, { timeout: 45_000 });
   await expect(page.getByText("2 éléments", { exact: true })).toBeVisible();

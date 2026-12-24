@@ -89,7 +89,20 @@ test("browses the favorites without leaving them", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${albumPath(albumId())}/`));
 });
 
-test("plays one reel at a time, with sound and progress", async ({ page }) => {
+test("plays one reel at a time, with sound and progress", async ({
+  page,
+  browserName,
+}) => {
+  if (browserName === "webkit") {
+    // The Linux player of Playwright, unlike Safari, hangs on looping videos.
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        this.loop = false;
+        return play.call(this);
+      };
+    });
+  }
   await openAlbum(page);
   await videoTile(page, 2).click();
   const first = page.getByRole("article", { name: "Vidéo 1 sur 2" });
