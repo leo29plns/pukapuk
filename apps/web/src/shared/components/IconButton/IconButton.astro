@@ -8,8 +8,8 @@ interface Props {
   label: string;
   href?: string;
   type?: "button" | "submit";
-  /** Drops the glass, for a control that already sits on a panel. */
-  plain?: boolean;
+  /** Flat inside a panel, colored to start a video. */
+  variant?: "raised" | "plain" | "play";
   class?: string | undefined;
   [attribute: string]: unknown;
 }
@@ -19,7 +19,7 @@ const {
   label,
   href,
   type = "button",
-  plain = false,
+  variant = "raised",
   class: className,
   ...attributes
 } = Astro.props;
@@ -27,7 +27,7 @@ const Tag = href === undefined ? "button" : "a";
 ---
 
 <Tag
-  class:list={[styles.button, plain ? styles.plain : styles.glass, className]}
+  class:list={[styles.button, styles[variant], className]}
   aria-label={label}
   {...href === undefined ? { type } : { href }}
   {...attributes}

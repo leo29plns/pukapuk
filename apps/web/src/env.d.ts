@@ -4,3 +4,9 @@ declare namespace App {
     user: import("@pukapuk/shared").User | null;
   }
 }
+
+declare namespace astroHTML.JSX {
+  interface ScriptHTMLAttributes {
+    blocking?: "render";
+  }
+}

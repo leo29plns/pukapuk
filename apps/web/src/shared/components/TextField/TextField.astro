@@ -3,15 +3,27 @@ import styles from "./TextField.module.css";
 
 interface Props {
   label: string;
+  /** Only used once per page, as it also identifies the field. */
   name: string;
   type?: "text" | "password";
   [attribute: string]: unknown;
 }
 
 const { label, name, type = "text", ...attributes } = Astro.props;
+const id = `field-${name}`;
 ---
 
-<label class={styles.field}>
-  <span>{label}</span>
-  <input class={styles.input} type={type} name={name} required {...attributes} />
-</label>
+<div class={styles.field}>
+  <label for={id}>{label}</label>
+  <div class={styles.control}>
+    <input
+      id={id}
+      class={styles.input}
+      type={type}
+      name={name}
+      required
+      {...attributes}
+    />
+    <slot name="action" />
+  </div>
+</div>

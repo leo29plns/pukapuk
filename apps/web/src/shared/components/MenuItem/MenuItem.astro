@@ -7,6 +7,8 @@ interface Props {
   icon: IconName;
   href?: string;
   type?: "button" | "submit";
+  /** Color of the icon. */
+  tint?: "blue" | "green" | "orange" | "red" | "gray";
   danger?: boolean;
   [attribute: string]: unknown;
 }
@@ -16,6 +18,7 @@ const {
   href,
   type = "button",
   danger = false,
+  tint = danger ? "red" : "gray",
   ...attributes
 } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
@@ -26,6 +29,6 @@ const Tag = href === undefined ? "button" : "a";
   {...href === undefined ? { type } : { href }}
   {...attributes}
 >
-  <Icon name={icon} />
+  <span class:list={[styles.icon, styles[tint]]}><Icon name={icon} /></span>
   <slot />
 </Tag>

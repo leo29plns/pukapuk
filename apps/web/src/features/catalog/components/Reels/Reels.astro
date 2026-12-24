@@ -20,7 +20,7 @@ const { collectionPath, albumTitle, initialId } = Astro.props;
       href={collectionPath}
       data-reels-back
       data-transition="close"
-      data-transition-key={`media-${initialId}`}
+      data-transition-key={initialId}
     />
   </div>
   <div class={styles.viewport} data-reels-viewport><slot /></div>

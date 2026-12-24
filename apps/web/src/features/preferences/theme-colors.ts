@@ -2,7 +2,7 @@ import type { Mode, Theme } from "@pukapuk/shared";
 
 /** Page background of each theme, for the browser interface around the page. */
 export const themeColors: Record<Theme, { light: string; dark: string }> = {
-  ios: { light: "#ffffff", dark: "#000000" },
+  ios: { light: "#fdfbf8", dark: "#12100f" },
 };
 
 /** Returns the `theme-color` to announce when the system uses a color scheme. */

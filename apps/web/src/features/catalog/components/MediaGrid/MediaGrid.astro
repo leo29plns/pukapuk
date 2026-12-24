@@ -22,6 +22,7 @@ const tiles = media.map((item, index) => ({
   label: `${item.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`,
   mobile: mediaTileSpan(index, 3, media.length),
   desktop: mediaTileSpan(index, 6, media.length),
+  eager: index < 12 || item.id === album.coverMedia?.id,
 }));
 ---
 

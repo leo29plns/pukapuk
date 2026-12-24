@@ -20,6 +20,7 @@
 
   .header h1 {
     color: var(--color-text);
+    font-family: var(--font-title);
     font-size: var(--font-size-title);
   }
 
@@ -31,7 +32,8 @@
     inline-size: 5rem;
     block-size: 5rem;
     border-radius: 1.25rem;
-    background: var(--color-accent-fill);
-    color: var(--color-accent-contrast);
+    background: var(--gradient-blue);
+    box-shadow: var(--shadow-color), var(--shadow-card);
+    color: #ffffff;
   }
 }

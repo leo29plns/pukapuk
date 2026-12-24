@@ -18,6 +18,7 @@
     overflow: hidden;
     border-radius: var(--radius-small);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
 
   .cover img {

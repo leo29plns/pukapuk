@@ -97,7 +97,7 @@ class GalleryViewerElement extends ConnectedElement {
   private open(link: HTMLAnchorElement): void {
     const type = link.dataset.transition;
     if (isTransitionType(type)) {
-      rememberTransition({ type, key: null });
+      rememberTransition({ type, key: null, from: location.href });
     }
     location.replace(link.href);
   }

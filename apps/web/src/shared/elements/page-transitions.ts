@@ -7,61 +7,61 @@ import {
 
 const SHARED_NAME = "shared-media";
 
-let clicked: HTMLElement | undefined;
-
 document.addEventListener("click", (event) => {
   const link =
     event.target instanceof Element
       ? event.target.closest<HTMLAnchorElement>("a[data-transition]")
       : null;
-  const type = link?.dataset.transition;
-  if (link !== null && isTransitionType(type)) {
-    clicked = link;
-    rememberTransition({ type, key: link.dataset.transitionKey ?? null });
+  const pending = link === null ? null : transitionOf(link);
+  if (pending !== null) {
+    rememberTransition(pending);
   }
 });
 
 window.addEventListener("pageswap", (event) => {
-  const pending = takeTransition() ?? leavingHero();
+  const pending =
+    takeTransition() ??
+    (event.activation?.navigationType === "traverse" ? goingBack() : null);
   if (event.viewTransition === null || pending === null) {
     return;
   }
   rememberTransition(pending);
-  event.viewTransition.types.add(pending.type);
-  nameSharedElement(pending.key, event.viewTransition);
+  const destination = event.activation?.entry.url ?? null;
+  animate(event.viewTransition, pending, destination);
 });
 
 window.addEventListener("pagereveal", (event) => {
   const pending = takeTransition();
   if (event.viewTransition !== null && pending !== null) {
-    event.viewTransition.types.add(pending.type);
-    nameSharedElement(pending.key, event.viewTransition);
+    animate(event.viewTransition, pending, pending.from);
   }
 });
 
-/** Leaving a page through the history shrinks its main media back in place. */
-function leavingHero(): PendingTransition | null {
-  const hero = document.querySelector<HTMLElement>("[data-transition-hero]");
-  return hero === null
-    ? null
-    : { type: "close", key: hero.dataset.transitionKey ?? null };
+function transitionOf(link: HTMLAnchorElement): PendingTransition | null {
+  const { transition: type, transitionKey: key = null } = link.dataset;
+  return isTransitionType(type) ? { type, key, from: location.href } : null;
 }
 
-/** The name is only set during the change: naming every tile would be slow. */
-function nameSharedElement(
-  key: string | null,
+/** The browser's back button moves the picture as the one of the page does. */
+function goingBack(): PendingTransition | null {
+  const link = document.querySelector<HTMLAnchorElement>(
+    'a[data-transition="close"]',
+  );
+  return link === null ? null : transitionOf(link);
+}
+
+/**
+ * Pairs the picture shown on both pages. It only has a name during the change:
+ * naming every tile would be slow.
+ */
+function animate(
   transition: ViewTransition,
+  { type, key }: PendingTransition,
+  otherPage: string | null,
 ): void {
-  if (key === null) {
-    return;
-  }
-  const element =
-    clicked?.dataset.transitionKey === key
-      ? clicked
-      : document.querySelector<HTMLElement>(
-          `[data-transition-key="${CSS.escape(key)}"]`,
-        );
-  if (element === null || !isOnScreen(element)) {
+  transition.types.add(type);
+  const element = key === null ? undefined : sharedElement(key, otherPage);
+  if (element === undefined || !isNearScreen(element)) {
     return;
   }
   element.style.viewTransitionName = SHARED_NAME;
@@ -71,7 +71,24 @@ function nameSharedElement(
   transition.finished.then(release, release);
 }
 
-function isOnScreen(element: Element): boolean {
-  const box = element.getBoundingClientRect();
-  return box.bottom > 0 && box.top < window.innerHeight;
+/** Two albums can have the same cover: prefers the link to the other page. */
+function sharedElement(
+  key: string,
+  otherPage: string | null,
+): HTMLElement | undefined {
+  const candidates = [
+    ...document.querySelectorAll<HTMLElement>(
+      `[data-transition-target="${CSS.escape(key)}"]`,
+    ),
+  ];
+  return (
+    candidates.find((element) => element.closest("a")?.href === otherPage) ??
+    candidates[0]
+  );
+}
+
+/** A picture may come from just outside the screen, but not from far away. */
+function isNearScreen(element: Element): boolean {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > -window.innerHeight && top < 2 * window.innerHeight;
 }
