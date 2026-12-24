@@ -4,7 +4,7 @@ project:
 # Every project lints itself, so only the root files are listed here.
 tasks:
   lint:
-    command: "pnpm exec biome check *.json *.ts"
+    command: "pnpm exec biome check *.json *.md *.ts"
     options:
       mergeArgs: "replace"
       shell: true

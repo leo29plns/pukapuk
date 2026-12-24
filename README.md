@@ -14,14 +14,14 @@ pnpm dev
 
 `pnpm user:create` lit le mot de passe sur stdin. Le site écoute sur `http://127.0.0.1:4321` et ses données sont dans `apps/api/.data`.
 
-| Commande                 | Rôle                                                          |
-| ------------------------ | ------------------------------------------------------------- |
-| `pnpm dev`               | API et site, rechargés à chaque modification                  |
-| `pnpm user:create <nom>` | Créer un compte                                               |
-| `pnpm library:import`    | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>`   |
-| `pnpm library:reprocess` | Refaire toutes les conversions, sans toucher aux originaux    |
+| Commande                   | Rôle                                                        |
+| -------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                 | API et site, rechargés à chaque modification                |
+| `pnpm user:create <nom>`   | Créer un compte                                             |
+| `pnpm library:import`      | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
+| `pnpm library:reprocess`   | Refaire toutes les conversions, sans toucher aux originaux  |
 | `pnpm trash:purge [jours]` | Vider la corbeille, 30 jours d’ancienneté par défaut        |
-| `pnpm lint:fix`          | Formater et corriger                                          |
+| `pnpm lint:fix`            | Formater et corriger                                        |
 
 ## Architecture
 
