@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import {
   type AlbumSummary,
   albumDetailSchema,
@@ -13,7 +13,7 @@ import {
 } from "@pukapuk/shared";
 import sharp from "sharp";
 
-import { readEnvironment } from "../env.ts";
+import { browsers, readEnvironment } from "../env.ts";
 import { settleViewTransition } from "./fixtures.js";
 
 function environment() {
@@ -29,7 +29,7 @@ export function origin(): string {
 }
 
 export function username(): string {
-  return environment().username;
+  return browsers[test.info().project.name as keyof typeof browsers];
 }
 
 export function password(): string {

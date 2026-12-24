@@ -3,13 +3,25 @@ import { fileURLToPath } from "node:url";
 
 export interface E2EEnvironment {
   baseURL: string;
-  username: string;
   password: string;
   albumId: string;
   albumTitle: string;
   fixtureDir: string;
   heicFixture: string;
   movFixture: string;
+}
+
+/** Each browser has its own account, so that they can run side by side. */
+export const browsers = {
+  "iPhone WebKit": "iphone",
+  "Android Chromium": "android",
+  "Desktop Chromium": "desktop",
+} as const;
+
+export function storageStatePath(username: string): string {
+  return fileURLToPath(
+    new URL(`./test-results/auth-${username}.json`, import.meta.url),
+  );
 }
 
 export const environmentPath = fileURLToPath(
