@@ -6,7 +6,7 @@ import {
   qrMatrix,
   qrPngMetrics,
   qrSvg,
-} from "../src/features/catalog/elements/qr.js";
+} from "../src/features/catalog/lib/qr";
 
 describe("QR generation", () => {
   const value =

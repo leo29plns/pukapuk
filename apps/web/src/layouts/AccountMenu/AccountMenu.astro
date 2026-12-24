@@ -1,0 +1,19 @@
+---
+import LogoutButton from "../../features/identity/components/LogoutButton/LogoutButton.astro";
+import { readPreferences } from "../../features/preferences/api/preferences";
+import PreferenceForm from "../../features/preferences/components/PreferenceForm/PreferenceForm.astro";
+import Menu from "../../shared/components/Menu/Menu.astro";
+import { currentInternalPath } from "../../shared/navigation";
+import styles from "./AccountMenu.module.css";
+
+const username = Astro.locals.user?.username ?? "";
+---
+
+<Menu id="account-menu" icon="user" label={`Menu du compte ${username}`}>
+  <p class={styles.username}>{username}</p>
+  <PreferenceForm
+    preferences={readPreferences(Astro.request.headers.get("cookie"))}
+    next={currentInternalPath(Astro.url)}
+  />
+  <LogoutButton />
+</Menu>

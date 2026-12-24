@@ -1,36 +1,26 @@
 ---
-import { type AlbumSummary, loginPath, type User } from "@pukapuk/shared";
 import { listAlbums } from "../features/catalog/api/albums";
-import AlbumGrid from "../features/catalog/components/AlbumGrid.astro";
+import AlbumGrid from "../features/catalog/components/AlbumGrid/AlbumGrid.astro";
+import NewAlbumSheet from "../features/catalog/components/NewAlbumSheet/NewAlbumSheet.astro";
 import { getFavorites } from "../features/favorites/api/favorites";
-import { currentUser } from "../features/identity/api/session";
+import AccountMenu from "../layouts/AccountMenu/AccountMenu.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { currentInternalPath } from "../shared/navigation";
+import PageHeader from "../shared/components/PageHeader/PageHeader.astro";
+import TabBar from "../shared/components/TabBar/TabBar.astro";
 
-let user: User | null = null;
-let albums: AlbumSummary[] = [];
-let failed = false;
-try {
-  user = await currentUser(Astro.request);
-  if (user !== null) {
-    const [physicalAlbums, favorites] = await Promise.all([
-      listAlbums(Astro.request),
-      getFavorites(Astro.request),
-    ]);
-    albums = [favorites, ...physicalAlbums];
-  }
-} catch {
-  failed = true;
-}
-
-if (user === null && !failed) {
-  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
-}
-if (failed) {
-  Astro.response.status = 502;
-}
+const [favorites, albums] = await Promise.all([
+  getFavorites(Astro.request),
+  listAlbums(Astro.request),
+]);
 ---
 
-<BaseLayout title="Albums" user={user}>
-  <AlbumGrid albums={albums} failed={failed} canManage={user !== null} />
+<BaseLayout title="Albums">
+  <PageHeader title="Albums">
+    <Fragment slot="actions">
+      <NewAlbumSheet />
+      <AccountMenu />
+    </Fragment>
+  </PageHeader>
+  <AlbumGrid albums={[favorites, ...albums]} />
+  <TabBar slot="navigation" />
 </BaseLayout>

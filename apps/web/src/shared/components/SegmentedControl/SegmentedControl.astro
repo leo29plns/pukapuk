@@ -1,0 +1,32 @@
+---
+import styles from "./SegmentedControl.module.css";
+
+interface Props {
+  legend: string;
+  name: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+}
+
+const { legend, name, value, options } = Astro.props;
+---
+
+<fieldset class={styles.root}>
+  <legend>{legend}</legend>
+  <div class={styles.options}>
+    {
+      options.map((option) => (
+        <label class={styles.option}>
+          <input
+            class="visually-hidden"
+            type="radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+          />
+          {option.label}
+        </label>
+      ))
+    }
+  </div>
+</fieldset>

@@ -29,6 +29,7 @@ export default defineConfig({
   },
   session: false,
   devToolbar: { enabled: false },
+  // WebRuntime refuses unknown hosts before a request reaches Astro.
   security: { allowedDomains: [{}] },
   adapter: node({ mode: "middleware" }),
   build: { inlineStylesheets: "never" },

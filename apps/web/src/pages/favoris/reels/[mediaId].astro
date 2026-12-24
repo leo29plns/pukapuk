@@ -1,0 +1,14 @@
+---
+import { loadFavorites } from "../../_views/collection";
+import { albumPathOfMedia, reelsPage } from "../../_views/media";
+import ReelsView from "../../_views/ReelsView/ReelsView.astro";
+
+const { mediaId = "" } = Astro.params;
+const page = reelsPage(await loadFavorites(Astro.request), mediaId);
+if (page === null) {
+  const path = await albumPathOfMedia(Astro.request, mediaId);
+  return path === null ? Astro.rewrite("/404") : Astro.redirect(path);
+}
+---
+
+<ReelsView {...page} initialId={mediaId} />

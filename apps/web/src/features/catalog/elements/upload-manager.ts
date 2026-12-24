@@ -1,375 +1,166 @@
+import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { uploadFailure, uploadMedia } from "../api/upload-media";
 import {
-  type AddMediaResponse,
-  type Media,
-  mediaPath,
-  reelsPath,
-} from "@pukapuk/shared";
+  type UploadFailure,
+  type UploadItem,
+  UploadQueue,
+  type UploadState,
+} from "../lib/upload-queue";
+import { MEDIA_ADDED } from "./events";
 
-import {
-  ApiRequestError,
-  type ApiUploadTask,
-} from "../../../shared/api/client";
-import { addMedia, getBrowserAlbum } from "../api/albums-browser";
+const failures: Record<UploadFailure, string> = {
+  "too-large": "Fichier trop volumineux.",
+  unsupported:
+    "Format non pris en charge. Choisissez un fichier JPEG, PNG, WebP, HEIC, MP4 ou MOV.",
+  unavailable: "L’envoi a échoué. Vérifiez la connexion puis réessayez.",
+};
 
-interface UploadItem {
-  file: File;
-  root: HTMLLIElement;
-  progress: HTMLProgressElement;
-  status: HTMLSpanElement;
-  retry: HTMLButtonElement;
-  previewUrl: string;
-}
+/** Sends the chosen files and shows the progress of each one in a tray. */
+class UploadManagerElement extends ConnectedElement {
+  private readonly rows = new Map<UploadItem<File>, HTMLElement>();
+  private readonly queue = new UploadQueue<File>({
+    send: (file, onProgress) =>
+      uploadMedia(this.dataset.albumId ?? "", file, onProgress),
+    failureOf: uploadFailure,
+    onChange: (item) => this.render(item),
+  });
 
-class UploadManagerElement extends HTMLElement {
-  private abort: AbortController | undefined;
-  private current: ApiUploadTask<AddMediaResponse> | undefined;
-  private readonly items = new Map<HTMLButtonElement, UploadItem>();
-  private pollTimer: ReturnType<typeof setTimeout> | undefined;
-  private wake: (() => void) | undefined;
-  private cancelled = false;
-  private busy = false;
-
-  connectedCallback(): void {
-    this.abort = new AbortController();
-    const signal = this.abort.signal;
-    const form = this.querySelector<HTMLFormElement>("[data-upload-form]");
-    form?.addEventListener(
-      "submit",
-      (event) => {
-        if (this.dataset.enhanced !== "true") {
-          return;
-        }
-        event.preventDefault();
-        void this.start();
+  protected connect(signal: AbortSignal): void {
+    const input = this.find<HTMLInputElement>("[data-upload-input]");
+    input.addEventListener(
+      "change",
+      () => {
+        this.queue.add([...(input.files ?? [])]);
+        input.value = "";
       },
       { signal },
     );
-    const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
-    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
-    if (input !== null && pick !== null) {
-      this.dataset.enhanced = "true";
-      pick.addEventListener(
-        "click",
-        (event) => {
+    document.addEventListener(
+      "click",
+      (event) => {
+        const opener =
+          event.target instanceof Element
+            ? event.target.closest("[data-upload-open]")
+            : null;
+        if (opener !== null) {
           event.preventDefault();
+          opener.closest<HTMLElement>("[popover]")?.hidePopover();
           input.click();
-        },
-        { signal },
-      );
-      input.addEventListener(
-        "change",
-        () => {
-          if ((input.files?.length ?? 0) > 0) {
-            void this.start();
-          }
-        },
-        { signal },
-      );
-    }
-    this.querySelector<HTMLButtonElement>(
-      "[data-upload-cancel]",
-    )?.addEventListener("click", () => this.cancelUpload(), { signal });
-    document.addEventListener("click", (event) => this.onDocumentClick(event), {
-      signal,
-    });
+        }
+      },
+      { signal },
+    );
+    this.find("[data-upload-cancel]").addEventListener(
+      "click",
+      () => this.queue.cancel(),
+      { signal },
+    );
+    this.find("[data-upload-close]").addEventListener(
+      "click",
+      () => this.close(),
+      { signal },
+    );
     window.addEventListener(
       "beforeunload",
       (event) => {
-        if (this.busy && !this.cancelled) {
+        if (this.queue.busy) {
           event.preventDefault();
         }
       },
       { signal },
     );
+    signal.addEventListener("abort", () => this.queue.cancel());
   }
 
-  disconnectedCallback(): void {
-    this.abort?.abort();
-    this.cancelUpload();
-    for (const item of this.items.values()) {
-      URL.revokeObjectURL(item.previewUrl);
-    }
-    this.items.clear();
-  }
-
-  private async start(retryItem?: UploadItem): Promise<void> {
-    if (this.busy) {
-      return;
-    }
-    const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
-    const list = this.uploadList();
-    if (input === null || list === null) {
-      return;
-    }
-    let items: UploadItem[];
-    if (retryItem !== undefined) {
-      items = [retryItem];
-    } else {
-      for (const item of this.items.values()) {
-        item.root.remove();
-        URL.revokeObjectURL(item.previewUrl);
-      }
-      this.items.clear();
-      items = Array.from(input.files ?? []).map((file) =>
-        this.createItem(file, list),
-      );
-    }
-    if (items.length === 0) {
-      this.status("Choisissez au moins un fichier.");
-      return;
-    }
-
-    this.busy = true;
-    this.cancelled = false;
-    this.setBusy(true);
-    let completedFiles = 0;
-    this.summary(completedFiles, items.length);
-
-    for (const item of items) {
-      if (this.cancelled) {
-        this.setState(item, "cancelled", "Annulé.");
-        continue;
-      }
-      await this.uploadOne(item);
-      completedFiles += 1;
-      this.summary(completedFiles, items.length);
-    }
-
-    this.busy = false;
-    this.setBusy(false);
-    input.value = "";
-    if (this.cancelled) {
-      this.status("Envoi annulé. Vous pouvez réessayer.");
-    } else {
-      this.status("");
-    }
-  }
-
-  private async uploadOne(item: UploadItem): Promise<void> {
-    const albumId = this.dataset.albumId;
-    if (albumId === undefined) {
-      throw new Error("Missing album identifier");
-    }
-    this.setState(item, "uploading", "Envoi…");
-    item.progress.value = 0;
-    item.retry.hidden = true;
-    const task = addMedia(albumId, item.file, (loaded, total) => {
-      const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
-      item.progress.value = ratio * 100;
-    });
-    this.current = task;
-    try {
-      const response = await task.promise;
-      const result = Array.isArray(response) ? response[0] : response;
-      if (result === undefined) {
-        throw new Error("Missing upload result");
-      }
-      item.progress.value = 100;
-      if (result.duplicate) {
-        this.markReady(item, result.media);
-        return;
-      }
-      this.setState(item, "processing", "Conversion en arrière-plan…");
-      item.progress.removeAttribute("value");
-      const media = await this.waitForMedia(albumId, result.media.id);
-      if (media.status === "ready") {
-        item.progress.value = 100;
-        this.markReady(item, media);
-      } else {
-        this.setState(item, "failed", "Échec de conversion. Réessayez.");
-        item.retry.hidden = false;
-      }
-    } catch (error) {
-      if (
-        this.cancelled ||
-        (error instanceof DOMException && error.name === "AbortError")
-      ) {
-        this.setState(item, "cancelled", "Annulé.");
-      } else if (error instanceof ApiRequestError && error.status === 415) {
-        this.setState(
-          item,
-          "failed",
-          "Format non pris en charge. Formats acceptés : JPEG, PNG, WebP, HEIC, MP4 et MOV.",
-        );
-        item.retry.hidden = true;
-      } else {
-        this.setState(item, "failed", "Échec de l’envoi. Réessayez.");
-        item.retry.hidden = false;
-      }
-    } finally {
-      this.current = undefined;
-    }
-  }
-
-  private async waitForMedia(albumId: string, id: string): Promise<Media> {
-    while (!this.cancelled) {
-      const album = await getBrowserAlbum(albumId);
-      const media = album.media.find((item) => item.id === id);
-      if (media === undefined) {
-        throw new Error("Uploaded media not found");
-      }
-      if (media.status !== "processing") {
-        return media;
-      }
-      await new Promise<void>((resolve) => {
-        this.wake = resolve;
-        this.pollTimer = setTimeout(() => {
-          this.wake = undefined;
-          resolve();
-        }, 500);
-      });
-    }
-    throw new DOMException("Upload aborted", "AbortError");
-  }
-
-  private uploadList(): HTMLUListElement | null {
-    const albumId = this.dataset.albumId;
-    if (this.dataset.compact === "true" && albumId !== undefined) {
-      const grid = document.querySelector<HTMLUListElement>(
-        `[data-media-grid-list="${albumId}"]`,
-      );
-      if (grid !== null) {
-        grid.hidden = false;
-        document
-          .querySelector<HTMLElement>(`[data-upload-empty="${albumId}"]`)
-          ?.setAttribute("hidden", "");
-        return grid;
-      }
-    }
-    return this.querySelector<HTMLUListElement>("[data-upload-list]");
-  }
-
-  private markReady(item: UploadItem, media: Media): void {
-    const albumId = this.dataset.albumId;
-    if (albumId === undefined) {
-      return;
-    }
-    this.setState(item, "ready", "Prêt.");
-    item.root.dataset.mediaId = media.id;
-    item.root.querySelector("progress")?.remove();
-    item.root.querySelectorAll("span").forEach((span) => {
-      span.remove();
-    });
-    item.retry.remove();
-    const link = document.createElement("a");
-    link.href =
-      media.kind === "photo"
-        ? mediaPath(albumId, media.id)
-        : reelsPath(albumId, media.id);
-    link.dataset.mediaOpen = "";
-    link.setAttribute("aria-label", `Ouvrir ${item.file.name}`);
-    const image = item.root.querySelector("img");
-    if (image !== null) {
-      link.append(image);
-    }
-    item.root.prepend(link);
-  }
-
-  private createItem(file: File, list: HTMLUListElement): UploadItem {
-    const root = document.createElement("li");
-    root.dataset.uploadItem = "";
-    root.dataset.state = "pending";
-    const previewUrl = URL.createObjectURL(file);
-    const image = document.createElement("img");
-    image.src = previewUrl;
-    image.alt = "";
-    image.className = "upload-preview";
-    const name = document.createElement("span");
-    name.textContent = file.name;
-    const progress = document.createElement("progress");
-    progress.max = 100;
-    progress.value = 0;
-    progress.setAttribute("aria-label", `Progression de ${file.name}`);
-    const status = document.createElement("span");
-    status.textContent = "En attente.";
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.dataset.uploadRetry = "";
-    retry.textContent = "Réessayer";
-    retry.hidden = true;
-    root.append(image, name, progress, status, retry);
-    list.append(root);
-    const item = { file, root, progress, status, retry, previewUrl };
-    this.items.set(retry, item);
-    return item;
-  }
-
-  private setState(item: UploadItem, state: string, message: string): void {
-    item.root.dataset.state = state;
-    item.status.textContent = message;
-  }
-
-  private setBusy(busy: boolean): void {
-    const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
-    const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
-    const cancel = this.querySelector<HTMLButtonElement>(
-      "[data-upload-cancel]",
-    );
-    if (input !== null) {
-      input.disabled = busy;
-    }
-    if (pick !== null) {
-      pick.disabled = busy;
-    }
-    if (cancel !== null) {
-      cancel.hidden = !busy;
-    }
-  }
-
-  private summary(completed: number, count: number): void {
-    const summary = this.querySelector<HTMLElement>("[data-upload-summary]");
-    const label = this.querySelector<HTMLElement>("[data-upload-count]");
-    if (summary !== null) {
-      summary.hidden = false;
-    }
+  private render(item: UploadItem<File>): void {
+    const row = this.rows.get(item) ?? this.createRow(item);
+    const { state } = item;
+    row.dataset.state = state.status;
+    const part = <T extends HTMLElement>(name: string): T | null =>
+      row.querySelector<T>(`[data-upload-${name}]`);
+    const label = part("state");
     if (label !== null) {
-      label.textContent = `Ajout de ${completed} sur ${count}`;
+      label.textContent = describe(state);
+    }
+    const progress = part<HTMLProgressElement>("progress");
+    if (progress !== null && state.status === "sending") {
+      progress.value = state.progress;
+    }
+    const retry = part("retry");
+    if (retry !== null) {
+      retry.hidden =
+        state.status !== "cancelled" &&
+        !(state.status === "failed" && state.reason === "unavailable");
+    }
+    if (state.status === "added") {
+      document.dispatchEvent(new CustomEvent(MEDIA_ADDED));
+    }
+    this.renderSummary();
+  }
+
+  private createRow(item: UploadItem<File>): HTMLElement {
+    const template = this.find<HTMLTemplateElement>("[data-upload-template]");
+    const fragment = document.importNode(template.content, true);
+    const row = fragment.querySelector<HTMLElement>("[data-upload-item]");
+    if (row === null) {
+      throw new Error("The upload template has no item");
+    }
+    const name = row.querySelector("[data-upload-name]");
+    if (name !== null) {
+      name.textContent = item.file.name;
+    }
+    row
+      .querySelector("[data-upload-progress]")
+      ?.setAttribute("aria-label", `Envoi de ${item.file.name}`);
+    row
+      .querySelector("[data-upload-retry]")
+      ?.addEventListener("click", () => this.queue.retry(item));
+    this.find("[data-upload-list]").append(fragment);
+    this.rows.set(item, row);
+    return row;
+  }
+
+  private renderSummary(): void {
+    const { items, busy } = this.queue;
+    const added = items.filter(({ state }) =>
+      ["added", "duplicate"].includes(state.status),
+    ).length;
+    this.find<HTMLElement>("[data-upload-tray]").hidden = false;
+    this.find("[data-upload-summary]").textContent = busy
+      ? `Envoi de ${items.length} fichier${items.length > 1 ? "s" : ""}…`
+      : `${added} fichier${added > 1 ? "s" : ""} sur ${items.length} dans l’album`;
+    this.find<HTMLElement>("[data-upload-cancel]").hidden = !busy;
+    this.find<HTMLElement>("[data-upload-close]").hidden = busy;
+    if (!busy && items.every(({ state }) => state.status === "added")) {
+      this.close();
     }
   }
 
-  private status(message: string): void {
-    const status = this.querySelector<HTMLElement>("[data-upload-status]");
-    if (status !== null) {
-      status.textContent = message;
-    }
-  }
-
-  private cancelUpload(): void {
-    this.cancelled = true;
-    this.current?.cancel();
-    if (this.pollTimer !== undefined) {
-      clearTimeout(this.pollTimer);
-      this.pollTimer = undefined;
-    }
-    this.wake?.();
-    this.wake = undefined;
-  }
-
-  private onDocumentClick(event: Event): void {
-    if (!(event.target instanceof Element)) {
-      return;
-    }
-    const albumId = this.dataset.albumId;
-    const opener =
-      albumId === undefined
-        ? null
-        : event.target.closest<HTMLElement>(`[data-upload-open="${albumId}"]`);
-    if (opener !== null) {
-      event.preventDefault();
-      opener.closest<HTMLElement>("[popover]")?.hidePopover();
-      this.querySelector<HTMLInputElement>("[data-upload-input]")?.click();
-      return;
-    }
-    const button = event.target.closest<HTMLButtonElement>(
-      "[data-upload-retry]",
-    );
-    const item = button === null ? undefined : this.items.get(button);
-    if (item !== undefined) {
-      void this.start(item);
-    }
+  private close(): void {
+    this.queue.clear();
+    this.rows.clear();
+    this.find("[data-upload-list]").replaceChildren();
+    this.find<HTMLElement>("[data-upload-tray]").hidden = true;
   }
 }
 
-if (customElements.get("upload-manager") === undefined) {
-  customElements.define("upload-manager", UploadManagerElement);
+function describe(state: UploadState): string {
+  switch (state.status) {
+    case "pending":
+      return "En attente";
+    case "sending":
+      return state.progress < 1
+        ? `${Math.floor(state.progress * 100)} %`
+        : "Vérification…";
+    case "added":
+      return "Envoyé";
+    case "duplicate":
+      return "Déjà dans l’album";
+    case "cancelled":
+      return "Annulé";
+    case "failed":
+      return failures[state.reason];
+  }
 }
+
+customElements.define("upload-manager", UploadManagerElement);

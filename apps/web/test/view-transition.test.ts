@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { runViewTransition } from "../src/shared/elements/view-transition.js";
 import {
-  clearStoredTransitionType,
-  storedTransitionType,
-  storeTransitionType,
-} from "../src/shared/elements/view-transition-store.js";
+  rememberTransition,
+  takeTransition,
+} from "../src/shared/elements/pending-transition";
+import { runViewTransition } from "../src/shared/elements/view-transition.js";
 
 describe("same-document view transitions", () => {
   afterEach(() => {
@@ -40,7 +38,7 @@ describe("same-document view transitions", () => {
   });
 });
 
-describe("cross-document transition type store", () => {
+describe("cross-document transition hand-over", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -55,38 +53,32 @@ describe("cross-document transition type store", () => {
     return values;
   }
 
-  it("stores known types only", () => {
-    const values = stubSessionStorage();
-    storeTransitionType("media-next");
-    storeTransitionType("unknown-type");
-    storeTransitionType(undefined);
-    expect(storedTransitionType()).toBe("media-next");
-    expect(values.size).toBe(1);
-  });
-
-  it("reads and clears the stored type", () => {
+  it("hands a transition over once", () => {
     stubSessionStorage();
-    expect(storedTransitionType()).toBeNull();
-    storeTransitionType("media-previous");
-    expect(storedTransitionType()).toBe("media-previous");
-    clearStoredTransitionType();
-    expect(storedTransitionType()).toBeNull();
+    expect(takeTransition()).toBeNull();
+    rememberTransition({ type: "open", key: "media-1" });
+    expect(takeTransition()).toEqual({ type: "open", key: "media-1" });
+    expect(takeTransition()).toBeNull();
   });
 
-  it("ignores unavailable session storage", () => {
+  it("ignores an unexpected stored value", () => {
+    const values = stubSessionStorage();
+    values.set("pukapuk:transition", "not json");
+    expect(takeTransition()).toBeNull();
+    values.set("pukapuk:transition", '{"type":"unknown","key":null}');
+    expect(takeTransition()).toBeNull();
+  });
+
+  it("does without session storage", () => {
+    const denied = () => {
+      throw new Error("denied");
+    };
     vi.stubGlobal("sessionStorage", {
-      getItem: () => {
-        throw new Error("denied");
-      },
-      setItem: () => {
-        throw new Error("denied");
-      },
-      removeItem: () => {
-        throw new Error("denied");
-      },
+      getItem: denied,
+      setItem: denied,
+      removeItem: denied,
     });
-    expect(storedTransitionType()).toBeNull();
-    expect(() => storeTransitionType("media-next")).not.toThrow();
-    expect(() => clearStoredTransitionType()).not.toThrow();
+    expect(() => rememberTransition({ type: "next", key: null })).not.toThrow();
+    expect(takeTransition()).toBeNull();
   });
 });

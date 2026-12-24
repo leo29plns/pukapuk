@@ -1,0 +1,63 @@
+---
+import Button from "../../../../shared/components/Button/Button.astro";
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
+import { albumActionPath } from "../../lib/album-forms";
+import styles from "./SelectionBar.module.css";
+
+interface Props {
+  albumId: string;
+  /** Id given to the form that the checkboxes of the tiles belong to. */
+  formId: string;
+  /** Page to come back to. */
+  returnTo: string;
+}
+
+const { albumId, formId, returnTo } = Astro.props;
+---
+
+<form
+  id={formId}
+  class={styles.bar}
+  method="post"
+  action={albumActionPath(albumId)}
+  data-selection-form
+>
+  <input type="hidden" name="returnTo" value={returnTo} />
+  <button
+    class={styles.action}
+    type="submit"
+    name="action"
+    value="cover"
+    data-selection-cover
+  >
+    <Icon name="cover" />
+    Couverture
+  </button>
+  <p class={styles.count} role="status" data-selection-count>
+    Touchez des photos
+  </p>
+  <button
+    class:list={[styles.action, styles.danger]}
+    type="submit"
+    name="action"
+    value="delete-media"
+    data-selection-delete
+  >
+    <Icon name="trash" />
+    Supprimer
+  </button>
+</form>
+<Sheet id="delete-media" title="Supprimer la sélection ?">
+  <p>Les éléments sélectionnés partiront à la corbeille.</p>
+  <Button
+    variant="danger"
+    type="submit"
+    form={formId}
+    name="action"
+    value="delete-media"
+    data-selection-confirm
+  >
+    Supprimer
+  </Button>
+</Sheet>

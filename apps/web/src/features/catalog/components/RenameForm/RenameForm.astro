@@ -1,0 +1,25 @@
+---
+import type { AlbumSummary } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import TextField from "../../../../shared/components/TextField/TextField.astro";
+import { albumActionPath } from "../../lib/album-forms";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+---
+
+<form method="post" action={albumActionPath(album.id)} class="stack">
+  <input type="hidden" name="action" value="rename" />
+  <TextField
+    label="Nom de l’album"
+    name="title"
+    value={album.title}
+    maxlength="200"
+    autocomplete="off"
+  />
+  <Button variant="primary" type="submit">Enregistrer</Button>
+</form>

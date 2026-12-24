@@ -1,0 +1,25 @@
+---
+import type { AlbumSummary } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
+import { albumActionPath } from "../../lib/album-forms";
+import { formatCount } from "../../lib/format";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+---
+
+<Sheet id="delete-album" title={`Supprimer « ${album.title} » ?`}>
+  <p>
+    L’album et son contenu ({formatCount(album.mediaCount)}) partiront à la
+    corbeille. Son QR code ne fonctionnera plus.
+  </p>
+  <form method="post" action={albumActionPath(album.id)} class="stack">
+    <input type="hidden" name="action" value="delete-album" />
+    <Button variant="danger" type="submit">Supprimer l’album</Button>
+  </form>
+</Sheet>

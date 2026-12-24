@@ -1,0 +1,32 @@
+---
+import Button from "../../../../shared/components/Button/Button.astro";
+import TextField from "../../../../shared/components/TextField/TextField.astro";
+
+interface Props {
+  next: string;
+}
+
+const { next } = Astro.props;
+---
+
+<form class="stack" method="post" action="/session">
+  <input type="hidden" name="action" value="login" />
+  <input type="hidden" name="next" value={next} />
+  <TextField
+    label="Nom d’utilisateur"
+    name="username"
+    autocomplete="username"
+    autocapitalize="none"
+    spellcheck="false"
+    maxlength="64"
+    autofocus
+  />
+  <TextField
+    label="Mot de passe"
+    name="password"
+    type="password"
+    autocomplete="current-password"
+    maxlength="256"
+  />
+  <Button variant="primary" type="submit">Se connecter</Button>
+</form>

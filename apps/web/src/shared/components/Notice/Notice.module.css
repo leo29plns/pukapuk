@@ -1,0 +1,8 @@
+@layer components {
+  .notice {
+    padding: 1rem;
+    border-radius: var(--radius-medium);
+    background: var(--color-danger-surface);
+    color: var(--color-danger);
+  }
+}

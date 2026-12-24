@@ -1,0 +1,14 @@
+---
+import { loadFavorites } from "../_views/collection";
+import { albumPathOfMedia, viewerPage } from "../_views/media";
+import ViewerView from "../_views/ViewerView/ViewerView.astro";
+
+const { mediaId } = Astro.params;
+const page = viewerPage(await loadFavorites(Astro.request), mediaId);
+if (page === null) {
+  const path = await albumPathOfMedia(Astro.request, mediaId);
+  return path === null ? Astro.rewrite("/404") : Astro.redirect(path);
+}
+---
+
+<ViewerView {...page} />

@@ -1,0 +1,23 @@
+@layer components {
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .input {
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .input:user-invalid {
+    border-color: var(--color-danger);
+  }
+}

@@ -1,0 +1,50 @@
+---
+import {
+  type AlbumSummary,
+  albumPath,
+  apiMediaThumbnailPath,
+  favoritesPath,
+} from "@pukapuk/shared";
+
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import { formatCount } from "../../lib/format";
+import styles from "./AlbumCard.module.css";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+const cover = album.coverMedia;
+---
+
+<article>
+  <a
+    class={styles.link}
+    href={album.isVirtual ? favoritesPath() : albumPath(album.id)}
+    data-transition="open"
+    data-transition-key={cover === null ? undefined : `media-${cover.id}`}
+  >
+    <div class={styles.cover}>
+      {
+        cover === null ? (
+          <Icon name={album.isVirtual ? "star" : "photo"} class={styles.empty} />
+        ) : (
+          <img
+            src={apiMediaThumbnailPath(cover.id)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+      {
+        album.isVirtual && cover !== null && (
+          <Icon name="star-filled" class={styles.badge} />
+        )
+      }
+    </div>
+    <h2 class={styles.title}>{album.title}</h2>
+    <p class={styles.count}>{formatCount(album.mediaCount)}</p>
+  </a>
+</article>

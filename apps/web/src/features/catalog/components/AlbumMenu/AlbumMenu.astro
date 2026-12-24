@@ -1,0 +1,33 @@
+---
+import { type AlbumSummary, albumEditPath } from "@pukapuk/shared";
+
+import Menu from "../../../../shared/components/Menu/Menu.astro";
+import MenuItem from "../../../../shared/components/MenuItem/MenuItem.astro";
+
+interface Props {
+  album: AlbumSummary;
+}
+
+const { album } = Astro.props;
+const editPath = albumEditPath(album.id);
+---
+
+<Menu id="album-menu" icon="more" label={`Gérer l’album ${album.title}`}>
+  <MenuItem icon="add-photo" href={`${editPath}#add`} data-upload-open>
+    Ajouter des photos
+  </MenuItem>
+  <MenuItem icon="rename" href={`${editPath}#rename`} data-opens="rename-album">
+    Renommer
+  </MenuItem>
+  <MenuItem icon="qrcode" class="needs-script" data-opens="share-album">
+    QR code
+  </MenuItem>
+  <MenuItem
+    icon="trash"
+    href={`${editPath}#delete`}
+    danger
+    data-opens="delete-album"
+  >
+    Supprimer l’album
+  </MenuItem>
+</Menu>

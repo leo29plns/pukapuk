@@ -1,0 +1,17 @@
+---
+import styles from "./TextField.module.css";
+
+interface Props {
+  label: string;
+  name: string;
+  type?: "text" | "password";
+  [attribute: string]: unknown;
+}
+
+const { label, name, type = "text", ...attributes } = Astro.props;
+---
+
+<label class={styles.field}>
+  <span>{label}</span>
+  <input class={styles.input} type={type} name={name} required {...attributes} />
+</label>

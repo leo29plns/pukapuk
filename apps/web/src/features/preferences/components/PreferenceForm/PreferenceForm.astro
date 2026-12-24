@@ -1,0 +1,50 @@
+---
+import {
+  type Mode,
+  modes,
+  type Preferences,
+  type Theme,
+  themes,
+} from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import SegmentedControl from "../../../../shared/components/SegmentedControl/SegmentedControl.astro";
+import styles from "./PreferenceForm.module.css";
+
+interface Props {
+  preferences: Preferences;
+  next: string;
+}
+
+const { preferences, next } = Astro.props;
+const themeLabels: Record<Theme, string> = { ios: "iOS" };
+const modeLabels: Record<Mode, string> = {
+  system: "Système",
+  light: "Clair",
+  dark: "Sombre",
+};
+---
+
+<preference-form>
+  <form method="post" action="/preferences" class={styles.form}>
+    <input type="hidden" name="next" value={next} />
+    <SegmentedControl
+      legend="Mode"
+      name="mode"
+      value={preferences.mode}
+      options={modes.map((value) => ({ value, label: modeLabels[value] }))}
+    />
+    <SegmentedControl
+      legend="Thème"
+      name="theme"
+      value={preferences.theme}
+      options={themes.map((value) => ({ value, label: themeLabels[value] }))}
+    />
+    <Button class="without-script" variant="primary" type="submit">Appliquer</Button>
+    <p class={styles.status} role="status" data-status></p>
+  </form>
+</preference-form>
+
+<script>
+  import "../../elements/preference-form";
+</script>

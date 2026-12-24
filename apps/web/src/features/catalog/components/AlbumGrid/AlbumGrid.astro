@@ -1,0 +1,16 @@
+---
+import type { AlbumSummary } from "@pukapuk/shared";
+
+import AlbumCard from "../AlbumCard/AlbumCard.astro";
+import styles from "./AlbumGrid.module.css";
+
+interface Props {
+  albums: AlbumSummary[];
+}
+
+const { albums } = Astro.props;
+---
+
+<ul class={styles.grid} aria-label="Albums">
+  {albums.map((album) => <li><AlbumCard album={album} /></li>)}
+</ul>

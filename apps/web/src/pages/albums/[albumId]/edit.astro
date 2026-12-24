@@ -1,43 +1,68 @@
 ---
-import { loginPath } from "@pukapuk/shared";
-
-import AlbumEditor from "../../../features/catalog/components/AlbumEditor/AlbumEditor.astro";
+import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
+import RenameForm from "../../../features/catalog/components/RenameForm/RenameForm.astro";
+import UploadManager from "../../../features/catalog/components/UploadManager/UploadManager.astro";
+import {
+  albumActionPath,
+  formErrorMessage,
+} from "../../../features/catalog/lib/album-forms";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import StatusState from "../../../shared/components/StatusState.astro";
-import { currentInternalPath } from "../../../shared/navigation";
-import { loadAlbumPage } from "../load-album-page";
+import Button from "../../../shared/components/Button/Button.astro";
+import Notice from "../../../shared/components/Notice/Notice.astro";
+import PageHeader from "../../../shared/components/PageHeader/PageHeader.astro";
+import { loadAlbum } from "../../_views/collection";
 
-let load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
-if (load.status === "unauthenticated") {
-  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
+const collection = await loadAlbum(Astro.request, Astro.params.albumId);
+if (collection === null) {
+  return Astro.rewrite("/404");
 }
-if (load.status === "ok" && load.album.isVirtual) {
-  load = { status: "not-found", user: load.user };
-}
-const album = load.status === "ok" ? load.album : null;
-if (load.status === "not-found") {
-  Astro.response.status = 404;
-} else if (load.status === "error") {
-  Astro.response.status = 502;
-}
+const { path, album } = collection;
+const error = formErrorMessage(Astro.url);
 ---
 
-<BaseLayout title={album === null ? "Album" : `Gérer · ${album.title}`} user={load.user}>
-  {
-    load.status === "not-found" ? (
-      <StatusState
-        status="empty"
-        title="Album non modifiable"
-        message="Cet album n’existe pas ou est un album virtuel."
-      />
-    ) : load.status === "error" || album === null ? (
-      <StatusState
-        status="error"
-        title="Album"
-        message="Impossible de charger cet album. Réessayez dans un instant."
-      />
-    ) : (
-      <AlbumEditor album={album} />
-    )
-  }
+<BaseLayout title={`Gérer · ${album.title}`}>
+  <PageHeader
+    title="Gérer l’album"
+    back={{ href: path, label: `Retour à ${album.title}` }}
+  >
+    {error !== undefined && <Notice>{error}</Notice>}
+  </PageHeader>
+  <div class="content-narrow">
+    <section id="rename" class="stack" aria-labelledby="rename-title">
+      <h2 id="rename-title">Renommer</h2>
+      <RenameForm album={album} />
+      <p>Le lien et le QR code de l’album ne changent pas.</p>
+    </section>
+    <section id="add" class="stack" aria-labelledby="add-title">
+      <h2 id="add-title">Ajouter des photos</h2>
+      <Button class="needs-script" data-upload-open>Choisir des fichiers</Button>
+      <UploadManager albumId={album.id} returnTo={path} />
+    </section>
+    <section id="media" class="stack" aria-labelledby="media-title">
+      <h2 id="media-title">Photos et vidéos</h2>
+      <MediaGrid album={album} collectionPath={path} selecting>
+        <p slot="empty">L’album est vide.</p>
+      </MediaGrid>
+    </section>
+    <section id="delete" class="stack" aria-labelledby="delete-title">
+      <h2 id="delete-title">Supprimer l’album</h2>
+      <p>L’album et son contenu partiront à la corbeille.</p>
+      <Button class="needs-script" variant="danger" data-opens="delete-album">
+        Supprimer l’album
+      </Button>
+      <form
+        class="stack without-script"
+        method="post"
+        action={albumActionPath(album.id)}
+      >
+        <input type="hidden" name="action" value="delete-album" />
+        <label>
+          <input type="checkbox" required /> Je veux supprimer cet album
+        </label>
+        <Button variant="danger" type="submit">Supprimer l’album</Button>
+      </form>
+    </section>
+  </div>
+  <DeleteAlbumSheet album={album} />
 </BaseLayout>

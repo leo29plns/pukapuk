@@ -6,11 +6,14 @@ import {
   apiAlbumDetailPath,
   apiAlbumsPath,
   apiMediaDetailPath,
+  apiMediaRetryPath,
   type CreateAlbumInput,
+  type Media,
+  mediaSchema,
   type UpdateAlbumInput,
 } from "@pukapuk/shared";
 
-import { apiData, apiRequest } from "../../../shared/api/server-client";
+import { apiCommand, apiData } from "../../../shared/api/server-client";
 
 export function listAlbums(request: Request): Promise<AlbumSummary[]> {
   return apiData(request, apiAlbumsPath(), albumSummarySchema.array());
@@ -46,16 +49,18 @@ export function updateAlbum(
   });
 }
 
-export function deleteAlbum(
-  request: Request,
-  albumId: string,
-): Promise<Response> {
-  return apiRequest(request, apiAlbumDetailPath(albumId), { method: "DELETE" });
+export function getMedia(request: Request, mediaId: string): Promise<Media> {
+  return apiData(request, apiMediaDetailPath(mediaId), mediaSchema);
 }
 
-export function deleteMedia(
-  request: Request,
-  mediaId: string,
-): Promise<Response> {
-  return apiRequest(request, apiMediaDetailPath(mediaId), { method: "DELETE" });
+export function deleteAlbum(request: Request, albumId: string): Promise<void> {
+  return apiCommand(request, apiAlbumDetailPath(albumId), { method: "DELETE" });
+}
+
+export function deleteMedia(request: Request, mediaId: string): Promise<void> {
+  return apiCommand(request, apiMediaDetailPath(mediaId), { method: "DELETE" });
+}
+
+export function retryMedia(request: Request, mediaId: string): Promise<void> {
+  return apiCommand(request, apiMediaRetryPath(mediaId), { method: "POST" });
 }

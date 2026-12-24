@@ -1,0 +1,28 @@
+@layer components {
+  .root {
+    display: grid;
+    gap: 0.5rem;
+    align-content: center;
+    justify-items: center;
+    min-block-size: 60dvh;
+    padding: 2rem;
+    color: var(--color-muted);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .icon {
+    --icon-size: 3.5rem;
+
+    stroke-width: 1.25;
+  }
+
+  .title {
+    color: var(--color-text);
+    font-size: 1.375rem;
+  }
+
+  .root > :is(a, button) {
+    margin-block-start: 1rem;
+  }
+}

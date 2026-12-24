@@ -1,34 +1,16 @@
 ---
-import Button from "../../../../shared/components/Button.astro";
-import styles from "./NewAlbumForm.module.css";
-
-interface Props {
-  next: string;
-  failed?: boolean;
-}
-
-const { next, failed = false } = Astro.props;
+import Button from "../../../../shared/components/Button/Button.astro";
+import TextField from "../../../../shared/components/TextField/TextField.astro";
 ---
 
-<form method="post" action="/albums" class={styles.form}>
-  <input type="hidden" name="next" value={next} />
-  <label class={styles.field}>
-    <span>Nom de l’album</span>
-    <input
-      type="text"
-      name="title"
-      required
-      maxlength="200"
-      autocomplete="off"
-      placeholder="Voyage, famille, souvenirs…"
-    />
-  </label>
-  {
-    failed && (
-      <p class={styles.error} role="alert">
-        Le nom est invalide ou la création a échoué. Réessayez.
-      </p>
-    )
-  }
+<form method="post" action="/albums" class="stack">
+  <TextField
+    label="Nom de l’album"
+    name="title"
+    maxlength="200"
+    autocomplete="off"
+    placeholder="Vacances, famille, souvenirs…"
+    autofocus
+  />
   <Button variant="primary" type="submit">Créer l’album</Button>
 </form>

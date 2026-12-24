@@ -1,67 +1,65 @@
 ---
-import { albumPath, apiAlbumMediaPath } from "@pukapuk/shared";
+import { apiAlbumMediaPath } from "@pukapuk/shared";
 
-import Button from "../../../../shared/components/Button.astro";
-import Icon from "../../../../shared/components/Icon.astro";
+import Button from "../../../../shared/components/Button/Button.astro";
+import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
 import styles from "./UploadManager.module.css";
 
 interface Props {
   albumId: string;
-  compact?: boolean;
+  /** Page to come back to without JavaScript. */
+  returnTo: string;
 }
 
-const { albumId, compact = false } = Astro.props;
-const next = albumPath(albumId);
+const { albumId, returnTo } = Astro.props;
 ---
 
-<upload-manager
-  id={`add-photos-${albumId}`}
-  class={styles.root}
-  data-album-id={albumId}
-  data-compact={compact ? "true" : "false"}
->
+<upload-manager data-album-id={albumId}>
   <form
+    class="stack without-script"
     method="post"
     action={apiAlbumMediaPath(albumId)}
     enctype="multipart/form-data"
-    class={styles.form}
-    data-upload-form
   >
-    <input type="hidden" name="next" value={next} />
-    <label class={styles.field}>
-      <span class={compact ? "visually-hidden" : undefined}>Photos et vidéos</span>
+    <input type="hidden" name="next" value={returnTo} />
+    <label>
+      Photos et vidéos
       <input
         class={styles.input}
         type="file"
         name="file"
-        accept="image/*,video/*"
+        accept="image/*,video/*,.heic,.heif"
         multiple
         required
         data-upload-input
       />
     </label>
-    <div class={styles.actions}>
-      <Button
-        class={styles.pick}
-        variant="primary"
-        type="submit"
-        aria-label="Ajouter des photos"
-        data-upload-pick
-        data-upload-submit
-      >
-        <Icon name="plus" />
-        <span class={compact ? "visually-hidden" : undefined}>Ajouter</span>
-      </Button>
-      <Button variant="quiet" type="button" data-upload-cancel hidden>
-        Annuler
-      </Button>
-    </div>
+    <Button variant="primary" type="submit">Envoyer</Button>
   </form>
-  <div class={styles.summary} data-upload-summary hidden>
-    <p data-upload-count role="status" aria-live="polite"></p>
-  </div>
-  <ul class={styles.list} data-upload-list hidden={compact}></ul>
-  <p class={styles.status} role="status" aria-live="polite" data-upload-status></p>
+
+  <section class={styles.tray} aria-label="Envois" data-upload-tray hidden>
+    <header class={styles.header}>
+      <p role="status" data-upload-summary></p>
+      <Button data-upload-cancel>Annuler</Button>
+      <IconButton
+        icon="close"
+        label="Fermer les envois"
+        plain
+        data-upload-close
+        hidden
+      />
+    </header>
+    <ul class={styles.list} data-upload-list></ul>
+  </section>
+
+  <template data-upload-template>
+    <li class={styles.item} data-upload-item>
+      <span class={styles.name} data-upload-name></span>
+      <span class={styles.state} data-upload-state></span>
+      <Button data-upload-retry hidden>Réessayer</Button>
+      <progress class={styles.progress} max="1" data-upload-progress></progress>
+    </li>
+  </template>
 </upload-manager>
 
 <script>

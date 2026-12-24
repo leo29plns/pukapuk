@@ -1,23 +1,19 @@
 ---
-import { loginPath } from "@pukapuk/shared";
-
 import NewAlbumForm from "../../features/catalog/components/NewAlbumForm/NewAlbumForm.astro";
-import { currentUser } from "../../features/identity/api/session";
+import { formErrorMessage } from "../../features/catalog/lib/album-forms";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { currentInternalPath } from "../../shared/navigation";
+import Notice from "../../shared/components/Notice/Notice.astro";
+import PageHeader from "../../shared/components/PageHeader/PageHeader.astro";
 
-const user = await currentUser(Astro.request);
-if (user === null) {
-  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
-}
+const error = formErrorMessage(Astro.url);
 ---
 
-<BaseLayout title="Nouvel album" user={user}>
-  <div class="page-heading">
-    <h1>Nouvel album</h1>
-  </div>
-  <NewAlbumForm
-    next="/albums/new"
-    failed={Astro.url.searchParams.has("error")}
-  />
+<BaseLayout title="Nouvel album">
+  <PageHeader
+    title="Nouvel album"
+    back={{ href: "/", label: "Retour aux albums" }}
+  >
+    {error !== undefined && <Notice>{error}</Notice>}
+  </PageHeader>
+  <div class="content-narrow"><NewAlbumForm /></div>
 </BaseLayout>

@@ -1,0 +1,130 @@
+@layer components {
+  .tile {
+    position: relative;
+    grid-column: span var(--columns);
+    grid-row: span var(--rows);
+    background: var(--color-surface);
+  }
+
+  @container (min-width: 48rem) {
+    .tile {
+      grid-column: span var(--wide-columns);
+      grid-row: span var(--wide-rows);
+    }
+  }
+
+  .link {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .link:focus-visible {
+    z-index: 1;
+    outline-offset: -0.1875rem;
+  }
+
+  .image {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: opacity 200ms;
+  }
+
+  .link:hover .image {
+    opacity: 0.88;
+  }
+
+  .duration {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding: 1.5rem 0.5rem 0.25rem;
+    background: linear-gradient(transparent, var(--color-caption-shade));
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .state,
+  .retry {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .retry {
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+  }
+
+  .retryAction {
+    color: var(--color-accent-text);
+    font-weight: 600;
+  }
+
+  .spinner {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0.1875rem solid var(--color-separator);
+    border-block-start-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 4s;
+    }
+  }
+
+  /* While selecting, the whole tile is the checkbox. */
+  .check {
+    position: absolute;
+    inset: 0;
+    display: var(--selection-display, none);
+    place-items: end;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: background-color 200ms;
+  }
+
+  .check svg {
+    --icon-size: 1.5rem;
+
+    padding: 0.1875rem;
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 30%);
+    color: transparent;
+    stroke-width: 3;
+  }
+
+  .check:has(:checked) {
+    background: rgb(255 255 255 / 35%);
+  }
+
+  .check:has(:checked) svg {
+    background: var(--color-accent-fill);
+    color: var(--color-accent-contrast);
+  }
+
+  .check:has(:focus-visible) {
+    outline: 0.1875rem solid var(--color-accent);
+    outline-offset: -0.1875rem;
+  }
+}

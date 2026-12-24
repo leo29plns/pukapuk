@@ -42,6 +42,12 @@ export class WebRuntime {
       throw new Error("The Astro middleware entry has no handler export");
     }
 
+    // These names carry a content hash, so a file never changes.
+    app.useStaticAssets(join(distDir, "client", "_astro"), {
+      prefix: "/_astro/",
+      immutable: true,
+      maxAge: "1y",
+    });
     app.useStaticAssets(join(distDir, "client"), {
       fallthrough: true,
       index: false,

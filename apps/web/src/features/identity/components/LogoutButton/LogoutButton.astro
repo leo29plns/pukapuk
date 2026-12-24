@@ -1,0 +1,8 @@
+---
+import MenuItem from "../../../../shared/components/MenuItem/MenuItem.astro";
+---
+
+<form method="post" action="/session">
+  <input type="hidden" name="action" value="logout" />
+  <MenuItem icon="logout" type="submit">Déconnexion</MenuItem>
+</form>

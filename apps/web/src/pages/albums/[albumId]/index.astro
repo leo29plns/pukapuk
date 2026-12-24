@@ -1,0 +1,69 @@
+---
+import { albumEditPath } from "@pukapuk/shared";
+
+import AlbumMenu from "../../../features/catalog/components/AlbumMenu/AlbumMenu.astro";
+import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
+import QrDialog from "../../../features/catalog/components/QrDialog/QrDialog.astro";
+import RenameSheet from "../../../features/catalog/components/RenameSheet/RenameSheet.astro";
+import UploadManager from "../../../features/catalog/components/UploadManager/UploadManager.astro";
+import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
+import { formatCount } from "../../../features/catalog/lib/format";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Button from "../../../shared/components/Button/Button.astro";
+import EmptyState from "../../../shared/components/EmptyState/EmptyState.astro";
+import Notice from "../../../shared/components/Notice/Notice.astro";
+import PageHeader from "../../../shared/components/PageHeader/PageHeader.astro";
+import styles from "../../_views/album.module.css";
+import { loadAlbum } from "../../_views/collection";
+
+const collection = await loadAlbum(Astro.request, Astro.params.albumId);
+if (collection === null) {
+  return Astro.rewrite("/404");
+}
+const { path, album } = collection;
+const editPath = albumEditPath(album.id);
+const error = formErrorMessage(Astro.url);
+---
+
+<BaseLayout title={album.title}>
+  <PageHeader
+    title={album.title}
+    back={{ href: "/", label: "Retour aux albums" }}
+  >
+    <Fragment slot="actions">
+      <Button
+        class={styles.select}
+        variant="glass"
+        href={`${editPath}#media`}
+        role="button"
+        data-selection-toggle
+      >
+        Sélectionner
+      </Button>
+      <AlbumMenu album={album} />
+    </Fragment>
+    <p id="album-count" class={styles.count} data-live>
+      {formatCount(album.media.length)}
+    </p>
+    {error !== undefined && <Notice>{error}</Notice>}
+  </PageHeader>
+  <MediaGrid album={album} collectionPath={path}>
+    <EmptyState
+      slot="empty"
+      icon="photo"
+      title="Album vide"
+      message="Ajoutez vos premières photos et vidéos."
+    >
+      <Button variant="primary" href={`${editPath}#add`} data-upload-open>
+        Ajouter des photos
+      </Button>
+    </EmptyState>
+  </MediaGrid>
+  <div class="needs-script">
+    <UploadManager albumId={album.id} returnTo={path} />
+  </div>
+  <RenameSheet album={album} />
+  <DeleteAlbumSheet album={album} />
+  <QrDialog id="share-album" path={path} filename={album.title} />
+</BaseLayout>

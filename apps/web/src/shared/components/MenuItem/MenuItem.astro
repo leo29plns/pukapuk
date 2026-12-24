@@ -1,0 +1,31 @@
+---
+import Icon from "../Icon/Icon.astro";
+import type { IconName } from "../Icon/icons";
+import styles from "./MenuItem.module.css";
+
+interface Props {
+  icon: IconName;
+  href?: string;
+  type?: "button" | "submit";
+  danger?: boolean;
+  [attribute: string]: unknown;
+}
+
+const {
+  icon,
+  href,
+  type = "button",
+  danger = false,
+  ...attributes
+} = Astro.props;
+const Tag = href === undefined ? "button" : "a";
+---
+
+<Tag
+  class:list={[styles.item, danger && styles.danger]}
+  {...href === undefined ? { type } : { href }}
+  {...attributes}
+>
+  <Icon name={icon} />
+  <slot />
+</Tag>

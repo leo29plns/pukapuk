@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../shared/components/Button/Button.astro";
+import EmptyState from "../shared/components/EmptyState/EmptyState.astro";
+---
+
+<BaseLayout title="Introuvable">
+  <EmptyState
+    icon="photo"
+    title="Introuvable"
+    message="Cet album ou ce média n’existe pas, ou n’existe plus."
+    pageTitle
+  >
+    <Button variant="primary" href="/">Voir les albums</Button>
+  </EmptyState>
+</BaseLayout>

@@ -1,0 +1,25 @@
+@layer components {
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    inline-size: 100%;
+    min-block-size: var(--control-size);
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: var(--radius-medium);
+    background: none;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color 200ms;
+  }
+
+  .item:is(:hover, :active) {
+    background: var(--color-fill);
+  }
+
+  .danger {
+    color: var(--color-danger);
+  }
+}
