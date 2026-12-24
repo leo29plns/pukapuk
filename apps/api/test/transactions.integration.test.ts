@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { ImportMedia } from "../src/catalog/application/import-media.js";
+import { RegisterMedia } from "../src/catalog/application/register-media.js";
 import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import { MediaRepository } from "../src/catalog/domain/ports/media-repository.js";
 import {
@@ -55,7 +55,7 @@ describe("synchronous transactions", () => {
       createdAt: now,
     });
 
-    const execution = application.app.get(ImportMedia).execute("New album", {
+    const execution = application.app.get(RegisterMedia).execute("New album", {
       id: duplicateMediaId,
       kind: "photo",
       contentHash: "b".repeat(64),
@@ -65,7 +65,7 @@ describe("synchronous transactions", () => {
       durationMs: null,
       takenAt: now,
       createdAt: now,
-    }) as unknown as Promise<unknown>;
+    });
 
     await expect(execution).rejects.toMatchObject({
       cause: expect.objectContaining({

@@ -1,5 +1,5 @@
 import { mkdir, rename, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
@@ -13,12 +13,9 @@ import {
   VideoMediaProcessor,
 } from "../domain/ports/media-processor.js";
 
-interface ProcessMediaInput {
-  id: string;
-  kind: MediaRecord["kind"];
-  sourcePath: string;
-}
+export type ProcessMediaInput = Pick<MediaRecord, "id" | "kind" | "sourcePath">;
 
+/** Generates the web versions of an original, published only once complete. */
 @Injectable()
 export class ProcessMedia {
   constructor(
@@ -27,33 +24,29 @@ export class ProcessMedia {
     private readonly videoProcessor: VideoMediaProcessor,
   ) {}
 
-  async execute(input: ProcessMediaInput): Promise<ProcessedMedia> {
-    const workDir = join(this.paths.derivedDir, `.${input.id}.tmp`);
-    const temporaryDisplay = join(
-      workDir,
-      input.kind === "photo" ? "display.webp" : "display.mp4",
-    );
-    const temporaryThumbnail = join(workDir, "thumbnail.webp");
+  async execute(
+    input: ProcessMediaInput,
+    signal?: AbortSignal,
+  ): Promise<ProcessedMedia> {
     const displayPath = this.paths.displayFilename(input.id, input.kind);
-    const thumbnailPath = this.paths.thumbnailFilename(input.id);
+    const workDir = join(this.paths.derivedDir, `.${input.id}.tmp`);
+    const work = {
+      workDir,
+      displayPath: join(workDir, `display${extname(displayPath)}`),
+      thumbnailPath: join(workDir, "thumbnail.webp"),
+    };
+    const processor =
+      input.kind === "photo" ? this.photoProcessor : this.videoProcessor;
     try {
       await mkdir(workDir, { recursive: true });
-      const processor =
-        input.kind === "photo" ? this.photoProcessor : this.videoProcessor;
-      const processed = await processor.process(input.sourcePath, {
-        displayPath: temporaryDisplay,
-        thumbnailPath: temporaryThumbnail,
-        workDir,
-      });
-      await mkdir(this.paths.derivedDir, { recursive: true });
-      await Promise.all([
-        rename(temporaryDisplay, displayPath),
-        rename(temporaryThumbnail, thumbnailPath),
-      ]);
+      const processed = await processor.process(
+        join(this.paths.libraryDir, input.sourcePath),
+        work,
+        signal,
+      );
+      await rename(work.displayPath, displayPath);
+      await rename(work.thumbnailPath, this.paths.thumbnailFilename(input.id));
       return processed;
-    } catch (error) {
-      await this.cleanup(input);
-      throw error;
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
@@ -63,10 +56,6 @@ export class ProcessMedia {
     await Promise.all([
       rm(this.paths.displayFilename(input.id, input.kind), { force: true }),
       rm(this.paths.thumbnailFilename(input.id), { force: true }),
-      rm(join(this.paths.derivedDir, `.${input.id}.tmp`), {
-        recursive: true,
-        force: true,
-      }),
     ]);
   }
 }

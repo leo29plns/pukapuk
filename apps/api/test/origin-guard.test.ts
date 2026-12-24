@@ -4,7 +4,7 @@ import type { ConfigType } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
 
 import { webConfig } from "../src/config/web.config.js";
-import { OriginGuard } from "../src/identity/presentation/origin.guard.js";
+import { OriginGuard } from "../src/http/origin.guard.js";
 
 function config(trustProxy: boolean): ConfigType<typeof webConfig> {
   return {

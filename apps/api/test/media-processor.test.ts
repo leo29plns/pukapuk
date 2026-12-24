@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -59,12 +59,14 @@ describe("video media processor", () => {
   it("probes metadata and requests H264/AAC faststart transcoding", async () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
     try {
+      const workDir = join(directory, "work");
+      await mkdir(workDir);
       const binaries = new FakeBinaryRunner();
       const processor = new FfmpegVideoMediaProcessor(binaries);
       const result = await processor.process(join(directory, "source.mov"), {
         displayPath: join(directory, "display.mp4"),
         thumbnailPath: join(directory, "thumbnail.webp"),
-        workDir: join(directory, "work"),
+        workDir,
       });
 
       expect(result).toEqual({
@@ -86,7 +88,8 @@ describe("video media processor", () => {
           "libx264",
           "aac",
           "+faststart",
-          "yuv420p",
+          "scale=1920:1080,format=yuv420p",
+          "-map_metadata",
           "0:a:0?",
         ]),
       );
@@ -95,8 +98,8 @@ describe("video media processor", () => {
       ).metadata();
       expect(thumbnail).toMatchObject({
         format: "webp",
-        width: 512,
-        height: 288,
+        width: 768,
+        height: 432,
       });
     } finally {
       await rm(directory, { recursive: true, force: true });

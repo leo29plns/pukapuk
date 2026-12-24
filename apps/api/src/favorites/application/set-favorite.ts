@@ -1,20 +1,17 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { Transactional } from "@nestjs-cls/transactional";
-import { type FavoriteState, favoriteStateSchema } from "@pukapuk/shared";
+import { Injectable } from "@nestjs/common";
 
 import { FavoritesRepository } from "../domain/ports/favorites-repository.js";
 
-/** Sets or clears a favorite in one synchronous transaction. */
+/** Sets or clears a favorite; repeating it changes nothing. */
 @Injectable()
 export class SetFavorite {
   constructor(private readonly favorites: FavoritesRepository) {}
 
-  @Transactional()
-  execute(id: string, userId: string, isFavorite: boolean): FavoriteState {
-    if (!this.favorites.mediaExists(id)) {
-      throw new NotFoundException("Media not found");
+  execute(userId: string, mediaId: string, isFavorite: boolean): void {
+    if (isFavorite) {
+      this.favorites.add(userId, mediaId);
+    } else {
+      this.favorites.remove(userId, mediaId);
     }
-    this.favorites.setFavorite(userId, id, isFavorite);
-    return favoriteStateSchema.parse({ mediaId: id, isFavorite });
   }
 }

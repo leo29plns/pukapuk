@@ -1,6 +1,5 @@
 import { PasswordHasher } from "@nestjs/authentication";
 import { Injectable } from "@nestjs/common";
-import { Transactional } from "@nestjs-cls/transactional";
 import { loginInputSchema } from "@pukapuk/shared";
 
 import type { User } from "../domain/entities/user.js";
@@ -17,11 +16,6 @@ export class CreateUser {
   async execute(username: string, password: string): Promise<User> {
     const input = loginInputSchema.parse({ username, password });
     const passwordHash = await this.passwordHasher.hash(input.password);
-    return this.commit(input.username, passwordHash);
-  }
-
-  @Transactional()
-  commit(username: string, passwordHash: string): User {
-    return this.users.create(username, passwordHash);
+    return this.users.create(input.username, passwordHash);
   }
 }

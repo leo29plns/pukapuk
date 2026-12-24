@@ -17,15 +17,16 @@ import { GetAlbum } from "./application/get-album.js";
 import { GetMedia } from "./application/get-media.js";
 import { GetMediaFile } from "./application/get-media-file.js";
 import { ImportLibrary } from "./application/import-library.js";
-import { ImportMedia } from "./application/import-media.js";
 import { ListAlbums } from "./application/list-albums.js";
-import { MediaFileManager } from "./application/media-file-manager.js";
+import { ListReadyMedia } from "./application/list-ready-media.js";
 import { MediaProcessingQueue } from "./application/media-processing-queue.js";
 import { ProcessMedia } from "./application/process-media.js";
-import { ProcessUploadedMedia } from "./application/process-uploaded-media.js";
+import { ProcessPendingMedia } from "./application/process-pending-media.js";
 import { PurgeTrash } from "./application/purge-trash.js";
-import { RenameAlbum } from "./application/rename-album.js";
-import { SetAlbumCover } from "./application/set-album-cover.js";
+import { RegisterMedia } from "./application/register-media.js";
+import { ReprocessLibrary } from "./application/reprocess-library.js";
+import { StartLibrary } from "./application/start-library.js";
+import { UpdateAlbum } from "./application/update-album.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
 import { LibraryPaths } from "./domain/ports/library-paths.js";
 import { MediaFileStorage } from "./domain/ports/media-file-storage.js";
@@ -34,7 +35,7 @@ import {
   VideoMediaProcessor,
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
-import { MediaUploadStorage } from "./domain/ports/media-upload-storage.js";
+import { OriginalStorage } from "./domain/ports/original-storage.js";
 import { BinaryCheckService } from "./infrastructure/binary-check.service.js";
 import { BinaryRunner } from "./infrastructure/binary-runner.js";
 import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
@@ -42,9 +43,10 @@ import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repositor
 import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-processor.js";
 import { LocalLibraryPaths } from "./infrastructure/local-library.paths.js";
 import { LocalMediaFileStorage } from "./infrastructure/local-media-file.storage.js";
-import { LocalMediaUploadStorage } from "./infrastructure/local-media-upload.storage.js";
+import { LocalOriginalStorage } from "./infrastructure/local-original.storage.js";
 import { SharpPhotoMediaProcessor } from "./infrastructure/sharp-photo.media-processor.js";
 import { AlbumsController } from "./presentation/albums.controller.js";
+import { FavoritesController } from "./presentation/favorites.controller.js";
 import { MediaController } from "./presentation/media.controller.js";
 
 function uploadDestination(directory: string) {
@@ -75,7 +77,7 @@ function uploadDestination(directory: string) {
       }),
     }),
   ],
-  controllers: [AlbumsController, MediaController],
+  controllers: [AlbumsController, FavoritesController, MediaController],
   providers: [
     BinaryRunner,
     BinaryCheckService,
@@ -84,27 +86,28 @@ function uploadDestination(directory: string) {
     GetMedia,
     GetMediaFile,
     ImportLibrary,
-    ImportMedia,
+    ListReadyMedia,
+    RegisterMedia,
     CreateAlbum,
-    RenameAlbum,
-    SetAlbumCover,
+    UpdateAlbum,
     DeleteAlbum,
     DeleteMedia,
     AddMedia,
-    MediaFileManager,
     MediaProcessingQueue,
     ProcessMedia,
     CompleteMediaProcessing,
-    ProcessUploadedMedia,
+    ProcessPendingMedia,
+    ReprocessLibrary,
+    StartLibrary,
     PurgeTrash,
     { provide: AlbumRepository, useClass: DrizzleAlbumRepository },
     { provide: MediaRepository, useClass: DrizzleMediaRepository },
     { provide: LibraryPaths, useClass: LocalLibraryPaths },
     { provide: MediaFileStorage, useClass: LocalMediaFileStorage },
-    { provide: MediaUploadStorage, useClass: LocalMediaUploadStorage },
+    { provide: OriginalStorage, useClass: LocalOriginalStorage },
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },
     { provide: VideoMediaProcessor, useClass: FfmpegVideoMediaProcessor },
   ],
-  exports: [ImportLibrary, PurgeTrash, AlbumRepository, MediaRepository],
+  exports: [StartLibrary],
 })
 export class CatalogModule {}

@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { albums, media } from "../../database/schema/catalog.js";
+import { and, asc, eq, inArray, max } from "drizzle-orm";
+import { media } from "../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../database/transaction-host.js";
 import type {
   MediaRecord,
+  MediaStatus,
   NewMediaRecord,
   ProcessedMedia,
 } from "../domain/entities/gallery.js";
@@ -14,20 +15,6 @@ import { mediaColumns, toMediaRecord } from "./records.js";
 export class DrizzleMediaRepository extends MediaRepository {
   constructor(private readonly txHost: DatabaseTransactionHost) {
     super();
-  }
-
-  listMedia(): MediaRecord[] {
-    return this.txHost.tx
-      .select(mediaColumns)
-      .from(media)
-      .orderBy(
-        asc(media.albumId),
-        asc(media.position),
-        asc(media.createdAt),
-        asc(media.id),
-      )
-      .all()
-      .map(toMediaRecord);
   }
 
   listMediaByAlbum(albumId: string): MediaRecord[] {
@@ -72,21 +59,35 @@ export class DrizzleMediaRepository extends MediaRepository {
   }
 
   nextPosition(albumId: string): number {
-    const rows = this.txHost.tx
-      .select({ position: media.position })
+    const row = this.txHost.tx
+      .select({ last: max(media.position) })
       .from(media)
       .where(eq(media.albumId, albumId))
-      .all();
-    return rows.reduce((next, row) => Math.max(next, row.position + 1), 0);
+      .get();
+    return (row?.last ?? -1) + 1;
   }
 
-  listProcessing(): MediaRecord[] {
+  listMediaByStatus(status: MediaStatus): MediaRecord[] {
     return this.txHost.tx
       .select(mediaColumns)
       .from(media)
-      .where(eq(media.status, "processing"))
+      .where(eq(media.status, status))
+      .orderBy(asc(media.createdAt), asc(media.id))
       .all()
       .map(toMediaRecord);
+  }
+
+  listMediaByIds(ids: readonly string[]): MediaRecord[] {
+    const byId = new Map(
+      this.txHost.tx
+        .select(mediaColumns)
+        .from(media)
+        .where(inArray(media.id, [...ids]))
+        .all()
+        .map(toMediaRecord)
+        .map((record) => [record.id, record]),
+    );
+    return ids.flatMap((id) => byId.get(id) ?? []);
   }
 
   markProcessing(id: string): void {
@@ -110,14 +111,6 @@ export class DrizzleMediaRepository extends MediaRepository {
       })
       .where(eq(media.id, id))
       .run();
-    const record = this.findMediaById(id);
-    if (record !== null) {
-      this.txHost.tx
-        .update(albums)
-        .set({ coverMediaId: id })
-        .where(and(eq(albums.id, record.albumId), isNull(albums.coverMediaId)))
-        .run();
-    }
   }
 
   markFailed(id: string, error: string): void {

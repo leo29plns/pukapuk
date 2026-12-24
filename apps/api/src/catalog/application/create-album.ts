@@ -2,12 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { Injectable } from "@nestjs/common";
 import { Transactional } from "@nestjs-cls/transactional";
-import {
-  type AlbumSummary,
-  albumSummarySchema,
-  type CreateAlbumInput,
-} from "@pukapuk/shared";
 
+import type { AlbumOverview } from "../domain/entities/gallery.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
 
 @Injectable()
@@ -15,22 +11,19 @@ export class CreateAlbum {
   constructor(private readonly albums: AlbumRepository) {}
 
   @Transactional()
-  execute(input: CreateAlbumInput): AlbumSummary {
+  execute(title: string): Promise<AlbumOverview> {
     const id = randomUUID();
-    const createdAt = new Date().toISOString();
-    this.albums.create({
+    const album = {
       id,
-      title: input.title,
+      title,
       sourceDir: id,
-      createdAt,
-    });
-    return albumSummarySchema.parse({
-      id,
-      title: input.title,
-      coverMedia: null,
+      createdAt: new Date().toISOString(),
+    };
+    this.albums.create(album);
+    return Promise.resolve({
+      album: { ...album, coverMediaId: null },
+      cover: null,
       mediaCount: 0,
-      isVirtual: false,
-      createdAt,
     });
   }
 }

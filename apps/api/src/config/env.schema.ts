@@ -19,7 +19,6 @@ export const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
-  SESSION_SECRET: z.string().min(32).optional(),
 });
 
 export type Environment = z.infer<typeof envSchema>;

@@ -1,0 +1,58 @@
+import { Injectable, Logger } from "@nestjs/common";
+
+import { MediaRepository } from "../domain/ports/media-repository.js";
+import { CompleteMediaProcessing } from "./complete-media-processing.js";
+import { MediaProcessingQueue } from "./media-processing-queue.js";
+import { ProcessMedia } from "./process-media.js";
+
+/** Converts uploaded media in the background and records the outcome. */
+@Injectable()
+export class ProcessPendingMedia {
+  private readonly logger = new Logger(ProcessPendingMedia.name);
+
+  constructor(
+    private readonly media: MediaRepository,
+    private readonly processMedia: ProcessMedia,
+    private readonly complete: CompleteMediaProcessing,
+    private readonly queue: MediaProcessingQueue,
+  ) {}
+
+  /** Schedules conversions interrupted by the previous shutdown. */
+  resume(): void {
+    for (const media of this.media.listMediaByStatus("processing")) {
+      this.schedule(media.id);
+    }
+  }
+
+  schedule(id: string): void {
+    this.queue
+      .run((signal) => this.process(id, signal))
+      .catch((error: unknown) => {
+        // An interrupted medium stays "processing" and resumes at next startup.
+        if (!this.queue.stopped) {
+          this.logger.error(`Could not record the outcome of ${id}`, error);
+        }
+      });
+  }
+
+  private async process(id: string, signal: AbortSignal): Promise<void> {
+    const media = this.media.findMediaById(id);
+    if (media?.status !== "processing") {
+      return;
+    }
+    try {
+      const processed = await this.processMedia.execute(media, signal);
+      if (!(await this.complete.execute(id, processed))) {
+        // The medium was deleted while it was being converted.
+        await this.processMedia.cleanup(media);
+      }
+    } catch (error) {
+      if (signal.aborted) {
+        throw error;
+      }
+      const message = error instanceof Error ? error.message : "Unknown error";
+      this.media.markFailed(id, message);
+      this.logger.error(`Could not process media ${id}: ${message}`);
+    }
+  }
+}

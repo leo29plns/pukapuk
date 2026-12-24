@@ -8,10 +8,12 @@
   },
   "scripts": {
     "dev": "moon run api:build && moon run shared:dev api:dev web:dev",
+    "lint:fix": "biome check --write .",
     "user:create": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-create.cli.js",
+    "library:import": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/library-import.cli.js",
+    "library:reprocess": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/library-reprocess.cli.js",
     "trash:purge": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/trash-purge.cli.js",
-    "prepare": "husky",
-    "lint:fix": "biome check --write ."
+    "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

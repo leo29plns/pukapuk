@@ -4,10 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node dist/main.js",
-    "user:create": "pnpm exec moon run api:build && node dist/identity/presentation/user-create.cli.js",
-    "library:import": "pnpm exec moon run api:build && node dist/catalog/presentation/library-import.cli.js",
-    "trash:purge": "pnpm exec moon run api:build && node dist/catalog/presentation/trash-purge.cli.js"
+    "start": "node dist/main.js"
   },
   "dependencies": {
     "@nestjs-cls/transactional": "4.0.4",

@@ -4,7 +4,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 
 import { storageConfig } from "../../config/storage.config.js";
-import type { MediaRecord } from "../domain/entities/gallery.js";
+import type { MediaKind } from "../domain/entities/gallery.js";
 import { LibraryPaths } from "../domain/ports/library-paths.js";
 
 @Injectable()
@@ -32,7 +32,7 @@ export class LocalLibraryPaths extends LibraryPaths {
     return join(this.config.dataDir, "uploads");
   }
 
-  displayFilename(id: string, kind: MediaRecord["kind"]): string {
+  displayFilename(id: string, kind: MediaKind): string {
     return join(this.derivedDir, `${id}.${kind === "photo" ? "webp" : "mp4"}`);
   }
 

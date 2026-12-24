@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
@@ -48,7 +49,7 @@ describe("library:import command", () => {
     try {
       const albumDirectory = join(directory, "library", "Été");
       await mkdir(albumDirectory, { recursive: true });
-      const originalPath = join(albumDirectory, "photo.png");
+      const originalPath = join(albumDirectory, "photo.jpg");
       await sharp({
         create: {
           width: 32,
@@ -57,7 +58,8 @@ describe("library:import command", () => {
           background: { r: 10, g: 20, b: 30 },
         },
       })
-        .png()
+        .withExif({ IFD2: { DateTimeOriginal: "2024:05:06 07:08:09" } })
+        .jpeg()
         .toFile(originalPath);
       const original = await readFile(originalPath);
 
@@ -68,6 +70,14 @@ describe("library:import command", () => {
       expect(second).toMatchObject({ code: 0, stderr: "" });
       expect(second.stdout).toContain("0 imported, 1 skipped, 0 failed");
       expect(await readFile(originalPath)).toEqual(original);
+      // Checked on the built command: Vitest resolves CommonJS packages more
+      // leniently than Node and once hid an unreadable capture date.
+      using database = new DatabaseSync(
+        join(directory, "db", "gallery.sqlite"),
+      );
+      expect(database.prepare("SELECT taken_at FROM media").get()).toEqual({
+        taken_at: new Date("2024-05-06T07:08:09").toISOString(),
+      });
       expect(await readdir(join(directory, "derived"))).toHaveLength(2);
     } finally {
       await rm(directory, { recursive: true, force: true });

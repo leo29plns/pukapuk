@@ -9,12 +9,13 @@ import {
 } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
 
-import { webConfig } from "../../config/web.config.js";
+import { webConfig } from "../config/web.config.js";
 
 const firstHeader = (
   value: string | string[] | undefined,
 ): string | undefined => (Array.isArray(value) ? value[0] : value);
 
+/** Rejects state changes that a browser sends from another site. */
 @Injectable()
 export class OriginGuard implements CanActivate {
   constructor(
