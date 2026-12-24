@@ -1,34 +1,19 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": {
-    "includes": [
-      "**",
-      "!!**/node_modules",
-      "!!**/.moon/cache",
-      "!!**/.husky/_",
-      "!!**/dist",
-      "!!**/src/database/migrations/**/snapshot.json",
-      "!!**/.astro",
-      "!!**/coverage",
-      "!!**/test-results",
-      "!!**/playwright-report",
-      "!!**/pnpm-lock.yaml"
-    ]
-  },
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2
+  "files": {
+    "includes": ["**", "!!**/src/database/migrations/**/snapshot.json"]
   },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "preset": "recommended"
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "parser": {
+      "unsafeParameterDecoratorsEnabled": true
     }
   },
   "overrides": [
@@ -53,10 +38,5 @@
         }
       }
     }
-  ],
-  "javascript": {
-    "parser": {
-      "unsafeParameterDecoratorsEnabled": true
-    }
-  }
+  ]
 }

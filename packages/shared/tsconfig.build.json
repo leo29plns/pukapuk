@@ -8,6 +8,5 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["test", "vitest.config.ts"]
+  "include": ["src/**/*.ts"]
 }
