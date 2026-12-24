@@ -6,16 +6,14 @@
     min-inline-size: 0;
   }
 
-  .root [hidden],
-  .root[data-selection-active="false"] [data-selection-only] {
+  .root [hidden] {
     display: none;
   }
 
   .header,
   .section,
   .form,
-  .field,
-  .mediaForm {
+  .field {
     display: grid;
     gap: 1rem;
     min-inline-size: 0;
@@ -49,14 +47,6 @@
     background: var(--color-surface);
   }
 
-  .sectionHeading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
   .field {
     gap: 0.375rem;
     font-weight: 650;
@@ -74,104 +64,8 @@
     color: var(--color-text);
   }
 
-  .mediaGrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tile {
-    position: relative;
-    aspect-ratio: 1;
-    min-inline-size: 0;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
-    background: var(--color-surface-raised);
-  }
-
-  .tile[data-status="failed"] {
-    border-color: var(--color-danger);
-  }
-
-  .thumbnail,
-  .placeholder {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  .placeholder {
-    display: grid;
-    place-items: center;
-    background: var(--color-surface);
-    color: var(--color-muted);
-    font-size: 1.5rem;
-  }
-
-  .tileLabel {
-    position: absolute;
-    inset-block-end: 0.25rem;
-    inset-inline-start: 0.25rem;
-    display: grid;
-    padding-inline: 0.375rem;
-    border-radius: var(--radius-small);
-    background: var(--color-viewer-overlay);
-    color: var(--color-viewer-text);
-    font-size: 0.75rem;
-  }
-
-  .tileStatus {
-    color: var(--color-viewer-text);
-  }
-
-  .tileCheck,
-  .tileCover {
-    position: absolute;
-    inset-block-start: 0.375rem;
-    display: grid;
-    inline-size: 2rem;
-    block-size: 2rem;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--color-viewer-overlay);
-    cursor: pointer;
-  }
-
-  .tileCheck {
-    inset-inline-start: 0.375rem;
-  }
-
-  .tileCover {
-    inset-inline-end: 0.375rem;
-  }
-
-  .tileCheck input,
-  .tileCover input {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin: 0;
-    accent-color: var(--color-accent);
-    cursor: pointer;
-  }
-
-  .selectionBar {
-    position: sticky;
-    inset-block-end: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-large);
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-card);
-  }
-
-  .error {
+  .error,
+  .notice {
     padding: 1rem;
     border: 1px solid var(--color-danger);
     border-radius: var(--radius-small);
@@ -179,9 +73,7 @@
   }
 
   .notice {
-    padding: 1rem;
-    border: 1px solid var(--color-accent-text);
-    border-radius: var(--radius-small);
+    border-color: var(--color-accent-text);
     color: var(--color-accent-text);
   }
 
@@ -192,7 +84,7 @@
 
   .dialog {
     inline-size: min(30rem, calc(100% - 2rem));
-    max-block-size: calc(100dvb - 2rem);
+    max-block-size: calc(100dvh - 2rem);
     margin: auto;
     padding: 1.25rem;
     overflow: auto;
@@ -223,10 +115,6 @@
   @media (min-width: 48rem) {
     .section {
       padding: 1.5rem;
-    }
-
-    .mediaGrid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 }

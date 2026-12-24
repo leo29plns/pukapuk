@@ -16,7 +16,7 @@
 
   .modal {
     inline-size: min(32rem, calc(100% - 2rem));
-    max-block-size: calc(100dvb - 2rem);
+    max-block-size: calc(100dvh - 2rem);
     padding: 1.25rem;
     overflow: auto;
     border: 1px solid var(--color-border);

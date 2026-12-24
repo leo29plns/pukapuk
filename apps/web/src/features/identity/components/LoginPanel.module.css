@@ -4,7 +4,7 @@
     gap: 1.5rem;
     max-inline-size: 26rem;
     margin-inline: auto;
-    padding-block-start: clamp(1rem, 8dvb, 5rem);
+    padding-block-start: clamp(1rem, 8dvh, 5rem);
   }
 
   .form,

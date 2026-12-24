@@ -46,9 +46,13 @@
   }
 
   .root [hidden],
-  .root[data-enhanced="true"] .field,
-  .root[data-enhanced="true"] [data-upload-submit] {
+  .root[data-enhanced="true"] .field {
     display: none;
+  }
+
+  .summary p,
+  .status {
+    color: var(--color-muted);
   }
 
   .root[data-compact="true"] {
@@ -71,26 +75,15 @@
     gap: 0.25rem;
   }
 
-  .root[data-compact="true"] .summary progress {
-    inline-size: 6rem;
-    block-size: 0.25rem;
-  }
-
   .root[data-compact="true"] .summary p,
   .root[data-compact="true"] .status {
     font-size: 0.75rem;
   }
 
-  .summary progress,
   .list progress {
     inline-size: 100%;
     max-inline-size: 100%;
     accent-color: var(--color-accent);
-  }
-
-  .summary p,
-  .status {
-    color: var(--color-muted);
   }
 
   .list {

@@ -1,4 +1,9 @@
-import { albumPath, idSchema, updateAlbumInputSchema } from "@pukapuk/shared";
+import {
+  albumPath,
+  idSchema,
+  isInternalPath,
+  updateAlbumInputSchema,
+} from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
 import {
@@ -21,6 +26,14 @@ export const POST: APIRoute = async ({ request, params }) => {
   const editPath = `/albums/${encodeURIComponent(albumId)}/edit`;
   const form = await request.formData();
   const action = form.get("action");
+  const requestedReturn = form.get("returnTo");
+  const returnPath =
+    typeof requestedReturn === "string" && isInternalPath(requestedReturn)
+      ? requestedReturn
+      : albumPath(albumId);
+  const failurePath = action === "rename" ? editPath : returnPath;
+  const withQuery = (path: string, query: string): string =>
+    `${path}${path.includes("?") ? "&" : "?"}${query}`;
 
   try {
     if (action === "rename" || action === "cover") {
@@ -36,12 +49,10 @@ export const POST: APIRoute = async ({ request, params }) => {
             },
       );
       if (!input.success) {
-        return redirect(`${editPath}?error=validation`);
+        return redirect(withQuery(failurePath, "error=validation"));
       }
       await updateAlbum(request, albumId, input.data);
-      return redirect(
-        action === "rename" ? albumPath(albumId) : `${editPath}?updated=cover`,
-      );
+      return redirect(action === "rename" ? albumPath(albumId) : returnPath);
     }
 
     if (action === "delete-album") {
@@ -58,7 +69,7 @@ export const POST: APIRoute = async ({ request, params }) => {
         .filter((value): value is string => typeof value === "string")
         .filter((value) => idSchema.safeParse(value).success);
       if (ids.length === 0) {
-        return redirect(`${editPath}?error=selection`);
+        return redirect(withQuery(failurePath, "error=selection"));
       }
       for (const id of ids) {
         const response = await deleteMedia(request, id);
@@ -66,10 +77,10 @@ export const POST: APIRoute = async ({ request, params }) => {
           throw new Error("Media deletion failed");
         }
       }
-      return redirect(`${editPath}?updated=media`);
+      return redirect(returnPath);
     }
   } catch {
-    return redirect(`${editPath}?error=action`);
+    return redirect(withQuery(failurePath, "error=action"));
   }
-  return redirect(`${editPath}?error=action`);
+  return redirect(withQuery(failurePath, "error=action"));
 };

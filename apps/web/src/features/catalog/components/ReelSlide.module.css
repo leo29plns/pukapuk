@@ -1,8 +1,8 @@
 @layer components {
   .slide {
     position: relative;
-    block-size: 100dvb;
-    min-block-size: 100dvb;
+    block-size: 100dvh;
+    min-block-size: 100dvh;
     overflow: hidden;
     background: var(--color-viewer-background);
     color: var(--color-viewer-text);

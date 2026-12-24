@@ -11,9 +11,7 @@ interface Props {
 }
 
 const { albumId, compact = false } = Astro.props;
-const next = compact
-  ? `${albumPath(albumId)}?upload=done`
-  : `${albumPath(albumId)}/edit?upload=done`;
+const next = albumPath(albumId);
 ---
 
 <upload-manager
@@ -46,16 +44,13 @@ const next = compact
       <Button
         class={styles.pick}
         variant="primary"
-        type="button"
+        type="submit"
         aria-label="Ajouter des photos"
         data-upload-pick
-        hidden
+        data-upload-submit
       >
         <Icon name="plus" />
-        {!compact && <span>Ajouter des photos</span>}
-      </Button>
-      <Button variant="primary" type="submit" data-upload-submit>
-        {compact ? "Ajouter" : "Envoyer"}
+        <span class={compact ? "visually-hidden" : undefined}>Ajouter</span>
       </Button>
       <Button variant="quiet" type="button" data-upload-cancel hidden>
         Annuler
@@ -63,23 +58,10 @@ const next = compact
     </div>
   </form>
   <div class={styles.summary} data-upload-summary hidden>
-    <progress max="100" value="0" data-upload-global aria-label="Progression globale"></progress>
     <p data-upload-count role="status" aria-live="polite"></p>
   </div>
   <ul class={styles.list} data-upload-list hidden={compact}></ul>
   <p class={styles.status} role="status" aria-live="polite" data-upload-status></p>
-  {
-    !compact && (
-      <a
-        class={styles.done}
-        href={`${albumPath(albumId)}?upload=done`}
-        data-upload-done
-        hidden
-      >
-        Voir l’album
-      </a>
-    )
-  }
 </upload-manager>
 
 <script>

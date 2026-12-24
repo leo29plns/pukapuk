@@ -1,5 +1,5 @@
 ---
-import type { Media } from "@pukapuk/shared";
+import { albumPath, type Media } from "@pukapuk/shared";
 
 import Button from "../../../shared/components/Button.astro";
 import Icon from "../../../shared/components/Icon.astro";
@@ -26,6 +26,7 @@ const mobile = planMediaGrid(media, 3);
 const desktop = planMediaGrid(media, 6);
 const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
 const actionPath = `/album-actions/${encodeURIComponent(albumId)}`;
+const returnPath = albumPath(albumId);
 const coverFormId = `grid-cover-${albumId}`;
 const canSelect = selectable && !isVirtual && media.length > 0;
 ---
@@ -41,7 +42,13 @@ const canSelect = selectable && !isVirtual && media.length > 0;
       ) : (
         <>
           <p>Cet album ne contient aucun média prêt.</p>
-          <p>Utilisez le bouton + pour ajouter des photos.</p>
+          <Button
+            href={`#add-photos-${albumId}`}
+            variant="primary"
+            data-upload-open={albumId}
+          >
+            Ajouter des photos
+          </Button>
         </>
       )}
     </div>
@@ -88,6 +95,7 @@ const canSelect = selectable && !isVirtual && media.length > 0;
           </Button>
           <form method="post" action={actionPath} id={coverFormId}>
             <input type="hidden" name="action" value="cover" />
+            <input type="hidden" name="returnTo" value={returnPath} />
           </form>
           <form
             method="post"
@@ -97,6 +105,7 @@ const canSelect = selectable && !isVirtual && media.length > 0;
             data-selection-form
           >
             <input type="hidden" name="action" value="delete-media" />
+            <input type="hidden" name="returnTo" value={returnPath} />
             <p class="visually-hidden" role="status" aria-live="polite" data-selection-status></p>
             <div class={styles.selectionBar} data-selection-only>
               <Button type="submit" form={coverFormId} variant="primary">

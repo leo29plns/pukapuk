@@ -36,6 +36,9 @@ class UploadManagerElement extends HTMLElement {
     form?.addEventListener(
       "submit",
       (event) => {
+        if (this.dataset.enhanced !== "true") {
+          return;
+        }
         event.preventDefault();
         void this.start();
       },
@@ -45,8 +48,14 @@ class UploadManagerElement extends HTMLElement {
     const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
     if (input !== null && pick !== null) {
       this.dataset.enhanced = "true";
-      pick.hidden = false;
-      pick.addEventListener("click", () => input.click(), { signal });
+      pick.addEventListener(
+        "click",
+        (event) => {
+          event.preventDefault();
+          input.click();
+        },
+        { signal },
+      );
       input.addEventListener(
         "change",
         () => {
@@ -113,27 +122,17 @@ class UploadManagerElement extends HTMLElement {
     this.busy = true;
     this.cancelled = false;
     this.setBusy(true);
-    const total = items.reduce((sum, item) => sum + item.file.size, 0);
-    let completedBytes = 0;
     let completedFiles = 0;
-    this.summary(total, completedBytes, completedFiles, items.length);
+    this.summary(completedFiles, items.length);
 
     for (const item of items) {
       if (this.cancelled) {
         this.setState(item, "cancelled", "Annulé.");
         continue;
       }
-      await this.uploadOne(item, (ratio) => {
-        this.summary(
-          total,
-          completedBytes + ratio * item.file.size,
-          completedFiles,
-          items.length,
-        );
-      });
-      completedBytes += item.file.size;
+      await this.uploadOne(item);
       completedFiles += 1;
-      this.summary(total, completedBytes, completedFiles, items.length);
+      this.summary(completedFiles, items.length);
     }
 
     this.busy = false;
@@ -143,17 +142,10 @@ class UploadManagerElement extends HTMLElement {
       this.status("Envoi annulé. Vous pouvez réessayer.");
     } else {
       this.status("");
-      const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
-      if (done !== null) {
-        done.hidden = false;
-      }
     }
   }
 
-  private async uploadOne(
-    item: UploadItem,
-    onProgress: (ratio: number) => void,
-  ): Promise<void> {
+  private async uploadOne(item: UploadItem): Promise<void> {
     const albumId = this.dataset.albumId;
     if (albumId === undefined) {
       throw new Error("Missing album identifier");
@@ -164,7 +156,6 @@ class UploadManagerElement extends HTMLElement {
     const task = addMedia(albumId, item.file, (loaded, total) => {
       const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
       item.progress.value = ratio * 100;
-      onProgress(ratio);
     });
     this.current = task;
     try {
@@ -174,7 +165,6 @@ class UploadManagerElement extends HTMLElement {
         throw new Error("Missing upload result");
       }
       item.progress.value = 100;
-      onProgress(1);
       if (result.duplicate) {
         this.markReady(item, result.media);
         return;
@@ -312,50 +302,25 @@ class UploadManagerElement extends HTMLElement {
   private setBusy(busy: boolean): void {
     const input = this.querySelector<HTMLInputElement>("[data-upload-input]");
     const pick = this.querySelector<HTMLButtonElement>("[data-upload-pick]");
-    const submit = this.querySelector<HTMLButtonElement>(
-      '[data-upload-form] button[type="submit"]',
-    );
     const cancel = this.querySelector<HTMLButtonElement>(
       "[data-upload-cancel]",
     );
-    const summary = this.querySelector<HTMLElement>("[data-upload-summary]");
-    const done = this.querySelector<HTMLAnchorElement>("[data-upload-done]");
     if (input !== null) {
       input.disabled = busy;
     }
     if (pick !== null) {
       pick.disabled = busy;
     }
-    if (submit !== null) {
-      submit.disabled = busy;
-    }
     if (cancel !== null) {
       cancel.hidden = !busy;
     }
-    if (summary !== null) {
-      summary.hidden = !busy && summary.hidden;
-    }
-    if (done !== null && busy) {
-      done.hidden = true;
-    }
   }
 
-  private summary(
-    total: number,
-    loaded: number,
-    completed: number,
-    count: number,
-  ): void {
+  private summary(completed: number, count: number): void {
     const summary = this.querySelector<HTMLElement>("[data-upload-summary]");
-    const progress = this.querySelector<HTMLProgressElement>(
-      "[data-upload-global]",
-    );
     const label = this.querySelector<HTMLElement>("[data-upload-count]");
     if (summary !== null) {
       summary.hidden = false;
-    }
-    if (progress !== null) {
-      progress.value = total > 0 ? (loaded / total) * 100 : 0;
     }
     if (label !== null) {
       label.textContent = `Ajout de ${completed} sur ${count}`;
