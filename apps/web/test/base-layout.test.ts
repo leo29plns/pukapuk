@@ -6,14 +6,15 @@ import BaseLayout from "../src/layouts/BaseLayout.astro";
 import { user } from "./fixtures.js";
 
 describe("BaseLayout", () => {
-  it("uses the system font stack without any remote font", async () => {
+  it("preloads the local Albert Sans variable font", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(BaseLayout, {
       props: { title: "Galerie" },
       request: new Request("https://gallery.test/"),
     });
-    expect(html).not.toContain("Albert");
-    expect(html).not.toContain('as="font"');
+    expect(html).toContain('href="/fonts/AlbertSans-Variable.woff2"');
+    expect(html).toContain('as="font"');
+    expect(html).toContain('type="font/woff2"');
     expect(html).not.toContain("fonts.googleapis.com");
     expect(html).not.toContain("fonts.gstatic.com");
   });

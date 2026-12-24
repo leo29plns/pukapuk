@@ -30,9 +30,9 @@ Les fichiers sont écrits en flux dans un répertoire temporaire créé à la pr
 
 Les conversions HEIC/MOV partagent avec l’import une file sérielle persistante. Les états `processing`, `ready` et `failed` sont conservés dans SQLite, les traitements interrompus reprennent au démarrage et l’arrêt attend la file. Les contraintes positives de dimensions existant en base imposent des valeurs temporaires `1 × 1` pendant `processing` ; les dimensions réelles remplacent ces valeurs quand le média devient `ready`.
 
-## Police système
+## Fonte locale
 
-La pile par défaut est `-apple-system, system-ui, sans-serif` : l’application utilise la police native de chaque plateforme, sans fichier de fonte servi ni service Google Fonts contacté pendant le build ou le fonctionnement.
+Albert Sans est servi depuis `apps/web/public/fonts` en deux fontes variables WOFF2 (sous-ensemble latin), romaine et italique, avec la licence SIL OFL fournie dans le même dossier. La pile par défaut est `"Albert Sans", sans-serif`. Aucun service Google Fonts n’est contacté pendant le build ou le fonctionnement de l’application.
 
 ## Thèmes et mode
 
