@@ -1,6 +1,7 @@
 /** Transport-neutral failure categories shared by every bounded context. */
 export type DomainErrorKind =
   | "conflict"
+  | "forbidden"
   | "invalid"
   | "not-found"
   | "unauthenticated"

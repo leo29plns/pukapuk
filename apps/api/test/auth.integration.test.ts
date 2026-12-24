@@ -30,6 +30,25 @@ const cookieOf = (response: Response): string => {
   return cookie;
 };
 
+const me = (application: TestApplication, cookie: string): Promise<Response> =>
+  fetch(`${application.baseUrl}/api/auth/me`, { headers: { cookie } });
+
+const changePassword = (
+  application: TestApplication,
+  cookie: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<Response> =>
+  fetch(`${application.baseUrl}/api/auth/password`, {
+    method: "PUT",
+    headers: {
+      "content-type": "application/json",
+      origin: application.baseUrl,
+      cookie,
+    },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+
 describe("authentication HTTP integration", () => {
   let application: TestApplication;
 
@@ -112,6 +131,57 @@ describe("authentication HTTP integration", () => {
       body: JSON.stringify({ username: "alice", password }),
     });
     expect(forged.status).toBe(403);
+  });
+
+  it("changes the password and signs the other devices out", async () => {
+    const newPassword = "a-better-secret";
+    const phone = cookieOf(await login(application, "alice", password));
+    const laptop = cookieOf(await login(application, "alice", password));
+
+    const response = await changePassword(
+      application,
+      laptop,
+      password,
+      newPassword,
+    );
+    expect(response.status).toBe(204);
+    expect(response.headers.getSetCookie()).toHaveLength(1);
+    expect((await me(application, cookieOf(response))).status).toBe(200);
+    expect((await me(application, phone)).status).toBe(401);
+    expect((await me(application, laptop)).status).toBe(401);
+
+    expect((await login(application, "alice", password)).status).toBe(401);
+    expect((await login(application, "alice", newPassword)).status).toBe(200);
+  });
+
+  it("keeps the password when the current one is wrong or the new one short", async () => {
+    const cookie = cookieOf(await login(application, "alice", password));
+    const change = (current: string, next: string) =>
+      changePassword(application, cookie, current, next);
+
+    expect((await change("wrong", "a-better-secret")).status).toBe(403);
+    expect((await change(password, "short")).status).toBe(400);
+    expect((await me(application, cookie)).status).toBe(200);
+    expect((await login(application, "alice", password)).status).toBe(200);
+    expect(
+      (await changePassword(application, "", password, "a-better-secret"))
+        .status,
+    ).toBe(401);
+  });
+
+  it("limits the guesses of the current password", async () => {
+    const cookie = cookieOf(await login(application, "alice", password));
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const response = await changePassword(
+        application,
+        cookie,
+        "wrong",
+        "a-better-secret",
+      );
+      statuses.push(response.status);
+    }
+    expect(statuses).toEqual([403, 403, 403, 403, 403, 429]);
   });
 
   it("rejects a cross-origin login", async () => {

@@ -1,5 +1,5 @@
+import { changingUsername } from "../env.ts";
 import { expect, test } from "./fixtures.js";
-
 import {
   albumId,
   albumPath,
@@ -57,4 +57,38 @@ test.describe("without JavaScript", () => {
       page.getByRole("heading", { name: albumTitle(), exact: true }),
     ).toBeVisible();
   });
+});
+
+test("changes the password from the account menu", async ({ page }) => {
+  const newPassword = "a-better-secret";
+  const signIn = async (secret: string): Promise<void> => {
+    await page.getByLabel("Nom d’utilisateur").fill(name);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(secret);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+  };
+  const change = async (current: string): Promise<void> => {
+    await page.getByLabel("Mot de passe actuel").fill(current);
+    await page.getByLabel("Nouveau mot de passe").fill(newPassword);
+    await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+  };
+  const name = changingUsername(username());
+
+  await page.goto(appUrl("/login"));
+  await signIn(password());
+  await page.getByRole("button", { name: `Menu du compte ${name}` }).click();
+  await page.getByRole("link", { name: "Mon compte" }).click();
+
+  await change("wrong");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Le mot de passe actuel est incorrect.",
+  );
+  await change(password());
+  await expect(page.getByRole("status")).toContainText(
+    "Votre mot de passe est changé.",
+  );
+
+  await page.context().clearCookies();
+  await page.goto(appUrl("/login"));
+  await signIn(newPassword);
+  await expect(page).toHaveURL(appUrl("/"));
 });

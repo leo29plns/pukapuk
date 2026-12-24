@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { expect, type Page, test } from "./fixtures.js";
 import {
+  accountPath,
   albumEditPath,
   albumId,
   albumTitle,
@@ -45,6 +46,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         .getByRole("button", { name: `Menu du compte ${username()}` })
         .click();
       await expect(page.locator("#account-menu")).toBeVisible();
+      await expectNoViolations(page);
+      await page.goto(appUrl(`${accountPath()}?changed=password`));
       await expectNoViolations(page);
     });
 

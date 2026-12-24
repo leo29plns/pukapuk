@@ -18,6 +18,11 @@ export const browsers = {
   "Desktop Chromium": "desktop",
 } as const;
 
+/** Account whose password changes, which signs out its other sessions. */
+export function changingUsername(username: string): string {
+  return `${username}-password`;
+}
+
 export function storageStatePath(username: string): string {
   return fileURLToPath(
     new URL(`./test-results/auth-${username}.json`, import.meta.url),

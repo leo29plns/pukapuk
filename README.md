@@ -18,6 +18,7 @@ pnpm dev
 | -------------------------- | ----------------------------------------------------------- |
 | `pnpm dev`                 | API et site, rechargés à chaque modification                |
 | `pnpm user:create <nom>`   | Créer un compte                                             |
+| `pnpm user:password <nom>` | Remplacer un mot de passe oublié                            |
 | `pnpm library:import`      | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
 | `pnpm library:reprocess`   | Refaire toutes les conversions, sans toucher aux originaux  |
 | `pnpm trash:purge [jours]` | Vider la corbeille, 30 jours d’ancienneté par défaut        |
@@ -65,6 +66,12 @@ podman exec -it pukapuk node apps/api/dist/identity/presentation/user-create.cli
 ```
 
 Il n’y a pas d’inscription publique.
+
+Chacun change son mot de passe dans le menu du compte, « Mon compte » : ses autres appareils sont alors déconnectés. Pour un mot de passe oublié :
+
+```bash
+podman exec -it pukapuk node apps/api/dist/identity/presentation/user-password.cli.js alice
+```
 
 ### Déposer et importer des médias
 

@@ -1,13 +1,12 @@
 import { loginInputSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
-import { login, logout } from "../features/identity/api/session";
+import {
+  login,
+  logout,
+  withSessionCookie,
+} from "../features/identity/api/session";
 import { internalNext, loginErrorPath, seeOther } from "../shared/navigation";
-
-const withCookie = (response: Response): Record<string, string> => {
-  const cookie = response.headers.get("set-cookie");
-  return cookie === null ? {} : { "set-cookie": cookie };
-};
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
@@ -24,7 +23,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
     return seeOther(
       internalNext(form.get("next"), "/login"),
-      withCookie(response),
+      withSessionCookie(response),
     );
   }
   if (action !== "login") {
@@ -55,5 +54,5 @@ export const POST: APIRoute = async ({ request }) => {
           : "unavailable";
     return seeOther(loginErrorPath(next, error));
   }
-  return seeOther(next, withCookie(response));
+  return seeOther(next, withSessionCookie(response));
 };
