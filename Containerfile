@@ -1,14 +1,15 @@
-FROM node:26.15.1-bookworm-slim AS build
+FROM node:26.15.1-bookworm-slim AS base
 
 # moon does not start without the system certificates.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --global pnpm@12.30.1
 WORKDIR /app
+
+FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN npm install --global pnpm@12.30.1 \
-    && pnpm fetch
+RUN pnpm fetch
 COPY . .
 RUN pnpm install --frozen-lockfile --offline \
     && pnpm exec moon run api:build web:build --output-style stream
