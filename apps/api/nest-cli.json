@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "tsConfigPath": "tsconfig.build.json",
+    "assets": ["database/migrations/**/*"],
+    "watchAssets": true
+  }
+}

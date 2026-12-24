@@ -30,7 +30,7 @@ Les tests de composants ciblés passent également avec **8 tests**. Les scénar
 
 ## Décisions et blocages
 
-- **Nest CLI** : `12.0.15` refuse TypeScript `7.0.2` avec « The installed TypeScript version (7.0.2) does not expose the programmatic compiler API that the Nest CLI requires ». Sans rétrogradation ni contournement, `api:dev`, `api:dev-compile`, `api:build` et `scripts/copy-assets.mjs` sont conservés. La copie des migrations reste donc nécessaire avec cette chaîne.
+- **Nest CLI** : `api:dev`, `api:dev-compile` et `scripts/copy-assets.mjs` sont remplacés par `@nestjs/cli` `12.0.15` (embarque TypeScript `~6.0.2`). Le repo utilise TypeScript `7.1.2`. La copie des migrations est configurée dans `apps/api/nest-cli.json` avec `watchAssets`.
 - **Moon** : les tâches appellent directement `biome`, `tsc`, `vitest`, `astro` et `playwright`, sans `pnpm exec`. Les binaires locaux ont été vérifiés par les tâches non navigateur ci-dessus.
 - **Dagger et CI** : le CLI Dagger est absent et le démon Docker est inaccessible lors de la vérification (`Cannot connect to the Docker daemon`). Aucun module Dagger, lockfile ou workflow CI n’a été généré. Il faudra une machine avec un moteur de conteneur fonctionnel pour retenter `dagger init` et valider le module.
 - **Appareils réels** : Safari iOS, Chrome Android, VoiceOver, zoom 200 %, scans QR physiques et envoi HEIC/MOV depuis la photothèque d’un iPhone restent à contrôler manuellement.

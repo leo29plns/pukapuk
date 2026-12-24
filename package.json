@@ -7,7 +7,7 @@
     "node": "26.15.1"
   },
   "scripts": {
-    "dev": "moon run api:build && moon run shared:dev api:dev api:dev-compile web:dev",
+    "dev": "moon run api:build && moon run shared:dev api:dev web:dev",
     "user:create": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-create.cli.js",
     "trash:purge": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/trash-purge.cli.js",
     "prepare": "husky",
@@ -22,7 +22,7 @@
     "@types/node": "26.6.11",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }

@@ -9,15 +9,7 @@ toolchains:
   javascript: false
 tasks:
   dev:
-    command: "node --watch dist/main.js"
-    inputs:
-      - "@group(sources)"
-      - "@group(configs)"
-    deps:
-      - "~:build"
-    preset: "server"
-  dev-compile:
-    command: "tsc -p tsconfig.build.json --watch --preserveWatchOutput"
+    command: "pnpm exec nest start --watch"
     inputs:
       - "@group(sources)"
       - "@group(configs)"
@@ -25,7 +17,7 @@ tasks:
       - "~:build"
     preset: "server"
   build:
-    script: "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs"
+    command: "pnpm exec nest build"
   test:
     deps:
       - "~:build"

@@ -4,4 +4,9 @@ packages:
 saveExact: true
 minimumReleaseAge: 20160
 minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - typescript
+  - "@typescript/*"
 pmOnFail: ignore
+allowBuilds:
+  exifreader: true
