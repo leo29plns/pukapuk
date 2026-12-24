@@ -1,4 +1,4 @@
-import { type AlbumDetail, slugSchema, type User } from "@pukapuk/shared";
+import { type AlbumDetail, idSchema, type User } from "@pukapuk/shared";
 
 import { getAlbum } from "../../features/catalog/api/albums";
 import { currentUser } from "../../features/identity/api/session";
@@ -11,7 +11,7 @@ export type AlbumPageLoad =
 
 export async function loadAlbumPage(
   request: Request,
-  slug: string,
+  albumId: string,
 ): Promise<AlbumPageLoad> {
   let user: User | null;
   try {
@@ -22,12 +22,12 @@ export async function loadAlbumPage(
   if (user === null) {
     return { status: "unauthenticated", user: null };
   }
-  if (!slugSchema.safeParse(slug).success) {
+  if (!idSchema.safeParse(albumId).success) {
     return { status: "not-found", user };
   }
 
   try {
-    const album = await getAlbum(request, slug);
+    const album = await getAlbum(request, albumId);
     return { status: "ok", user, album };
   } catch (error) {
     if (error instanceof ApiRequestError && error.status === 404) {

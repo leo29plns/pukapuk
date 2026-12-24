@@ -16,23 +16,23 @@ export function isInternalPath(value: string): boolean {
 }
 
 /** Builds the public path of an album. */
-export function albumPath(slug: string): string {
-  return `/albums/${encode(slug)}`;
+export function albumPath(albumId: string): string {
+  return `/albums/${encode(albumId)}`;
 }
 
 /** Builds the viewer path of a media item. */
-export function mediaPath(slug: string, mediaId: string): string {
-  return `${albumPath(slug)}/${encode(mediaId)}`;
+export function mediaPath(albumId: string, mediaId: string): string {
+  return `${albumPath(albumId)}/${encode(mediaId)}`;
 }
 
 /** Builds the reels path of a video. */
-export function reelsPath(slug: string, mediaId: string): string {
-  return `${albumPath(slug)}/reels/${encode(mediaId)}`;
+export function reelsPath(albumId: string, mediaId: string): string {
+  return `${albumPath(albumId)}/reels/${encode(mediaId)}`;
 }
 
-/** Builds the virtual favorites album path. */
+/** Builds the favorites page path. */
 export function favoritesPath(): string {
-  return albumPath("favoris");
+  return "/favoris";
 }
 
 /** Builds the login path with an optional validated return path. */
@@ -49,13 +49,18 @@ export function apiAlbumsPath(): string {
   return "/api/albums";
 }
 
-/** Builds the album detail API path. */
-export function apiAlbumDetailPath(slug: string): string {
-  return `/api/albums/${encode(slug)}`;
+/** Builds the favorites API path. */
+export function apiFavoritesPath(): string {
+  return "/api/favorites";
 }
 
-export function apiAlbumMediaPath(slug: string): string {
-  return `${apiAlbumDetailPath(slug)}/media`;
+/** Builds the album detail API path. */
+export function apiAlbumDetailPath(albumId: string): string {
+  return `/api/albums/${encode(albumId)}`;
+}
+
+export function apiAlbumMediaPath(albumId: string): string {
+  return `${apiAlbumDetailPath(albumId)}/media`;
 }
 
 /** Builds the media detail API path. */
@@ -75,7 +80,7 @@ export function apiMediaThumbnailPath(mediaId: string): string {
 
 /** Builds the favorite API path of a media item. */
 export function apiFavoritePath(mediaId: string): string {
-  return `${apiMediaDetailPath(mediaId)}/favorite`;
+  return `/api/favorites/${encode(mediaId)}`;
 }
 
 /** Builds the login API path. */

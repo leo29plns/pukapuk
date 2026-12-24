@@ -6,7 +6,6 @@ import type { AlbumRecord, MediaRecord } from "../domain/entities/gallery.js";
 const albumRowSchema = z.object({
   id: z.uuid(),
   title: z.string().min(1),
-  slug: z.string().min(1),
   sourceDir: z.string().min(1),
   coverMediaId: z.uuid().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
@@ -31,7 +30,6 @@ const mediaRowSchema = z.object({
 export const albumColumns = {
   id: albums.id,
   title: albums.title,
-  slug: albums.slug,
   sourceDir: albums.sourceDir,
   coverMediaId: albums.coverMediaId,
   createdAt: albums.createdAt,

@@ -31,17 +31,6 @@ export interface TestDataFactories {
 
 const referenceDate = "2026-01-02T03:04:05.000Z";
 
-function slugify(value: string): string {
-  const slug = value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 120);
-  return slug || "album";
-}
-
 /** Creates isolated deterministic factories validated by the shared zod schemas. */
 export function createTestDataFactories(
   seed = DEFAULT_TEST_SEED,
@@ -89,7 +78,6 @@ export function createTestDataFactories(
     return albumSummarySchema.parse({
       id,
       title,
-      slug: slugify(title),
       coverMedia: photo({ albumId: id }),
       mediaCount: 1,
       isVirtual: false,
@@ -109,7 +97,6 @@ export function createTestDataFactories(
     return albumDetailSchema.parse({
       id,
       title,
-      slug: slugify(title),
       coverMedia: media[0] ?? null,
       mediaCount: media.length,
       isVirtual: false,

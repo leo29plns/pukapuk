@@ -1,7 +1,7 @@
 import { expect, type Locator, test } from "./fixtures.js";
 
 import {
-  albumSlug,
+  albumId,
   albumTitle,
   appUrl,
   createAlbumApi,
@@ -124,7 +124,7 @@ test("keeps album actions and new album menus inside the viewport", async ({
     name: `Gérer l’album ${albumTitle()}`,
   });
   await albumTrigger.click();
-  const actions = page.locator(`#album-actions-${albumSlug()}`);
+  const actions = page.locator(`#album-actions-${albumId()}`);
   await expect(actions).toBeVisible();
   await expectInsideViewport(actions);
   await albumTrigger.click();
@@ -234,7 +234,7 @@ test("keeps the upload completion link readable in dark mode", async ({
   );
   try {
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    await page.goto(appUrl(`/albums/${album.id}/edit`));
     await page
       .locator("[data-upload-input]")
       .setInputFiles(fixturePath("01-photo.jpg"));
@@ -252,6 +252,6 @@ test("keeps the upload completion link readable in dark mode", async ({
       contrast(colors.foreground, colors.background),
     ).toBeGreaterThanOrEqual(4.5);
   } finally {
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });

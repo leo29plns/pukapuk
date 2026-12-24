@@ -167,7 +167,6 @@ async function main(): Promise<void> {
   const factories = createTestDataFactories();
   const album = factories.album({
     title: "Été",
-    slug: "ete",
     mediaCount: 4,
   });
   const user = factories.user({ username: "alice" });
@@ -366,7 +365,7 @@ async function main(): Promise<void> {
       baseURL: `https://localhost:${proxyPort}`,
       username: user.username,
       password,
-      albumSlug: album.slug,
+      albumId: album.id,
       albumTitle: album.title,
       fixtureDir: albumDir,
       heicFixture,

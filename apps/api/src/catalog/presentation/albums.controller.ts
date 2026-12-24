@@ -27,13 +27,14 @@ import {
   type AlbumSummary,
   type CreateAlbumInput,
   createAlbumInputSchema,
+  idSchema,
   isInternalPath,
   type UpdateAlbumInput,
   type User,
   updateAlbumInputSchema,
 } from "@pukapuk/shared";
 
-import { GetFavoriteIds, GetFavoritesAlbum } from "../../favorites/index.js";
+import { GetFavoriteIds } from "../../favorites/index.js";
 import { AddMedia } from "../application/add-media.js";
 import { CreateAlbum } from "../application/create-album.js";
 import { DeleteAlbum } from "../application/delete-album.js";
@@ -53,7 +54,6 @@ export class AlbumsController {
     private readonly listAlbums: ListAlbums,
     private readonly getAlbum: GetAlbum,
     private readonly getFavoriteIds: GetFavoriteIds,
-    private readonly getFavoritesAlbum: GetFavoritesAlbum,
     private readonly createAlbum: CreateAlbum,
     private readonly renameAlbum: RenameAlbum,
     private readonly setAlbumCover: SetAlbumCover,
@@ -64,18 +64,15 @@ export class AlbumsController {
 
   @Get()
   list(@CurrentUser() user: User): AlbumSummary[] {
-    return [
-      this.getFavoritesAlbum.summary(user.id),
-      ...this.listAlbums.execute(this.getFavoriteIds.execute(user.id)),
-    ];
+    return this.listAlbums.execute(this.getFavoriteIds.execute(user.id));
   }
 
-  @Get(":slug")
-  detail(@Param("slug") slug: string, @CurrentUser() user: User): AlbumDetail {
-    if (slug === "favoris") {
-      return this.getFavoritesAlbum.execute(user.id);
-    }
-    return this.getAlbum.execute(slug, this.getFavoriteIds.execute(user.id));
+  @Get(":id")
+  detail(@Param("id") id: string, @CurrentUser() user: User): AlbumDetail {
+    return this.getAlbum.execute(
+      this.albumId(id),
+      this.getFavoriteIds.execute(user.id),
+    );
   }
 
   @Post()
@@ -90,9 +87,9 @@ export class AlbumsController {
     return (await this.createAlbum.execute(input)) as unknown as AlbumSummary;
   }
 
-  @Patch(":slug")
+  @Patch(":id")
   async update(
-    @Param("slug") slug: string,
+    @Param("id") id: string,
     @Body({
       schema: updateAlbumInputSchema,
       pipes: [new StandardSchemaValidationPipe()],
@@ -100,49 +97,50 @@ export class AlbumsController {
     input: UpdateAlbumInput,
     @CurrentUser() user: User,
   ): Promise<AlbumDetail> {
-    this.rejectVirtualAlbum(slug);
+    const albumId = this.albumId(id);
     if (input.title !== undefined) {
       await (this.renameAlbum.execute(
-        slug,
+        albumId,
         input.title,
       ) as unknown as Promise<void>);
     }
     if (input.coverMediaId !== undefined) {
       await (this.setAlbumCover.execute(
-        slug,
+        albumId,
         input.coverMediaId,
       ) as unknown as Promise<void>);
     }
-    return this.getAlbum.execute(slug, this.getFavoriteIds.execute(user.id));
+    return this.getAlbum.execute(albumId, this.getFavoriteIds.execute(user.id));
   }
 
-  @Delete(":slug")
+  @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param("slug") slug: string): Promise<void> {
-    this.rejectVirtualAlbum(slug);
-    await this.deleteAlbum.execute(slug);
+  async delete(@Param("id") id: string): Promise<void> {
+    await this.deleteAlbum.execute(this.albumId(id));
   }
 
-  @Post(":slug/media")
+  @Post(":id/media")
   @HttpCode(HttpStatus.ACCEPTED)
   @UseInterceptors(FilesInterceptor("file", 1000))
   async upload(
-    @Param("slug") slug: string,
+    @Param("id") id: string,
     @UploadedFiles() files: UploadedFile[] | undefined,
     @CurrentUser() user: User,
     @Req() request: NodeRequest,
     @Res() response: NodeResponse,
   ): Promise<void> {
+    const albumId = this.albumId(id);
     const uploaded = files ?? [];
     try {
-      this.rejectVirtualAlbum(slug);
       if (uploaded.length === 0) {
         throw new BadRequestException("At least one file is required");
       }
       const favoriteIds = this.getFavoriteIds.execute(user.id);
       const results: AddMediaResult[] = [];
       for (const file of uploaded) {
-        results.push(await this.addMedia.execute(slug, file.path, favoriteIds));
+        results.push(
+          await this.addMedia.execute(albumId, file.path, favoriteIds),
+        );
       }
       const result =
         results.length === 1 ? (results[0] as AddMediaResult) : results;
@@ -164,9 +162,11 @@ export class AlbumsController {
     }
   }
 
-  private rejectVirtualAlbum(slug: string): void {
-    if (slug === "favoris") {
-      throw new BadRequestException("The favorites album is virtual");
+  private albumId(id: string): string {
+    const result = idSchema.safeParse(id);
+    if (!result.success) {
+      throw new BadRequestException("Invalid album identifier");
     }
+    return result.data;
   }
 }

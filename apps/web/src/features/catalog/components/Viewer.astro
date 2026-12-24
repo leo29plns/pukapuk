@@ -38,13 +38,13 @@ const takenAtLabel = formatMediaDate(media.takenAt);
 />
 <gallery-viewer
   class={styles.viewer}
-  data-album-path={albumPath(album.slug)}
+  data-album-path={albumPath(album.id)}
   data-controls-hidden="false"
 >
   <div class={styles.toolbar}>
     <a
       class={styles.back}
-      href={albumPath(album.slug)}
+      href={albumPath(album.id)}
       data-viewer-back
       data-transition="album-close"
     >
@@ -62,7 +62,7 @@ const takenAtLabel = formatMediaDate(media.takenAt);
   <div class={styles.stage}>
     <a
       class={`${styles.navigation} ${styles.previous}`}
-      href={mediaPath(album.slug, previous.id)}
+      href={mediaPath(album.id, previous.id)}
       aria-label="Média précédent"
       data-viewer-previous
       data-transition="media-previous"
@@ -99,7 +99,7 @@ const takenAtLabel = formatMediaDate(media.takenAt);
     </div>
     <a
       class={`${styles.navigation} ${styles.next}`}
-      href={mediaPath(album.slug, next.id)}
+      href={mediaPath(album.id, next.id)}
       aria-label="Média suivant"
       data-viewer-next
       data-transition="media-next"
@@ -112,7 +112,7 @@ const takenAtLabel = formatMediaDate(media.takenAt);
       album.media.map((item, itemIndex) => (
         <a
           class={styles.thumbnail}
-          href={mediaPath(album.slug, item.id)}
+          href={mediaPath(album.id, item.id)}
           aria-label={`Afficher ${item.kind === "photo" ? "la photo" : "la vidéo"} ${itemIndex + 1} de l’album ${album.title}`}
           aria-current={item.id === media.id ? "true" : undefined}
           data-viewer-thumb
@@ -129,8 +129,8 @@ const takenAtLabel = formatMediaDate(media.takenAt);
   </nav>
   <div class={styles.actions}>
     <QrDialog
-      path={mediaPath(album.slug, media.id)}
-      filename={`${album.slug}-${media.id}`}
+      path={mediaPath(album.id, media.id)}
+      filename={`${album.title} ${media.id}`}
       label={`QR code de ce média de l’album ${album.title}`}
     />
     <FavoriteControl mediaId={media.id} isFavorite={media.isFavorite} />

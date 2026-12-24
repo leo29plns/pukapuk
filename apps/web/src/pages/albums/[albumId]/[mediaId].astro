@@ -15,7 +15,7 @@ interface ViewerData {
   index: number;
 }
 
-let load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+let load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
 if (load.status === "unauthenticated") {
   return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
 }

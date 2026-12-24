@@ -16,8 +16,11 @@ export function listAlbums(request: Request): Promise<AlbumSummary[]> {
   return apiData(request, apiAlbumsPath(), albumSummarySchema.array());
 }
 
-export function getAlbum(request: Request, slug: string): Promise<AlbumDetail> {
-  return apiData(request, apiAlbumDetailPath(slug), albumDetailSchema);
+export function getAlbum(
+  request: Request,
+  albumId: string,
+): Promise<AlbumDetail> {
+  return apiData(request, apiAlbumDetailPath(albumId), albumDetailSchema);
 }
 
 export function createAlbum(
@@ -33,18 +36,21 @@ export function createAlbum(
 
 export function updateAlbum(
   request: Request,
-  slug: string,
+  albumId: string,
   input: UpdateAlbumInput,
 ): Promise<AlbumDetail> {
-  return apiData(request, apiAlbumDetailPath(slug), albumDetailSchema, {
+  return apiData(request, apiAlbumDetailPath(albumId), albumDetailSchema, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(input),
   });
 }
 
-export function deleteAlbum(request: Request, slug: string): Promise<Response> {
-  return apiRequest(request, apiAlbumDetailPath(slug), { method: "DELETE" });
+export function deleteAlbum(
+  request: Request,
+  albumId: string,
+): Promise<Response> {
+  return apiRequest(request, apiAlbumDetailPath(albumId), { method: "DELETE" });
 }
 
 export function deleteMedia(

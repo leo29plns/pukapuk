@@ -15,9 +15,9 @@ interface Props {
 }
 
 const { album } = Astro.props;
-const actionPath = `/album-actions/${encodeURIComponent(album.slug)}`;
-const coverFormId = `cover-${album.slug}`;
-const dialogTitleId = `delete-title-${album.slug}`;
+const actionPath = `/album-actions/${encodeURIComponent(album.id)}`;
+const coverFormId = `cover-${album.id}`;
+const dialogTitleId = `delete-title-${album.id}`;
 const error = Astro.url.searchParams.get("error");
 const updated = Astro.url.searchParams.get("updated");
 const uploadComplete = Astro.url.searchParams.get("upload") === "done";
@@ -31,7 +31,7 @@ const statusLabels = {
 <album-editor class={styles.root} data-selection-active="true">
   <header class={styles.header}>
     <div>
-      <a class={styles.back} href={albumPath(album.slug)}>
+      <a class={styles.back} href={albumPath(album.id)}>
         <Icon name="arrow-left" class={styles.icon} />
         {album.title}
       </a>
@@ -87,7 +87,7 @@ const statusLabels = {
   <section id="upload" class={styles.section} aria-labelledby="upload-title">
     <h2 id="upload-title">Ajouter des photos et vidéos</h2>
     <p>Choisissez vos photos et vidéos : leur envoi démarre immédiatement.</p>
-    <UploadManager slug={album.slug} />
+    <UploadManager albumId={album.id} />
   </section>
 
   <section id="media" class={styles.section} aria-labelledby="media-title">

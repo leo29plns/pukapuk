@@ -21,11 +21,11 @@ const selectedIndex = Math.max(
 <reels-viewer
   class={styles.reels}
   data-initial-id={initialId}
-  data-album-path={albumPath(album.slug)}
+  data-album-path={albumPath(album.id)}
 >
   <a
     class={styles.back}
-    href={albumPath(album.slug)}
+    href={albumPath(album.id)}
     data-reels-back
     data-transition="reels-close"
   >
@@ -37,7 +37,7 @@ const selectedIndex = Math.max(
       videos.map((video, index) => (
         <ReelSlide
           media={video}
-          albumSlug={album.slug}
+          albumId={album.id}
           albumTitle={album.title}
           index={index}
           total={videos.length}

@@ -1,21 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { mediaKind } from "../src/catalog/domain/media-kind.js";
-import { slugBase, uniqueSlug } from "../src/catalog/domain/slug.js";
 import {
   InvalidRangeError,
   resolveRange,
 } from "../src/catalog/presentation/range.js";
 
 describe("library utilities", () => {
-  it("normalizes accents, empty names, reserved slugs and collisions", () => {
-    expect(slugBase("Été à Paris")).toBe("ete-a-paris");
-    expect(slugBase("!!!")).toBe("album");
-    expect(slugBase("favoris")).toBe("favoris-album");
-    expect(uniqueSlug("Été", ["ete", "ete-2"])).toBe("ete-3");
-    expect(uniqueSlug("x".repeat(140), ["x".repeat(120)])).toHaveLength(120);
-  });
-
   it("recognizes supported extensions case-insensitively", () => {
     expect(mediaKind("PHOTO.JPG")).toBe("photo");
     expect(mediaKind("photo.heic")).toBe("photo");

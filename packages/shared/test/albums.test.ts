@@ -23,7 +23,6 @@ const media = {
 const album = {
   id: "00000000-0000-4000-8000-000000000010",
   title: "Week-end",
-  slug: "week-end",
   coverMedia: media,
   mediaCount: 1,
   isVirtual: false,
@@ -32,7 +31,7 @@ const album = {
 
 describe("album schemas", () => {
   it("accepts summaries, details and the virtual favorites album", () => {
-    expect(albumSummarySchema.parse(album).slug).toBe("week-end");
+    expect(albumSummarySchema.parse(album).id).toBe(album.id);
     expect(
       albumDetailSchema.parse({ ...album, media: [media] }).media,
     ).toHaveLength(1);
@@ -40,7 +39,6 @@ describe("album schemas", () => {
       albumSummarySchema.parse({
         ...album,
         title: "Favoris",
-        slug: "favoris",
         coverMedia: null,
         mediaCount: 0,
         isVirtual: true,
@@ -48,9 +46,9 @@ describe("album schemas", () => {
     ).toBe(true);
   });
 
-  it("rejects invalid slugs and counts", () => {
+  it("rejects invalid identifiers and counts", () => {
     expect(
-      albumSummarySchema.safeParse({ ...album, slug: "Invalid Slug" }).success,
+      albumSummarySchema.safeParse({ ...album, id: "not-a-uuid" }).success,
     ).toBe(false);
     expect(
       albumSummarySchema.safeParse({ ...album, mediaCount: -1 }).success,

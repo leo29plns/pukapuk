@@ -16,7 +16,7 @@ test("tiles the mosaic without holes before the last row", async ({
     13,
   );
   try {
-    await page.goto(appUrl(albumPath(album.slug)));
+    await page.goto(appUrl(albumPath(album.id)));
     const grid = page.getByRole("list", { name: `Médias de ${album.title}` });
     await expect(grid.getByRole("listitem")).toHaveCount(13);
     const geometry = await grid.evaluate((element) => {
@@ -76,6 +76,6 @@ test("tiles the mosaic without holes before the last row", async ({
     }
     expect(holes).toEqual([]);
   } finally {
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });

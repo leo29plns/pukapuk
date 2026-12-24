@@ -63,7 +63,7 @@ describe("QR generation", () => {
     expect(rectangles[0]).toEqual([0, 0, size, size]);
   });
 
-  it("creates safe slug-based download names", () => {
+  it("creates safe title-based download names", () => {
     expect(qrFilename("Été 2026", "png")).toBe("ete-2026.png");
     expect(qrFilename("***", "svg")).toBe("pukapuk.svg");
   });

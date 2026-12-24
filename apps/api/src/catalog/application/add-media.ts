@@ -24,11 +24,11 @@ export class AddMedia {
   ) {}
 
   async execute(
-    slug: string,
+    albumId: string,
     path: string,
     favoriteIds: Set<string>,
   ): Promise<AddMediaResult> {
-    const album = this.albums.findAlbumBySlug(slug);
+    const album = this.albums.findAlbumById(albumId);
     if (album === null) {
       throw new NotFoundException("Album not found");
     }

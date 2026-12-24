@@ -1,9 +1,4 @@
-import {
-  albumPath,
-  idSchema,
-  slugSchema,
-  updateAlbumInputSchema,
-} from "@pukapuk/shared";
+import { albumPath, idSchema, updateAlbumInputSchema } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
 
 import {
@@ -19,11 +14,11 @@ const redirect = (location: string): Response =>
   });
 
 export const POST: APIRoute = async ({ request, params }) => {
-  const slug = params.slug ?? "";
-  if (!slugSchema.safeParse(slug).success) {
+  const albumId = params.albumId ?? "";
+  if (!idSchema.safeParse(albumId).success) {
     return new Response("Album not found", { status: 404 });
   }
-  const editPath = `/albums/${encodeURIComponent(slug)}/edit`;
+  const editPath = `/albums/${encodeURIComponent(albumId)}/edit`;
   const form = await request.formData();
   const action = form.get("action");
 
@@ -43,14 +38,14 @@ export const POST: APIRoute = async ({ request, params }) => {
       if (!input.success) {
         return redirect(`${editPath}?error=validation`);
       }
-      await updateAlbum(request, slug, input.data);
+      await updateAlbum(request, albumId, input.data);
       return redirect(
-        action === "rename" ? albumPath(slug) : `${editPath}?updated=cover`,
+        action === "rename" ? albumPath(albumId) : `${editPath}?updated=cover`,
       );
     }
 
     if (action === "delete-album") {
-      const response = await deleteAlbum(request, slug);
+      const response = await deleteAlbum(request, albumId);
       if (!response.ok) {
         throw new Error("Album deletion failed");
       }

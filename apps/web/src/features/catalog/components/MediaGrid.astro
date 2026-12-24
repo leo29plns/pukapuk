@@ -8,12 +8,12 @@ import MediaTile from "./MediaTile.astro";
 
 interface Props {
   media: Media[];
-  albumSlug: string;
+  albumId: string;
   albumTitle: string;
   isVirtual?: boolean;
 }
 
-const { media, albumSlug, albumTitle, isVirtual = false } = Astro.props;
+const { media, albumId, albumTitle, isVirtual = false } = Astro.props;
 const mobile = planMediaGrid(media, 3);
 const desktop = planMediaGrid(media, 6);
 const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
@@ -43,7 +43,7 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
         <>
           <p>Cet album ne contient aucun média prêt.</p>
           <Button
-            href={`${albumPath(albumSlug)}/edit#upload`}
+            href={`${albumPath(albumId)}/edit#upload`}
             variant="primary"
           >
             Ajouter des médias
@@ -62,8 +62,9 @@ const desktopById = new Map(desktop.map((tile) => [tile.media.id, tile]));
           return (
             <MediaTile
               media={tile.media}
-              albumSlug={albumSlug}
+              albumId={albumId}
               albumTitle={albumTitle}
+              isVirtual={isVirtual}
               index={index}
               mobile={tile}
               desktop={desktopTile}

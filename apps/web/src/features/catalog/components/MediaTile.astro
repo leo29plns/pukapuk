@@ -11,18 +11,28 @@ import styles from "./MediaTile.module.css";
 
 interface Props {
   media: Media;
-  albumSlug: string;
+  albumId: string;
   albumTitle: string;
   index: number;
   mobile: PlannedTile;
   desktop: PlannedTile;
+  isVirtual?: boolean;
 }
 
-const { media, albumSlug, albumTitle, index, mobile, desktop } = Astro.props;
+const {
+  media,
+  albumId,
+  albumTitle,
+  index,
+  mobile,
+  desktop,
+  isVirtual = false,
+} = Astro.props;
+const tileAlbumId = isVirtual ? media.albumId : albumId;
 const href =
   media.kind === "photo"
-    ? mediaPath(albumSlug, media.id)
-    : reelsPath(albumSlug, media.id);
+    ? mediaPath(tileAlbumId, media.id)
+    : reelsPath(tileAlbumId, media.id);
 const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${albumTitle}`;
 const style = [
   `--mobile-columns:${mobile.columns}`,

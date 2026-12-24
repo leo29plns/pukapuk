@@ -24,11 +24,11 @@ export class DrizzleAlbumRepository extends AlbumRepository {
       .map(toAlbumRecord);
   }
 
-  findAlbumBySlug(slug: string): AlbumRecord | null {
+  findAlbumById(albumId: string): AlbumRecord | null {
     const row = this.txHost.tx
       .select(albumColumns)
       .from(albums)
-      .where(eq(albums.slug, slug))
+      .where(eq(albums.id, albumId))
       .get();
     return row === undefined ? null : toAlbumRecord(row);
   }

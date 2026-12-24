@@ -8,15 +8,15 @@ import styles from "./ReelSlide.module.css";
 
 interface Props {
   media: VideoMedia;
-  albumSlug: string;
+  albumId: string;
   albumTitle: string;
   index: number;
   total: number;
   preload: boolean;
 }
 
-const { media, albumSlug, albumTitle, index, total, preload } = Astro.props;
-const path = reelsPath(albumSlug, media.id);
+const { media, albumId, albumTitle, index, total, preload } = Astro.props;
+const path = reelsPath(albumId, media.id);
 ---
 
 <article
@@ -48,7 +48,7 @@ const path = reelsPath(albumSlug, media.id);
   <div class={styles.actions}>
     <QrDialog
       path={path}
-      filename={`${albumSlug}-${media.id}`}
+      filename={`${albumTitle} ${media.id}`}
       label={`QR code de la vidéo ${index + 1} de l’album ${albumTitle}`}
       iconOnly
     />

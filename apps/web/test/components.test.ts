@@ -16,7 +16,7 @@ describe("Astro components", () => {
     const html = await container.renderToString(AlbumCard, {
       props: { album: album() },
     });
-    expect(html).toContain('href="/albums/ete"');
+    expect(html).toContain(`href="/albums/${album().id}"`);
     expect(html).toContain("Été");
     expect(html).toContain("1 élément");
     expect(html).toContain(
@@ -29,7 +29,7 @@ describe("Astro components", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(MediaGrid, {
       props: {
-        albumSlug: "favoris",
+        albumId: "00000000-0000-4000-8000-000000000001",
         albumTitle: "Favoris",
         media: [],
         isVirtual: true,
@@ -44,7 +44,7 @@ describe("Astro components", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(MediaGrid, {
       props: {
-        albumSlug: "ete",
+        albumId: album().id,
         albumTitle: "Été",
         media: [
           photo("00000000-0000-4000-8000-000000000030"),
@@ -53,10 +53,10 @@ describe("Astro components", () => {
       },
     });
     expect(html).toContain(
-      'href="/albums/ete/00000000-0000-4000-8000-000000000030"',
+      `href="/albums/${album().id}/00000000-0000-4000-8000-000000000030"`,
     );
     expect(html).toContain(
-      'href="/albums/ete/reels/00000000-0000-4000-8000-000000000031"',
+      `href="/albums/${album().id}/reels/00000000-0000-4000-8000-000000000031"`,
     );
     expect(html).toContain("1:05");
     expect(html).toContain("Médias de Été");
@@ -80,8 +80,8 @@ describe("Astro components", () => {
     const container = await AstroContainer.create();
     const qr = await container.renderToString(QrDialog, {
       props: {
-        path: "/albums/ete",
-        filename: "ete",
+        path: `/albums/${album().id}`,
+        filename: album().title,
         label: "QR code de l’album Été",
       },
     });
@@ -92,7 +92,7 @@ describe("Astro components", () => {
       },
     });
     expect(qr).toContain("<dialog");
-    expect(qr).toContain('data-path="/albums/ete"');
+    expect(qr).toContain(`data-path="/albums/${album().id}"`);
     expect(qr).toContain("Télécharger en PNG");
     expect(favorite).toContain('aria-pressed="true"');
     expect(favorite).toContain("Retirer des favoris");

@@ -1,7 +1,7 @@
 import { expect, settleViewTransition, test } from "./fixtures.js";
 import {
+  albumId,
   albumPath,
-  albumSlug,
   albumTitle,
   appUrl,
   createPhotoAlbum,
@@ -36,7 +36,7 @@ test("returns to the album with a single back after several next", async ({
   }
 
   await page.goBack();
-  await expect(page).toHaveURL(appUrl(albumPath(albumSlug())));
+  await expect(page).toHaveURL(appUrl(albumPath(albumId())));
   await expect(
     page.getByRole("list", { name: `Médias de ${albumTitle()}` }),
   ).toBeVisible();
@@ -110,7 +110,7 @@ test("restores the album scroll position when leaving a photo", async ({
     13,
   );
   try {
-    await page.goto(appUrl(albumPath(album.slug)));
+    await page.goto(appUrl(albumPath(album.id)));
     const grid = page.getByRole("list", { name: `Médias de ${album.title}` });
     const tiles = grid.getByRole("listitem");
     await expect(tiles).toHaveCount(13);
@@ -142,7 +142,7 @@ test("restores the album scroll position when leaving a photo", async ({
     await expect(page.locator("gallery-viewer")).toBeVisible();
     await settleViewTransition(page);
     await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(appUrl(albumPath(album.slug)));
+    await expect(page).toHaveURL(appUrl(albumPath(album.id)));
 
     const after = await target.boundingBox();
     if (after === null) {
@@ -151,6 +151,6 @@ test("restores the album scroll position when leaving a photo", async ({
     expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(2);
     expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(2);
   } finally {
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });

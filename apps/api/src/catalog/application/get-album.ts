@@ -5,7 +5,7 @@ import { toMedia } from "../domain/entities/media.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
 
-/** Gets one physical album by its stable slug. */
+/** Gets one physical album by its identifier. */
 @Injectable()
 export class GetAlbum {
   constructor(
@@ -13,8 +13,8 @@ export class GetAlbum {
     private readonly media: MediaRepository,
   ) {}
 
-  execute(slug: string, favoriteIds: Set<string>): AlbumDetail {
-    const album = this.albums.findAlbumBySlug(slug);
+  execute(albumId: string, favoriteIds: Set<string>): AlbumDetail {
+    const album = this.albums.findAlbumById(albumId);
     if (album === null) {
       throw new NotFoundException("Album not found");
     }
@@ -25,7 +25,6 @@ export class GetAlbum {
     return albumDetailSchema.parse({
       id: album.id,
       title: album.title,
-      slug: album.slug,
       coverMedia:
         cover === null ? null : toMedia(cover, favoriteIds.has(cover.id)),
       mediaCount: media.length,

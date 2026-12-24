@@ -3,6 +3,7 @@ import {
   type AlbumSummary,
   albumPath,
   apiMediaThumbnailPath,
+  favoritesPath,
 } from "@pukapuk/shared";
 import styles from "./AlbumCard.module.css";
 
@@ -17,12 +18,12 @@ const countLabel = `${album.mediaCount} élément${album.mediaCount > 1 ? "s" : 
 <article class={styles.card}>
   <a
     class={styles.link}
-    href={albumPath(album.slug)}
+    href={album.isVirtual ? favoritesPath() : albumPath(album.id)}
     data-transition="album-open"
   >
     <div
       class={styles.cover}
-      style={`--album-transition:album-${album.slug}`}
+      style={`--album-transition:album-${album.id}`}
     >
       {
         album.coverMedia === null ? (

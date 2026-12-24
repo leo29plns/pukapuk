@@ -6,11 +6,14 @@ import { GetFavoritesAlbum } from "./application/get-favorites-album.js";
 import { SetFavorite } from "./application/set-favorite.js";
 import { FavoritesRepository } from "./domain/ports/favorites-repository.js";
 import { DrizzleFavoritesRepository } from "./infrastructure/drizzle-favorites.repository.js";
-import { FavoritesController } from "./presentation/favorites.controller.js";
+import {
+  FavoritesController,
+  MediaFavoritesController,
+} from "./presentation/favorites.controller.js";
 
 @Module({
   imports: [DatabaseModule],
-  controllers: [FavoritesController],
+  controllers: [FavoritesController, MediaFavoritesController],
   providers: [
     GetFavoriteIds,
     GetFavoritesAlbum,

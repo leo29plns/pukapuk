@@ -18,9 +18,9 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
   const albumUrl = page.url();
-  const slug = new URL(albumUrl).pathname.split("/").filter(Boolean).at(-1);
-  if (slug === undefined) {
-    throw new Error("The created album slug is missing");
+  const albumId = new URL(albumUrl).pathname.split("/").filter(Boolean).at(-1);
+  if (albumId === undefined) {
+    throw new Error("The created album albumId is missing");
   }
 
   try {
@@ -43,7 +43,7 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
         async () => {
           const response = await page
             .context()
-            .request.get(appUrl(`/api/albums/${slug}`));
+            .request.get(appUrl(`/api/albums/${albumId}`));
           const detail = albumDetailSchema.parse(await response.json());
           return detail.media.filter((media) => media.status === "ready")
             .length;
@@ -61,6 +61,6 @@ test("creates, renames and uploads multiple files without JavaScript", async ({
     ).toBeVisible();
     expect(page.url()).toBe(albumUrl);
   } finally {
-    await deleteAlbumApi(page, slug);
+    await deleteAlbumApi(page, albumId);
   }
 });

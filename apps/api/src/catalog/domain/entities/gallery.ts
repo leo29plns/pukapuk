@@ -1,7 +1,6 @@
 export interface AlbumRecord {
   id: string;
   title: string;
-  slug: string;
   sourceDir: string;
   coverMediaId: string | null;
   createdAt: string;

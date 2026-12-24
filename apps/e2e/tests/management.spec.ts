@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures.js";
 
 import {
-  albumSlug,
+  albumId,
   albumTitle,
   appUrl,
   createAlbumApi,
@@ -20,7 +20,7 @@ test("opens add, rename and delete sheets from the album menu without leaving th
   const menu = page.getByRole("button", {
     name: `Gérer l’album ${albumTitle()}`,
   });
-  const menuPanel = page.locator(`#album-actions-${albumSlug()}`);
+  const menuPanel = page.locator(`#album-actions-${albumId()}`);
 
   await menu.click();
   await menuPanel.getByRole("link", { name: "Renommer" }).click();
@@ -64,9 +64,9 @@ test("manages an album and its media entirely online", async ({
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
   const albumUrl = page.url();
-  const slug = new URL(albumUrl).pathname.split("/").filter(Boolean).at(-1);
-  if (slug === undefined) {
-    throw new Error("The created album slug is missing");
+  const albumId = new URL(albumUrl).pathname.split("/").filter(Boolean).at(-1);
+  if (albumId === undefined) {
+    throw new Error("The created album albumId is missing");
   }
   const editUrl = `${albumUrl}/edit`;
   await expect(
@@ -130,7 +130,7 @@ test("retries a failed file without resubmitting the others", async ({
 }, testInfo) => {
   const album = await createAlbumApi(page, `Retry ${testInfo.project.name}`);
   try {
-    await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    await page.goto(appUrl(`/albums/${album.id}/edit`));
     let fail = true;
     await page.route("**/api/albums/*/media", async (route) => {
       if (fail) {
@@ -154,7 +154,7 @@ test("retries a failed file without resubmitting the others", async ({
       page.locator('[data-upload-item][data-state="ready"]'),
     ).toContainText("Prêt.", { timeout: 15_000 });
   } finally {
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });
 
@@ -163,7 +163,7 @@ test("reports an unsupported file without offering a retry", async ({
 }, testInfo) => {
   const album = await createAlbumApi(page, `Refus ${testInfo.project.name}`);
   try {
-    await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    await page.goto(appUrl(`/albums/${album.id}/edit`));
     await page.locator("[data-upload-input]").setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",
@@ -174,7 +174,7 @@ test("reports an unsupported file without offering a retry", async ({
     await expect(item).toContainText("JPEG, PNG, WebP, HEIC, MP4 et MOV");
     await expect(item.getByRole("button", { name: "Réessayer" })).toBeHidden();
   } finally {
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });
 
@@ -193,7 +193,7 @@ test("cancels the current request and the remaining queue", async ({
       await gate;
       await route.continue();
     });
-    await page.goto(appUrl(`/albums/${album.slug}/edit`));
+    await page.goto(appUrl(`/albums/${album.id}/edit`));
     const requested = page.waitForRequest("**/api/albums/*/media");
     await page
       .locator("[data-upload-input]")
@@ -213,6 +213,6 @@ test("cancels the current request and the remaining queue", async ({
   } finally {
     release();
     await page.unroute("**/api/albums/*/media");
-    await deleteAlbumApi(page, album.slug);
+    await deleteAlbumApi(page, album.id);
   }
 });

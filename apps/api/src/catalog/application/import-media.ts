@@ -6,7 +6,6 @@ import { Transactional } from "@nestjs-cls/transactional";
 import type { NewMediaRecord } from "../domain/entities/gallery.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
-import { uniqueSlug } from "../domain/slug.js";
 
 export type ImportMediaRecord = Omit<NewMediaRecord, "albumId" | "position"> & {
   position?: number;
@@ -35,10 +34,6 @@ export class ImportMedia {
       album = {
         id: randomUUID(),
         title: directory.trim().slice(0, 200) || "album",
-        slug: uniqueSlug(
-          directory,
-          this.albums.listAlbums().map((item) => item.slug),
-        ),
         sourceDir: directory,
         coverMediaId: null,
         createdAt: new Date().toISOString(),

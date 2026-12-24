@@ -13,17 +13,17 @@ import {
   apiUpload,
 } from "../../../shared/api/client";
 
-export function getBrowserAlbum(slug: string): Promise<AlbumDetail> {
-  return apiData(undefined, apiAlbumDetailPath(slug), albumDetailSchema);
+export function getBrowserAlbum(albumId: string): Promise<AlbumDetail> {
+  return apiData(undefined, apiAlbumDetailPath(albumId), albumDetailSchema);
 }
 
 export function addMedia(
-  slug: string,
+  albumId: string,
   file: File,
   onProgress?: (loaded: number, total: number) => void,
 ): ApiUploadTask<AddMediaResponse> {
   return apiUpload(
-    apiAlbumMediaPath(slug),
+    apiAlbumMediaPath(albumId),
     file,
     addMediaResponseSchema,
     onProgress,

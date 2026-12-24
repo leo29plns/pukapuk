@@ -14,7 +14,7 @@ const { album } = Astro.props;
 
 <header
   class={styles.header}
-  style={`--album-transition:album-${album.slug}`}
+  style={`--album-transition:album-${album.id}`}
 >
   <div class={styles.heading}>
     <a class={styles.back} href="/" data-transition="album-close">
@@ -29,8 +29,8 @@ const { album } = Astro.props;
   {
     album.isVirtual ? (
       <QrDialog
-        path={albumPath(album.slug)}
-        filename={album.slug}
+        path={albumPath(album.id)}
+        filename={album.title}
         label={`QR code de l’album ${album.title}`}
       />
     ) : (

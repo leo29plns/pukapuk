@@ -21,7 +21,6 @@ export class GetFavoritesAlbum {
     return albumSummarySchema.parse({
       id: favoritesAlbumId,
       title: "Favoris",
-      slug: "favoris",
       coverMedia: media[0] ?? null,
       mediaCount: media.length,
       isVirtual: true,

@@ -28,7 +28,6 @@ import type { storageConfig } from "../src/config/storage.config.js";
 const album: AlbumRecord = {
   id: "00000000-0000-4000-8000-000000000010",
   title: "Été",
-  slug: "ete",
   sourceDir: "Été",
   coverMediaId: null,
   createdAt: "2026-01-01T00:00:00.000Z",
@@ -88,7 +87,7 @@ describe("delete compensation", () => {
 
   it("restores the files when the album delete fails", async () => {
     const albums = {
-      findAlbumBySlug: () => album,
+      findAlbumById: () => album,
       delete: () => {
         throw new Error("database unavailable");
       },
@@ -98,7 +97,7 @@ describe("delete compensation", () => {
     } as unknown as MediaRepository;
     const useCase = new DeleteAlbum(albums, mediaRepository, files);
 
-    await expect(useCase.execute(album.slug)).rejects.toThrow(
+    await expect(useCase.execute(album.id)).rejects.toThrow(
       "database unavailable",
     );
     await expectFilesRestored();
@@ -121,7 +120,7 @@ describe("delete compensation", () => {
 
   it("keeps the files in trash when the delete succeeds", async () => {
     const albums = {
-      findAlbumBySlug: () => album,
+      findAlbumById: () => album,
       delete: () => {},
     } as unknown as AlbumRepository;
     const mediaRepository = {
@@ -129,7 +128,7 @@ describe("delete compensation", () => {
     } as unknown as MediaRepository;
     const useCase = new DeleteAlbum(albums, mediaRepository, files);
 
-    await useCase.execute(album.slug);
+    await useCase.execute(album.id);
 
     expect(await readdir(paths.trashDir)).not.toEqual([]);
     await expect(

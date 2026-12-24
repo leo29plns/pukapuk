@@ -1,8 +1,8 @@
 import { expect, test } from "./fixtures.js";
 
 import {
+  albumId,
   albumPath,
-  albumSlug,
   albumTitle,
   appUrl,
   password,
@@ -17,7 +17,7 @@ test.use({
 test("redirects to login and returns to the requested album without JavaScript", async ({
   page,
 }) => {
-  const path = albumPath(albumSlug());
+  const path = albumPath(albumId());
   await page.goto(appUrl(path));
   await page.waitForURL((url) => url.pathname === "/login");
   expect(new URL(page.url()).searchParams.get("next")).toBe(path);

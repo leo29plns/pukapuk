@@ -5,17 +5,17 @@ import Button from "../../../../shared/components/Button.astro";
 import styles from "./UploadManager.module.css";
 
 interface Props {
-  slug: string;
+  albumId: string;
 }
 
-const { slug } = Astro.props;
-const progressId = `upload-progress-${slug}`;
+const { albumId } = Astro.props;
+const progressId = `upload-progress-${albumId}`;
 ---
 
-<upload-manager class={styles.root} data-slug={slug}>
+<upload-manager class={styles.root} data-album-id={albumId}>
   <form
     method="post"
-    action={apiAlbumMediaPath(slug)}
+    action={apiAlbumMediaPath(albumId)}
     enctype="multipart/form-data"
     class={styles.form}
     data-upload-form
@@ -23,7 +23,7 @@ const progressId = `upload-progress-${slug}`;
     <input
       type="hidden"
       name="next"
-      value={`${albumPath(slug)}/edit?upload=done`}
+      value={`${albumPath(albumId)}/edit?upload=done`}
     />
     <label class={styles.field}>
       <span>Photos et vidéos</span>
@@ -58,7 +58,7 @@ const progressId = `upload-progress-${slug}`;
   </p>
   <a
     class={styles.done}
-    href={`${albumPath(slug)}?upload=done`}
+    href={`${albumPath(albumId)}?upload=done`}
     data-upload-done
     hidden
   >

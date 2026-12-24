@@ -5,7 +5,7 @@ export interface E2EEnvironment {
   baseURL: string;
   username: string;
   password: string;
-  albumSlug: string;
+  albumId: string;
   albumTitle: string;
   fixtureDir: string;
   heicFixture: string;

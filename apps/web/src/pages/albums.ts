@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
   try {
     const album = await createAlbum(request, input.data);
-    return redirect(albumPath(album.slug));
+    return redirect(albumPath(album.id));
   } catch {
     return redirect(errorPath(next));
   }

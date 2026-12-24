@@ -1,0 +1,46 @@
+---
+import { loginPath } from "@pukapuk/shared";
+
+import AlbumHeader from "../features/catalog/components/AlbumHeader.astro";
+import MediaGrid from "../features/catalog/components/MediaGrid.astro";
+import { getFavorites } from "../features/favorites/api/favorites";
+import { currentUser } from "../features/identity/api/session";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StatusState from "../shared/components/StatusState.astro";
+import { currentInternalPath } from "../shared/navigation";
+
+const user = await currentUser(Astro.request);
+if (user === null) {
+  return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
+}
+let album = null;
+let failed = false;
+try {
+  album = await getFavorites(Astro.request);
+} catch {
+  failed = true;
+  Astro.response.status = 502;
+}
+---
+
+<BaseLayout title="Favoris" user={user} edgeToEdge={album !== null}>
+  {
+    failed || album === null ? (
+      <StatusState
+        status="error"
+        title="Favoris"
+        message="Impossible de charger vos favoris. Réessayez dans un instant."
+      />
+    ) : (
+      <>
+        <AlbumHeader album={album} />
+        <MediaGrid
+          media={album.media.filter((media) => media.status === "ready")}
+          albumId={album.id}
+          albumTitle={album.title}
+          isVirtual
+        />
+      </>
+    )
+  }
+</BaseLayout>

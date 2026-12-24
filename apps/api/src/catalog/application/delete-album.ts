@@ -12,8 +12,8 @@ export class DeleteAlbum {
     private readonly files: MediaFileManager,
   ) {}
 
-  async execute(slug: string): Promise<void> {
-    const album = this.albums.findAlbumBySlug(slug);
+  async execute(albumId: string): Promise<void> {
+    const album = this.albums.findAlbumById(albumId);
     if (album === null) {
       throw new NotFoundException("Album not found");
     }

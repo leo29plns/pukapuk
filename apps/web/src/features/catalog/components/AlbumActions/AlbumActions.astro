@@ -11,9 +11,9 @@ interface Props {
 }
 
 const { album } = Astro.props;
-const menuId = `album-actions-${album.slug}`;
+const menuId = `album-actions-${album.id}`;
 const qrTriggerId = `${menuId}-qr`;
-const editPath = `${albumPath(album.slug)}/edit`;
+const editPath = `${albumPath(album.id)}/edit`;
 ---
 
 <div class={styles.root}>
@@ -33,8 +33,8 @@ const editPath = `${albumPath(album.slug)}/edit`;
     <a class={styles.link} href={`${editPath}#delete`} data-sheet-open="delete">Supprimer l’album</a>
   </div>
   <QrDialog
-    path={albumPath(album.slug)}
-    filename={album.slug}
+    path={albumPath(album.id)}
+    filename={album.title}
     label={`QR code de l’album ${album.title}`}
     triggerId={qrTriggerId}
   />

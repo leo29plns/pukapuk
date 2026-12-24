@@ -9,7 +9,7 @@ import StatusState from "../../shared/components/StatusState.astro";
 import { currentInternalPath } from "../../shared/navigation";
 import { loadAlbumPage } from "./load-album-page";
 
-const load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+const load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
 if (load.status === "unauthenticated") {
   return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
 }
@@ -42,7 +42,7 @@ const title = album?.title ?? "Album";
         <AlbumHeader album={album} />
         <MediaGrid
           media={album.media.filter((media) => media.status === "ready")}
-          albumSlug={album.slug}
+          albumId={album.id}
           albumTitle={album.title}
           isVirtual={album.isVirtual}
         />

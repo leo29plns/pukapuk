@@ -2,6 +2,7 @@
 import { type AlbumSummary, loginPath, type User } from "@pukapuk/shared";
 import { listAlbums } from "../features/catalog/api/albums";
 import AlbumGrid from "../features/catalog/components/AlbumGrid.astro";
+import { getFavorites } from "../features/favorites/api/favorites";
 import { currentUser } from "../features/identity/api/session";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { currentInternalPath } from "../shared/navigation";
@@ -12,7 +13,11 @@ let failed = false;
 try {
   user = await currentUser(Astro.request);
   if (user !== null) {
-    albums = await listAlbums(Astro.request);
+    const [physicalAlbums, favorites] = await Promise.all([
+      listAlbums(Astro.request),
+      getFavorites(Astro.request),
+    ]);
+    albums = [favorites, ...physicalAlbums];
   }
 } catch {
   failed = true;

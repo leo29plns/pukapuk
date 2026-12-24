@@ -10,10 +10,10 @@ interface Props {
 }
 
 const { album } = Astro.props;
-const actionPath = `/album-actions/${encodeURIComponent(album.slug)}`;
-const uploadTitleId = `sheet-upload-title-${album.slug}`;
-const renameTitleId = `sheet-rename-title-${album.slug}`;
-const deleteTitleId = `sheet-delete-title-${album.slug}`;
+const actionPath = `/album-actions/${encodeURIComponent(album.id)}`;
+const uploadTitleId = `sheet-upload-title-${album.id}`;
+const renameTitleId = `sheet-rename-title-${album.id}`;
+const deleteTitleId = `sheet-delete-title-${album.id}`;
 ---
 
 <album-sheets class={styles.root}>
@@ -26,7 +26,7 @@ const deleteTitleId = `sheet-delete-title-${album.slug}`;
       <h2 id={uploadTitleId}>Ajouter des photos</h2>
       <Button variant="quiet" type="button" data-sheet-close>Fermer</Button>
     </div>
-    <UploadManager slug={album.slug} />
+    <UploadManager albumId={album.id} />
   </dialog>
   <dialog
     class={styles.sheet}

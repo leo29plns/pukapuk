@@ -12,6 +12,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ImportLibrary } from "../src/catalog/application/import-library.js";
+import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import {
   createTestApplication,
   type TestApplication,
@@ -107,7 +108,7 @@ describe("gallery HTTP integration", () => {
     const albums = albumSummarySchema
       .array()
       .parse(await albumsResponse.json());
-    const album = albums.find((item) => item.slug === "ete");
+    const album = albums.find((item) => item.title === "Été");
     expect(album).toMatchObject({
       title: "Été",
       mediaCount: 1,
@@ -119,7 +120,7 @@ describe("gallery HTTP integration", () => {
     });
 
     const detailResponse = await fetch(
-      `${application.baseUrl}/api/albums/ete`,
+      `${application.baseUrl}/api/albums/${album?.id}`,
       { headers },
     );
     const detail = albumDetailSchema.parse(await detailResponse.json());
@@ -217,7 +218,7 @@ describe("gallery HTTP integration", () => {
 
     const cookie = await login(application, "alice");
     const detailResponse = await fetch(
-      `${application.baseUrl}/api/albums/grand-album`,
+      `${application.baseUrl}/api/albums/${(await application.app.get(AlbumRepository).findAlbumBySourceDir("Grand album"))?.id}`,
       { headers: { cookie } },
     );
     const detail = albumDetailSchema.parse(await detailResponse.json());
@@ -250,7 +251,7 @@ describe("gallery HTTP integration", () => {
     expect(await importLibrary()).toMatchObject({ imported: 1, failed: 0 });
     const cookie = await login(application, "alice");
     const detailResponse = await fetch(
-      `${application.baseUrl}/api/albums/orientation`,
+      `${application.baseUrl}/api/albums/${(await application.app.get(AlbumRepository).findAlbumBySourceDir("Orientation"))?.id}`,
       { headers: { cookie } },
     );
     const detail = albumDetailSchema.parse(await detailResponse.json());
@@ -278,7 +279,7 @@ describe("gallery HTTP integration", () => {
     const aliceCookie = await login(application, "alice");
     const bobCookie = await login(application, "bob");
     const detailResponse = await fetch(
-      `${application.baseUrl}/api/albums/voyage`,
+      `${application.baseUrl}/api/albums/${(await application.app.get(AlbumRepository).findAlbumBySourceDir("Voyage"))?.id}`,
       { headers: { cookie: aliceCookie } },
     );
     const detail = albumDetailSchema.parse(await detailResponse.json());
@@ -331,14 +332,12 @@ describe("gallery HTTP integration", () => {
       );
     }
 
-    const aliceFavorites = await fetch(
-      `${application.baseUrl}/api/albums/favoris`,
-      { headers: { cookie: aliceCookie } },
-    );
-    const bobFavorites = await fetch(
-      `${application.baseUrl}/api/albums/favoris`,
-      { headers: { cookie: bobCookie } },
-    );
+    const aliceFavorites = await fetch(`${application.baseUrl}/api/favorites`, {
+      headers: { cookie: aliceCookie },
+    });
+    const bobFavorites = await fetch(`${application.baseUrl}/api/favorites`, {
+      headers: { cookie: bobCookie },
+    });
     expect(
       albumDetailSchema.parse(await aliceFavorites.json()).media,
     ).toHaveLength(0);
@@ -347,28 +346,22 @@ describe("gallery HTTP integration", () => {
     ).toHaveLength(1);
   });
 
-  it("keeps slugs stable across accent, empty and reserved-name collisions", async () => {
+  it("keeps album identifiers stable across repeated imports", async () => {
     for (const album of ["Été", "Ete", "!!!", "favoris"]) {
       await addPhoto(album);
     }
     expect(await importLibrary()).toMatchObject({ imported: 4, failed: 0 });
     const cookie = await login(application, "alice");
-    const readSlugs = async () => {
+    const readAlbums = async () => {
       const response = await fetch(`${application.baseUrl}/api/albums`, {
         headers: { cookie },
       });
-      const albums = albumSummarySchema.array().parse(await response.json());
-      return new Map(albums.map((album) => [album.title, album.slug]));
+      return albumSummarySchema.array().parse(await response.json());
     };
-
-    const first = await readSlugs();
-    expect([first.get("Été"), first.get("Ete")].sort()).toEqual([
-      "ete",
-      "ete-2",
-    ]);
-    expect(first.get("!!!")).toBe("album");
-    expect(first.get("favoris")).toBe("favoris-album");
+    const first = await readAlbums();
+    expect(new Set(first.map((album) => album.id)).size).toBe(4);
+    expect(first.every((album) => album.id.length === 36)).toBe(true);
     expect(await importLibrary()).toMatchObject({ imported: 0, skipped: 4 });
-    expect(await readSlugs()).toEqual(first);
+    expect(await readAlbums()).toEqual(first);
   });
 });

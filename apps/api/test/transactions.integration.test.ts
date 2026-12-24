@@ -38,7 +38,6 @@ describe("synchronous transactions", () => {
     albums.create({
       id: existingAlbumId,
       title: "Existing",
-      slug: "existing",
       sourceDir: "Existing",
       createdAt: now,
     });

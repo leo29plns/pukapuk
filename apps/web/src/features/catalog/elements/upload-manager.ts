@@ -147,14 +147,14 @@ class UploadManagerElement extends HTMLElement {
     item: UploadItem,
     onProgress: (ratio: number) => void,
   ): Promise<void> {
-    const slug = this.dataset.slug;
-    if (slug === undefined) {
-      throw new Error("Missing album slug");
+    const albumId = this.dataset.albumId;
+    if (albumId === undefined) {
+      throw new Error("Missing album identifier");
     }
     this.setState(item, "uploading", "Envoi…");
     item.progress.value = 0;
     item.retry.hidden = true;
-    const task = addMedia(slug, item.file, (loaded, total) => {
+    const task = addMedia(albumId, item.file, (loaded, total) => {
       const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
       item.progress.value = ratio * 100;
       onProgress(ratio);
@@ -174,7 +174,7 @@ class UploadManagerElement extends HTMLElement {
       }
       this.setState(item, "processing", "Conversion en arrière-plan…");
       item.progress.removeAttribute("value");
-      const media = await this.waitForMedia(slug, result.media.id);
+      const media = await this.waitForMedia(albumId, result.media.id);
       if (media.status === "ready") {
         item.progress.value = 100;
         this.setState(item, "ready", "Prêt.");
@@ -204,9 +204,9 @@ class UploadManagerElement extends HTMLElement {
     }
   }
 
-  private async waitForMedia(slug: string, id: string): Promise<Media> {
+  private async waitForMedia(albumId: string, id: string): Promise<Media> {
     while (!this.cancelled) {
-      const album = await getBrowserAlbum(slug);
+      const album = await getBrowserAlbum(albumId);
       const media = album.media.find((item) => item.id === id);
       if (media === undefined) {
         throw new Error("Uploaded media not found");

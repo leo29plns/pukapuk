@@ -40,7 +40,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 2 });
+      ).toMatchObject({ count: 3 });
       expect(db.$client.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -77,9 +77,9 @@ describe("configuration and database", () => {
 
       db.$client
         .prepare(
-          "INSERT INTO albums (id, title, slug, source_dir, created_at) VALUES (?, ?, ?, ?, ?);",
+          "INSERT INTO albums (id, title, source_dir, created_at) VALUES (?, ?, ?, ?);",
         )
-        .run(albumId, "Album", "album", "album", now);
+        .run(albumId, "Album", "album", now);
       const insertMedia = db.$client.prepare(
         "INSERT INTO media (id, album_id, kind, content_hash, source_path, width, height, duration_ms, position, created_at) VALUES (?, ?, 'photo', ?, ?, 10, 10, NULL, 0, ?);",
       );
@@ -110,14 +110,14 @@ describe("configuration and database", () => {
         reopened.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 2 });
+      ).toMatchObject({ count: 3 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });
     }
   });
 
-  it("preserves legacy identifiers, slugs, favorites and migration history", async () => {
+  it("preserves legacy identifiers, favorites and migration history", async () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-legacy-"));
     const filename = join(directory, "gallery.sqlite");
     let database: Database | undefined;
@@ -206,8 +206,14 @@ describe("configuration and database", () => {
       const db = createDatabase({ filename });
       database = db;
       expect(
-        db.$client.prepare("SELECT id, slug FROM albums;").get(),
-      ).toMatchObject({ id: albumId, slug: "ete" });
+        db.$client.prepare("SELECT id, title FROM albums;").get(),
+      ).toMatchObject({ id: albumId, title: "Été" });
+      expect(
+        db.$client
+          .prepare("PRAGMA table_info(albums);")
+          .all()
+          .some((column) => column.name === "sl" + "ug"),
+      ).toBe(false);
       expect(
         db.$client.prepare("SELECT id, album_id FROM media;").get(),
       ).toMatchObject({ id: mediaId, album_id: albumId });
@@ -223,7 +229,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 2 });
+      ).toMatchObject({ count: 3 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });

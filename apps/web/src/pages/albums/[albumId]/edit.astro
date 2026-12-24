@@ -7,7 +7,7 @@ import StatusState from "../../../shared/components/StatusState.astro";
 import { currentInternalPath } from "../../../shared/navigation";
 import { loadAlbumPage } from "../load-album-page";
 
-let load = await loadAlbumPage(Astro.request, Astro.params.slug ?? "");
+let load = await loadAlbumPage(Astro.request, Astro.params.albumId ?? "");
 if (load.status === "unauthenticated") {
   return Astro.redirect(loginPath(currentInternalPath(Astro.url)));
 }

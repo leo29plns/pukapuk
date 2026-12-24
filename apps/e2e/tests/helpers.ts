@@ -35,8 +35,8 @@ export function password(): string {
   return environment().password;
 }
 
-export function albumSlug(): string {
-  return environment().albumSlug;
+export function albumId(): string {
+  return environment().albumId;
 }
 
 export function albumTitle(): string {
@@ -67,19 +67,20 @@ export async function createAlbumApi(
   return albumSummarySchema.parse(await response.json());
 }
 
-export async function deleteAlbumApi(page: Page, slug: string): Promise<void> {
+export async function deleteAlbumApi(
+  page: Page,
+  albumId: string,
+): Promise<void> {
   const response = await page
     .context()
-    .request.delete(appUrl(apiAlbumDetailPath(slug)), {
+    .request.delete(appUrl(apiAlbumDetailPath(albumId)), {
       headers: { origin: origin() },
     });
   expect(response.ok()).toBeTruthy();
 }
 
 export async function resetFavorites(page: Page): Promise<void> {
-  const response = await page
-    .context()
-    .request.get(appUrl("/api/albums/favoris"));
+  const response = await page.context().request.get(appUrl("/api/favorites"));
   expect(response.ok()).toBeTruthy();
   const album = albumDetailSchema.parse(await response.json());
   for (const media of album.media) {
@@ -93,7 +94,7 @@ export async function resetFavorites(page: Page): Promise<void> {
 }
 
 export async function openAlbum(page: Page): Promise<void> {
-  await page.goto(appUrl(albumPath(albumSlug())));
+  await page.goto(appUrl(albumPath(albumId())));
   await expect(
     page.getByRole("heading", { name: albumTitle(), exact: true }),
   ).toBeVisible();
@@ -123,7 +124,7 @@ export async function createPhotoAlbum(
       .toBuffer();
     const response = await page
       .context()
-      .request.post(appUrl(apiAlbumMediaPath(album.slug)), {
+      .request.post(appUrl(apiAlbumMediaPath(album.id)), {
         headers: { origin: origin() },
         multipart: {
           file: {
@@ -140,7 +141,7 @@ export async function createPhotoAlbum(
       async () => {
         const response = await page
           .context()
-          .request.get(appUrl(apiAlbumDetailPath(album.slug)));
+          .request.get(appUrl(apiAlbumDetailPath(album.id)));
         const detail = albumDetailSchema.parse(await response.json());
         return (
           detail.media.length === photoCount &&

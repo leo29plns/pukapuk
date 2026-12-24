@@ -16,8 +16,8 @@ export class SetAlbumCover {
   ) {}
 
   @Transactional()
-  execute(slug: string, mediaId: string | null): void {
-    const album = this.albums.findAlbumBySlug(slug);
+  execute(albumId: string, mediaId: string | null): void {
+    const album = this.albums.findAlbumById(albumId);
     if (album === null) {
       throw new NotFoundException("Album not found");
     }

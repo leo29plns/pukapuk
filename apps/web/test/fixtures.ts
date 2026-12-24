@@ -41,7 +41,6 @@ export function album(): AlbumSummary {
   return {
     id: cover.albumId,
     title: "Été",
-    slug: "ete",
     coverMedia: cover,
     mediaCount: 1,
     isVirtual: false,

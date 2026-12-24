@@ -12,7 +12,6 @@ import {
 export const albums = sqliteTable("albums", {
   id: text().primaryKey(),
   title: text().notNull(),
-  slug: text().notNull().unique(),
   sourceDir: text("source_dir").notNull().unique(),
   coverMediaId: text("cover_media_id").references(
     (): AnySQLiteColumn => media.id,

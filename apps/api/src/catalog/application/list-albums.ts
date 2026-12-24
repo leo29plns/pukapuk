@@ -31,7 +31,6 @@ export class ListAlbums {
       return albumSummarySchema.parse({
         id: album.id,
         title: album.title,
-        slug: album.slug,
         coverMedia:
           cover === null ? null : toMedia(cover, favoriteIds.has(cover.id)),
         mediaCount: albumMedia.length,

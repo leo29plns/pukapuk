@@ -1,8 +1,8 @@
 import { expect, test } from "./fixtures.js";
 
 import {
+  albumId,
   albumPath,
-  albumSlug,
   albumTitle,
   appUrl,
   favoritesPath,
@@ -35,7 +35,7 @@ test("shows favorites first, a full-bleed mosaic and the photo viewer", async ({
   expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
 
   await page.getByRole("link", { name: new RegExp(albumTitle()) }).click();
-  await page.waitForURL((url) => url.pathname === albumPath(albumSlug()));
+  await page.waitForURL((url) => url.pathname === albumPath(albumId()));
   const grid = page.getByRole("list", {
     name: `Médias de ${albumTitle()}`,
   });
@@ -198,12 +198,12 @@ test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {
     .getByRole("button", { name: `Gérer l’album ${albumTitle()}` })
     .click();
   await page
-    .locator(`#album-actions-${albumSlug()}`)
+    .locator(`#album-actions-${albumId()}`)
     .getByRole("button", { name: "QR code", exact: true })
     .click();
   const dialog = page.getByRole("dialog", { name: label });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(appUrl(albumPath(albumSlug())));
+  await expect(dialog).toContainText(appUrl(albumPath(albumId())));
 
   for (const extension of ["svg", "png"] as const) {
     const pending = page.waitForEvent("download");
@@ -213,7 +213,7 @@ test("opens the album QR dialog and exports SVG and PNG", async ({ page }) => {
       })
       .click();
     const download = await pending;
-    expect(download.suggestedFilename()).toBe(`${albumSlug()}.${extension}`);
+    expect(download.suggestedFilename()).toBe(`${albumId()}.${extension}`);
   }
   await dialog.getByRole("button", { name: "Fermer" }).click();
   await expect(dialog).toBeHidden();
