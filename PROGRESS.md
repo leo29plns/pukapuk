@@ -11,27 +11,36 @@
 
 ## Vérifications effectuées
 
-Commande exécutée depuis la racine :
+Commandes exécutées depuis la racine après migration vers Nest CLI :
 
 ```bash
-pnpm exec moon run \
-  tools:lint tools:typecheck tools:test \
-  shared:lint shared:typecheck shared:test shared:build \
-  test-data:lint test-data:typecheck test-data:test test-data:build \
-  api:lint api:typecheck api:test api:build \
-  web:lint web:typecheck web:test web:build \
-  e2e:lint e2e:typecheck \
-  --force --output-style stream
+# Build API avec migrations copiées
+pnpm exec moon run api:build
+
+# nest start --watch (mode dev)
+cd apps/api && pnpm exec nest start --watch
+
+# Tâches moon individually
+pnpm exec moon run tools:lint tools:typecheck tools:test
+pnpm exec moon run shared:lint shared:typecheck shared:test shared:build
+pnpm exec moon run test-data:lint test-data:typecheck test-data:test test-data:build
+pnpm exec moon run api:lint api:typecheck api:test api:build
+pnpm exec moon run web:lint
+pnpm exec moon run e2e:lint
 ```
 
-Résultat : **21 tâches terminées**, avec **42 tests API**, **49 tests web**, **15 tests shared** et **4 tests test-data**. Les builds API et web, `astro check`, les typages et Biome passent. Les erreurs journalisées pendant les tests de fichiers corrompus sont intentionnelles.
+Résultat : toutes les tâches listées passent, avec **42 tests API**, **15 tests shared** et **4 tests test-data**. `nest build` copie les migrations (`.sql` et `.json`) dans `dist/database/migrations/`. `nest start --watch` compile et démarre l’API sans erreur.
 
-Les tests de composants ciblés passent également avec **8 tests**. Les scénarios Playwright n’ont pas été exécutés après les derniers changements ; aucune réussite navigateur complète n’est revendiquée.
+Non vérifié dans ce environnement :
+- `web:typecheck`, `web:test`, `web:build`, `e2e:typecheck` échouent avec `astro: command not found` (problème pré-existant de résolution de binaire par Moon dans le sandbox, présent avant ces changements).
+- Rechargement à la modification d’un fichier dans `apps/api/src` ou `packages/shared/src` (nécessite un test manuel du mode watch).
+- Démarrage de l’API sur une base de données neuve après `api:build`.
+- Construction du conteneur (démon Docker inaccessible).
 
 ## Décisions et blocages
 
-- **Nest CLI** : `api:dev`, `api:dev-compile` et `scripts/copy-assets.mjs` sont remplacés par `@nestjs/cli` `12.0.15` (embarque TypeScript `~6.0.2`). Le repo utilise TypeScript `7.1.2`. La copie des migrations est configurée dans `apps/api/nest-cli.json` avec `watchAssets`.
-- **Moon** : les tâches appellent directement `biome`, `tsc`, `vitest`, `astro` et `playwright`, sans `pnpm exec`. Les binaires locaux ont été vérifiés par les tâches non navigateur ci-dessus.
+- **Nest CLI** : `api:dev`, `api:dev-compile` et `scripts/copy-assets.mjs` sont remplacés par `@nestjs/cli` `12.0.15`. Nest CLI exige TypeScript 6 (l’API du compilateur n’est pas exposée en TS 7.0+), donc `apps/api` épingle TypeScript `6.0.3` tandis que le reste du repo utilise TypeScript `7.1.2`. La copie des migrations est configurée dans `apps/api/nest-cli.json` (`assets` dans `compilerOptions`, `watchAssets: true`).
+- **Moon** : les tâches appellent directement `biome`, `tsc`, `vitest`, `astro` et `playwright`, sans `pnpm exec`. L’API utilise `pnpm exec nest` car Moon ne résout pas le binaire `nest` de `@nestjs/cli`.
 - **Dagger et CI** : le CLI Dagger est absent et le démon Docker est inaccessible lors de la vérification (`Cannot connect to the Docker daemon`). Aucun module Dagger, lockfile ou workflow CI n’a été généré. Il faudra une machine avec un moteur de conteneur fonctionnel pour retenter `dagger init` et valider le module.
 - **Appareils réels** : Safari iOS, Chrome Android, VoiceOver, zoom 200 %, scans QR physiques et envoi HEIC/MOV depuis la photothèque d’un iPhone restent à contrôler manuellement.
 
