@@ -8,10 +8,14 @@
 
 `main` et `develop` n’acceptent que des pull requests dont le contrôle `CI` est vert.
 
+## Version
+
+Changesets calcule la version d’après les changements décrits. L’application, l’API et le site ont toujours la même : un changement dans l’un des trois fait avancer les trois.
+
 ## Proposer un changement
 
 1. Partir de `develop`.
-2. Décrire le changement avec `pnpm changeset`. Le texte finit dans `CHANGELOG.md` : l’écrire pour les utilisateurs. Si rien ne change pour eux, utiliser `pnpm changeset --empty`.
+2. Décrire le changement avec `pnpm changeset`, en choisissant `pukapuk`, ou `@pukapuk/api` et `@pukapuk/web` s’il ne concerne que le serveur ou le site. Le texte finit dans `CHANGELOG.md` : l’écrire pour les utilisateurs. Si rien ne change pour eux, utiliser `pnpm changeset --empty`.
 3. Ouvrir la pull request vers `develop`.
 
 La CI refuse un message de commit hors norme ou une pull request sans changeset. Tous ces contrôles se lancent aussi sur votre machine :
@@ -23,13 +27,19 @@ dagger api call pull-request --base=origin/develop --head="$(git branch --show-c
 
 ## Sortir une version
 
-1. Créer `release/1.2` depuis `develop`, puis la pousser. Le workflow `Release` publie `v1.2.0-rc.0` et son image.
-2. Essayer l’image `:rc`. Corriger par des pull requests vers `release/1.2`, avec un changeset : chacune publie la candidate suivante.
-3. Dans l’onglet Actions, lancer `Release` à la main sur `release/1.2`. La version devient `1.2.0` et une pull request s’ouvre vers `main`.
+1. Dans l’onglet Actions, lancer `Start release` sur `develop`. Changesets calcule la version suivante. Le workflow crée la branche `release/1.2.0`, puis publie `v1.2.0-rc.0` et son image.
+2. Essayer l’image `:rc`. Corriger par des pull requests vers `release/1.2.0`, avec un changeset : chacune publie la candidate suivante.
+3. Dans l’onglet Actions, lancer `Finalize release` en choisissant la branche `release/1.2.0`. La version devient `1.2.0` et une pull request s’ouvre vers `main`.
 4. La fusionner **avec un commit de fusion**, pas un squash. `v1.2.0` et son image sont publiées.
 5. Fusionner, de la même façon, la pull request qui ramène `main` dans `develop`.
 
-Un correctif urgent suit les mêmes étapes, sur une branche `hotfix/*` créée depuis `main`.
+Un correctif urgent commence par une branche `hotfix/*` créée à la main depuis `main`, puis suit les étapes 2 à 5.
+
+| Workflow           | Lancement                                                 | Branche                         |
+| ------------------ | --------------------------------------------------------- | ------------------------------- |
+| `Start release`    | à la main                                                 | `develop`                       |
+| `Publish release`  | à chaque push, ou à la main pour réessayer après un échec | `release/*`, `hotfix/*`, `main` |
+| `Finalize release` | à la main                                                 | `release/*`, `hotfix/*`         |
 
 Par défaut, GitHub interdit aux workflows d’ouvrir une pull request. Le résultat du workflow donne alors le lien pour l’ouvrir soi-même. Pour l’autoriser : Settings > Actions > General > Allow GitHub Actions to create and approve pull requests.
 

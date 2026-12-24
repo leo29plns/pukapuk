@@ -1,10 +1,16 @@
-name: Release
+name: Publish release
 
 on:
   push:
     branches: [main, "release/**", "hotfix/**"]
-  # On a release/* or hotfix/* branch: prepares the final version.
+  # Publishes again after a failure.
   workflow_dispatch:
+  # The manual workflows run another step.
+  workflow_call:
+    inputs:
+      step:
+        type: string
+        required: true
 
 permissions:
   actions: write
@@ -36,13 +42,13 @@ jobs:
           REGISTRY_USERNAME: ${{ vars.REGISTRY_USERNAME || github.actor }}
           REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD || github.token }}
           GITHUB_TOKEN: ${{ github.token }}
-          FINALIZE: ${{ github.event_name == 'workflow_dispatch' }}
+          STEP: ${{ inputs.step || 'publish' }}
         run: >
           dagger api call release
+          --step="$STEP"
           --branch="$GITHUB_REF_NAME"
           --repository="$GITHUB_REPOSITORY"
           --image="$IMAGE"
           --username="$REGISTRY_USERNAME"
           --password=env://REGISTRY_PASSWORD
           --token=env://GITHUB_TOKEN
-          --finalize="$FINALIZE"

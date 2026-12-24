@@ -5,8 +5,16 @@ export class GitHub {
     private readonly token: string,
   ) {}
 
-  async hasTag(tag: string): Promise<boolean> {
-    const response = await this.request("GET", `git/ref/tags/${tag}`);
+  hasTag(tag: string): Promise<boolean> {
+    return this.hasReference(`tags/${tag}`);
+  }
+
+  hasBranch(branch: string): Promise<boolean> {
+    return this.hasReference(`heads/${branch}`);
+  }
+
+  private async hasReference(name: string): Promise<boolean> {
+    const response = await this.request("GET", `git/ref/${name}`);
     if (response.status === 404) {
       return false;
     }
