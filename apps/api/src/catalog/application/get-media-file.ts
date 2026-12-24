@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import {
   type MediaFileVariant,
-  mediaFilename,
+  mediaFilenames,
 } from "../domain/entities/gallery.js";
 import { MediaNotReadyError } from "../domain/errors.js";
 import { GetMedia } from "./get-media.js";
@@ -17,6 +17,6 @@ export class GetMediaFile {
     if (media.status !== "ready") {
       throw new MediaNotReadyError();
     }
-    return mediaFilename(media, variant);
+    return mediaFilenames(media)[variant];
   }
 }
