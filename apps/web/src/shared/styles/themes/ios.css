@@ -9,7 +9,7 @@
     --color-separator: light-dark(#ddd6ce, #3f3a36);
     --color-control-border: light-dark(#8a8178, #857c74);
     --color-accent: light-dark(#007aff, #0a84ff);
-    --color-accent-text: light-dark(#0062cc, #64b1ff);
+    --color-accent-text: light-dark(#0062cc, #78bcff);
     --color-accent-fill: #0b66cf;
     --color-accent-contrast: #ffffff;
     --color-favorite: light-dark(#ffcc00, #ffd60a);
@@ -27,7 +27,7 @@
       light-dark(#fffefc, #312c29),
       light-dark(#f8f3ed, #272321)
     );
-    --gradient-accent: linear-gradient(#1f76dd, #0056b8);
+    --gradient-accent: linear-gradient(#1b70d6, #0056b8);
     --gradient-danger: linear-gradient(#d83a31, #b01d16);
     --gradient-play: linear-gradient(#f2683c, #cf3527);
     --gradient-blue: linear-gradient(#5fb0ff, #1472e0);
