@@ -136,7 +136,7 @@ podman run --detach --name pukapuk \
 | `TRASH_RETENTION_DAYS` | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
 | `API_ORIGIN`           | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
 | `WEB_DIST_DIR`         | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
-| `WEB_ALLOWED_HOSTS`    | `127.0.0.1,localhost`                              | Hosts acceptés par le montage web                                |
+| `WEB_ALLOWED_HOSTS`    | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
 | `TRUST_PROXY`          | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
 
 En production hors conteneur, après `pnpm exec moon run api:build web:build` :
@@ -168,3 +168,5 @@ pnpm exec moon run e2e:e2e
 ```
 
 Le serveur de test crée des données jetables dans `apps/e2e/test-results` et un proxy HTTPS local, nécessaire au cookie `Secure`. Les contrôles à faire à la main sont dans [TESTING.md](TESTING.md), l’accessibilité dans [OPQUAST.md](OPQUAST.md), les décisions et ce qui reste à faire dans [PROGRESS.md](PROGRESS.md).
+
+La CI et la publication des versions sont décrites dans [RELEASING.md](RELEASING.md).

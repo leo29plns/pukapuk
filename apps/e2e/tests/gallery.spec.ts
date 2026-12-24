@@ -53,6 +53,7 @@ test("goes from the albums to a photo and marks it as a favorite", async ({
   const photo = page.getByRole("img", { name: photoName });
   const back = page.getByRole("link", { name: `Retour à ${albumTitle()}` });
   await expect(back).toBeVisible();
+  await page.waitForLoadState();
   await photo.click();
   await expect(back).toBeHidden();
   await photo.click();
@@ -67,7 +68,10 @@ test("goes from the albums to a photo and marks it as a favorite", async ({
 test("browses the favorites without leaving them", async ({ page }) => {
   await openAlbum(page);
   await page.locator("[data-media-tile] a").first().click();
-  await page.getByRole("button", { name: "Favori" }).click();
+  const favorite = page.getByRole("button", { name: "Favori" });
+  await expect(favorite).toBeVisible();
+  await page.waitForLoadState();
+  await favorite.click();
   await expect(page.getByText("Ajouté aux favoris.")).toBeAttached();
 
   await page.goto(appUrl(favoritesPath()));
@@ -89,7 +93,20 @@ test("browses the favorites without leaving them", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${albumPath(albumId())}/`));
 });
 
-test("plays one reel at a time, with sound and progress", async ({ page }) => {
+test("plays one reel at a time, with sound and progress", async ({
+  page,
+  browserName,
+}) => {
+  if (browserName === "webkit") {
+    // The Linux player of Playwright, unlike Safari, hangs on looping videos.
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        this.loop = false;
+        return play.call(this);
+      };
+    });
+  }
   await openAlbum(page);
   await videoTile(page, 2).click();
   const first = page.getByRole("article", { name: "Vidéo 1 sur 2" });

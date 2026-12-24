@@ -56,6 +56,8 @@ test("creates an album, fills it, edits it and deletes it", async ({
   await expect(page.getByText("Album vide")).toBeVisible();
   const albumUrl = page.url();
 
+  // After a click, a page shows before its scripts listen to the user.
+  await page.waitForLoadState();
   await fileInput(page).setInputFiles([heicFixture(), movFixture()]);
   await expect(page.locator("[data-media-tile]")).toHaveCount(2);
   // The converted media appear without reloading the page.
@@ -77,6 +79,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
     page.getByRole("heading", { name: `${title} renommé`, exact: true }),
   ).toBeVisible();
   expect(page.url()).toBe(albumUrl);
+  await page.waitForLoadState();
 
   await select.click();
   await page.locator("[data-media-tile] label").first().click();
@@ -89,6 +92,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
     .getByRole("button", { name: "Supprimer" })
     .click();
   await expect(page.locator("[data-media-tile]")).toHaveCount(1);
+  await page.waitForLoadState();
 
   await chooseInAlbumMenu(page, `${title} renommé`, "Supprimer l’album");
   await page

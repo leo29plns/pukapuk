@@ -1,4 +1,6 @@
 packages:
+  # The root carries the only version, for the whole application.
+  - "."
   - "apps/*"
   - "packages/*"
 # Single source for versions used by several projects.
