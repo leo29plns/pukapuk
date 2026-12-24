@@ -178,7 +178,7 @@ pnpm exec moon run \
   --force --output-style stream
 ```
 
-Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. L’intégration SSR est prévue dans Playwright contre le build de production, qui sert les assets et laisse `/api/*` à NestJS. Les tâches Moon communes sont héritées depuis `.moon/tasks/`, avec des `fileGroups` et des dépendances `^:build` ; elles appellent directement les binaires locaux, sans `pnpm exec` ni scripts npm dupliqués. Les vérifications effectivement exécutées et les limites restantes sont consignées dans [PROGRESS.md](PROGRESS.md). La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md).
+Les tests unitaires, repositories, imports et intégrations HTTP utilisent Vitest. L’intégration SSR est prévue dans Playwright contre le build de production, qui sert les assets et laisse `/api/*` à NestJS. Les tâches Moon communes sont héritées depuis `.moon/tasks/`, avec des `fileGroups` et des dépendances `^:build` ; elles appellent directement les binaires locaux, sans `pnpm exec` ni scripts npm dupliqués. Les vérifications effectivement exécutées et les limites restantes sont consignées dans [PROGRESS.md](PROGRESS.md). La checklist Safari iOS, Chrome Android, clavier, lecteur d’écran, zoom 200 % et scan QR réel est dans [TESTING.md](TESTING.md), et l’audit Opquast/WCAG dans [OPQUAST.md](OPQUAST.md).
 
 ## Architecture
 

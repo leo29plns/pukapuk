@@ -156,6 +156,8 @@ describe("Astro components", () => {
     });
     expect(html.match(/data-reel-slide/g)).toHaveLength(4);
     expect(html).toContain("muted");
+    expect(html).toContain("controls");
+    expect(html).toContain('role="status"');
     expect(html).toContain("playsinline");
     expect(html).toContain('type="range"');
     expect(html.match(/preload="none"/g)).toHaveLength(1);
