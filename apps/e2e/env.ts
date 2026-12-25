@@ -18,9 +18,15 @@ export const browsers = {
   "Desktop Chromium": "desktop",
 } as const;
 
-/** Account whose password changes, which signs out its other sessions. */
-export function changingUsername(username: string): string {
-  return `${username}-password`;
+/** WebKit for Linux sometimes hangs or closes; the report calls it flaky. */
+export const WEBKIT_RETRIES = 1;
+
+/**
+ * Account whose password changes, which signs out its other sessions. Each
+ * attempt has its own, with the first password.
+ */
+export function changingUsername(username: string, attempt: number): string {
+  return `${username}-password-${attempt}`;
 }
 
 export function storageStatePath(username: string): string {

@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import type { MediaMetadata } from "@pukapuk/shared";
 import sharp from "sharp";
 
 import type {
@@ -11,7 +12,26 @@ import type {
 import { VideoMediaProcessor } from "../domain/ports/media-processor.js";
 import { BinaryRunner } from "./binary-runner.js";
 import { writeThumbnail } from "./thumbnail.js";
-import { PROBE_ARGUMENTS, parseProbe, videoFilters } from "./video-probe.js";
+import {
+  PROBE_ARGUMENTS,
+  parseProbe,
+  type VideoProbe,
+  videoFilters,
+} from "./video-probe.js";
+
+const metadataOf = (
+  { camera, location }: VideoProbe,
+  fileSize: number,
+): MediaMetadata => ({
+  fileSize,
+  camera,
+  location,
+  lens: null,
+  exposureTime: null,
+  aperture: null,
+  iso: null,
+  focalLength: null,
+});
 
 /** Converts any video into an H.264/AAC file that every browser can stream. */
 @Injectable()
@@ -25,13 +45,7 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
     paths: ProcessingPaths,
     signal?: AbortSignal,
   ): Promise<ProcessedMedia> {
-    const probe = parseProbe(
-      await this.binaries.run(
-        "ffprobe",
-        [...PROBE_ARGUMENTS, sourcePath],
-        signal,
-      ),
-    );
+    const probe = await this.probe(sourcePath, signal);
     const filters = videoFilters(probe);
 
     const framePath = join(paths.workDir, "frame.png");
@@ -66,12 +80,35 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
       signal,
     );
 
+    const file = await stat(sourcePath);
     return {
       width: probe.width,
       height: probe.height,
       durationMs: probe.durationMs,
-      takenAt: (probe.takenAt ?? (await stat(sourcePath)).mtime).toISOString(),
+      takenAt: (probe.takenAt ?? file.mtime).toISOString(),
+      metadata: metadataOf(probe, file.size),
     };
+  }
+
+  async readMetadata(
+    sourcePath: string,
+    signal?: AbortSignal,
+  ): Promise<MediaMetadata> {
+    const probe = await this.probe(sourcePath, signal);
+    return metadataOf(probe, (await stat(sourcePath)).size);
+  }
+
+  private async probe(
+    sourcePath: string,
+    signal: AbortSignal | undefined,
+  ): Promise<VideoProbe> {
+    return parseProbe(
+      await this.binaries.run(
+        "ffprobe",
+        [...PROBE_ARGUMENTS, sourcePath],
+        signal,
+      ),
+    );
   }
 
   private ffmpeg(

@@ -70,7 +70,7 @@ describe("viewer", () => {
     expect(html).toContain('aria-label="Média précédent"');
     expect(html).not.toContain('aria-label="Média suivant"');
     expect(html).toMatch(/<video[^>]*controls/);
-    expect(html).toContain('rel="prefetch"');
+    expect(html).toContain(`src="/api/media/${second}/file"`);
   });
 });
 

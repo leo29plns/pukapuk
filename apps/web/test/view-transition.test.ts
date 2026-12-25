@@ -82,7 +82,7 @@ describe("cross-document transition hand-over", () => {
       removeItem: denied,
     });
     expect(() =>
-      rememberTransition({ type: "next", key: null, from: "/" }),
+      rememberTransition({ type: "open", key: null, from: "/" }),
     ).not.toThrow();
     expect(takeTransition()).toBeNull();
   });

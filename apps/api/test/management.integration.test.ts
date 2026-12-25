@@ -21,11 +21,14 @@ import {
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { CompleteMetadata } from "../src/catalog/application/complete-metadata.js";
 import { ImportLibrary } from "../src/catalog/application/import-library.js";
 import { MediaProcessingQueue } from "../src/catalog/application/media-processing-queue.js";
 import { ProcessPendingMedia } from "../src/catalog/application/process-pending-media.js";
 import { AlbumRepository } from "../src/catalog/domain/ports/album-repository.js";
 import { MediaRepository } from "../src/catalog/domain/ports/media-repository.js";
+import { media } from "../src/database/schema/catalog.js";
+import { DatabaseTransactionHost } from "../src/database/transaction-host.js";
 import {
   createTestApplication,
   type TestApplication,
@@ -300,6 +303,85 @@ describe("album management HTTP integration", () => {
       },
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("sorts an album by capture date, either way, and reads missing metadata again", async () => {
+    const album = await createAlbum(application, cookie, "Voyage");
+    // Uploaded in another order than the one of the pictures.
+    const files = await Promise.all(
+      [3, 1, 2].map(async (day) => ({
+        filename: `${day}.jpg`,
+        type: "image/jpeg",
+        bytes: await sharp({
+          create: {
+            width: 16,
+            height: 16,
+            channels: 3,
+            background: { r: day, g: 0, b: 0 },
+          },
+        })
+          .jpeg()
+          .withExif({
+            IFD2: {
+              DateTimeOriginal: `2026:05:0${day} 12:00:00`,
+              OffsetTimeOriginal: "+00:00",
+            },
+            IFD3: {
+              GPSLatitudeRef: "N",
+              GPSLatitude: `${40 + day}/1 30/1 0/1`,
+              GPSLongitudeRef: "W",
+              GPSLongitude: "2/1 15/1 0/1",
+            },
+          })
+          .toBuffer(),
+      })),
+    );
+    await upload(application, cookie, album.id, files);
+    const detail = () => albumDetail(application, cookie, album.id);
+    await expect
+      .poll(
+        async () =>
+          (await detail()).media.filter(({ status }) => status === "ready")
+            .length,
+        { timeout: 5000 },
+      )
+      .toBe(3);
+
+    const days = async () =>
+      (await detail()).media.map(({ takenAt }) => takenAt?.slice(0, 10));
+    const oldestFirst = ["2026-05-01", "2026-05-02", "2026-05-03"];
+    expect(await days()).toEqual(oldestFirst);
+
+    const reversed = await fetch(
+      `${application.baseUrl}/api/albums/${album.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          cookie,
+          origin: application.baseUrl,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ sortOrder: "newest-first" }),
+      },
+    );
+    expect(reversed.status).toBe(200);
+    expect(await days()).toEqual([...oldestFirst].reverse());
+
+    const [newest] = (await detail()).media;
+    expect(newest?.metadata?.location).toEqual({
+      latitude: 43.5,
+      longitude: -2.25,
+    });
+
+    // As the media converted by an earlier version.
+    application.app
+      .get(DatabaseTransactionHost)
+      .tx.update(media)
+      .set({ metadata: null })
+      .run();
+    expect((await detail()).media[0]?.metadata).toBeNull();
+    await application.app.get(CompleteMetadata).execute();
+    expect((await detail()).media[0]).toEqual(newest);
   });
 
   it("accepts native multiple uploads and rejects false content, oversize files and cross-origin requests", async () => {

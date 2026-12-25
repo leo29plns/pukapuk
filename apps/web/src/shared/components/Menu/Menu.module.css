@@ -13,9 +13,12 @@
     position-try-fallbacks: flip-block, flip-inline;
     inset: auto;
     inline-size: min(17rem, 100vw - 2rem);
+    max-block-size: calc(100% - 1rem);
     margin: 0;
     margin-block: 0.5rem;
     padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border: 0;
     border-radius: var(--radius-large);
     background: var(--gradient-panel);
@@ -26,9 +29,19 @@
     transform-origin: 100% 0;
     transition:
       opacity 200ms,
-      scale 200ms,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+      scale 200ms;
+  }
+
+  /* Without `overlay`, a closing menu would slip under the page: it closes at
+     once instead. */
+  @supports (overlay: auto) {
+    .panel {
+      transition:
+        opacity 200ms,
+        scale 200ms,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+    }
   }
 
   .panel:popover-open {
@@ -43,8 +56,9 @@
 
   @supports not (position-area: block-end) {
     .panel {
-      inset-block-start: 4rem;
-      inset-inline-end: 1rem;
+      inset-block-start: calc(3.5rem + env(safe-area-inset-top));
+      inset-inline-end: var(--page-inset);
+      max-block-size: calc(100dvh - 5rem - env(safe-area-inset-top));
     }
   }
 }

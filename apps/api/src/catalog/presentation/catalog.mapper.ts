@@ -14,6 +14,7 @@ const FAVORITES_ALBUM = {
   id: "00000000-0000-4000-8000-000000000001",
   title: "Favoris",
   isVirtual: true,
+  sortOrder: "oldest-first",
   createdAt: "1970-01-01T00:00:00.000Z",
 };
 

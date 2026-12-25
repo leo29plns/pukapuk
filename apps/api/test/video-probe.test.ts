@@ -37,6 +37,28 @@ describe("video probe", () => {
     expect(takenAt?.toISOString()).toBe("2026-07-14T21:30:00.000Z");
   });
 
+  it("reads the camera and the place written by a phone", () => {
+    expect(
+      parseProbe(
+        probe(
+          { width: 2, height: 2 },
+          {
+            "com.apple.quicktime.make": "Apple",
+            "com.apple.quicktime.model": "iPhone 12 mini",
+            "com.apple.quicktime.location.ISO6709": "+48.8583-002.2945+035.1/",
+          },
+        ),
+      ),
+    ).toMatchObject({
+      camera: "Apple iPhone 12 mini",
+      location: { latitude: 48.8583, longitude: -2.2945 },
+    });
+    expect(parseProbe(probe({ width: 2, height: 2 }))).toMatchObject({
+      camera: null,
+      location: null,
+    });
+  });
+
   it("rejects a file without video", () => {
     expect(() => parseProbe(probe({}))).toThrow("no valid dimensions");
   });
@@ -46,9 +68,7 @@ describe("video probe", () => {
       videoFilters({
         width,
         height,
-        durationMs: 0,
         isHdr: false,
-        takenAt: null,
       });
     expect(filters(2160, 3840)).toBe("scale=1080:1920,format=yuv420p");
     expect(filters(641, 361)).toBe("scale=642:362,format=yuv420p");

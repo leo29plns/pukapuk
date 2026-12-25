@@ -2,6 +2,7 @@ import {
   albumEditPath,
   albumPath,
   idSchema,
+  sortOrderSchema,
   updateAlbumInputSchema,
 } from "@pukapuk/shared";
 import type { APIRoute } from "astro";
@@ -42,6 +43,11 @@ const actions: Record<
     }
     await updateAlbum(request, albumId, input.data);
     return albumPath(albumId);
+  },
+  async sort({ request, albumId, form, origin }) {
+    const sortOrder = sortOrderSchema.parse(form.get("sortOrder"));
+    await updateAlbum(request, albumId, { sortOrder });
+    return origin;
   },
   async "delete-album"({ request, albumId }) {
     await deleteAlbum(request, albumId);

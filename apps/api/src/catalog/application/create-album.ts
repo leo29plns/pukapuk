@@ -21,7 +21,7 @@ export class CreateAlbum {
     };
     this.albums.create(album);
     return Promise.resolve({
-      album: { ...album, coverMediaId: null },
+      album: { ...album, coverMediaId: null, sortOrder: "oldest-first" },
       cover: null,
       mediaCount: 0,
     });

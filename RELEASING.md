@@ -21,6 +21,7 @@ Changesets calcule la version d’après les changements décrits. L’applicati
 La CI refuse un message de commit hors norme ou une pull request sans changeset. Tous ces contrôles se lancent aussi sur votre machine :
 
 ```bash
+export DO_NOT_TRACK=1
 dagger check
 dagger api call pull-request --base=origin/develop --head="$(git branch --show-current)"
 ```

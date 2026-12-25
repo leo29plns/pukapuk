@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Transactional } from "@nestjs-cls/transactional";
+import type { SortOrder } from "@pukapuk/shared";
 
 import { AlbumNotFoundError, InvalidCoverError } from "../domain/errors.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
@@ -9,9 +10,10 @@ export interface AlbumChanges {
   title?: string | undefined;
   /** Null returns to the automatic cover. */
   coverMediaId?: string | null | undefined;
+  sortOrder?: SortOrder | undefined;
 }
 
-/** Renames an album and changes its cover, all or nothing. */
+/** Renames an album, changes its cover and its order, all or nothing. */
 @Injectable()
 export class UpdateAlbum {
   constructor(
@@ -35,6 +37,9 @@ export class UpdateAlbum {
         }
       }
       this.albums.setCoverMedia(albumId, changes.coverMediaId);
+    }
+    if (changes.sortOrder !== undefined) {
+      this.albums.setSortOrder(albumId, changes.sortOrder);
     }
     return Promise.resolve();
   }

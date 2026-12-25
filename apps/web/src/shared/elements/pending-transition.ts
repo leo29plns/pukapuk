@@ -1,7 +1,7 @@
 const STORAGE_KEY = "pukapuk:transition";
 
 /** Direction of a page change, exposed to CSS as a view transition type. */
-export const transitionTypes = ["open", "close", "previous", "next"] as const;
+export const transitionTypes = ["open", "close"] as const;
 
 export type TransitionType = (typeof transitionTypes)[number];
 

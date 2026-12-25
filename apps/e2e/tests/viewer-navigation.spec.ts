@@ -29,6 +29,36 @@ test("moves with links and keys, stops at the end, goes back once", async ({
   await expect(page).toHaveURL(appUrl(albumPath(albumId())));
 });
 
+test("slides the pictures under an interface that stays in place", async ({
+  page,
+}) => {
+  await openAlbum(page);
+  await page.locator("[data-media-tile] a").first().click();
+  await settleViewTransition(page);
+  const viewer = page.locator("gallery-viewer");
+  await viewer.evaluate((element) => {
+    element.dataset.witness = "same";
+  });
+  const back = page.getByRole("link", { name: `Retour à ${albumTitle()}` });
+  const before = await back.boundingBox();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`),
+  ).toBeVisible();
+  await expect(viewer).toHaveAttribute("data-witness", "same");
+  expect(await back.boundingBox()).toEqual(before);
+  await expect(page.locator("[data-viewer-strip] [aria-current]")).toHaveCount(
+    1,
+  );
+  await expect(page.locator("[data-viewer-status]")).toContainText("Vidéo 2");
+
+  await page.reload();
+  await expect(
+    page.getByLabel(`Vidéo 2 de l’album ${albumTitle()}`),
+  ).toBeVisible();
+});
+
 test("swipes from a video to its neighbor outside the control bar", async ({
   page,
 }) => {

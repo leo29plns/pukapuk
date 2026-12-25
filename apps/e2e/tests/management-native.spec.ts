@@ -7,7 +7,7 @@ test.use({ javaScriptEnabled: false });
 
 test("manages a whole album without JavaScript", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
-  const title = `Natif ${testInfo.project.name}`;
+  const title = `Natif ${testInfo.project.name} ${testInfo.retry}`;
   await page.goto(appUrl("/"));
   await page.getByRole("link", { name: "Nouvel album" }).click();
   await page.getByLabel("Nom de l’album").fill(title);

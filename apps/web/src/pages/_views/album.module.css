@@ -6,4 +6,15 @@
   :global(main:not(:has([data-media-tile]))) .select {
     display: none;
   }
+
+  /* While selecting, the bar only offers what concerns the selection. */
+  :global(body) .selectAll,
+  :global(:root:has(media-grid[data-selecting])) .menu,
+  :global(:root:has(media-grid[data-selecting]) [data-transition="close"]) {
+    display: none;
+  }
+
+  :global(:root:has(media-grid[data-selecting])) .selectAll {
+    display: inline-flex;
+  }
 }

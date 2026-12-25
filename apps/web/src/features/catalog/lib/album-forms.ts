@@ -8,6 +8,7 @@ export function albumActionPath(albumId: string): string {
 /** Actions of the native album forms. */
 export const albumActions = [
   "rename",
+  "sort",
   "delete-album",
   "cover",
   "delete-media",

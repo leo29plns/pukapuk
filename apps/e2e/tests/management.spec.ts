@@ -48,7 +48,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
-  const title = `Gestion ${testInfo.project.name}`;
+  const title = `Gestion ${testInfo.project.name} ${testInfo.retry}`;
   await page.goto(appUrl("/"));
   await page.getByRole("link", { name: "Nouvel album" }).click();
   await page.getByLabel("Nom de l’album").fill(title);
@@ -122,6 +122,11 @@ test("leaves the selection without keeping any choice", async ({
     await checks.nth(1).click();
     await expect(page.getByText("2 sélectionnés")).toBeVisible();
     await expect(cover).toBeDisabled();
+    await page.getByRole("button", { name: "Tout sélectionner" }).click();
+    await expect(page.getByText("3 sélectionnés")).toBeVisible();
+    await page.getByRole("button", { name: "Tout désélectionner" }).click();
+    await expect(page.getByText("Touchez des photos")).toBeVisible();
+    await checks.nth(0).click();
     await page.getByRole("button", { name: "Terminé" }).click();
     await expect(cover).toBeHidden();
     await page.getByRole("button", { name: "Sélectionner" }).click();
