@@ -52,15 +52,18 @@ export async function apiData<T>(
   return schema.parse(await response.json());
 }
 
-/** Returns a fresh server render of the page being viewed. */
-export async function fetchCurrentPage(signal: AbortSignal): Promise<string> {
-  const response = await fetch(globalThis.location.href, {
+/** Returns a fresh server render of a page of this site. */
+export async function fetchPage(
+  url: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const response = await fetch(url, {
     cache: "no-store",
     redirect: "error",
     signal,
   });
   if (!response.ok) {
-    throw new ApiRequestError(response.status, globalThis.location.pathname);
+    throw new ApiRequestError(response.status, url);
   }
   return response.text();
 }

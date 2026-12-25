@@ -41,6 +41,8 @@ class MediaGridElement extends ConnectedElement {
     if (toggle !== null) {
       event.preventDefault();
       this.toggleSelection(toggle);
+    } else if (event.target.closest("[data-selection-all]") !== null) {
+      this.toggleAll();
     } else if (event.target.closest("[data-selection-delete]") !== null) {
       event.preventDefault();
       document.querySelector<HTMLDialogElement>("#delete-media")?.showModal();
@@ -56,8 +58,33 @@ class MediaGridElement extends ConnectedElement {
     this.renderSelection();
   }
 
+  private get checkboxes(): HTMLInputElement[] {
+    return [
+      ...this.querySelectorAll<HTMLInputElement>(
+        '[type="checkbox"][name="mediaId"]',
+      ),
+    ];
+  }
+
+  private toggleAll(): void {
+    const { checkboxes } = this;
+    const checked = !checkboxes.every((checkbox) => checkbox.checked);
+    for (const checkbox of checkboxes) {
+      checkbox.checked = checked;
+    }
+    this.renderSelection();
+  }
+
   private renderSelection(): void {
-    const count = this.querySelectorAll('[name="mediaId"]:checked').length;
+    const { checkboxes } = this;
+    const count = checkboxes.filter((checkbox) => checkbox.checked).length;
+    const toggleAll = document.querySelector("[data-selection-all]");
+    if (toggleAll !== null) {
+      toggleAll.textContent =
+        count > 0 && count === checkboxes.length
+          ? "Tout désélectionner"
+          : "Tout sélectionner";
+    }
     const label =
       count === 0
         ? "Touchez des photos"

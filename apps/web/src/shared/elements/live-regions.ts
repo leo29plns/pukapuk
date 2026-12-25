@@ -1,4 +1,4 @@
-import { fetchCurrentPage } from "../api/client";
+import { fetchPage } from "../api/client";
 
 /**
  * Updates every `[data-live]` element from a fresh render of the current page,
@@ -7,7 +7,7 @@ import { fetchCurrentPage } from "../api/client";
  */
 export async function refreshLiveRegions(signal: AbortSignal): Promise<void> {
   const page = new DOMParser().parseFromString(
-    await fetchCurrentPage(signal),
+    await fetchPage(location.href, signal),
     "text/html",
   );
   for (const region of document.querySelectorAll("[data-live]")) {

@@ -41,6 +41,9 @@ const error = formErrorMessage(Astro.url);
     }}
   >
     <Fragment slot="actions">
+      <Button class={styles.selectAll} data-selection-all>
+        Tout sélectionner
+      </Button>
       <Button
         class={styles.select}
         href={`${editPath}#media`}
@@ -49,7 +52,7 @@ const error = formErrorMessage(Astro.url);
       >
         Sélectionner
       </Button>
-      <AlbumMenu album={album} />
+      <div class={styles.menu}><AlbumMenu album={album} /></div>
     </Fragment>
     <div id="album-play" slot="title-action" data-live>
       {
