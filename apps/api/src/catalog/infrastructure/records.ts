@@ -1,3 +1,9 @@
+import {
+  mediaMetadataSchema,
+  type SortOrder,
+  sortOrderSchema,
+} from "@pukapuk/shared";
+import { asc, desc, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { albums, media } from "../../database/schema/catalog.js";
@@ -9,6 +15,7 @@ const albumRowSchema = z.object({
   sourceDir: z.string().min(1),
   coverMediaId: z.uuid().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
+  sortOrder: sortOrderSchema,
 });
 
 const mediaRowSchema = z.object({
@@ -21,6 +28,7 @@ const mediaRowSchema = z.object({
   height: z.number().int().positive(),
   durationMs: z.number().int().nonnegative().nullable(),
   takenAt: z.iso.datetime({ offset: true }).nullable(),
+  metadata: mediaMetadataSchema.nullable(),
   position: z.number().int().nonnegative(),
   createdAt: z.iso.datetime({ offset: true }),
   status: z.enum(["processing", "ready", "failed"]).default("ready"),
@@ -33,6 +41,7 @@ export const albumColumns = {
   sourceDir: albums.sourceDir,
   coverMediaId: albums.coverMediaId,
   createdAt: albums.createdAt,
+  sortOrder: albums.sortOrder,
 };
 
 export const mediaColumns = {
@@ -45,11 +54,22 @@ export const mediaColumns = {
   height: media.height,
   durationMs: media.durationMs,
   takenAt: media.takenAt,
+  metadata: media.metadata,
   position: media.position,
   createdAt: media.createdAt,
   status: media.status,
   processingError: media.processingError,
 };
+
+/** Order of the media of an album; the date of arrival stands for a missing one. */
+export function mediaOrder(sortOrder: SortOrder): SQL[] {
+  const direction = sortOrder === "oldest-first" ? asc : desc;
+  return [
+    direction(sql`coalesce(${media.takenAt}, ${media.createdAt})`),
+    direction(media.position),
+    direction(media.id),
+  ];
+}
 
 export const toAlbumRecord = (row: unknown): AlbumRecord =>
   albumRowSchema.parse(row);

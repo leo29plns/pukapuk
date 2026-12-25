@@ -50,6 +50,16 @@ export function albumEditPath(albumId: string): string {
   return `${albumPath(albumId)}/edit`;
 }
 
+/**
+ * Builds the path of the map of an album.
+ *
+ * @param mediaId medium to show first.
+ */
+export function albumMapPath(albumId: string, mediaId?: string): string {
+  const path = `${albumPath(albumId)}/carte`;
+  return mediaId === undefined ? path : `${path}?media=${encode(mediaId)}`;
+}
+
 /** Builds the account page path. */
 export function accountPath(): string {
   return "/compte";

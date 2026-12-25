@@ -10,6 +10,7 @@ const photo = {
   height: 3024,
   durationMs: null,
   takenAt: "2026-01-02T03:04:05.000Z",
+  metadata: null,
   position: 0,
   isFavorite: false,
   status: "ready",

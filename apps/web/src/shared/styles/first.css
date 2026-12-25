@@ -3,7 +3,7 @@
  * Chromium gives up on a page transition if the first stylesheet it applies does
  * not opt in.
  */
-@layer reset, tokens, base, layout, components, utilities;
+@layer vendor, reset, tokens, base, layout, components, utilities;
 
 @view-transition {
   navigation: auto;

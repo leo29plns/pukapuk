@@ -30,6 +30,7 @@ const album: AlbumRecord = {
   sourceDir: "Été",
   coverMediaId: null,
   createdAt: "2026-01-01T00:00:00.000Z",
+  sortOrder: "oldest-first",
 };
 const media: MediaRecord = {
   id: "00000000-0000-4000-8000-000000000011",
@@ -41,6 +42,7 @@ const media: MediaRecord = {
   height: 80,
   durationMs: null,
   takenAt: null,
+  metadata: null,
   position: 0,
   createdAt: "2026-01-01T00:00:00.000Z",
   status: "ready",

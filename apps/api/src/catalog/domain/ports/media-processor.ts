@@ -1,3 +1,5 @@
+import type { MediaMetadata } from "@pukapuk/shared";
+
 import type { ProcessedMedia, ProcessingPaths } from "../entities/gallery.js";
 
 /** Media transformation port; implementations perform asynchronous work before transactions. */
@@ -8,6 +10,12 @@ export abstract class MediaProcessor {
     paths: ProcessingPaths,
     signal?: AbortSignal,
   ): Promise<ProcessedMedia>;
+
+  /** Reads what the camera wrote, without converting anything. */
+  abstract readMetadata(
+    sourcePath: string,
+    signal?: AbortSignal,
+  ): Promise<MediaMetadata>;
 }
 
 /** Photo transformation token. */

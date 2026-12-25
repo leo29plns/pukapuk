@@ -1,3 +1,4 @@
+import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnySQLiteColumn,
@@ -18,6 +19,10 @@ export const albums = sqliteTable("albums", {
     { onDelete: "set null" },
   ),
   createdAt: text("created_at").notNull(),
+  sortOrder: text("sort_order")
+    .$type<SortOrder>()
+    .notNull()
+    .default("oldest-first"),
 });
 
 export const media = sqliteTable(
@@ -34,6 +39,7 @@ export const media = sqliteTable(
     height: integer().notNull(),
     durationMs: integer("duration_ms"),
     takenAt: text("taken_at"),
+    metadata: text({ mode: "json" }).$type<MediaMetadata>(),
     position: integer().notNull(),
     createdAt: text("created_at").notNull(),
     status: text({ enum: ["processing", "ready", "failed"] })
