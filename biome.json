@@ -10,7 +10,7 @@
       "**",
       "!!**/src/database/migrations/**/snapshot.json",
       "!!.dagger/modules/*/{clients,entrypoint}",
-      "!.changeset/*.md"
+      "!.changeset/**/*.md"
     ]
   },
   "formatter": {
