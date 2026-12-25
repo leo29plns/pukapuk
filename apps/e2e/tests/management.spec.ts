@@ -48,7 +48,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
-  const title = `Gestion ${testInfo.project.name}`;
+  const title = `Gestion ${testInfo.project.name} ${testInfo.retry}`;
   await page.goto(appUrl("/"));
   await page.getByRole("link", { name: "Nouvel album" }).click();
   await page.getByLabel("Nom de l’album").fill(title);

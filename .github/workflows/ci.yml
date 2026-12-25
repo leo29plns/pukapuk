@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Dagger sends no usage data.
+  DO_NOT_TRACK: "1"
+
 jobs:
   ci:
     # Branch protection requires this name.

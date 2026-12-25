@@ -4,6 +4,8 @@ project:
 dependsOn:
   - "shared"
 tags: ["build", "vitest"]
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
 tasks:
   dev:
     command: "pnpm exec astro dev"
