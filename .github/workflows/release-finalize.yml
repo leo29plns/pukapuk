@@ -1,6 +1,7 @@
 name: Finalize release
 
-# To run on a release/* or hotfix/* branch: proposes the final version to main.
+# Proposes the final version of the release in progress to main. The branch only
+# has to be chosen when several releases are in progress.
 on:
   workflow_dispatch:
 
