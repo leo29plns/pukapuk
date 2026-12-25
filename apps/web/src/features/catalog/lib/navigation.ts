@@ -40,12 +40,14 @@ export function windowAround<T>(
   return items.slice(start, start + size);
 }
 
+export type Direction = "previous" | "next";
+
 /** Returns the direction of a mostly horizontal swipe, or null for a tap. */
 export function swipeDirection(
   start: Point,
   end: Point,
   threshold = 50,
-): "previous" | "next" | null {
+): Direction | null {
   const deltaX = end.x - start.x;
   if (
     Math.abs(deltaX) < threshold ||

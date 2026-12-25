@@ -9,6 +9,9 @@ const openPaths = new Set(["/login", "/session", "/preferences", "/_image"]);
 /** Requires a session on every page, except those needed to open one. */
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = null;
+  if (context.isPrerendered) {
+    return next();
+  }
   const { pathname } = context.url;
   if (!openPaths.has(pathname)) {
     context.locals.user = await currentUser(context.request);

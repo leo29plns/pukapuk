@@ -13,10 +13,22 @@
   .stage {
     position: absolute;
     inset: 0;
+  }
+
+  /* Holds the medium and its neighbors: only this moves under a finger. */
+  .track {
+    position: absolute;
+    inset: 0;
+    translate: var(--drag, 0px);
+    transition: translate var(--settle, 250ms);
+  }
+
+  .panel {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
-    translate: var(--drag, 0);
-    transition: translate var(--settle, 200ms);
+    translate: calc(var(--side, 0) * (100% + 1rem));
   }
 
   /* The box has the exact shape of the picture, so transitions can grow it. */
@@ -108,12 +120,12 @@
   }
 
   /* Keeps the native controls of a video above the filmstrip. */
-  .stage:has(video) {
+  .panel:has(video, [data-kind="video"]) {
     inset-block-end: calc(9rem + env(safe-area-inset-bottom));
     inset-block-start: calc(4rem + env(safe-area-inset-top));
   }
 
-  .stage:has(video) .media {
+  .panel:has(video, [data-kind="video"]) .media {
     inline-size: min(
       100vw,
       (

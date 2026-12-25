@@ -26,7 +26,7 @@ export default defineConfig({
     {
       name: "iPhone WebKit",
       use: {
-        ...devices["iPhone 13"],
+        ...devices["iPhone 12 Mini"],
         browserName: "webkit",
         ...signedIn("iPhone WebKit"),
       },
