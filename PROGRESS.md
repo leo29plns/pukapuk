@@ -20,6 +20,7 @@
 - La suppression déplace les fichiers dans `trash`, sinon l’import suivant les recréerait.
 - TypeScript reste en 6 : Nest CLI et `astro check` utilisent l’API de compilation, absente de la version 7.
 - Les tâches moon passent par `pnpm exec`, qui trouve les binaires locaux sans configurer de toolchain.
+- Télémétrie : coupée pour les trois outils qui en envoient, moon (`.moon/workspace.yml`), Astro (`apps/web/moon.yml`) et Dagger (`DO_NOT_TRACK` dans les workflows). L’application n’en envoie aucune. Sur votre machine, définir aussi `DO_NOT_TRACK=1` avant d’appeler Dagger, et `ASTRO_TELEMETRY_DISABLED=1` avant d’appeler Astro sans moon.
 - Les versions communes sont dans le `catalog` de `pnpm-workspace.yaml`.
 - `first.css` est chargée avant les autres feuilles : elle fixe l’ordre des couches et active les transitions de page. La toute première navigation, cache vide, peut se faire sans transition.
 - `security.allowedDomains` d’Astro accepte tout hôte, car `WebRuntime` refuse déjà les hôtes inconnus selon `WEB_ALLOWED_HOSTS`.

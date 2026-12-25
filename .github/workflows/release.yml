@@ -21,6 +21,10 @@ permissions:
 concurrency:
   group: release-${{ github.ref }}
 
+env:
+  # Dagger sends no usage data.
+  DO_NOT_TRACK: "1"
+
 jobs:
   release:
     name: Release

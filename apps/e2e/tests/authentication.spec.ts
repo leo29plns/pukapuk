@@ -71,7 +71,7 @@ test("changes the password from the account menu", async ({ page }) => {
     await page.getByLabel("Nouveau mot de passe").fill(newPassword);
     await page.getByRole("button", { name: "Changer le mot de passe" }).click();
   };
-  const name = changingUsername(username());
+  const name = changingUsername(username(), test.info().retry);
 
   await page.goto(appUrl("/login"));
   await signIn(password());

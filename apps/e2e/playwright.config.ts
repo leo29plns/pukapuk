@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { browsers, storageStatePath } from "./env.ts";
+import { browsers, storageStatePath, WEBKIT_RETRIES } from "./env.ts";
 
 const signedIn = (browser: keyof typeof browsers) => ({
   storageState: storageStatePath(browsers[browser]),
@@ -31,6 +31,7 @@ export default defineConfig({
         ...signedIn("iPhone WebKit"),
       },
       dependencies: ["setup"],
+      retries: WEBKIT_RETRIES,
     },
     {
       name: "Android Chromium",

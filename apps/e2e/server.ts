@@ -30,6 +30,7 @@ import {
   changingUsername,
   type E2EEnvironment,
   environmentPath,
+  WEBKIT_RETRIES,
 } from "./env.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -328,7 +329,9 @@ async function main(): Promise<void> {
   };
   const usernames = Object.values(browsers).flatMap((username) => [
     username,
-    changingUsername(username),
+    ...Array.from({ length: WEBKIT_RETRIES + 1 }, (_, attempt) =>
+      changingUsername(username, attempt),
+    ),
   ]);
   for (const username of usernames) {
     await run(
