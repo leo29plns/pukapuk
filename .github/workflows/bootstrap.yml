@@ -1,0 +1,31 @@
+name: Bootstrap
+on:
+  push:
+    branches: [claude/essai-webkit]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { shm: [64m, 2g] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: nproc; free -m
+      - run: docker build --target build --file Containerfile --tag app .
+      - run: |
+          cat > /tmp/run.sh <<'S'
+          apt-get update >/dev/null; apt-get install -y ffmpeg libheif-examples >/dev/null
+          pnpm dlx playwright@1.65.2 install --with-deps webkit >/dev/null 2>&1
+          cd /app/apps/e2e
+          (while sleep 1; do df -m /dev/shm | tail -1 | awk '{print $3}'; done) > /tmp/shm &
+          (while sleep 1; do free -m | awk '/Mem/{print $7}'; done) > /tmp/mem &
+          (while :; do :; done) & (while :; do :; done) &
+          for i in 1 2 3 4 5; do
+            pnpm exec playwright test --project="iPhone WebKit" --trace=off --reporter=list > /tmp/log 2>&1
+            grep -E "✘|Error:|passed|failed" /tmp/log
+            echo "RUN $i shm max $(sort -n /tmp/shm | tail -1) MB, memory left min $(sort -n /tmp/mem | head -1) MB"
+          done
+          S
+          docker run --rm --shm-size=${{ matrix.shm }} -v /tmp/run.sh:/run.sh app bash /run.sh
