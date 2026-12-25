@@ -33,75 +33,75 @@ type Entrypoint implements ModuleEntrypoint {
   pub types: [TypeDef!]! {
     [
       typeDef
-        .withObject("Ci", description: "Checks, image and releases of Pukapuk. moon stays the source of the tasks.", sourceMap: sourceMap("src/index.ts", 28, 14))
+        .withObject("Ci", description: "Checks, image and releases of Pukapuk. moon stays the source of the tasks.", sourceMap: sourceMap("src/index.ts", 49, 14))
         .withFunction(
           function("build", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Every package, built as the image needs it.")
-            .withSourceMap(sourceMap("src/index.ts", 77, 9))
+            .withSourceMap(sourceMap("src/index.ts", 98, 9))
             .withCheck,
         )
         .withFunction(
           function("ci", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Every check at once, as `dagger check` does.")
-            .withSourceMap(sourceMap("src/index.ts", 108, 9)),
+            .withSourceMap(sourceMap("src/index.ts", 129, 9)),
         )
         .withFunction(
           function("e2e", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Browser journeys on the production build.")
-            .withSourceMap(sourceMap("src/index.ts", 61, 9))
+            .withSourceMap(sourceMap("src/index.ts", 82, 9))
             .withCheck,
         )
         .withFunction(
           function("image", typeDef.withObject("Container"))
             .withDescription("The production image, built from the Containerfile.")
-            .withSourceMap(sourceMap("src/index.ts", 83, 3)),
+            .withSourceMap(sourceMap("src/index.ts", 104, 3)),
         )
         .withFunction(
           function("imageStarts", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("The image starts on an empty volume and reports itself healthy.")
-            .withSourceMap(sourceMap("src/index.ts", 90, 9))
+            .withSourceMap(sourceMap("src/index.ts", 111, 9))
             .withCheck,
         )
         .withFunction(
           function("lint", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Format and lint.")
-            .withSourceMap(sourceMap("src/index.ts", 40, 9))
+            .withSourceMap(sourceMap("src/index.ts", 61, 9))
             .withCheck,
         )
         .withFunction(
           function("pullRequest", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Rules of a pull request: its commits, its target and its changeset.")
-            .withSourceMap(sourceMap("src/index.ts", 121, 9))
-            .withArg("base", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Git reference of the target, such as origin/develop.", sourceMap: sourceMap("src/index.ts", 123, 5))
-            .withArg("head", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Name of the source branch.", sourceMap: sourceMap("src/index.ts", 125, 5)),
+            .withSourceMap(sourceMap("src/index.ts", 142, 9))
+            .withArg("base", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Git reference of the target, such as origin/develop.", sourceMap: sourceMap("src/index.ts", 144, 5))
+            .withArg("head", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Name of the source branch.", sourceMap: sourceMap("src/index.ts", 146, 5)),
         )
         .withFunction(
           function("release", typeDef.withKind(TypeDefKind.STRING_KIND))
-            .withDescription("Runs one step of a release:\n- start, on develop: creates the release branch and its first candidate;\n- publish, on release/* or hotfix/*: publishes the next candidate;\n- finalize, on release/* or hotfix/*: proposes the final version to main;\n- publish, on main: publishes the final version.")
-            .withSourceMap(sourceMap("src/index.ts", 168, 9))
-            .withArg("step", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Either start, publish or finalize.", sourceMap: sourceMap("src/index.ts", 170, 5))
-            .withArg("branch", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 171, 5))
-            .withArg("repository", typeDef.withKind(TypeDefKind.STRING_KIND), description: "GitHub repository, as owner/name.", sourceMap: sourceMap("src/index.ts", 173, 5))
-            .withArg("image", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Image address without its tag.", sourceMap: sourceMap("src/index.ts", 175, 5))
-            .withArg("username", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 176, 5))
-            .withArg("password", typeDef.withObject("Secret"), sourceMap: sourceMap("src/index.ts", 177, 5))
-            .withArg("token", typeDef.withObject("Secret"), sourceMap: sourceMap("src/index.ts", 178, 5))
+            .withDescription("Runs one step of a release:\n- start, on develop: creates the release branch and its first candidate;\n- publish, on release/* or hotfix/*: publishes the next candidate;\n- finalize: turns the release in progress into a final/* branch;\n- publish, on main: publishes the final version.")
+            .withSourceMap(sourceMap("src/index.ts", 219, 9))
+            .withArg("step", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Either start, publish or finalize.", sourceMap: sourceMap("src/index.ts", 221, 5))
+            .withArg("branch", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 222, 5))
+            .withArg("repository", typeDef.withKind(TypeDefKind.STRING_KIND), description: "GitHub repository, as owner/name.", sourceMap: sourceMap("src/index.ts", 224, 5))
+            .withArg("image", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Image address without its tag.", sourceMap: sourceMap("src/index.ts", 226, 5))
+            .withArg("username", typeDef.withKind(TypeDefKind.STRING_KIND), sourceMap: sourceMap("src/index.ts", 227, 5))
+            .withArg("password", typeDef.withObject("Secret"), sourceMap: sourceMap("src/index.ts", 228, 5))
+            .withArg("token", typeDef.withObject("Secret"), sourceMap: sourceMap("src/index.ts", 229, 5))
             .withCachePolicy(FunctionCachePolicy.NEVER),
         )
         .withFunction(
           function("test", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
             .withDescription("Unit and integration tests.")
-            .withSourceMap(sourceMap("src/index.ts", 53, 9))
+            .withSourceMap(sourceMap("src/index.ts", 74, 9))
             .withCheck,
         )
         .withFunction(
           function("typecheck", typeDef.withKind(TypeDefKind.VOID_KIND).withOptional(true))
-            .withSourceMap(sourceMap("src/index.ts", 46, 9))
+            .withSourceMap(sourceMap("src/index.ts", 67, 9))
             .withCheck,
         )
         .withConstructor(
           function("", typeDef.withObject("Ci"))
-            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 32, 15)),
+            .withArg("ws", typeDef.withObject("Workspace"), sourceMap: sourceMap("src/index.ts", 53, 15)),
         ),
     ]
   }

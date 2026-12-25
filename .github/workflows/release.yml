@@ -39,6 +39,9 @@ jobs:
         with:
           version: v1.0.0
       - name: Checks
+        # The commit was checked when its candidate was published, and the final
+        # version is checked again before it can be merged.
+        if: inputs.step != 'finalize'
         run: dagger check --parallel 2
       - name: Release
         env:
@@ -47,6 +50,7 @@ jobs:
           REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD || github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           STEP: ${{ inputs.step || 'publish' }}
+        shell: bash
         run: >
           dagger api call release
           --step="$STEP"
@@ -56,3 +60,4 @@ jobs:
           --username="$REGISTRY_USERNAME"
           --password=env://REGISTRY_PASSWORD
           --token=env://GITHUB_TOKEN
+          | tee -a "$GITHUB_STEP_SUMMARY"
