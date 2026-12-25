@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Req,
   Res,
@@ -12,10 +13,9 @@ import {
 } from "@nestjs/common";
 import { type NodeRequest, NodeResponse } from "@nestjs/platform-node";
 import { StorageDisk, serveFile } from "@nestjs/storage";
-import type { Media, User } from "@pukapuk/shared";
+import { idSchema, type Media, type User } from "@pukapuk/shared";
 
 import { GetFavoriteIds } from "../../favorites/index.js";
-import { IdParam } from "../../http/id-param.decorator.js";
 import { DeleteMedia } from "../application/delete-media.js";
 import { GetMedia } from "../application/get-media.js";
 import { GetMediaFile } from "../application/get-media-file.js";
@@ -35,7 +35,10 @@ export class MediaController {
   ) {}
 
   @Get(":id")
-  detail(@IdParam() id: string, @CurrentUser() user: User): Media {
+  detail(
+    @Param("id", { schema: idSchema }) id: string,
+    @CurrentUser() user: User,
+  ): Media {
     return toMedia(
       this.getMedia.execute(id),
       this.getFavoriteIds.execute(user.id),
@@ -44,13 +47,16 @@ export class MediaController {
 
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@IdParam() id: string): Promise<void> {
+  async delete(@Param("id", { schema: idSchema }) id: string): Promise<void> {
     await this.deleteMedia.execute(id);
   }
 
   @Post(":id/retry")
   @HttpCode(HttpStatus.ACCEPTED)
-  retry(@IdParam() id: string, @CurrentUser() user: User): Media {
+  retry(
+    @Param("id", { schema: idSchema }) id: string,
+    @CurrentUser() user: User,
+  ): Media {
     return toMedia(
       this.retryMedia.execute(id),
       this.getFavoriteIds.execute(user.id),
@@ -59,7 +65,7 @@ export class MediaController {
 
   @Get(":id/file")
   file(
-    @IdParam() id: string,
+    @Param("id", { schema: idSchema }) id: string,
     @Req() request: NodeRequest,
     @Res({ passthrough: true }) response: NodeResponse,
   ): Promise<StreamableFile | undefined> {
@@ -68,7 +74,7 @@ export class MediaController {
 
   @Get(":id/thumbnail")
   thumbnail(
-    @IdParam() id: string,
+    @Param("id", { schema: idSchema }) id: string,
     @Req() request: NodeRequest,
     @Res({ passthrough: true }) response: NodeResponse,
   ): Promise<StreamableFile | undefined> {
