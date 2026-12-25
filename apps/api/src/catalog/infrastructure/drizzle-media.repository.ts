@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, max } from "drizzle-orm";
+import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
+import { and, asc, eq, inArray, isNull, max } from "drizzle-orm";
 import { media } from "../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../database/transaction-host.js";
 import type {
@@ -9,7 +10,7 @@ import type {
   ProcessedMedia,
 } from "../domain/entities/gallery.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
-import { mediaColumns, toMediaRecord } from "./records.js";
+import { mediaColumns, mediaOrder, toMediaRecord } from "./records.js";
 
 @Injectable()
 export class DrizzleMediaRepository extends MediaRepository {
@@ -17,12 +18,15 @@ export class DrizzleMediaRepository extends MediaRepository {
     super();
   }
 
-  listMediaByAlbum(albumId: string): MediaRecord[] {
+  listMediaByAlbum(
+    albumId: string,
+    sortOrder: SortOrder = "oldest-first",
+  ): MediaRecord[] {
     return this.txHost.tx
       .select(mediaColumns)
       .from(media)
       .where(eq(media.albumId, albumId))
-      .orderBy(asc(media.position), asc(media.createdAt), asc(media.id))
+      .orderBy(...mediaOrder(sortOrder))
       .all()
       .map(toMediaRecord);
   }
@@ -77,6 +81,24 @@ export class DrizzleMediaRepository extends MediaRepository {
       .map(toMediaRecord);
   }
 
+  listMediaWithoutMetadata(): MediaRecord[] {
+    return this.txHost.tx
+      .select(mediaColumns)
+      .from(media)
+      .where(and(eq(media.status, "ready"), isNull(media.metadata)))
+      .orderBy(asc(media.createdAt), asc(media.id))
+      .all()
+      .map(toMediaRecord);
+  }
+
+  setMetadata(id: string, metadata: MediaMetadata): void {
+    this.txHost.tx
+      .update(media)
+      .set({ metadata })
+      .where(eq(media.id, id))
+      .run();
+  }
+
   listMediaByIds(ids: readonly string[]): MediaRecord[] {
     const byId = new Map(
       this.txHost.tx
@@ -106,6 +128,7 @@ export class DrizzleMediaRepository extends MediaRepository {
         height: processed.height,
         durationMs: processed.durationMs,
         takenAt: processed.takenAt,
+        metadata: processed.metadata,
         status: "ready",
         processingError: null,
       })

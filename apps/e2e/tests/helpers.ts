@@ -12,7 +12,7 @@ import {
   apiFavoritePath,
   favoritesPath,
 } from "@pukapuk/shared";
-import sharp from "sharp";
+import sharp, { type Exif } from "sharp";
 
 import { browsers, readEnvironment } from "../env.ts";
 import { settleViewTransition } from "./fixtures.js";
@@ -107,6 +107,8 @@ export async function createPhotoAlbum(
   page: Page,
   title: string,
   photoCount: number,
+  /** What the camera wrote in each photo. */
+  exif: (index: number) => Exif = () => ({}),
 ): Promise<AlbumSummary> {
   const album = await createAlbumApi(page, title);
   for (let index = 0; index < photoCount; index += 1) {
@@ -123,6 +125,7 @@ export async function createPhotoAlbum(
       },
     })
       .jpeg()
+      .withExif(exif(index))
       .toBuffer();
     const response = await page
       .context()

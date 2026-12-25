@@ -1,14 +1,17 @@
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import type { MediaMetadata } from "@pukapuk/shared";
 
 import {
+  type MediaKind,
   type MediaRecord,
   mediaFilenames,
   type ProcessedMedia,
 } from "../domain/entities/gallery.js";
 import { LibraryStorage } from "../domain/ports/library-storage.js";
 import {
+  type MediaProcessor,
   PhotoMediaProcessor,
   VideoMediaProcessor,
 } from "../domain/ports/media-processor.js";
@@ -37,14 +40,23 @@ export class ProcessMedia {
     );
   }
 
+  readMetadata(
+    { kind, sourcePath }: Pick<MediaRecord, "kind" | "sourcePath">,
+    signal?: AbortSignal,
+  ): Promise<MediaMetadata> {
+    return this.library.useOriginal(
+      sourcePath,
+      (path) => this.processorOf(kind).readMetadata(path, signal),
+      signal,
+    );
+  }
+
   /** @param path local file of the original. */
   convert(
     input: ProcessMediaInput,
     path: string,
     signal?: AbortSignal,
   ): Promise<ProcessedMedia> {
-    const processor =
-      input.kind === "photo" ? this.photoProcessor : this.videoProcessor;
     return this.workFiles.useDirectory(input.id, async (workDir) => {
       const names = mediaFilenames(input);
       const files = {
@@ -52,7 +64,11 @@ export class ProcessMedia {
         displayPath: join(workDir, `display${extname(names.file)}`),
         thumbnailPath: join(workDir, "thumbnail.webp"),
       };
-      const processed = await processor.process(path, files, signal);
+      const processed = await this.processorOf(input.kind).process(
+        path,
+        files,
+        signal,
+      );
       await this.library.publish(input, files);
       return processed;
     });
@@ -60,5 +76,9 @@ export class ProcessMedia {
 
   async cleanup(input: ProcessMediaInput): Promise<void> {
     await this.library.unpublish(input);
+  }
+
+  private processorOf(kind: MediaKind): MediaProcessor {
+    return kind === "photo" ? this.photoProcessor : this.videoProcessor;
   }
 }

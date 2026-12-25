@@ -9,9 +9,11 @@ import {
 } from "@pukapuk/shared";
 
 import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
-import { formatMediaDate } from "../../lib/format";
+import LocalTime from "../../../../shared/components/LocalTime/LocalTime.astro";
 import type { MediaPosition } from "../../lib/navigation";
 import Filmstrip from "../Filmstrip/Filmstrip.astro";
+import MediaInfoSheet from "../MediaInfoSheet/MediaInfoSheet.astro";
+import MediaMenu from "../MediaMenu/MediaMenu.astro";
 import QrDialog from "../QrDialog/QrDialog.astro";
 import styles from "./Viewer.module.css";
 
@@ -104,10 +106,11 @@ const box = ({ id, width, height }: Media) => ({
       <h1>{album.title}</h1>
       {
         media.takenAt !== null && (
-          <time datetime={media.takenAt}>{formatMediaDate(media.takenAt)}</time>
+          <LocalTime value={media.takenAt} />
         )
       }
     </div>
+    <div data-viewer-part="menu"><MediaMenu media={media} /></div>
   </header>
 
   <div data-viewer-part="arrows">
@@ -152,6 +155,7 @@ const box = ({ id, width, height }: Media) => ({
     </div>
   </footer>
   <div data-viewer-part="dialogs">
+    <MediaInfoSheet id="media-info" media={media} />
     <QrDialog
       id="share-media"
       path={viewerPath(albumPath(media.albumId), media.id)}

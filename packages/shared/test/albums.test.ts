@@ -16,6 +16,7 @@ const media = {
   height: 3024,
   durationMs: null,
   takenAt: null,
+  metadata: null,
   position: 0,
   isFavorite: true,
 };
@@ -26,6 +27,7 @@ const album = {
   coverMedia: media,
   mediaCount: 1,
   isVirtual: false,
+  sortOrder: "oldest-first",
   createdAt: "2026-01-02T03:04:05.000Z",
 };
 
@@ -68,6 +70,12 @@ describe("album schemas", () => {
         coverMediaId: "00000000-0000-4000-8000-000000000001",
       }),
     ).toEqual({ coverMediaId: "00000000-0000-4000-8000-000000000001" });
+    expect(updateAlbumInputSchema.parse({ sortOrder: "newest-first" })).toEqual(
+      { sortOrder: "newest-first" },
+    );
+    expect(
+      updateAlbumInputSchema.safeParse({ sortOrder: "random" }).success,
+    ).toBe(false);
   });
 
   it("validates API errors", () => {

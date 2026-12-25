@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { SortOrder } from "@pukapuk/shared";
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { albums, media } from "../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../database/transaction-host.js";
@@ -12,6 +13,7 @@ import { AlbumRepository } from "../domain/ports/album-repository.js";
 import {
   albumColumns,
   mediaColumns,
+  mediaOrder,
   toAlbumRecord,
   toMediaRecord,
 } from "./records.js";
@@ -77,6 +79,14 @@ export class DrizzleAlbumRepository extends AlbumRepository {
       .run();
   }
 
+  setSortOrder(albumId: string, sortOrder: SortOrder): void {
+    this.txHost.tx
+      .update(albums)
+      .set({ sortOrder })
+      .where(eq(albums.id, albumId))
+      .run();
+  }
+
   setCoverMedia(albumId: string, mediaId: string | null): void {
     this.txHost.tx
       .update(albums)
@@ -105,9 +115,7 @@ export class DrizzleAlbumRepository extends AlbumRepository {
       .where(and(eq(media.albumId, album.id), eq(media.status, "ready")))
       .orderBy(
         desc(sql`${media.id} = ${album.coverMediaId ?? ""}`),
-        asc(media.position),
-        asc(media.createdAt),
-        asc(media.id),
+        ...mediaOrder(album.sortOrder),
       )
       .limit(1)
       .get();

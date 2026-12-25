@@ -11,6 +11,7 @@ import { DatabaseModule } from "../database/database.module.js";
 import { FavoritesModule } from "../favorites/index.js";
 import { AddMedia } from "./application/add-media.js";
 import { CompleteMediaProcessing } from "./application/complete-media-processing.js";
+import { CompleteMetadata } from "./application/complete-metadata.js";
 import { CreateAlbum } from "./application/create-album.js";
 import { DeleteAlbum } from "./application/delete-album.js";
 import { DeleteMedia } from "./application/delete-media.js";
@@ -108,6 +109,7 @@ function uploadDestination(directory: string) {
     MediaProcessingQueue,
     ProcessMedia,
     CompleteMediaProcessing,
+    CompleteMetadata,
     ProcessPendingMedia,
     ReprocessLibrary,
     RetryMedia,

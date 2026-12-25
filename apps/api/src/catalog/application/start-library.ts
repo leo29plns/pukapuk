@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 
 import { WorkFiles } from "../domain/ports/work-files.js";
+import { CompleteMetadata } from "./complete-metadata.js";
 import { ImportLibrary } from "./import-library.js";
 import { ProcessPendingMedia } from "./process-pending-media.js";
 
@@ -19,6 +20,7 @@ export class StartLibrary {
     private readonly workFiles: WorkFiles,
     private readonly pending: ProcessPendingMedia,
     private readonly importLibrary: ImportLibrary,
+    private readonly completeMetadata: CompleteMetadata,
   ) {}
 
   async execute(): Promise<void> {
@@ -28,5 +30,6 @@ export class StartLibrary {
     this.logger.log(
       `Library ready: ${report.imported} imported, ${report.skipped} known, ${report.failed} failed`,
     );
+    await this.completeMetadata.execute();
   }
 }

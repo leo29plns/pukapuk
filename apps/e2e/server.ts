@@ -1,7 +1,16 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { chmod, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  chmod,
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import { join } from "node:path";
@@ -275,6 +284,12 @@ async function main(): Promise<void> {
       ],
       binaryEnv,
     );
+  }
+
+  // An album follows the dates: here, the order of the names.
+  for (const [day, name] of (await readdir(albumDir)).sort().entries()) {
+    const date = new Date(Date.UTC(2026, 0, day + 1));
+    await utimes(join(albumDir, name), date, date);
   }
 
   const uploadFixtureDir = join(dataDir, "upload-fixtures");

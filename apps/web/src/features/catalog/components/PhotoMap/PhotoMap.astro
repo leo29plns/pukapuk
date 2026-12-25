@@ -1,0 +1,69 @@
+---
+import { apiMediaThumbnailPath, type Media, viewerPath } from "@pukapuk/shared";
+
+import { formatCount } from "../../lib/format";
+import { placeOf } from "../../lib/places";
+import "./leaflet.css";
+import styles from "./PhotoMap.module.css";
+
+interface Props {
+  media: readonly Media[];
+  /** Path the media are browsed from. */
+  collectionPath: string;
+  /** Id of the medium to show first; all of them without it. */
+  focus?: string | undefined;
+  /** Small map, that only shows a place. */
+  compact?: boolean;
+}
+
+const { media, collectionPath, focus, compact = false } = Astro.props;
+const items = media.flatMap((item) => {
+  const place = placeOf(item);
+  return place === null ? [] : [{ item, place }];
+});
+---
+
+<photo-map
+  class:list={[styles.root, compact && styles.compact]}
+  data-focus={focus}
+  data-compact={compact ? "" : undefined}
+>
+  <div
+    class:list={[styles.canvas, "needs-script"]}
+    role="region"
+    aria-label="Carte"
+    data-map-canvas
+  >
+  </div>
+  <div class={styles.panel} hidden={compact}>
+    <p class={styles.count} role="status" data-map-count>
+      {formatCount(items.length)}
+    </p>
+    <ul class={styles.list} data-map-list>
+      {
+        items.map(({ item, place }, index) => (
+          <li>
+            <a
+              class={styles.link}
+              href={viewerPath(collectionPath, item.id)}
+              data-map-media={item.id}
+              data-latitude={place.latitude}
+              data-longitude={place.longitude}
+            >
+              <img
+                src={apiMediaThumbnailPath(item.id)}
+                alt={`${item.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de la carte`}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</photo-map>
+
+<script>
+  import "../../elements/photo-map";
+</script>

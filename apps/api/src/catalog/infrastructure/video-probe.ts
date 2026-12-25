@@ -1,6 +1,7 @@
+import type { MediaMetadata } from "@pukapuk/shared";
 import { z } from "zod";
 
-import { validDate } from "./media-metadata.js";
+import { cameraName, validDate, validLocation } from "./media-metadata.js";
 
 const tagsSchema = z.record(z.string(), z.string()).default({});
 
@@ -30,6 +31,16 @@ export interface VideoProbe {
   durationMs: number;
   isHdr: boolean;
   takenAt: Date | null;
+  camera: string | null;
+  location: MediaMetadata["location"];
+}
+
+/** Latitude and longitude at the start of an ISO 6709 text. */
+const ISO_6709 = /^([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)/;
+
+function parseLocation(text = ""): MediaMetadata["location"] {
+  const [, latitude, longitude] = ISO_6709.exec(text) ?? [];
+  return validLocation(Number(latitude), Number(longitude));
 }
 
 export const PROBE_ARGUMENTS = [
@@ -67,11 +78,25 @@ export function parseProbe(output: string): VideoProbe {
       validDate(format.tags["com.apple.quicktime.creationdate"]) ??
       validDate(format.tags.creation_time) ??
       validDate(video.tags.creation_time),
+    camera: cameraName(
+      format.tags["com.apple.quicktime.make"] ??
+        format.tags["com.android.manufacturer"],
+      format.tags["com.apple.quicktime.model"] ??
+        format.tags["com.android.model"],
+    ),
+    location: parseLocation(
+      format.tags["com.apple.quicktime.location.ISO6709"] ??
+        format.tags.location,
+    ),
   };
 }
 
 /** Filters producing a standard dynamic range picture of at most 1080p. */
-export function videoFilters({ width, height, isHdr }: VideoProbe): string {
+export function videoFilters({
+  width,
+  height,
+  isHdr,
+}: Pick<VideoProbe, "width" | "height" | "isHdr">): string {
   const scale = Math.min(1, MAX_LONG_SIDE / Math.max(width, height));
   // H.264 with 4:2:0 chroma needs even dimensions.
   const even = (side: number): number =>
