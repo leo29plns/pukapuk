@@ -55,8 +55,11 @@ test("sorts an album from the oldest photo, or the other way round", async ({
         .evaluateAll((items) => items.map(({ id }) => id));
     const oldestFirst = await order();
     await chooseInAlbumMenu(page, album.title, "Trier du récent à l’ancien");
-    await expect.poll(order).toEqual([...oldestFirst].reverse());
+    // The page is loaded again: its first tile tells when it is there.
+    const firstTile = page.locator("[data-media-tile]").first();
+    await expect(firstTile).toHaveId(oldestFirst.at(-1) ?? "");
     await page.waitForLoadState();
+    expect(await order()).toEqual([...oldestFirst].reverse());
 
     // The viewer follows the same order.
     await page.locator("[data-media-tile] a").first().click();
@@ -66,7 +69,9 @@ test("sorts an album from the oldest photo, or the other way round", async ({
     );
     await page.goto(appUrl(`/albums/${album.id}`));
     await chooseInAlbumMenu(page, album.title, "Trier de l’ancien au récent");
-    await expect.poll(order).toEqual(oldestFirst);
+    await expect(firstTile).toHaveId(oldestFirst[0] ?? "");
+    await page.waitForLoadState();
+    expect(await order()).toEqual(oldestFirst);
   } finally {
     await deleteAlbumApi(page, album.id);
   }
