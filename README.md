@@ -171,6 +171,7 @@ podman run --detach --name pukapuk \
 | `HOST`                                       | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
 | `DATA_DIR`                                   | `/data`                                            | Originaux, dérivés et SQLite                                     |
 | `MAX_UPLOAD_BYTES`                           | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `CONVERSION_THREADS`                         | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
 | `TRASH_RETENTION_DAYS`                       | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
 | `S3_BUCKET`                                  | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
 | `S3_ENDPOINT`                                | Amazon                                             | Adresse d’un autre service compatible S3                         |
