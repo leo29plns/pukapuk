@@ -1,11 +1,13 @@
 import { CurrentUser } from "@nestjs/authentication";
 import {
   BadRequestException,
+  Body,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Patch,
   Post,
   Req,
@@ -24,15 +26,15 @@ import {
   type AlbumSummary,
   type CreateAlbumInput,
   createAlbumInputSchema,
+  idSchema,
   isInternalPath,
   type UpdateAlbumInput,
   type User,
   updateAlbumInputSchema,
 } from "@pukapuk/shared";
+import { z } from "zod";
 
 import { GetFavoriteIds } from "../../favorites/index.js";
-import { IdParam } from "../../http/id-param.decorator.js";
-import { ValidBody } from "../../http/valid-body.decorator.js";
 import { AddMedia } from "../application/add-media.js";
 import { CreateAlbum } from "../application/create-album.js";
 import { DeleteAlbum } from "../application/delete-album.js";
@@ -49,14 +51,11 @@ interface UploadedFile {
 }
 
 /** Page to return to when the upload comes from a plain HTML form. */
-function returnPath(request: NodeRequest): string | null {
-  const next = (request.body as { next?: unknown } | undefined)?.next;
-  return typeof next === "string" &&
-    isInternalPath(next) &&
-    request.headers.accept?.includes("text/html")
-    ? next
-    : null;
-}
+const returnPathSchema = z
+  .string()
+  .refine(isInternalPath)
+  .optional()
+  .catch(undefined);
 
 @Controller("api/albums")
 export class AlbumsController {
@@ -80,7 +79,10 @@ export class AlbumsController {
   }
 
   @Get(":id")
-  detail(@IdParam() id: string, @CurrentUser() user: User): AlbumDetail {
+  detail(
+    @Param("id", { schema: idSchema }) id: string,
+    @CurrentUser() user: User,
+  ): AlbumDetail {
     return toAlbumDetail(
       this.getAlbum.execute(id),
       this.getFavoriteIds.execute(user.id),
@@ -89,15 +91,15 @@ export class AlbumsController {
 
   @Post()
   async create(
-    @ValidBody(createAlbumInputSchema) { title }: CreateAlbumInput,
+    @Body({ schema: createAlbumInputSchema }) { title }: CreateAlbumInput,
   ): Promise<AlbumSummary> {
     return toAlbumSummary(await this.createAlbum.execute(title), new Set());
   }
 
   @Patch(":id")
   async update(
-    @IdParam() id: string,
-    @ValidBody(updateAlbumInputSchema) input: UpdateAlbumInput,
+    @Param("id", { schema: idSchema }) id: string,
+    @Body({ schema: updateAlbumInputSchema }) input: UpdateAlbumInput,
     @CurrentUser() user: User,
   ): Promise<AlbumDetail> {
     await this.updateAlbum.execute(id, input);
@@ -106,15 +108,16 @@ export class AlbumsController {
 
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@IdParam() id: string): Promise<void> {
+  async delete(@Param("id", { schema: idSchema }) id: string): Promise<void> {
     await this.deleteAlbum.execute(id);
   }
 
   @Post(":id/media")
   @UseInterceptors(FilesInterceptor("file", MAX_FILES))
   async upload(
-    @IdParam() id: string,
+    @Param("id", { schema: idSchema }) id: string,
     @UploadedFiles() files: UploadedFile[] = [],
+    @Body("next", { schema: returnPathSchema }) next: string | undefined,
     @CurrentUser() user: User,
     @Req() request: NodeRequest,
     @Res() response: NodeResponse,
@@ -124,8 +127,7 @@ export class AlbumsController {
       if (first === undefined) {
         throw new BadRequestException("At least one file is required");
       }
-      const next = returnPath(request);
-      if (next !== null) {
+      if (next !== undefined && request.headers.accept?.includes("text/html")) {
         response.redirect(HttpStatus.SEE_OTHER, next);
         return;
       }
