@@ -21,7 +21,10 @@
     box-shadow: var(--shadow-card);
   }
 
+  /* Out of the grid, whose row would grow with a tall picture. */
   .cover img {
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
