@@ -18,28 +18,28 @@ export function releasePage(release: Release): {
   const site = `https://github.com/${repository}`;
   const state = draft
     ? [
-        `**Candidate en cours :** [\`v${version}\`](${site}/releases/tag/v${version})`,
-        `**Image à essayer :** \`${image}:${version}\``,
+        `**Current candidate:** [\`v${version}\`](${site}/releases/tag/v${version})`,
+        `**Image to try:** \`${image}:${version}\``,
       ]
-    : [`**La version \`${version}\` est prête à sortir.**`];
+    : [`**Version \`${version}\` is ready to release.**`];
   const next = draft
     ? [
-        `- Pour corriger : une pull request vers \`${branch}\`, avec un changeset. Sa fusion publie la candidate suivante. Les nouveautés de \`develop\` attendent la version d’après.`,
-        `- Pour sortir la version : lancer [Finalize release](${site}/actions/workflows/release-finalize.yml). Une autre pull request, à fusionner, remplacera celle-ci.`,
+        `- To fix something: open a pull request to \`${branch}\`, with a changeset. Merging it publishes the next candidate. The novelties of \`develop\` wait for the next version.`,
+        `- To release: run [Finalize release](${site}/actions/workflows/release-finalize.yml). Another pull request, to merge, replaces this one.`,
         "",
-        `Cette pull request ne sert qu’à suivre la release : elle reste en brouillon, et son contrôle \`CI\` peut être rouge.`,
+        `This pull request only follows the release: it stays a draft, and its \`CI\` check may be red.`,
       ]
     : [
-        "- Attendre que le contrôle `CI` soit vert.",
-        `- Fusionner : \`v${version}\` et son image sont publiées, puis \`main\` revient dans \`develop\`.`,
+        "- Wait for the `CI` check to pass.",
+        `- Merge: \`v${version}\` and its image are published, then \`main\` comes back to \`develop\`.`,
       ];
   return {
     title: `chore(release): v${version}`,
     draft,
     body: [
       state.join("\n"),
-      `## Changements\n\n${changes || "Aucun changement pour les utilisateurs."}`,
-      `## Prochaine étape\n\n${next.join("\n")}`,
+      `## Changes\n\n${changes || "No change for the users."}`,
+      `## Next step\n\n${next.join("\n")}`,
     ].join("\n\n"),
   };
 }

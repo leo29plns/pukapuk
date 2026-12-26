@@ -146,30 +146,30 @@ export class Ci {
     head: string,
   ): Promise<void> {
     const repository = this.repository();
-    await repository
-      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
-      .sync();
-
     const target = base.replace(/^origin\//, "");
     if (target === "main") {
       if (!FINAL_BRANCH.test(head)) {
         throw new Error(
           RELEASE_BRANCH.test(head)
-            ? "Cette version est encore une candidate. « Finalize release » prépare la pull request à fusionner."
-            : "main ne reçoit que les branches final/*, créées par « Finalize release ».",
+            ? 'This version is still a candidate. "Finalize release" prepares the pull request to merge.'
+            : 'main only takes final/* branches, which "Finalize release" creates.',
         );
       }
       return;
     }
     if (FINAL_BRANCH.test(target)) {
-      throw new Error("Cette version est finalisée : plus rien ne s’y ajoute.");
+      throw new Error("This version is final: nothing can be added to it.");
     }
     if (RELEASE_BRANCH.test(target)) {
       await this.refuseNovelties(repository, base);
     }
+    // The commits of a release were checked when they entered develop.
     if (head === "main") {
       return;
     }
+    await repository
+      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
+      .sync();
     const added = await repository
       .withExec([
         ..."git diff --name-only --diff-filter=A".split(" "),
@@ -203,7 +203,7 @@ export class Ci {
       .stdout();
     if (novelties.trim() !== "") {
       throw new Error(
-        "Cette branche apporte des nouveautés de develop, qui attendent la version suivante. Un correctif part de la branche de la release.",
+        "This branch brings novelties of develop, which wait for the next version. Start a fix from the release branch.",
       );
     }
   }
@@ -261,7 +261,7 @@ export class Ci {
         ? this.finalize(target, branch)
         : this.finalizeInProgress(target.github);
     }
-    throw new Error(`L’étape ${step} ne se lance pas sur ${branch}.`);
+    throw new Error(`The ${step} step does not run on ${branch}.`);
   }
 
   private async start(target: Target): Promise<string> {
@@ -272,18 +272,18 @@ export class Ci {
     ];
     if (current !== undefined) {
       throw new Error(
-        `Une release est déjà en cours sur ${current}. La terminer, ou supprimer cette branche pour l’abandonner.`,
+        `A release is already in progress on ${current}. Finish it, or delete this branch to give it up.`,
       );
     }
     const planned = await this.plan();
     if (planned.changes === "") {
-      return "Rien à sortir : aucun changeset n’annonce de changement pour les utilisateurs.";
+      return "Nothing to release: no changeset describes a change for the users.";
     }
     if (
       (await github.tags(`v${planned.version}`)).includes(`v${planned.version}`)
     ) {
       throw new Error(
-        `v${planned.version} est déjà sortie : fusionner d’abord main dans develop.`,
+        `v${planned.version} is already released: merge main into develop first.`,
       );
     }
     const branch = `release/${planned.version}`;
@@ -300,11 +300,11 @@ export class Ci {
     const { github, repository, image, publish } = target;
     if (branch.startsWith("release/") && branch !== `release/${version}`) {
       throw new Error(
-        `${branch} ne peut pas devenir ${version} : ses changesets annoncent plus que prévu. Rien n’est publié.`,
+        `${branch} cannot become ${version}: its changesets announce more than planned. Nothing is published.`,
       );
     }
     if (changes === "") {
-      return "Rien à publier : aucun changeset n’annonce de changement pour les utilisateurs.";
+      return "Nothing to publish: no changeset describes a change for the users.";
     }
     const last = await this.lastCandidate(github, version);
     const isNew =
@@ -328,9 +328,9 @@ export class Ci {
       releasePage({ repository, branch, version: candidate, image, changes }),
     );
     const result = isNew
-      ? `Candidate v${candidate} publiée depuis ${branch}.`
-      : `Pas de nouvelle candidate : aucun changement pour les utilisateurs depuis v${candidate}.`;
-    return `${result}\n\nSuivi de la release : ${html_url}`;
+      ? `Published candidate v${candidate} from ${branch}.`
+      : `No new candidate: nothing changed for the users since v${candidate}.`;
+    return `${result}\n\nFollow the release: ${html_url}`;
   }
 
   /** Finds the release in progress, so that nobody has to choose its branch. */
@@ -341,17 +341,15 @@ export class Ci {
     ];
     const [branch] = branches;
     if (branch === undefined) {
-      throw new Error(
-        "Aucune release en cours. « Start release » en commence une.",
-      );
+      throw new Error('No release in progress. "Start release" begins one.');
     }
     if (branches.length > 1) {
       throw new Error(
-        `Plusieurs releases en cours : relancer en choisissant la branche parmi ${branches.join(", ")}.`,
+        `Several releases in progress: run again on one of these branches: ${branches.join(", ")}.`,
       );
     }
     await github.runWorkflow("release-finalize.yml", branch);
-    return `Finalisation lancée sur ${branch}. Le résultat est dans une autre exécution de ce workflow.`;
+    return `Finalizing ${branch}. The result is in another run of this workflow.`;
   }
 
   /** Replaces the release branch, so that nothing can be merged into it. */
@@ -361,7 +359,7 @@ export class Ci {
     const last = await this.lastCandidate(github, version);
     if (last === null || (await github.releaseNotes(last.tag)) !== changes) {
       throw new Error(
-        `La dernière version de ${branch} n’a pas de candidate : attendre « Publish release », ou le relancer s’il a échoué.`,
+        `The latest state of ${branch} has no candidate: wait for "Publish release", or run it again if it failed.`,
       );
     }
     const final = `final/${version}`;
@@ -385,7 +383,7 @@ export class Ci {
       "main",
       releasePage({ repository, branch, version, image, changes }),
     );
-    return `v${version} est prête. Il reste à fusionner la pull request : ${html_url}`;
+    return `v${version} is ready. Merge its pull request: ${html_url}`;
   }
 
   private async publishFinal({ github, publish }: Target): Promise<string> {
@@ -393,7 +391,7 @@ export class Ci {
     const pending = await this.source.glob(".changeset/**/*.md");
     const tag = `v${version}`;
     if (version.includes("-") || pending.length > 0) {
-      return `${version} n’est pas une version finale : rien à publier.`;
+      return `${version} is not a final version: nothing to publish.`;
     }
     const isReleased = (await github.tags(tag)).includes(tag);
     if (!isReleased) {
@@ -407,18 +405,18 @@ export class Ci {
       );
       await github.runWorkflow("ci.yml", "main");
     }
-    const state = `${tag} est ${isReleased ? "déjà " : ""}publiée.`;
+    const state = `${tag} is ${isReleased ? "already " : ""}published.`;
     if (await github.contains("develop", "main")) {
       return state;
     }
     const back = await github.propose("main", "develop", {
       title: `chore(release): bring ${tag} back to develop`,
-      body: "Ramène la version et son journal dans `develop`.",
+      body: "Brings the version and its changelog back to `develop`.",
       draft: false,
     });
     return (await github.mergeWhenReady(back))
-      ? `${state}\n\nmain reviendra dans develop dès que la CI sera verte : ${back.html_url}`
-      : `${state}\n\nIl reste à ramener main dans develop : ${back.html_url}`;
+      ? `${state}\n\nmain comes back to develop once the CI passes: ${back.html_url}`
+      : `${state}\n\nMerge main back into develop: ${back.html_url}`;
   }
 
   /** Every dependency and build, exactly as the image has them. */

@@ -98,7 +98,7 @@ export class GitHub {
           });
     if (response.status === 403) {
       throw new Error(
-        `GitHub interdit aux workflows d’ouvrir une pull request. Cocher « Allow GitHub Actions to create and approve pull requests » dans https://github.com/${this.repository}/settings/actions, puis lancer « Publish release » sur la branche ${head}.`,
+        `GitHub does not let workflows open a pull request. Turn on "Allow GitHub Actions to create and approve pull requests" in https://github.com/${this.repository}/settings/actions, then run "Publish release" on ${head}.`,
       );
     }
     await this.expectSuccess(response);
