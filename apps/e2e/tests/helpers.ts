@@ -182,6 +182,22 @@ export async function nextMedia(page: Page): Promise<void> {
   await page.keyboard.press("ArrowRight");
   await page.waitForURL((url) => url.pathname !== previousPath);
   await settleViewTransition(page);
+  await settleFilmstrip(page);
+}
+
+/**
+ * Waits until the thumbnails stop rolling. Playwright scrolls the whole viewer
+ * to reach a moving one, which opens the details and hides the arrows.
+ */
+async function settleFilmstrip(page: Page): Promise<void> {
+  await page.locator("[data-viewer-strip]").evaluate(async (strip) => {
+    let previous = Number.NaN;
+    for (let still = 0; still < 5; ) {
+      await new Promise(requestAnimationFrame);
+      still = strip.scrollLeft === previous ? still + 1 : 0;
+      previous = strip.scrollLeft;
+    }
+  });
 }
 
 export { accountPath, albumEditPath, albumPath, favoritesPath };

@@ -9,10 +9,8 @@ import { check, func, object } from "@dagger.io/module";
 import { GitHub } from "./github.js";
 import { releasePage } from "./release-page.js";
 
-/** A version being tried, with its candidates. */
+/** A version being tried, then ready for main once it is finalized. */
 const RELEASE_BRANCH = /^(release|hotfix)\//;
-/** A version ready for main, which nothing changes any more. */
-const FINAL_BRANCH = /^final\//;
 const MEDIA_TOOLS = ["ffmpeg", "libheif-examples"];
 /** The application, the API and the site, which share one version. */
 const VERSIONED = [".", "apps/api", "apps/web"];
@@ -124,17 +122,12 @@ export class Ci {
       .sync();
   }
 
-  /** Every check at once, as `dagger check` does. */
+  /** Every check, two at a time: the machines of GitHub are small. */
   @func()
   async ci(): Promise<void> {
-    await Promise.all([
-      this.lint(),
-      this.typecheck(),
-      this.test(),
-      this.build(),
-      this.imageStarts(),
-      this.e2e(),
-    ]);
+    await Promise.all([this.lint(), this.typecheck()]);
+    await Promise.all([this.test(), this.build()]);
+    await Promise.all([this.imageStarts(), this.e2e()]);
   }
 
   /** Rules of a pull request: its commits, its target and its changeset. */
@@ -148,19 +141,18 @@ export class Ci {
     const repository = this.repository();
     const target = base.replace(/^origin\//, "");
     if (target === "main") {
-      if (!FINAL_BRANCH.test(head)) {
+      if (!RELEASE_BRANCH.test(head)) {
+        throw new Error("main only takes release/* and hotfix/* branches.");
+      }
+      if (await this.hasChangesets()) {
         throw new Error(
-          RELEASE_BRANCH.test(head)
-            ? 'This version is still a candidate. "Finalize release" prepares the pull request to merge.'
-            : 'main only takes final/* branches, which "Finalize release" creates.',
+          'This version is still a candidate. "Finalize release" makes it ready to merge.',
         );
       }
       return;
     }
-    if (FINAL_BRANCH.test(target)) {
-      throw new Error("This version is final: nothing can be added to it.");
-    }
     if (RELEASE_BRANCH.test(target)) {
+      await this.refuseFinal(repository, base);
       await this.refuseNovelties(repository, base);
     }
     // The commits of a release were checked when they entered develop.
@@ -188,6 +180,28 @@ export class Ci {
       .sync();
   }
 
+  /** Nothing can be added to a version once "Finalize release" has written it. */
+  private async refuseFinal(
+    repository: Container,
+    base: string,
+  ): Promise<void> {
+    const versionAt = async (reference: string) => {
+      const manifest = await repository
+        .withExec(["sh", "-c", `git show "$(${reference}):package.json"`, base])
+        .stdout();
+      return (JSON.parse(manifest) as { version: string }).version;
+    };
+    const [current, released] = await Promise.all([
+      versionAt('git rev-parse "$0"'),
+      versionAt('git merge-base "$0" origin/main'),
+    ]);
+    if (current !== released) {
+      throw new Error(
+        `v${current} is final: nothing can be added to it. Start from develop for the next version.`,
+      );
+    }
+  }
+
   /** A release only takes fixes, not what develop got since it started. */
   private async refuseNovelties(
     repository: Container,
@@ -212,7 +226,7 @@ export class Ci {
    * Runs one step of a release:
    * - start, on develop: creates the release branch and its first candidate;
    * - publish, on release/* or hotfix/*: publishes the next candidate;
-   * - finalize: turns the release in progress into a final/* branch;
+   * - finalize: writes the final version in the release in progress;
    * - publish, on main: publishes the final version.
    */
   @func({ cache: "never" })
@@ -250,9 +264,6 @@ export class Ci {
     if (step === "publish" && RELEASE_BRANCH.test(branch)) {
       return this.publishCandidate(target, branch, await this.plan());
     }
-    if (step === "publish" && FINAL_BRANCH.test(branch)) {
-      return this.proposeFinal(target, branch, await this.notes(this.source));
-    }
     if (step === "publish" && branch === "main") {
       return this.publishFinal(target);
     }
@@ -266,10 +277,7 @@ export class Ci {
 
   private async start(target: Target): Promise<string> {
     const { github } = target;
-    const [current] = [
-      ...(await github.branches("release/")),
-      ...(await github.branches("final/")),
-    ];
+    const [current] = await github.branches("release/");
     if (current !== undefined) {
       throw new Error(
         `A release is already in progress on ${current}. Finish it, or delete this branch to give it up.`,
@@ -304,13 +312,21 @@ export class Ci {
       );
     }
     if (changes === "") {
-      return "Nothing to publish: no changeset describes a change for the users.";
+      return (await this.isFinal(github, version))
+        ? this.proposeFinal(
+            target,
+            branch,
+            version,
+            await this.notes(this.source),
+          )
+        : "Nothing to publish: no changeset describes a change for the users.";
     }
     const last = await this.lastCandidate(github, version);
     const isNew =
       last === null || (await github.releaseNotes(last.tag)) !== changes;
     const candidate = `${version}-rc.${(last?.number ?? -1) + (isNew ? 1 : 0)}`;
     if (isNew) {
+      await this.ci();
       await publish(await this.withVersion(candidate), candidate, [
         candidate,
         "rc",
@@ -352,32 +368,42 @@ export class Ci {
     return `Finalizing ${branch}. The result is in another run of this workflow.`;
   }
 
-  /** Replaces the release branch, so that nothing can be merged into it. */
+  /** Whether the sources have a version that is ready but not released yet. */
+  private async isFinal(github: GitHub, version: string): Promise<boolean> {
+    const tag = `v${version}`;
+    return (
+      !(await this.hasChangesets()) && !(await github.tags(tag)).includes(tag)
+    );
+  }
+
+  private async hasChangesets(): Promise<boolean> {
+    return (await this.source.glob(".changeset/**/*.md")).length > 0;
+  }
+
+  /** Writes the version in the release branch, which then takes nothing else. */
   private async finalize(target: Target, branch: string): Promise<string> {
     const { github, repository, token } = target;
-    const { version, changes, container } = await this.plan();
+    const planned = await this.plan();
+    const { version, changes, container } = planned;
+    if (changes === "") {
+      return this.publishCandidate(target, branch, planned);
+    }
     const last = await this.lastCandidate(github, version);
     if (last === null || (await github.releaseNotes(last.tag)) !== changes) {
       throw new Error(
         `The latest state of ${branch} has no candidate: wait for "Publish release", or run it again if it failed.`,
       );
     }
-    const final = `final/${version}`;
-    await this.push(container, repository, token, version, [
-      `HEAD:refs/heads/${final}`,
-      `:refs/heads/${branch}`,
-    ]);
-    // GitHub starts no workflow for what a workflow pushes, except this one.
-    await github.runWorkflow("ci.yml", final);
-    return this.proposeFinal(target, final, changes);
+    await this.push(container, repository, token, version, branch);
+    return this.proposeFinal(target, branch, version, changes);
   }
 
   private async proposeFinal(
     { github, repository, image }: Target,
     branch: string,
+    version: string,
     changes: string,
   ): Promise<string> {
-    const version = branch.replace(FINAL_BRANCH, "");
     const { html_url } = await github.propose(
       branch,
       "main",
@@ -388,13 +414,13 @@ export class Ci {
 
   private async publishFinal({ github, publish }: Target): Promise<string> {
     const version = await this.versionOf(this.source.file("package.json"));
-    const pending = await this.source.glob(".changeset/**/*.md");
     const tag = `v${version}`;
-    if (version.includes("-") || pending.length > 0) {
+    if (version.includes("-") || (await this.hasChangesets())) {
       return `${version} is not a final version: nothing to publish.`;
     }
     const isReleased = (await github.tags(tag)).includes(tag);
     if (!isReleased) {
+      await this.ci();
       const minor = version.split(".").slice(0, 2).join(".");
       await publish(this.source, version, [version, minor, "latest"]);
       await github.createRelease(
@@ -403,7 +429,6 @@ export class Ci {
         false,
         await this.commit(),
       );
-      await github.runWorkflow("ci.yml", "main");
     }
     const state = `${tag} is ${isReleased ? "already " : ""}published.`;
     if (await github.contains("develop", "main")) {
@@ -411,11 +436,11 @@ export class Ci {
     }
     const back = await github.propose("main", "develop", {
       title: `chore(release): bring ${tag} back to develop`,
-      body: "Brings the version and its changelog back to `develop`.",
+      body: "Brings the version and its changelog back to `develop`.\n\nClick on `Approve workflows to run` below: GitHub asks for it because a workflow opened this pull request. It then merges by itself once the `CI` check passes.",
       draft: false,
     });
     return (await github.mergeWhenReady(back))
-      ? `${state}\n\nmain comes back to develop once the CI passes: ${back.html_url}`
+      ? `${state}\n\nApprove the workflows of this pull request, and main comes back to develop: ${back.html_url}`
       : `${state}\n\nMerge main back into develop: ${back.html_url}`;
   }
 
@@ -524,7 +549,7 @@ export class Ci {
     repository: string,
     token: Secret,
     version: string,
-    references: string[],
+    branch: string,
   ): Promise<void> {
     const author = "github-actions[bot]";
     await versioned
@@ -539,9 +564,9 @@ export class Ci {
       .withExec([
         "sh",
         "-c",
-        'git push --atomic "https://x-access-token:$TOKEN@github.com/$0" "$@"',
+        'git push "https://x-access-token:$TOKEN@github.com/$0" "HEAD:refs/heads/$1"',
         repository,
-        ...references,
+        branch,
       ])
       .sync();
   }

@@ -25,12 +25,14 @@ export function releasePage(release: Release): {
   const next = draft
     ? [
         `- To fix something: open a pull request to \`${branch}\`, with a changeset. Merging it publishes the next candidate. The novelties of \`develop\` wait for the next version.`,
-        `- To release: run [Finalize release](${site}/actions/workflows/release-finalize.yml). Another pull request, to merge, replaces this one.`,
+        `- To release: run [Finalize release](${site}/actions/workflows/release-finalize.yml). This pull request is then ready to merge.`,
         "",
-        `This pull request only follows the release: it stays a draft, and its \`CI\` check may be red.`,
+        `Until then, this pull request stays a draft: its \`CI\` check does not matter.`,
       ]
     : [
+        "- Click on `Approve workflows to run` below: GitHub asks for it because a workflow wrote this version.",
         "- Wait for the `CI` check to pass.",
+        "- If this is still a draft, click on `Ready for review`.",
         `- Merge: \`v${version}\` and its image are published, then \`main\` comes back to \`develop\`.`,
       ];
   return {
