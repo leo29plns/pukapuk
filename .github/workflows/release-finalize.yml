@@ -1,7 +1,7 @@
 name: Finalize release
 
-# Proposes the final version of the release in progress to main. The branch only
-# has to be chosen when several releases are in progress.
+# Makes the release in progress ready to merge into main. The branch only has to
+# be chosen when several releases are in progress.
 on:
   workflow_dispatch:
 
