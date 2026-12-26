@@ -17,6 +17,7 @@ export abstract class MediaRepository {
   /** Ready media whose original has never been read for its metadata. */
   abstract listMediaWithoutMetadata(): MediaRecord[];
   abstract setMetadata(id: string, metadata: MediaMetadata): void;
+  abstract setCaption(id: string, caption: string | null): void;
   abstract listMediaByStatus(status: MediaStatus): MediaRecord[];
   /** Keeps the order of the given identifiers and ignores unknown ones. */
   abstract listMediaByIds(ids: readonly string[]): MediaRecord[];

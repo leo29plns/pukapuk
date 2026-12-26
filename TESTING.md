@@ -11,6 +11,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 - [ ] Annuler un envoi, réessayer un échec, choisir une couverture, retirer plusieurs médias et supprimer un album après confirmation.
 - [ ] Répéter la création, le renommage et l’upload multiple avec JavaScript désactivé ; vérifier le retour sur l’album.
 - [ ] Dans le viewer, balayer horizontalement et vérifier les médias précédent/suivant ainsi que le défilement vertical.
+- [ ] Écrire une légende sous une photo avec le clavier de l’iPhone : le champ reste visible, le texte est gardé en quittant le champ puis en revenant en arrière.
 - [ ] Dans les reels, balayer verticalement et vérifier l’alignement, l’URL et le compteur.
 - [ ] Vérifier qu’une seule vidéo visible est lue, que le démarrage est silencieux et que le son fonctionne après un geste utilisateur.
 - [ ] Déplacer la progression, mettre en pause puis reprendre la lecture et ouvrir le plein écran natif.

@@ -25,7 +25,8 @@ interface Props {
 
 const { album, position, collectionPath } = Astro.props;
 const { media, index, previous, next } = position;
-const label = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`;
+const name = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`;
+const label = media.caption === null ? name : `${name} : ${media.caption}`;
 const neighbors = [
   { item: previous, side: -1 },
   { item: next, side: 1 },
@@ -117,6 +118,7 @@ const box = ({ id, width, height }: Media) => ({
         }
       </div>
       <footer class={styles.bottom}>
+        <p class={styles.note} data-viewer-part="note" data-viewer-note set:text={media.caption ?? ""} />
         <Filmstrip
           media={album.media}
           index={index}
@@ -133,8 +135,8 @@ const box = ({ id, width, height }: Media) => ({
         </div>
       </footer>
     </div>
-    <div class={styles.details} data-viewer-part="details">
-      <MediaDetails media={media} />
+    <div id="details" class={styles.details} data-viewer-part="details">
+      <MediaDetails media={media} path={viewerPath(collectionPath, media.id)} />
     </div>
   </div>
 

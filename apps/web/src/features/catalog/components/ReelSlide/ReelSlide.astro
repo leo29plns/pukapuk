@@ -5,6 +5,7 @@ import {
   apiMediaThumbnailPath,
   mediaPath,
   type VideoMedia,
+  viewerPath,
 } from "@pukapuk/shared";
 
 import Icon from "../../../../shared/components/Icon/Icon.astro";
@@ -50,13 +51,21 @@ const dialogId = `share-${media.id}`;
   >
   </video>
   <Icon name="play" class={styles.paused} />
-  <p class={styles.title}>{albumTitle}</p>
+  <div class={styles.about}>
+    <p class={styles.title}>{albumTitle}</p>
+    {media.caption !== null && <p class={styles.note}>{media.caption}</p>}
+  </div>
   <div class={`${styles.actions} needs-script`}>
     <slot name="actions" />
     <IconButton class={styles.sound} label="Son" aria-pressed="false" data-reel-sound>
       <Icon name="sound" class={styles.on} />
       <Icon name="muted" class={styles.off} />
     </IconButton>
+    <IconButton
+      icon="info"
+      label="Informations et légende"
+      href={`${viewerPath(collectionPath, media.id)}#details`}
+    />
     <IconButton icon="qrcode" label="QR code de cette vidéo" data-opens={dialogId} />
   </div>
   <input

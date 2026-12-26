@@ -9,6 +9,13 @@ import {
 
 const ORIGIN_KEY = "pukapuk:viewer-origin";
 
+declare global {
+  interface HTMLElementEventMap {
+    /** The caption of the medium on screen, once saved. */
+    "caption-change": CustomEvent<string | null>;
+  }
+}
+
 /** Height of the native controls at the bottom of a video, in CSS pixels. */
 const VIDEO_CONTROLS_HEIGHT = 56;
 
@@ -66,6 +73,13 @@ class GalleryViewerElement extends ConnectedElement {
     document.addEventListener("keydown", (event) => this.onKey(event), {
       signal,
     });
+    this.addEventListener(
+      "caption-change",
+      (event) => {
+        this.find("[data-viewer-note]").textContent = event.detail ?? "";
+      },
+      { signal },
+    );
     this.centerFilmstrip("instant");
     this.prepareNeighbors();
   }
@@ -127,7 +141,7 @@ class GalleryViewerElement extends ConnectedElement {
   }
 
   private follow(event: Event, target: Element, canGoBack: boolean): void {
-    if (target.closest("[data-viewer-info]") !== null) {
+    if (target.closest("[data-viewer-info], [data-viewer-note]") !== null) {
       this.toggleDetails();
       return;
     }
@@ -331,6 +345,13 @@ class GalleryViewerElement extends ConnectedElement {
   private onKey(event: KeyboardEvent): void {
     const inVideo = event.target instanceof HTMLVideoElement;
     if (document.querySelector("dialog[open]") !== null || inVideo) {
+      return;
+    }
+    if (event.target instanceof HTMLTextAreaElement) {
+      // The arrows move in the text; leaving the field saves it.
+      if (event.key === "Escape") {
+        event.target.blur();
+      }
       return;
     }
     if (event.key === "Escape") {

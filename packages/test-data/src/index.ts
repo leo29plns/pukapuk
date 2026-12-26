@@ -45,6 +45,7 @@ export function createTestDataFactories(
     height: faker.number.int({ min: 240, max: 4000 }),
     takenAt: pastIso(),
     metadata: null,
+    caption: null,
     position: faker.number.int({ min: 0, max: 100 }),
     isFavorite: faker.datatype.boolean(),
   });
@@ -83,6 +84,7 @@ export function createTestDataFactories(
       mediaCount: 1,
       isVirtual: false,
       sortOrder: "oldest-first",
+      note: null,
       createdAt: pastIso(),
       ...overrides,
     });
@@ -103,6 +105,7 @@ export function createTestDataFactories(
       mediaCount: media.length,
       isVirtual: false,
       sortOrder: "oldest-first",
+      note: null,
       createdAt: pastIso(),
       media,
       ...overrides,

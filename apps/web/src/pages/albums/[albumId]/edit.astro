@@ -1,7 +1,7 @@
 ---
 import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import DescribeForm from "../../../features/catalog/components/DescribeForm/DescribeForm.astro";
 import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
-import RenameForm from "../../../features/catalog/components/RenameForm/RenameForm.astro";
 import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
 import {
   albumActionPath,
@@ -29,9 +29,9 @@ const error = formErrorMessage(Astro.url);
     {error !== undefined && <Notice>{error}</Notice>}
   </PageHeader>
   <div class="content-narrow">
-    <section id="rename" class="stack" aria-labelledby="rename-title">
-      <h2 id="rename-title">Renommer</h2>
-      <RenameForm album={album} />
+    <section id="describe" class="stack" aria-labelledby="describe-title">
+      <h2 id="describe-title">Nom et petit mot</h2>
+      <DescribeForm album={album} />
       <p>Le lien et le QR code de l’album ne changent pas.</p>
     </section>
     <section id="add" class="stack" aria-labelledby="add-title">

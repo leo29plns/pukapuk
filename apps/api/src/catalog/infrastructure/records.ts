@@ -16,6 +16,7 @@ const albumRowSchema = z.object({
   coverMediaId: z.uuid().nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   sortOrder: sortOrderSchema,
+  note: z.string().nullable(),
 });
 
 const mediaRowSchema = z.object({
@@ -33,6 +34,7 @@ const mediaRowSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
   status: z.enum(["processing", "ready", "failed"]).default("ready"),
   processingError: z.string().nullable().default(null),
+  caption: z.string().nullable(),
 });
 
 export const albumColumns = {
@@ -42,6 +44,7 @@ export const albumColumns = {
   coverMediaId: albums.coverMediaId,
   createdAt: albums.createdAt,
   sortOrder: albums.sortOrder,
+  note: albums.note,
 };
 
 export const mediaColumns = {
@@ -59,6 +62,7 @@ export const mediaColumns = {
   createdAt: media.createdAt,
   status: media.status,
   processingError: media.processingError,
+  caption: media.caption,
 };
 
 /** Order of the media of an album; the date of arrival stands for a missing one. */

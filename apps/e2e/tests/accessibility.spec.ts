@@ -57,7 +57,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await openAlbum(page);
       await expectNoViolations(page);
       for (const [entry, title] of [
-        ["Renommer", "Renommer l’album"],
+        ["Nom et petit mot", "Nom et petit mot"],
         ["Supprimer l’album", `Supprimer « ${albumTitle()} » ?`],
         ["QR code", "QR code"],
       ] as const) {

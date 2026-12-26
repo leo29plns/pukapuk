@@ -11,6 +11,7 @@ import {
   type Media,
   mediaSchema,
   type UpdateAlbumInput,
+  type UpdateMediaInput,
 } from "@pukapuk/shared";
 
 import { apiCommand, apiData } from "../../../shared/api/server-client";
@@ -51,6 +52,18 @@ export function updateAlbum(
 
 export function getMedia(request: Request, mediaId: string): Promise<Media> {
   return apiData(request, apiMediaDetailPath(mediaId), mediaSchema);
+}
+
+export function captionMedia(
+  request: Request,
+  mediaId: string,
+  input: UpdateMediaInput,
+): Promise<Media> {
+  return apiData(request, apiMediaDetailPath(mediaId), mediaSchema, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
 }
 
 export function deleteAlbum(request: Request, albumId: string): Promise<void> {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { idSchema, isoDateTimeSchema } from "./primitives.js";
+import { idSchema, isoDateTimeSchema, noteInputSchema } from "./primitives.js";
 
 export const mediaStatusSchema = z.enum(["processing", "ready", "failed"]);
 
@@ -36,6 +36,7 @@ const mediaBaseSchema = z.object({
   position: z.number().int().nonnegative(),
   isFavorite: z.boolean(),
   status: mediaStatusSchema.default("ready"),
+  caption: z.string().nullable(),
 });
 
 /** Validates a photo and its absence of duration. */
@@ -66,6 +67,8 @@ export const addMediaResponseSchema = z.union([
   z.array(addMediaResultSchema),
 ]);
 
+export const updateMediaInputSchema = z.object({ caption: noteInputSchema });
+
 /** Validates a favorite state change. */
 export const favoriteStateSchema = z.object({
   mediaId: idSchema,
@@ -78,6 +81,7 @@ export type PhotoMedia = z.infer<typeof photoMediaSchema>;
 export type VideoMedia = z.infer<typeof videoMediaSchema>;
 /** Photo or video returned by the API. */
 export type Media = z.infer<typeof mediaSchema>;
+export type UpdateMediaInput = z.infer<typeof updateMediaInputSchema>;
 export type AddMediaResult = z.infer<typeof addMediaResultSchema>;
 export type AddMediaResponse = z.infer<typeof addMediaResponseSchema>;
 export type MediaMetadata = z.infer<typeof mediaMetadataSchema>;

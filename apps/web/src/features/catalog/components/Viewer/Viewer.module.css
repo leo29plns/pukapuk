@@ -27,8 +27,11 @@
     overflow: hidden;
   }
 
+  /* A link to the details leaves the picture above them. */
   .details {
     position: relative;
+    min-block-size: 65dvh;
+    scroll-margin-block-start: 35dvh;
     background: var(--color-background);
   }
 
@@ -113,6 +116,25 @@
     background: linear-gradient(transparent, var(--color-caption-shade));
   }
 
+  .note {
+    display: -webkit-box;
+    overflow: hidden;
+    inline-size: min(40rem, 100%);
+    max-block-size: 3em;
+    margin-inline: auto;
+    padding-inline: var(--page-inset);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .note:empty {
+    display: none;
+  }
+
   .actions {
     display: flex;
     justify-content: space-between;
@@ -142,9 +164,17 @@
     }
   }
 
-  /* Keeps the native controls of a video above the filmstrip. */
+  /* Keeps the native controls of a video above the filmstrip and the caption. */
+  .viewer {
+    --footer: 9rem;
+  }
+
+  .viewer:has(.note:not(:empty)) {
+    --footer: 12.5rem;
+  }
+
   .panel:has(video, [data-kind="video"]) {
-    inset-block-end: calc(9rem + env(safe-area-inset-bottom));
+    inset-block-end: calc(var(--footer) + env(safe-area-inset-bottom));
     inset-block-start: calc(4rem + env(safe-area-inset-top));
   }
 
@@ -153,7 +183,8 @@
       100vw,
       (
         100dvh -
-        13rem -
+        4rem -
+        var(--footer) -
         env(safe-area-inset-bottom) -
         env(safe-area-inset-top)
       ) *

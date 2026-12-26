@@ -99,6 +99,10 @@ export class DrizzleMediaRepository extends MediaRepository {
       .run();
   }
 
+  setCaption(id: string, caption: string | null): void {
+    this.txHost.tx.update(media).set({ caption }).where(eq(media.id, id)).run();
+  }
+
   listMediaByIds(ids: readonly string[]): MediaRecord[] {
     const byId = new Map(
       this.txHost.tx
