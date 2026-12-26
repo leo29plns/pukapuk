@@ -31,17 +31,30 @@
     opacity: 0.85;
   }
 
-  .title {
+  .about {
     position: absolute;
     inset-block-end: calc(2rem + env(safe-area-inset-bottom));
     inset-inline: var(--page-inset) 5rem;
-    overflow: hidden;
+    display: grid;
+    gap: 0.25rem;
     font-size: 0.875rem;
-    font-weight: 600;
     pointer-events: none;
-    text-overflow: ellipsis;
     text-shadow: 0 0 0.5rem rgb(0 0 0 / 80%);
+  }
+
+  .title {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .note {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
   }
 
   .actions {

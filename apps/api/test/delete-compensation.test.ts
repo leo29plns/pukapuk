@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DeleteAlbum } from "../src/catalog/application/delete-album.js";
 import { DeleteMedia } from "../src/catalog/application/delete-media.js";
+import type { ProcessPendingMedia } from "../src/catalog/application/process-pending-media.js";
 import type {
   AlbumRecord,
   MediaRecord,
@@ -31,6 +32,7 @@ const album: AlbumRecord = {
   coverMediaId: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   sortOrder: "oldest-first",
+  note: null,
 };
 const media: MediaRecord = {
   id: "00000000-0000-4000-8000-000000000011",
@@ -47,7 +49,10 @@ const media: MediaRecord = {
   createdAt: "2026-01-01T00:00:00.000Z",
   status: "ready",
   processingError: null,
+  caption: null,
 };
+
+const pending = { cancel: () => undefined } as unknown as ProcessPendingMedia;
 
 describe("delete compensation", () => {
   let dataDir: string;
@@ -94,7 +99,7 @@ describe("delete compensation", () => {
     const mediaRepository = {
       listMediaByAlbum: () => [media],
     } as unknown as MediaRepository;
-    const useCase = new DeleteAlbum(albums, mediaRepository, files);
+    const useCase = new DeleteAlbum(albums, mediaRepository, files, pending);
 
     await expect(useCase.execute(album.id)).rejects.toThrow(
       "database unavailable",
@@ -109,7 +114,7 @@ describe("delete compensation", () => {
         throw new Error("database unavailable");
       },
     } as unknown as MediaRepository;
-    const useCase = new DeleteMedia(mediaRepository, files);
+    const useCase = new DeleteMedia(mediaRepository, files, pending);
 
     await expect(useCase.execute(media.id)).rejects.toThrow(
       "database unavailable",
@@ -125,7 +130,7 @@ describe("delete compensation", () => {
     const mediaRepository = {
       listMediaByAlbum: () => [media],
     } as unknown as MediaRepository;
-    const useCase = new DeleteAlbum(albums, mediaRepository, files);
+    const useCase = new DeleteAlbum(albums, mediaRepository, files, pending);
 
     await useCase.execute(album.id);
 

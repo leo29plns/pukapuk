@@ -1,0 +1,101 @@
+---
+import { albumMapPath, albumPath, type Media } from "@pukapuk/shared";
+
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import LocalTime from "../../../../shared/components/LocalTime/LocalTime.astro";
+import {
+  formatDuration,
+  formatExposure,
+  formatFileSize,
+} from "../../lib/format";
+import { mapTransitionKey, openStreetMapUrl, placeOf } from "../../lib/places";
+import CaptionForm from "../CaptionForm/CaptionForm.astro";
+import PhotoMap from "../PhotoMap/PhotoMap.astro";
+import styles from "./MediaDetails.module.css";
+
+interface Props {
+  media: Media;
+  /** Page of the medium in the collection being browsed. */
+  path: string;
+}
+
+const { media, path } = Astro.props;
+const { metadata } = media;
+const place = placeOf(media);
+const megapixels = Math.round((media.width * media.height) / 1e6);
+const details = [
+  {
+    name: "Dimensions",
+    value: `${media.width} × ${media.height}${
+      media.kind === "photo" && megapixels > 0 ? ` (${megapixels} Mpx)` : ""
+    }`,
+  },
+  {
+    name: "Durée",
+    value: media.kind === "video" && formatDuration(media.durationMs),
+  },
+  { name: "Taille", value: metadata && formatFileSize(metadata.fileSize) },
+  { name: "Appareil", value: metadata?.camera },
+  { name: "Objectif", value: metadata?.lens },
+  { name: "Réglages", value: metadata && formatExposure(metadata) },
+].filter(({ value }) => Boolean(value));
+---
+
+<section class={styles.root} aria-label="Informations">
+  <CaptionForm media={media} returnTo={path} />
+  {
+    place !== null && (
+      <div class={styles.place}>
+        <PhotoMap
+          media={[media]}
+          collectionPath={albumPath(media.albumId)}
+          compact
+          transitionKey={mapTransitionKey(media.albumId)}
+        />
+        <a
+          class={styles.open}
+          href={albumMapPath(media.albumId, media.id)}
+          data-transition="open"
+          data-transition-key={mapTransitionKey(media.albumId)}
+        >
+          Voir sur la carte de l’album
+          <Icon name="forward" />
+        </a>
+      </div>
+    )
+  }
+  <dl class={styles.list}>
+    {
+      media.takenAt !== null && (
+        <div>
+          <dt>Date</dt>
+          <dd>
+            <LocalTime value={media.takenAt} hour />
+          </dd>
+        </div>
+      )
+    }
+    {
+      details.map(({ name, value }) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+    }
+    <div>
+      <dt>Lieu</dt>
+      <dd>
+        {
+          place === null ? (
+            "Non enregistré"
+          ) : (
+            <a href={openStreetMapUrl(place)} target="_blank" rel="noopener">
+              {place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}
+            </a>
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+</section>

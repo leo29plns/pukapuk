@@ -11,6 +11,8 @@ export const envSchema = z.object({
     .max(1024 ** 4)
     .default(8 * 1024 ** 3),
   TRASH_RETENTION_DAYS: z.coerce.number().positive().optional(),
+  /** Processor cores a conversion may use; the site shares the others. */
+  CONVERSION_THREADS: z.coerce.number().int().positive().max(64).default(1),
   /** Keeps the photos and videos in this bucket instead of DATA_DIR. */
   S3_BUCKET: z.string().min(1).optional(),
   /** Address of a service other than Amazon. */

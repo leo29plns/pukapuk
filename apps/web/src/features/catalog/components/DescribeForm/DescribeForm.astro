@@ -1,5 +1,5 @@
 ---
-import type { AlbumSummary } from "@pukapuk/shared";
+import { type AlbumSummary, NOTE_MAX_LENGTH } from "@pukapuk/shared";
 
 import Button from "../../../../shared/components/Button/Button.astro";
 import TextField from "../../../../shared/components/TextField/TextField.astro";
@@ -13,13 +13,22 @@ const { album } = Astro.props;
 ---
 
 <form method="post" action={albumActionPath(album.id)} class="stack">
-  <input type="hidden" name="action" value="rename" />
+  <input type="hidden" name="action" value="describe" />
   <TextField
     label="Nom de l’album"
     name="title"
     value={album.title}
     maxlength="200"
     autocomplete="off"
+  />
+  <TextField
+    label="Petit mot (facultatif)"
+    name="note"
+    multiline
+    value={album.note ?? ""}
+    maxlength={NOTE_MAX_LENGTH}
+    placeholder="Un souvenir, une anecdote…"
+    required={false}
   />
   <Button variant="primary" type="submit">Enregistrer</Button>
 </form>

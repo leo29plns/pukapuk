@@ -11,6 +11,7 @@ const photo = {
   durationMs: null,
   takenAt: "2026-01-02T03:04:05.000Z",
   metadata: null,
+  caption: null,
   position: 0,
   isFavorite: false,
   status: "ready",

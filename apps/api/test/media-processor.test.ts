@@ -16,13 +16,22 @@ interface BinaryCall {
 class FakeBinaryRunner extends BinaryRunner {
   readonly calls: BinaryCall[] = [];
 
+  constructor(
+    private readonly codecs: { video?: string; audio?: string } = {},
+  ) {
+    super();
+  }
+
   override async run(file: string, args: string[]): Promise<string> {
     this.calls.push({ file, args });
     if (file === "ffprobe") {
       return JSON.stringify({
         streams: [
+          { codec_type: "audio", codec_name: this.codecs.audio },
           {
             codec_type: "video",
+            codec_name: this.codecs.video,
+            pix_fmt: "yuv420p",
             width: 1920,
             height: 1080,
             tags: { creation_time: "2024-02-03T04:05:06.000Z" },
@@ -30,6 +39,7 @@ class FakeBinaryRunner extends BinaryRunner {
         ],
         format: {
           duration: "4.25",
+          bit_rate: "9000000",
           tags: { creation_time: "2024-02-03T04:05:06.000Z" },
         },
       });
@@ -63,7 +73,9 @@ describe("video media processor", () => {
       const workDir = join(directory, "work");
       await mkdir(workDir);
       const binaries = new FakeBinaryRunner();
-      const processor = new FfmpegVideoMediaProcessor(binaries);
+      const processor = new FfmpegVideoMediaProcessor(binaries, {
+        conversionThreads: 2,
+      });
       const source = join(directory, "source.mov");
       await writeFile(source, "original");
       const result = await processor.process(source, {
@@ -96,6 +108,9 @@ describe("video media processor", () => {
       const frameCall = binaries.calls[1];
       const displayCall = binaries.calls[2];
       expect(frameCall?.args).toContain("2.125");
+      for (const call of [frameCall, displayCall]) {
+        expect(call?.args.join(" ")).toContain("-filter_threads 2 -threads 2");
+      }
       expect(displayCall?.args).toEqual(
         expect.arrayContaining([
           "libx264",
@@ -114,6 +129,33 @@ describe("video media processor", () => {
         width: 768,
         height: 432,
       });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("video already in the right format", () => {
+  it.each([
+    [{ video: "h264", audio: "aac" }, "-c:v copy -c:a copy"],
+    [{ video: "h264", audio: "opus" }, "-c:v copy -c:a aac"],
+  ])("copies %j instead of encoding it", async (codecs, expected) => {
+    const directory = await mkdtemp(join(tmpdir(), "pukapuk-video-"));
+    try {
+      const binaries = new FakeBinaryRunner(codecs);
+      const source = join(directory, "source.mov");
+      await writeFile(source, "original");
+      await new FfmpegVideoMediaProcessor(binaries, {
+        conversionThreads: 1,
+      }).process(source, {
+        displayPath: join(directory, "display.mp4"),
+        thumbnailPath: join(directory, "thumbnail.webp"),
+        workDir: directory,
+      });
+      const display = binaries.calls.at(-1)?.args.join(" ");
+      expect(display).toContain(expected);
+      expect(display).toContain("-map_metadata -1");
+      expect(display).not.toContain("libx264");
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
@@ -142,6 +184,7 @@ describe("photo media processor", () => {
 
         const media = await new SharpPhotoMediaProcessor(
           new FakeHeifConvert(),
+          { conversionThreads: 1 },
         ).process(source, {
           workDir,
           displayPath: join(directory, "display.webp"),

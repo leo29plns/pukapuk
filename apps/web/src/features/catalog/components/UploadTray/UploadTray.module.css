@@ -1,11 +1,4 @@
 @layer components {
-  .input {
-    display: block;
-    inline-size: 100%;
-    margin-block-start: 0.5rem;
-    padding-block: 0.5rem;
-  }
-
   .tray {
     position: fixed;
     inset-block-end: max(1rem, env(safe-area-inset-bottom));
@@ -25,11 +18,17 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .summary {
+    flex: 1;
     font-weight: 600;
   }
 
-  .header p {
-    flex: 1;
+  .hint {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 
   .list {
@@ -71,9 +70,5 @@
     inline-size: 100%;
     block-size: 0.25rem;
     accent-color: var(--color-accent);
-  }
-
-  .item:not([data-state="sending"]) .progress {
-    display: none;
   }
 }

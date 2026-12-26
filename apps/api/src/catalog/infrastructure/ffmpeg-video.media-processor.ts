@@ -1,10 +1,12 @@
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import type { MediaMetadata } from "@pukapuk/shared";
 import sharp from "sharp";
 
+import { mediaConfig } from "../../config/media.config.js";
 import type {
   ProcessedMedia,
   ProcessingPaths,
@@ -33,10 +35,17 @@ const metadataOf = (
   focalLength: null,
 });
 
-/** Converts any video into an H.264/AAC file that every browser can stream. */
+/**
+ * Turns any video into an H.264/AAC file that every browser can stream. What is
+ * already in these formats is copied, which costs almost nothing.
+ */
 @Injectable()
 export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
-  constructor(private readonly binaries: BinaryRunner) {
+  constructor(
+    private readonly binaries: BinaryRunner,
+    @Inject(mediaConfig.KEY)
+    private readonly config: ConfigType<typeof mediaConfig>,
+  ) {
     super();
   }
 
@@ -47,6 +56,7 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
   ): Promise<ProcessedMedia> {
     const probe = await this.probe(sourcePath, signal);
     const filters = videoFilters(probe);
+    const threads = String(this.config.conversionThreads);
 
     const framePath = join(paths.workDir, "frame.png");
     await this.ffmpeg(
@@ -69,12 +79,22 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
         ["-map", "0:a:0?"],
         // Original metadata may include the GPS position of the phone.
         ["-map_metadata", "-1"],
-        ["-vf", filters],
-        ["-c:v", "libx264"],
-        ["-preset", "fast"],
-        ["-crf", "23"],
-        ["-c:a", "aac"],
-        ["-b:a", "128k"],
+        ...(probe.isPlayable
+          ? [["-c:v", "copy"]]
+          : [
+              ["-vf", filters],
+              ["-c:v", "libx264"],
+              ["-preset", "fast"],
+              ["-crf", "23"],
+            ]),
+        ...(probe.hasPlayableSound
+          ? [["-c:a", "copy"]]
+          : [
+              ["-c:a", "aac"],
+              ["-b:a", "128k"],
+            ]),
+        // The first one only limits the decoder.
+        ["-threads", threads],
         ["-movflags", "+faststart", paths.displayPath],
       ],
       signal,
@@ -115,9 +135,14 @@ export class FfmpegVideoMediaProcessor extends VideoMediaProcessor {
     options: readonly string[][],
     signal: AbortSignal | undefined,
   ): Promise<string> {
+    const threads = String(this.config.conversionThreads);
     return this.binaries.run(
       "ffmpeg",
-      ["-v", "error", "-nostdin", "-y", ...options.flat()],
+      [
+        ...["-v", "error", "-nostdin", "-y"],
+        ...["-filter_threads", threads, "-threads", threads],
+        ...options.flat(),
+      ],
       signal,
     );
   }

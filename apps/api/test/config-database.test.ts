@@ -67,7 +67,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 4 });
+      ).toMatchObject({ count: 5 });
       expect(db.$client.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -137,7 +137,7 @@ describe("configuration and database", () => {
         reopened.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 4 });
+      ).toMatchObject({ count: 5 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });
@@ -210,6 +210,7 @@ describe("configuration and database", () => {
         { name: "cover_media_id" },
         { name: "created_at" },
         { name: "sort_order" },
+        { name: "note" },
       ]);
       expect(
         db.$client.prepare("SELECT id, album_id FROM media;").get(),
@@ -226,7 +227,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 4 });
+      ).toMatchObject({ count: 5 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });

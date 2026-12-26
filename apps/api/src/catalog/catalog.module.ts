@@ -10,6 +10,7 @@ import { storageConfig } from "../config/storage.config.js";
 import { DatabaseModule } from "../database/database.module.js";
 import { FavoritesModule } from "../favorites/index.js";
 import { AddMedia } from "./application/add-media.js";
+import { CaptionMedia } from "./application/caption-media.js";
 import { CompleteMediaProcessing } from "./application/complete-media-processing.js";
 import { CompleteMetadata } from "./application/complete-metadata.js";
 import { CreateAlbum } from "./application/create-album.js";
@@ -108,6 +109,7 @@ function uploadDestination(directory: string) {
     AddMedia,
     MediaProcessingQueue,
     ProcessMedia,
+    CaptionMedia,
     CompleteMediaProcessing,
     CompleteMetadata,
     ProcessPendingMedia,

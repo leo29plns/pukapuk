@@ -28,6 +28,7 @@
 - Polices : Albert Sans, et Parkinsans pour les grands titres, en WOFF2 servis par l’application. Les icônes Tabler sont intégrées au HTML pendant le build. Les cartes sont la seule demande faite à un serveur extérieur, voir plus bas.
 - Cartes : Leaflet et les images d’OpenStreetMap, sans compte ni clé. Rien n’est demandé avant qu’une carte soit à l’écran. OpenStreetMap reçoit alors l’adresse IP, l’adresse du site sans la page, et la zone affichée ; jamais les photos ni leurs coordonnées exactes. L’en-tête `Referer` est envoyé pour ces seules images, car OpenStreetMap l’exige.
 - Les coordonnées et les réglages de l’appareil sont lus dans l’original et gardés dans la base. Ils restent absents des fichiers convertis. Au démarrage, le serveur complète les médias déjà présents, sans les convertir de nouveau.
+- Légendes et petits mots : un seul texte par photo, vidéo ou album, commun à tous les comptes. Le dernier enregistré remplace le précédent. Ils sont dans la base, pas dans les fichiers.
 - Un album va de la plus ancienne photo à la plus récente. Le tri inverse se règle dans son menu et vaut pour tous les comptes. Les favoris gardent leur ordre.
 - Dans le viewer, changer de photo ne change pas de page : seules les images glissent, puis les commandes sont reprises de la page suivante. Le serveur reste ainsi le seul à connaître le HTML.
 - `favicon.ico` est fabriqué pendant le build à partir de `favicon.svg`.

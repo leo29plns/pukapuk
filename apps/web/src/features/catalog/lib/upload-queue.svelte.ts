@@ -6,9 +6,14 @@ export type UploadState =
   | { status: "sending"; progress: number }
   | { status: "failed"; reason: UploadFailure };
 
-export interface UploadItem<File> {
-  readonly file: File;
-  state: UploadState;
+export class UploadItem<File> {
+  state = $state.raw<UploadState>({ status: "pending" });
+
+  constructor(readonly file: File) {}
+
+  get active(): boolean {
+    return this.state.status === "pending" || this.state.status === "sending";
+  }
 }
 
 export interface UploadTask {
@@ -20,43 +25,46 @@ export interface UploadTask {
 export interface UploadQueueOptions<File> {
   send(file: File, onProgress: (progress: number) => void): UploadTask;
   failureOf(error: unknown): UploadFailure;
-  onChange(item: UploadItem<File>): void;
+  onAdded?(): void;
   concurrency?: number;
 }
 
-/** Sends files a few at a time; one failure never stops the others. */
+/**
+ * Sends files a few at a time; one failure never stops the others. The interface
+ * follows the state of each file.
+ */
 export class UploadQueue<File> {
-  readonly items: UploadItem<File>[] = [];
+  items = $state.raw<readonly UploadItem<File>[]>([]);
   private readonly tasks = new Map<UploadItem<File>, UploadTask>();
 
   constructor(private readonly options: UploadQueueOptions<File>) {}
 
   get busy(): boolean {
-    return this.items.some(({ state }) =>
-      ["pending", "sending"].includes(state.status),
-    );
+    return this.items.some(({ active }) => active);
+  }
+
+  /** Whether every file is in the album, so that there is nothing left to say. */
+  get complete(): boolean {
+    return this.items.every(({ state }) => state.status === "added");
   }
 
   add(files: readonly File[]): void {
-    for (const file of files) {
-      const item: UploadItem<File> = { file, state: { status: "pending" } };
-      this.items.push(item);
-      this.options.onChange(item);
-    }
+    const kept = this.complete ? [] : this.items;
+    this.items = [...kept, ...files.map((file) => new UploadItem(file))];
     this.startNext();
   }
 
   retry(item: UploadItem<File>): void {
     if (item.state.status === "failed" || item.state.status === "cancelled") {
-      this.update(item, { status: "pending" });
+      item.state = { status: "pending" };
       this.startNext();
     }
   }
 
   cancel(): void {
     for (const item of this.items) {
-      if (item.state.status === "pending" || item.state.status === "sending") {
-        this.update(item, { status: "cancelled" });
+      if (item.active) {
+        item.state = { status: "cancelled" };
         this.tasks.get(item)?.cancel();
       }
     }
@@ -65,7 +73,7 @@ export class UploadQueue<File> {
   /** Forgets every file; only meaningful once nothing is being sent. */
   clear(): void {
     this.cancel();
-    this.items.length = 0;
+    this.items = [];
   }
 
   private startNext(): void {
@@ -79,10 +87,10 @@ export class UploadQueue<File> {
   }
 
   private async send(item: UploadItem<File>): Promise<void> {
-    this.update(item, { status: "sending", progress: 0 });
+    item.state = { status: "sending", progress: 0 };
     const task = this.options.send(item.file, (progress) => {
       if (item.state.status === "sending") {
-        this.update(item, { status: "sending", progress });
+        item.state = { status: "sending", progress };
       }
     });
     this.tasks.set(item, task);
@@ -103,12 +111,10 @@ export class UploadQueue<File> {
   /** A cancelled file stays cancelled, whatever its request ends with. */
   private settle(item: UploadItem<File>, state: UploadState): void {
     if (item.state.status !== "cancelled") {
-      this.update(item, state);
+      item.state = state;
+      if (state.status === "added") {
+        this.options.onAdded?.();
+      }
     }
-  }
-
-  private update(item: UploadItem<File>, state: UploadState): void {
-    item.state = state;
-    this.options.onChange(item);
   }
 }

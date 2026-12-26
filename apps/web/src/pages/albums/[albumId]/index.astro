@@ -1,14 +1,16 @@
 ---
-import { albumEditPath, mediaPath } from "@pukapuk/shared";
+import { albumEditPath, albumMapPath, mediaPath } from "@pukapuk/shared";
 
 import AlbumMenu from "../../../features/catalog/components/AlbumMenu/AlbumMenu.astro";
 import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import DescribeSheet from "../../../features/catalog/components/DescribeSheet/DescribeSheet.astro";
 import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
+import ProcessingNotice from "../../../features/catalog/components/ProcessingNotice/ProcessingNotice.astro";
 import QrDialog from "../../../features/catalog/components/QrDialog/QrDialog.astro";
-import RenameSheet from "../../../features/catalog/components/RenameSheet/RenameSheet.astro";
-import UploadManager from "../../../features/catalog/components/UploadManager/UploadManager.astro";
+import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
 import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
 import { formatCount } from "../../../features/catalog/lib/format";
+import { placeOf } from "../../../features/catalog/lib/places";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Button from "../../../shared/components/Button/Button.astro";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState.astro";
@@ -27,6 +29,7 @@ const cover = album.coverMedia;
 const firstVideo = album.media.find(
   ({ kind, status }) => kind === "video" && status === "ready",
 );
+const hasPlaces = album.media.some((media) => placeOf(media) !== null);
 const editPath = albumEditPath(album.id);
 const error = formErrorMessage(Astro.url);
 ---
@@ -54,7 +57,7 @@ const error = formErrorMessage(Astro.url);
       </Button>
       <div class={styles.menu}><AlbumMenu album={album} /></div>
     </Fragment>
-    <div id="album-play" slot="title-action" data-live>
+    <div id="album-views" class={styles.views} slot="title-action" data-live>
       {
         firstVideo !== undefined && (
           <IconButton
@@ -67,10 +70,21 @@ const error = formErrorMessage(Astro.url);
           />
         )
       }
+      {
+        hasPlaces && (
+          <IconButton
+            icon="map"
+            label="Carte de l’album"
+            href={albumMapPath(album.id)}
+            data-transition="open"
+          />
+        )
+      }
     </div>
     <p id="album-count" class={styles.count} data-live>
       {formatCount(album.media.length)}
     </p>
+    {album.note !== null && <p class={styles.note}>{album.note}</p>}
     {error !== undefined && <Notice>{error}</Notice>}
   </PageHeader>
   <MediaGrid album={album} collectionPath={path}>
@@ -86,9 +100,10 @@ const error = formErrorMessage(Astro.url);
     </EmptyState>
   </MediaGrid>
   <div class="needs-script">
-    <UploadManager albumId={album.id} returnTo={path} />
+    <UploadForm albumId={album.id} returnTo={path} />
   </div>
-  <RenameSheet album={album} />
+  <ProcessingNotice album={album} />
+  <DescribeSheet album={album} />
   <DeleteAlbumSheet album={album} />
   <QrDialog id="share-album" path={path} filename={album.title} />
 </BaseLayout>

@@ -9,8 +9,18 @@ import {
 
 const ORIGIN_KEY = "pukapuk:viewer-origin";
 
+declare global {
+  interface HTMLElementEventMap {
+    /** The caption of the medium on screen, once saved. */
+    "caption-change": CustomEvent<string | null>;
+  }
+}
+
 /** Height of the native controls at the bottom of a video, in CSS pixels. */
 const VIDEO_CONTROLS_HEIGHT = 56;
+
+/** Part of the screen the details take when they open, under the picture. */
+const DETAILS_SHARE = 0.65;
 
 /** How far a neighbor waits outside the screen, as in the stylesheet. */
 const NEIGHBOR_OFFSET = "(100% + 1rem)";
@@ -46,6 +56,11 @@ class GalleryViewerElement extends ConnectedElement {
     stage.addEventListener("pointercancel", () => this.reset(stage), {
       signal,
     });
+    const scroller = this.find<HTMLElement>("[data-viewer-scroller]");
+    scroller.addEventListener("scroll", () => this.renderDetailsState(), {
+      signal,
+      passive: true,
+    });
     this.addEventListener(
       "click",
       (event) => {
@@ -58,6 +73,13 @@ class GalleryViewerElement extends ConnectedElement {
     document.addEventListener("keydown", (event) => this.onKey(event), {
       signal,
     });
+    this.addEventListener(
+      "caption-change",
+      (event) => {
+        this.find("[data-viewer-note]").textContent = event.detail ?? "";
+      },
+      { signal },
+    );
     this.centerFilmstrip("instant");
     this.prepareNeighbors();
   }
@@ -94,7 +116,35 @@ class GalleryViewerElement extends ConnectedElement {
     return false;
   }
 
+  private get showsDetails(): boolean {
+    return this.find("[data-viewer-scroller]").scrollTop > 40;
+  }
+
+  private renderDetailsState(): void {
+    const shown = this.showsDetails;
+    this.toggleAttribute("data-details", shown);
+    this.find("[data-viewer-info]").setAttribute(
+      "aria-expanded",
+      String(shown),
+    );
+  }
+
+  /** Scrolls to the details under the picture, or back to it. */
+  private toggleDetails(shown = !this.showsDetails): void {
+    const scroller = this.find<HTMLElement>("[data-viewer-scroller]");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.removeAttribute("data-immersive");
+    scroller.scrollTo({
+      top: shown ? scroller.clientHeight * DETAILS_SHARE : 0,
+      behavior: still ? "instant" : "smooth",
+    });
+  }
+
   private follow(event: Event, target: Element, canGoBack: boolean): void {
+    if (target.closest("[data-viewer-info], [data-viewer-note]") !== null) {
+      this.toggleDetails();
+      return;
+    }
     if (target.closest("[data-viewer-back]") !== null && canGoBack) {
       event.preventDefault();
       history.back();
@@ -279,7 +329,9 @@ class GalleryViewerElement extends ConnectedElement {
       return;
     }
     this.reset(stage);
-    if (isTap) {
+    if (isTap && this.showsDetails) {
+      this.toggleDetails(false);
+    } else if (isTap) {
       this.toggleAttribute("data-immersive");
     }
   }
@@ -295,12 +347,22 @@ class GalleryViewerElement extends ConnectedElement {
     if (document.querySelector("dialog[open]") !== null || inVideo) {
       return;
     }
+    if (event.target instanceof HTMLTextAreaElement) {
+      // The arrows move in the text; leaving the field saves it.
+      if (event.key === "Escape") {
+        event.target.blur();
+      }
+      return;
+    }
     if (event.key === "Escape") {
       this.find<HTMLElement>("[data-viewer-back]").click();
     } else if (event.key === "ArrowLeft") {
       this.link("previous")?.click();
     } else if (event.key === "ArrowRight") {
       this.link("next")?.click();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      this.toggleDetails(event.key === "ArrowDown");
     }
   }
 

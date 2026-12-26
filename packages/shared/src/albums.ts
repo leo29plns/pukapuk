@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { mediaSchema } from "./media.js";
-import { idSchema, isoDateTimeSchema } from "./primitives.js";
+import { idSchema, isoDateTimeSchema, noteInputSchema } from "./primitives.js";
 
 /** Order of the capture dates in an album. */
 export const sortOrderSchema = z.enum(["oldest-first", "newest-first"]);
@@ -15,6 +15,7 @@ export const updateAlbumInputSchema = z
     title: z.string().trim().min(1).max(200).optional(),
     coverMediaId: idSchema.nullable().optional(),
     sortOrder: sortOrderSchema.optional(),
+    note: noteInputSchema.optional(),
   })
   .refine(
     (input) => Object.values(input).some((value) => value !== undefined),
@@ -29,6 +30,8 @@ export const albumSummarySchema = z.object({
   mediaCount: z.number().int().nonnegative(),
   isVirtual: z.boolean(),
   sortOrder: sortOrderSchema,
+  /** A few words shown at the top of the album. */
+  note: z.string().nullable(),
   createdAt: isoDateTimeSchema,
 });
 

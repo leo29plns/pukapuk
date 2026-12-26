@@ -17,6 +17,7 @@ const media = {
   durationMs: null,
   takenAt: null,
   metadata: null,
+  caption: null,
   position: 0,
   isFavorite: true,
 };
@@ -28,6 +29,7 @@ const album = {
   mediaCount: 1,
   isVirtual: false,
   sortOrder: "oldest-first",
+  note: null,
   createdAt: "2026-01-02T03:04:05.000Z",
 };
 
@@ -55,6 +57,14 @@ describe("album schemas", () => {
     expect(
       albumSummarySchema.safeParse({ ...album, mediaCount: -1 }).success,
     ).toBe(false);
+  });
+
+  it("trims notes, keeps their lines and turns an empty one into none", () => {
+    const note = (text: string) =>
+      updateAlbumInputSchema.safeParse({ note: text }).data?.note;
+    expect(note("  Un\r\ndeux ")).toBe("Un\ndeux");
+    expect(note("  \r\n ")).toBeNull();
+    expect(note("a".repeat(501))).toBeUndefined();
   });
 
   it("validates management inputs", () => {

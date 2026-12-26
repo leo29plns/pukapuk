@@ -1,6 +1,18 @@
 @layer components {
+  .views {
+    display: flex;
+    gap: 0.5rem;
+  }
+
   .count {
     color: var(--color-muted);
+  }
+
+  .note {
+    max-inline-size: 40rem;
+    margin-block-start: 0.5rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 
   :global(main:not(:has([data-media-tile]))) .select {

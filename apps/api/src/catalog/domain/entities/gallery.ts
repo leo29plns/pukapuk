@@ -8,6 +8,7 @@ export interface AlbumRecord {
   coverMediaId: string | null;
   createdAt: string;
   sortOrder: SortOrder;
+  note: string | null;
 }
 
 export type MediaKind = "photo" | "video";
@@ -30,6 +31,7 @@ export interface MediaRecord {
   createdAt: string;
   status: MediaStatus;
   processingError: string | null;
+  caption: string | null;
 }
 
 /** Album with the data needed to render its card. */
@@ -39,10 +41,13 @@ export interface AlbumOverview {
   mediaCount: number;
 }
 
-export type NewAlbumRecord = Omit<AlbumRecord, "coverMediaId" | "sortOrder">;
+export type NewAlbumRecord = Omit<
+  AlbumRecord,
+  "coverMediaId" | "sortOrder" | "note"
+>;
 export type NewMediaRecord = Omit<
   MediaRecord,
-  "takenAt" | "metadata" | "status" | "processingError"
+  "takenAt" | "metadata" | "status" | "processingError" | "caption"
 > & {
   takenAt: string;
   metadata?: MediaMetadata | null;

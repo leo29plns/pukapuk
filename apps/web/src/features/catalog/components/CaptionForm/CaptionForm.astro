@@ -1,0 +1,44 @@
+---
+import { type Media, NOTE_MAX_LENGTH } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import Notice from "../../../../shared/components/Notice/Notice.astro";
+import TextField from "../../../../shared/components/TextField/TextField.astro";
+import { formErrorMessage } from "../../lib/album-forms";
+import styles from "./CaptionForm.module.css";
+
+interface Props {
+  media: Media;
+  /** Page of the medium, shown again after a native form. */
+  returnTo: string;
+}
+
+const { media, returnTo } = Astro.props;
+const error = formErrorMessage(Astro.url);
+---
+
+{error !== undefined && <Notice>{error}</Notice>}
+<caption-form data-media-id={media.id}>
+  <form
+    class={styles.form}
+    method="post"
+    action={`/media-actions/${media.id}`}
+  >
+    <input type="hidden" name="returnTo" value={returnTo} />
+    <TextField
+      label="Légende"
+      name="caption"
+      multiline
+      value={media.caption ?? ""}
+      maxlength={NOTE_MAX_LENGTH}
+      placeholder="Ajouter une légende"
+      required={false}
+    />
+    <Button class="without-script" type="submit">Enregistrer</Button>
+    <p class={styles.status} role="status" data-status></p>
+  </form>
+</caption-form>
+
+<script>
+  import "../../elements/caption-form";
+</script>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import AlbumCard from "../src/features/catalog/components/AlbumCard/AlbumCard.astro";
 import MediaGrid from "../src/features/catalog/components/MediaGrid/MediaGrid.astro";
+import ProcessingNotice from "../src/features/catalog/components/ProcessingNotice/ProcessingNotice.astro";
 import QrDialog from "../src/features/catalog/components/QrDialog/QrDialog.astro";
 import ReelSlide from "../src/features/catalog/components/ReelSlide/ReelSlide.astro";
 import Viewer from "../src/features/catalog/components/Viewer/Viewer.astro";
@@ -59,6 +60,24 @@ describe("media grid", () => {
   });
 });
 
+describe("processing notice", () => {
+  it("says that the page can be left, only while something is converted", async () => {
+    const busy = await render(ProcessingNotice, {
+      album: albumDetail([
+        { ...photo(first), status: "processing" },
+        photo(second),
+      ]),
+    });
+    expect(busy).toContain("Vous pouvez quitter cette page");
+    expect(busy).toContain("1 élément");
+    expect(busy).toContain('value="cancel-processing"');
+    const done = await render(ProcessingNotice, {
+      album: albumDetail([photo(first)]),
+    });
+    expect(done).not.toContain("<p");
+  });
+});
+
 describe("viewer", () => {
   it("links to the neighbors and stops at the ends of the album", async () => {
     const detail = albumDetail([photo(first), video(second)]);
@@ -71,6 +90,23 @@ describe("viewer", () => {
     expect(html).not.toContain('aria-label="Média suivant"');
     expect(html).toMatch(/<video[^>]*controls/);
     expect(html).toContain(`src="/api/media/${second}/file"`);
+  });
+});
+
+describe("captions", () => {
+  const caption = "<b>Nous</b> deux";
+
+  it("shows the caption over a photo, in its name and in the form", async () => {
+    const media = { ...photo(first), caption };
+    const html = await render(Viewer, {
+      album: albumDetail([media]),
+      position: { media, index: 0 },
+      collectionPath: "/albums/a",
+    });
+    expect(html).toContain(`de l’album Été : ${caption}"`);
+    expect(html).not.toContain(`>${caption}`);
+    expect(html).not.toMatch(/<textarea[^>]*required/);
+    expect(html.match(/&lt;b&gt;Nous&lt;\/b&gt; deux/g)?.length).toBe(2);
   });
 });
 

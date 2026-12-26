@@ -2,7 +2,7 @@
 import type { AlbumSummary } from "@pukapuk/shared";
 
 import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
-import RenameForm from "../RenameForm/RenameForm.astro";
+import DescribeForm from "../DescribeForm/DescribeForm.astro";
 
 interface Props {
   album: AlbumSummary;
@@ -11,6 +11,6 @@ interface Props {
 const { album } = Astro.props;
 ---
 
-<Sheet id="rename-album" title="Renommer l’album">
-  <RenameForm album={album} />
+<Sheet id="describe-album" title="Nom et petit mot">
+  <DescribeForm album={album} />
 </Sheet>

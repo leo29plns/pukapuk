@@ -1,5 +1,6 @@
 import { CurrentUser, Public } from "@nestjs/authentication";
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -17,7 +18,6 @@ import {
   type User,
 } from "@pukapuk/shared";
 
-import { ValidBody } from "../../http/valid-body.decorator.js";
 import { ChangePassword } from "../application/change-password.js";
 import { Login } from "../application/login.js";
 import { Logout } from "../application/logout.js";
@@ -54,7 +54,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post("login")
   login(
-    @ValidBody(loginInputSchema) { username, password }: LoginInput,
+    @Body({ schema: loginInputSchema }) { username, password }: LoginInput,
   ): Promise<User> {
     return this.loginUseCase.execute(username, password);
   }
@@ -73,7 +73,7 @@ export class AuthController {
   @Put("password")
   async changePassword(
     @CurrentUser() user: User,
-    @ValidBody(changePasswordInputSchema) input: ChangePasswordInput,
+    @Body({ schema: changePasswordInputSchema }) input: ChangePasswordInput,
   ): Promise<void> {
     await this.changePasswordUseCase.execute(user, input);
   }

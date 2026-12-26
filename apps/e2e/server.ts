@@ -299,6 +299,8 @@ async function main(): Promise<void> {
   await cp(albumDir, uploadFixtureDir, { recursive: true });
   const heicFixture = join(uploadFixtureDir, "photo.heic");
   const movFixture = join(uploadFixtureDir, "video.mov");
+  // Takes a few seconds to convert.
+  const slowFixture = join(uploadFixtureDir, "slow.mp4");
   await run(
     "heif-enc",
     ["-o", heicFixture, join(albumDir, "01-photo.jpg")],
@@ -318,6 +320,15 @@ async function main(): Promise<void> {
       "-movflags",
       "+faststart",
       movFixture,
+    ],
+    binaryEnv,
+  );
+  await run(
+    "ffmpeg",
+    [
+      ...["-hide_banner", "-loglevel", "error", "-y"],
+      ...["-f", "lavfi", "-i", "testsrc2=size=3840x2160:rate=30:duration=8"],
+      ...["-c:v", "mpeg4", "-q:v", "5", slowFixture],
     ],
     binaryEnv,
   );
@@ -433,6 +444,7 @@ async function main(): Promise<void> {
       fixtureDir: uploadFixtureDir,
       heicFixture,
       movFixture,
+      slowFixture,
     };
     await writeFile(environmentPath, JSON.stringify(environment), {
       mode: 0o600,

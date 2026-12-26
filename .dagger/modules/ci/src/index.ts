@@ -7,9 +7,13 @@ import {
 import { check, func, object } from "@dagger.io/module";
 
 import { GitHub } from "./github.js";
+import { releasePage } from "./release-page.js";
 
-const MEDIA_TOOLS = ["ffmpeg", "libheif-examples"];
+/** A version being tried, with its candidates. */
 const RELEASE_BRANCH = /^(release|hotfix)\//;
+/** A version ready for main, which nothing changes any more. */
+const FINAL_BRANCH = /^final\//;
+const MEDIA_TOOLS = ["ffmpeg", "libheif-examples"];
 /** The application, the API and the site, which share one version. */
 const VERSIONED = [".", "apps/api", "apps/web"];
 const VERSION_FILES = VERSIONED.flatMap((path) => [
@@ -22,6 +26,23 @@ type Publish = (
   version: string,
   tags: string[],
 ) => Promise<void>;
+
+/** What the changesets of the sources lead to. */
+interface Planned {
+  version: string;
+  /** Changes since the last version, as a Markdown list. */
+  changes: string;
+  /** Workspace with the new versions and changelogs. */
+  container: Container;
+}
+
+interface Target {
+  github: GitHub;
+  repository: string;
+  image: string;
+  token: Secret;
+  publish: Publish;
+}
 
 /** Checks, image and releases of Pukapuk. moon stays the source of the tasks. */
 @object()
@@ -125,20 +146,30 @@ export class Ci {
     head: string,
   ): Promise<void> {
     const repository = this.repository();
-    await repository
-      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
-      .sync();
-
     const target = base.replace(/^origin\//, "");
     if (target === "main") {
-      if (!RELEASE_BRANCH.test(head)) {
-        throw new Error("Only release/* and hotfix/* go to main");
+      if (!FINAL_BRANCH.test(head)) {
+        throw new Error(
+          RELEASE_BRANCH.test(head)
+            ? 'This version is still a candidate. "Finalize release" prepares the pull request to merge.'
+            : 'main only takes final/* branches, which "Finalize release" creates.',
+        );
       }
       return;
     }
+    if (FINAL_BRANCH.test(target)) {
+      throw new Error("This version is final: nothing can be added to it.");
+    }
+    if (RELEASE_BRANCH.test(target)) {
+      await this.refuseNovelties(repository, base);
+    }
+    // The commits of a release were checked when they entered develop.
     if (head === "main") {
       return;
     }
+    await repository
+      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
+      .sync();
     const added = await repository
       .withExec([
         ..."git diff --name-only --diff-filter=A".split(" "),
@@ -157,11 +188,31 @@ export class Ci {
       .sync();
   }
 
+  /** A release only takes fixes, not what develop got since it started. */
+  private async refuseNovelties(
+    repository: Container,
+    base: string,
+  ): Promise<void> {
+    const novelties = await repository
+      .withExec([
+        "sh",
+        "-c",
+        'git rev-list "$0..$(git merge-base HEAD origin/develop)"',
+        base,
+      ])
+      .stdout();
+    if (novelties.trim() !== "") {
+      throw new Error(
+        "This branch brings novelties of develop, which wait for the next version. Start a fix from the release branch.",
+      );
+    }
+  }
+
   /**
    * Runs one step of a release:
    * - start, on develop: creates the release branch and its first candidate;
    * - publish, on release/* or hotfix/*: publishes the next candidate;
-   * - finalize, on release/* or hotfix/*: proposes the final version to main;
+   * - finalize: turns the release in progress into a final/* branch;
    * - publish, on main: publishes the final version.
    */
   @func({ cache: "never" })
@@ -177,124 +228,195 @@ export class Ci {
     password: Secret,
     token: Secret,
   ): Promise<string> {
-    const github = new GitHub(repository, await token.plaintext());
-    const publish: Publish = (source, version, tags) =>
-      this.publish(
-        source,
-        repository,
-        image,
-        username,
-        password,
-        version,
-        tags,
-      );
-    const isRelease = RELEASE_BRANCH.test(branch);
-
+    const target: Target = {
+      github: new GitHub(repository, await token.plaintext()),
+      repository,
+      image,
+      token,
+      publish: (source, version, tags) =>
+        this.publish(
+          source,
+          repository,
+          image,
+          username,
+          password,
+          version,
+          tags,
+        ),
+    };
     if (step === "start" && branch === "develop") {
-      return this.releaseCandidate(github, publish, null, repository, token);
+      return this.start(target);
     }
-    if (step === "publish" && isRelease) {
-      return this.releaseCandidate(github, publish, branch, repository, token);
+    if (step === "publish" && RELEASE_BRANCH.test(branch)) {
+      return this.publishCandidate(target, branch, await this.plan());
     }
-    if (step === "finalize" && isRelease) {
-      return this.finalizeVersion(github, branch, repository, token);
+    if (step === "publish" && FINAL_BRANCH.test(branch)) {
+      return this.proposeFinal(target, branch, await this.notes(this.source));
     }
     if (step === "publish" && branch === "main") {
-      return this.releaseFinal(github, publish);
+      return this.publishFinal(target);
     }
-    throw new Error(`The step ${step} does not run on ${branch}`);
+    if (step === "finalize") {
+      return RELEASE_BRANCH.test(branch)
+        ? this.finalize(target, branch)
+        : this.finalizeInProgress(target.github);
+    }
+    throw new Error(`The ${step} step does not run on ${branch}.`);
   }
 
-  /** Without a branch, starts one named after the version that comes next. */
-  private async releaseCandidate(
-    github: GitHub,
-    publish: Publish,
-    branch: string | null,
-    repository: string,
-    token: Secret,
-  ): Promise<string> {
-    const versioned = this.changeVersion(
-      "test -f .changeset/pre.json || pnpm exec changeset pre enter rc",
-    );
-    const version = await this.versionOf(versioned.file("package.json"));
-    if (version === (await this.versionOf(this.source.file("package.json")))) {
-      return "No new changeset: nothing to release";
+  private async start(target: Target): Promise<string> {
+    const { github } = target;
+    const [current] = [
+      ...(await github.branches("release/")),
+      ...(await github.branches("final/")),
+    ];
+    if (current !== undefined) {
+      throw new Error(
+        `A release is already in progress on ${current}. Finish it, or delete this branch to give it up.`,
+      );
     }
-    const tag = `v${version}`;
-    const target = branch ?? `release/${version.replace(/-.*/, "")}`;
-    if (branch === null && (await github.hasBranch(target))) {
-      throw new Error(`${target} already exists: continue the release there`);
+    const planned = await this.plan();
+    if (planned.changes === "") {
+      return "Nothing to release: no changeset describes a change for the users.";
     }
-    const source = VERSIONED.map((path) => `${path}/package.json`).reduce(
-      (directory, path) => directory.withFile(path, versioned.file(path)),
-      this.source,
-    );
-    await publish(source, version, [version, "rc"]);
-    await this.push(versioned, repository, token, version, [
-      `HEAD:refs/heads/${target}`,
-      `HEAD:refs/tags/${tag}`,
-    ]);
-    await github.createRelease(tag, await this.notes(versioned), true);
-    return `Released ${tag} from ${target}`;
+    if (
+      (await github.tags(`v${planned.version}`)).includes(`v${planned.version}`)
+    ) {
+      throw new Error(
+        `v${planned.version} is already released: merge main into develop first.`,
+      );
+    }
+    const branch = `release/${planned.version}`;
+    await github.createBranch(branch, await this.commit());
+    return this.publishCandidate(target, branch, planned);
   }
 
-  private async finalizeVersion(
-    github: GitHub,
+  /** Tags the branch itself, which only changes with pull requests. */
+  private async publishCandidate(
+    target: Target,
     branch: string,
-    repository: string,
-    token: Secret,
+    { version, changes }: Planned,
   ): Promise<string> {
-    const versioned = this.changeVersion(
-      "test ! -f .changeset/pre.json || pnpm exec changeset pre exit",
-    );
-    const version = await this.versionOf(versioned.file("package.json"));
-    if (version !== (await this.versionOf(this.source.file("package.json")))) {
-      await this.push(versioned, repository, token, version, [
-        `HEAD:refs/heads/${branch}`,
-      ]);
+    const { github, repository, image, publish } = target;
+    if (branch.startsWith("release/") && branch !== `release/${version}`) {
+      throw new Error(
+        `${branch} cannot become ${version}: its changesets announce more than planned. Nothing is published.`,
+      );
     }
-    const url = await github.openPullRequest(
+    if (changes === "") {
+      return "Nothing to publish: no changeset describes a change for the users.";
+    }
+    const last = await this.lastCandidate(github, version);
+    const isNew =
+      last === null || (await github.releaseNotes(last.tag)) !== changes;
+    const candidate = `${version}-rc.${(last?.number ?? -1) + (isNew ? 1 : 0)}`;
+    if (isNew) {
+      await publish(await this.withVersion(candidate), candidate, [
+        candidate,
+        "rc",
+      ]);
+      await github.createRelease(
+        `v${candidate}`,
+        changes,
+        true,
+        await this.commit(),
+      );
+    }
+    const { html_url } = await github.propose(
       branch,
       "main",
-      `chore(release): v${version}`,
+      releasePage({ repository, branch, version: candidate, image, changes }),
     );
-    // GitHub starts no workflow for what a workflow pushes, except this one.
-    await github.runWorkflow("ci.yml", branch);
-    return `v${version} is ready: ${url}`;
+    const result = isNew
+      ? `Published candidate v${candidate} from ${branch}.`
+      : `No new candidate: nothing changed for the users since v${candidate}.`;
+    return `${result}\n\nFollow the release: ${html_url}`;
   }
 
-  private async releaseFinal(
-    github: GitHub,
-    publish: Publish,
+  /** Finds the release in progress, so that nobody has to choose its branch. */
+  private async finalizeInProgress(github: GitHub): Promise<string> {
+    const branches = [
+      ...(await github.branches("release/")),
+      ...(await github.branches("hotfix/")),
+    ];
+    const [branch] = branches;
+    if (branch === undefined) {
+      throw new Error('No release in progress. "Start release" begins one.');
+    }
+    if (branches.length > 1) {
+      throw new Error(
+        `Several releases in progress: run again on one of these branches: ${branches.join(", ")}.`,
+      );
+    }
+    await github.runWorkflow("release-finalize.yml", branch);
+    return `Finalizing ${branch}. The result is in another run of this workflow.`;
+  }
+
+  /** Replaces the release branch, so that nothing can be merged into it. */
+  private async finalize(target: Target, branch: string): Promise<string> {
+    const { github, repository, token } = target;
+    const { version, changes, container } = await this.plan();
+    const last = await this.lastCandidate(github, version);
+    if (last === null || (await github.releaseNotes(last.tag)) !== changes) {
+      throw new Error(
+        `The latest state of ${branch} has no candidate: wait for "Publish release", or run it again if it failed.`,
+      );
+    }
+    const final = `final/${version}`;
+    await this.push(container, repository, token, version, [
+      `HEAD:refs/heads/${final}`,
+      `:refs/heads/${branch}`,
+    ]);
+    // GitHub starts no workflow for what a workflow pushes, except this one.
+    await github.runWorkflow("ci.yml", final);
+    return this.proposeFinal(target, final, changes);
+  }
+
+  private async proposeFinal(
+    { github, repository, image }: Target,
+    branch: string,
+    changes: string,
   ): Promise<string> {
+    const version = branch.replace(FINAL_BRANCH, "");
+    const { html_url } = await github.propose(
+      branch,
+      "main",
+      releasePage({ repository, branch, version, image, changes }),
+    );
+    return `v${version} is ready. Merge its pull request: ${html_url}`;
+  }
+
+  private async publishFinal({ github, publish }: Target): Promise<string> {
     const version = await this.versionOf(this.source.file("package.json"));
     const pending = await this.source.glob(".changeset/**/*.md");
     const tag = `v${version}`;
     if (version.includes("-") || pending.length > 0) {
-      return `${version} is not a final version: nothing to release`;
+      return `${version} is not a final version: nothing to publish.`;
     }
-    if (await github.hasTag(tag)) {
-      return `${tag} is already released`;
+    const isReleased = (await github.tags(tag)).includes(tag);
+    if (!isReleased) {
+      const minor = version.split(".").slice(0, 2).join(".");
+      await publish(this.source, version, [version, minor, "latest"]);
+      await github.createRelease(
+        tag,
+        await this.notes(this.source),
+        false,
+        await this.commit(),
+      );
+      await github.runWorkflow("ci.yml", "main");
     }
-    const minor = version.split(".").slice(0, 2).join(".");
-    await publish(this.source, version, [version, minor, "latest"]);
-    const repository = this.repository();
-    const commit = await repository
-      .withExec(["git", "rev-parse", "HEAD"])
-      .stdout();
-    await github.createRelease(
-      tag,
-      await this.notes(repository),
-      false,
-      commit.trim(),
-    );
-    const url = await github.openPullRequest(
-      "main",
-      "develop",
-      `chore(release): bring ${tag} back to develop`,
-    );
-    await github.runWorkflow("ci.yml", "main");
-    return `Released ${tag}. Bring it back to develop: ${url}`;
+    const state = `${tag} is ${isReleased ? "already " : ""}published.`;
+    if (await github.contains("develop", "main")) {
+      return state;
+    }
+    const back = await github.propose("main", "develop", {
+      title: `chore(release): bring ${tag} back to develop`,
+      body: "Brings the version and its changelog back to `develop`.",
+      draft: false,
+    });
+    return (await github.mergeWhenReady(back))
+      ? `${state}\n\nmain comes back to develop once the CI passes: ${back.html_url}`
+      : `${state}\n\nMerge main back into develop: ${back.html_url}`;
   }
 
   /** Every dependency and build, exactly as the image has them. */
@@ -331,15 +453,53 @@ export class Ci {
       .withExec(["git", "config", "--global", "safe.directory", "*"]);
   }
 
-  private changeVersion(mode: string): Container {
-    return this.repository()
-      .withExec(["sh", "-c", mode])
+  /** Applies the changesets, without changing the sources. */
+  private async plan(): Promise<Planned> {
+    const container = this.repository()
       .withExec(["pnpm", "exec", "changeset", "version"])
       .withExec([
         ..."pnpm exec biome check --write --no-errors-on-unmatched .".split(
           " ",
         ),
       ]);
+    const version = await this.versionOf(container.file("package.json"));
+    const current = await this.versionOf(this.source.file("package.json"));
+    return {
+      container,
+      version,
+      changes: version === current ? "" : await this.notes(container),
+    };
+  }
+
+  private async lastCandidate(
+    github: GitHub,
+    version: string,
+  ): Promise<{ tag: string; number: number } | null> {
+    const prefix = `v${version}-rc.`;
+    const [last] = (await github.tags(prefix))
+      .map((tag) => ({ tag, number: Number(tag.slice(prefix.length)) }))
+      .sort((one, other) => other.number - one.number);
+    return last ?? null;
+  }
+
+  /** The sources, as if they had this version. */
+  private async withVersion(version: string): Promise<Directory> {
+    let source = this.source;
+    for (const path of VERSIONED.map((name) => `${name}/package.json`)) {
+      const manifest = JSON.parse(await source.file(path).contents()) as object;
+      source = source.withNewFile(
+        path,
+        `${JSON.stringify({ ...manifest, version }, null, 2)}\n`,
+      );
+    }
+    return source;
+  }
+
+  private async commit(): Promise<string> {
+    const commit = await this.repository()
+      .withExec(["git", "rev-parse", "HEAD"])
+      .stdout();
+    return commit.trim();
   }
 
   private async versionOf(manifest: { contents(): Promise<string> }) {
@@ -348,10 +508,10 @@ export class Ci {
   }
 
   /** What changed in the latest version, once per text. */
-  private async notes(container: Container): Promise<string> {
+  private async notes(files: Pick<Directory, "file">): Promise<string> {
     const changes = await Promise.all(
       VERSIONED.map(async (path) => {
-        const file = container.file(`${path}/CHANGELOG.md`);
+        const file = files.file(`${path}/CHANGELOG.md`);
         const [, latest = ""] = (await file.contents()).split(/^## /m);
         return latest.split("\n").filter((line) => line.startsWith("- "));
       }),

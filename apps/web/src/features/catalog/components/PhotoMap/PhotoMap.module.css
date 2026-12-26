@@ -16,8 +16,8 @@
 
   .compact .canvas {
     flex: none;
-    block-size: 12rem;
-    border-radius: var(--radius-medium);
+    block-size: 13rem;
+    isolation: auto;
   }
 
   .panel:not([hidden]) {
@@ -87,6 +87,7 @@
   }
 
   .canvas :global(.leaflet-bar) {
+    margin: 0 0.75rem 0.75rem;
     border: 0;
     border-radius: var(--radius-medium);
     overflow: hidden;

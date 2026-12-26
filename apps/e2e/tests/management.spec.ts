@@ -10,6 +10,7 @@ import {
   heicFixture,
   movFixture,
   openAlbum,
+  slowFixture,
 } from "./helpers.js";
 
 const fileInput = (page: Page) => page.locator("[data-upload-input]");
@@ -23,8 +24,8 @@ test("opens the sheets and the file picker from the album menu", async ({
   await openAlbum(page);
   const albumUrl = page.url();
 
-  await chooseInAlbumMenu(page, albumTitle(), "Renommer");
-  const rename = page.getByRole("dialog", { name: "Renommer l’album" });
+  await chooseInAlbumMenu(page, albumTitle(), "Nom et petit mot");
+  const rename = page.getByRole("dialog", { name: "Nom et petit mot" });
   await expect(rename.getByLabel("Nom de l’album")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(rename).toBeHidden();
@@ -72,11 +73,17 @@ test("creates an album, fills it, edits it and deletes it", async ({
   await page.getByRole("button", { name: "Couverture" }).click();
   await expect(page).toHaveURL(albumUrl);
 
-  await chooseInAlbumMenu(page, title, "Renommer");
+  await chooseInAlbumMenu(page, title, "Nom et petit mot");
   await page.getByLabel("Nom de l’album").fill(`${title} renommé`);
+  await page
+    .getByRole("textbox", { name: "Petit mot" })
+    .fill("Trois jours de pluie,\net alors ?");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
     page.getByRole("heading", { name: `${title} renommé`, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: "Trois jours de pluie" }),
   ).toBeVisible();
   expect(page.url()).toBe(albumUrl);
   await page.waitForLoadState();
@@ -199,6 +206,30 @@ test("offers to convert a damaged file again, or to delete it", async ({
     await retry.click();
     await expect(page).toHaveURL(appUrl(`/albums/${album.id}`));
     await expect(retry).toBeVisible({ timeout: 15_000 });
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("prepares the files in the background, until it is cancelled", async ({
+  page,
+}, testInfo) => {
+  const album = await createAlbumApi(page, `Fond ${testInfo.project.name}`);
+  try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await fileInput(page).setInputFiles(slowFixture());
+    const notice = page.locator("#album-processing");
+    await expect(notice).toContainText("Vous pouvez quitter cette page");
+    await expect(uploads(page)).toBeHidden();
+    // It does not depend on the page that sent the file.
+    await page.goto(appUrl("/"));
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await expect(notice).toContainText("1 élément");
+    await notice
+      .getByRole("button", { name: "Annuler la préparation" })
+      .click();
+    await expect(notice).toBeHidden();
+    await expect(page.getByText("Album vide")).toBeVisible();
   } finally {
     await deleteAlbumApi(page, album.id);
   }

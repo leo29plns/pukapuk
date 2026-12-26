@@ -1,9 +1,13 @@
 import { CurrentUser } from "@nestjs/authentication";
-import { Controller, Delete, Get, Put } from "@nestjs/common";
-import type { AlbumDetail, FavoriteState, User } from "@pukapuk/shared";
+import { Controller, Delete, Get, Param, Put } from "@nestjs/common";
+import {
+  type AlbumDetail,
+  type FavoriteState,
+  idSchema,
+  type User,
+} from "@pukapuk/shared";
 
 import { GetFavoriteIds, SetFavorite } from "../../favorites/index.js";
-import { IdParam } from "../../http/id-param.decorator.js";
 import { GetMedia } from "../application/get-media.js";
 import { ListReadyMedia } from "../application/list-ready-media.js";
 import { toFavoritesAlbum } from "./catalog.mapper.js";
@@ -28,12 +32,18 @@ export class FavoritesController {
   }
 
   @Put(":id")
-  add(@IdParam() id: string, @CurrentUser() user: User): FavoriteState {
+  add(
+    @Param("id", { schema: idSchema }) id: string,
+    @CurrentUser() user: User,
+  ): FavoriteState {
     return this.set(id, user, true);
   }
 
   @Delete(":id")
-  remove(@IdParam() id: string, @CurrentUser() user: User): FavoriteState {
+  remove(
+    @Param("id", { schema: idSchema }) id: string,
+    @CurrentUser() user: User,
+  ): FavoriteState {
     return this.set(id, user, false);
   }
 

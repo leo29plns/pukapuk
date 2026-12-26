@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./fixtures.js";
+import { expect, type Page, settleViewTransition, test } from "./fixtures.js";
 import {
   albumId,
   albumPath,
@@ -54,6 +54,7 @@ test("goes from the albums to a photo and marks it as a favorite", async ({
   const back = page.getByRole("link", { name: `Retour à ${albumTitle()}` });
   await expect(back).toBeVisible();
   await page.waitForLoadState();
+  await settleViewTransition(page);
   await photo.click();
   await expect(back).toBeHidden();
   await photo.click();
@@ -71,6 +72,7 @@ test("browses the favorites without leaving them", async ({ page }) => {
   const favorite = page.getByRole("button", { name: "Favori" });
   await expect(favorite).toBeVisible();
   await page.waitForLoadState();
+  await settleViewTransition(page);
   await favorite.click();
   await expect(page.getByText("Ajouté aux favoris.")).toBeAttached();
 
@@ -82,6 +84,7 @@ test("browses the favorites without leaving them", async ({ page }) => {
   await tile.click();
   await expect(page).toHaveURL(new RegExp(`${favoritesPath()}/[^/]+$`));
   const favoriteUrl = page.url();
+  await settleViewTransition(page);
   await page.getByRole("button", { name: "Favori" }).click();
   await expect(page.getByText("Retiré des favoris.")).toBeAttached();
   await page.getByRole("link", { name: "Retour à Favoris" }).click();
