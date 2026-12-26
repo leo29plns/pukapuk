@@ -1,4 +1,9 @@
 @layer components {
+  .views {
+    display: flex;
+    gap: 0.5rem;
+  }
+
   .count {
     color: var(--color-muted);
   }

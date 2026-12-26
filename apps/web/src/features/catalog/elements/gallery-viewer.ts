@@ -12,6 +12,9 @@ const ORIGIN_KEY = "pukapuk:viewer-origin";
 /** Height of the native controls at the bottom of a video, in CSS pixels. */
 const VIDEO_CONTROLS_HEIGHT = 56;
 
+/** Part of the screen the details take when they open, under the picture. */
+const DETAILS_SHARE = 0.65;
+
 /** How far a neighbor waits outside the screen, as in the stylesheet. */
 const NEIGHBOR_OFFSET = "(100% + 1rem)";
 
@@ -45,6 +48,11 @@ class GalleryViewerElement extends ConnectedElement {
     });
     stage.addEventListener("pointercancel", () => this.reset(stage), {
       signal,
+    });
+    const scroller = this.find<HTMLElement>("[data-viewer-scroller]");
+    scroller.addEventListener("scroll", () => this.renderDetailsState(), {
+      signal,
+      passive: true,
     });
     this.addEventListener(
       "click",
@@ -94,7 +102,35 @@ class GalleryViewerElement extends ConnectedElement {
     return false;
   }
 
+  private get showsDetails(): boolean {
+    return this.find("[data-viewer-scroller]").scrollTop > 40;
+  }
+
+  private renderDetailsState(): void {
+    const shown = this.showsDetails;
+    this.toggleAttribute("data-details", shown);
+    this.find("[data-viewer-info]").setAttribute(
+      "aria-expanded",
+      String(shown),
+    );
+  }
+
+  /** Scrolls to the details under the picture, or back to it. */
+  private toggleDetails(shown = !this.showsDetails): void {
+    const scroller = this.find<HTMLElement>("[data-viewer-scroller]");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.removeAttribute("data-immersive");
+    scroller.scrollTo({
+      top: shown ? scroller.clientHeight * DETAILS_SHARE : 0,
+      behavior: still ? "instant" : "smooth",
+    });
+  }
+
   private follow(event: Event, target: Element, canGoBack: boolean): void {
+    if (target.closest("[data-viewer-info]") !== null) {
+      this.toggleDetails();
+      return;
+    }
     if (target.closest("[data-viewer-back]") !== null && canGoBack) {
       event.preventDefault();
       history.back();
@@ -279,7 +315,9 @@ class GalleryViewerElement extends ConnectedElement {
       return;
     }
     this.reset(stage);
-    if (isTap) {
+    if (isTap && this.showsDetails) {
+      this.toggleDetails(false);
+    } else if (isTap) {
       this.toggleAttribute("data-immersive");
     }
   }
@@ -301,6 +339,9 @@ class GalleryViewerElement extends ConnectedElement {
       this.link("previous")?.click();
     } else if (event.key === "ArrowRight") {
       this.link("next")?.click();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      this.toggleDetails(event.key === "ArrowDown");
     }
   }
 

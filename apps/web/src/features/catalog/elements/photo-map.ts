@@ -47,20 +47,27 @@ class PhotoMapElement extends ConnectedElement {
     if (signal.aborted || items.length === 0) {
       return;
     }
+    // A small map is only a picture, in a card that opens the large one.
+    const interactive = !this.hasAttribute("data-compact");
     const map = leaflet.map(canvas, {
       zoomControl: false,
-      // One finger scrolls the sheet around a small map.
-      dragging: !this.hasAttribute("data-compact"),
-      scrollWheelZoom: !this.hasAttribute("data-compact"),
+      boxZoom: interactive,
+      doubleClickZoom: interactive,
+      dragging: interactive,
+      keyboard: interactive,
+      scrollWheelZoom: interactive,
+      touchZoom: interactive,
     });
     signal.addEventListener("abort", () => map.remove());
-    leaflet.control
-      .zoom({
-        position: "bottomright",
-        zoomInTitle: "Zoom avant",
-        zoomOutTitle: "Zoom arrière",
-      })
-      .addTo(map);
+    if (interactive) {
+      leaflet.control
+        .zoom({
+          position: "bottomright",
+          zoomInTitle: "Zoom avant",
+          zoomOutTitle: "Zoom arrière",
+        })
+        .addTo(map);
+    }
     map.attributionControl.setPrefix(false);
     leaflet
       .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {

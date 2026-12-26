@@ -90,22 +90,30 @@ test("shows the metadata of a photo, then the places of the album", async ({
     await page.goto(appUrl(`/albums/${album.id}`));
     await page.locator("[data-media-tile] a").nth(1).click();
     await settleViewTransition(page);
-    await page.getByRole("button", { name: "Options de ce média" }).click();
+    const photoUrl = page.url();
     expect(requestedTiles).toBe(0);
-    await page.getByRole("button", { name: "Informations" }).click();
-    const sheet = page.getByRole("dialog", { name: "Informations" });
-    await expect(sheet).toContainText("Apple iPhone 12 mini");
-    await expect(sheet).toContainText("42.70000, 9.45000");
-    await sheet.getByRole("region", { name: "Carte" }).scrollIntoViewIfNeeded();
-    await expect(sheet.locator(".photo-marker")).toHaveCount(1);
+    const info = page.getByRole("button", { name: "Informations" });
+    await info.click();
+    await expect(info).toHaveAttribute("aria-expanded", "true");
+    const details = page.locator('[data-viewer-part="details"]');
+    await expect(details).toContainText("Apple iPhone 12 mini");
+    await expect(details).toContainText("42.70000, 9.45000");
+    await expect(details.locator(".photo-marker")).toHaveCount(1);
     await expect.poll(() => requestedTiles).toBeGreaterThan(0);
     await expectNoViolations(page);
 
-    await sheet
-      .getByRole("link", { name: "Voir sur la carte de l’album" })
-      .click();
+    // Anywhere on the card opens the map of the album, which leads back here.
+    await details.getByRole("region", { name: "Carte" }).click({ force: true });
     await expect(page).toHaveURL(/\/carte\?media=/);
-    await page.goto(appUrl(`/albums/${album.id}/carte`));
+    await settleViewTransition(page);
+    await page.getByRole("link", { name: "Retour au média" }).click();
+    await expect(page).toHaveURL(photoUrl);
+    await settleViewTransition(page);
+    await page.locator("[data-viewer-back]").click();
+    await expect(page).toHaveURL(appUrl(`/albums/${album.id}`));
+
+    await settleViewTransition(page);
+    await page.getByRole("link", { name: "Carte de l’album" }).click();
     await expect(page.locator(".photo-marker")).toHaveCount(2);
     const listed = page.locator("[data-map-list] li:visible");
     await expect(listed).toHaveCount(3);
@@ -114,6 +122,37 @@ test("shows the metadata of a photo, then the places of the album", async ({
     await expect(listed).toHaveCount(2);
     await listed.first().getByRole("link").click();
     await expect(page.locator("gallery-viewer")).toBeVisible();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("reveals the details by scrolling under the picture", async ({
+  page,
+}, testInfo) => {
+  await page.route(tiles, (route) =>
+    route.fulfill({ contentType: "image/png", body: tile }),
+  );
+  const album = await createTrip(page, `Détails ${testInfo.project.name}`);
+  try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await page.locator("[data-media-tile] a").nth(1).click();
+    await settleViewTransition(page);
+    const card = page.getByRole("link", {
+      name: "Voir sur la carte de l’album",
+    });
+    await expect(card).not.toBeInViewport();
+    await page.waitForLoadState();
+    await page.keyboard.press("ArrowDown");
+    await expect(card).toBeInViewport();
+    // The next photo keeps the details open, with its own place.
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[data-viewer-part="details"]')).toContainText(
+      "41.91667",
+    );
+    await expect(card).toBeInViewport();
+    await page.keyboard.press("ArrowUp");
+    await expect(card).not.toBeInViewport();
   } finally {
     await deleteAlbumApi(page, album.id);
   }
@@ -128,6 +167,10 @@ test("says when no photo of the album has a place", async ({
     1,
   );
   try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await expect(
+      page.getByRole("link", { name: "Carte de l’album" }),
+    ).toHaveCount(0);
     await page.goto(appUrl(`/albums/${album.id}/carte`));
     await expect(page.getByText("Aucun lieu")).toBeVisible();
   } finally {

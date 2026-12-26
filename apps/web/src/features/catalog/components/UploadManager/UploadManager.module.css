@@ -25,11 +25,21 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .summary {
+    flex: 1;
     font-weight: 600;
   }
 
-  .header p {
-    flex: 1;
+  .hint {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .hint:empty {
+    display: none;
   }
 
   .list {

@@ -1,9 +1,5 @@
 ---
-import {
-  type AlbumSummary,
-  albumEditPath,
-  albumMapPath,
-} from "@pukapuk/shared";
+import { type AlbumSummary, albumEditPath } from "@pukapuk/shared";
 
 import Menu from "../../../../shared/components/Menu/Menu.astro";
 import MenuItem from "../../../../shared/components/MenuItem/MenuItem.astro";
@@ -21,9 +17,6 @@ const editPath = albumEditPath(album.id);
 <Menu id="album-menu" icon="more" label={`Gérer l’album ${album.title}`}>
   <MenuItem icon="add-photo" tint="green" href={`${editPath}#add`} data-upload-open>
     Ajouter des photos
-  </MenuItem>
-  <MenuItem icon="map" tint="blue" href={albumMapPath(album.id)}>
-    Carte
   </MenuItem>
   <form method="post" action={albumActionPath(album.id)}>
     <input type="hidden" name="action" value="sort" />

@@ -1,25 +1,22 @@
 ---
 import { albumMapPath, albumPath, type Media } from "@pukapuk/shared";
 
-import Button from "../../../../shared/components/Button/Button.astro";
+import Icon from "../../../../shared/components/Icon/Icon.astro";
 import LocalTime from "../../../../shared/components/LocalTime/LocalTime.astro";
-import Sheet from "../../../../shared/components/Sheet/Sheet.astro";
 import {
   formatDuration,
   formatExposure,
   formatFileSize,
 } from "../../lib/format";
-import { openStreetMapUrl, placeOf } from "../../lib/places";
+import { mapTransitionKey, openStreetMapUrl, placeOf } from "../../lib/places";
 import PhotoMap from "../PhotoMap/PhotoMap.astro";
-import styles from "./MediaInfoSheet.module.css";
+import styles from "./MediaDetails.module.css";
 
 interface Props {
-  /** Referenced by the `data-opens` attribute of its opener. */
-  id: string;
   media: Media;
 }
 
-const { id, media } = Astro.props;
+const { media } = Astro.props;
 const { metadata } = media;
 const place = placeOf(media);
 const megapixels = Math.round((media.width * media.height) / 1e6);
@@ -38,16 +35,32 @@ const details = [
   { name: "Appareil", value: metadata?.camera },
   { name: "Objectif", value: metadata?.lens },
   { name: "Réglages", value: metadata && formatExposure(metadata) },
-  {
-    name: "Coordonnées",
-    value:
-      place && `${place.latitude.toFixed(5)}, ${place.longitude.toFixed(5)}`,
-  },
 ].filter(({ value }) => Boolean(value));
 ---
 
-<Sheet id={id} title="Informations">
-  <dl class={styles.details}>
+<section class={styles.root} aria-label="Informations">
+  {
+    place !== null && (
+      <div class={styles.place}>
+        <PhotoMap
+          media={[media]}
+          collectionPath={albumPath(media.albumId)}
+          compact
+          transitionKey={mapTransitionKey(media.albumId)}
+        />
+        <a
+          class={styles.open}
+          href={albumMapPath(media.albumId, media.id)}
+          data-transition="open"
+          data-transition-key={mapTransitionKey(media.albumId)}
+        >
+          Voir sur la carte de l’album
+          <Icon name="forward" />
+        </a>
+      </div>
+    )
+  }
+  <dl class={styles.list}>
     {
       media.takenAt !== null && (
         <div>
@@ -66,24 +79,19 @@ const details = [
         </div>
       ))
     }
+    <div>
+      <dt>Lieu</dt>
+      <dd>
+        {
+          place === null ? (
+            "Non enregistré"
+          ) : (
+            <a href={openStreetMapUrl(place)} target="_blank" rel="noopener">
+              {place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}
+            </a>
+          )
+        }
+      </dd>
+    </div>
   </dl>
-  {
-    place === null ? (
-      <p class={styles.missing}>Aucun lieu n’est enregistré dans ce fichier.</p>
-    ) : (
-      <>
-        <PhotoMap
-          media={[media]}
-          collectionPath={albumPath(media.albumId)}
-          compact
-        />
-        <Button href={albumMapPath(media.albumId, media.id)}>
-          Voir sur la carte de l’album
-        </Button>
-        <Button href={openStreetMapUrl(place)} target="_blank" rel="noopener">
-          Ouvrir dans OpenStreetMap
-        </Button>
-      </>
-    )
-  }
-</Sheet>
+</section>

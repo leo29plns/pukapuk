@@ -39,7 +39,10 @@ const { albumId, returnTo } = Astro.props;
 
   <section class={styles.tray} aria-label="Envois" data-upload-tray hidden>
     <header class={styles.header}>
-      <p role="status" data-upload-summary></p>
+      <div class={styles.summary} role="status">
+        <p data-upload-summary></p>
+        <p class={styles.hint} data-upload-hint></p>
+      </div>
       <Button data-upload-cancel>Annuler</Button>
       <IconButton
         icon="close"

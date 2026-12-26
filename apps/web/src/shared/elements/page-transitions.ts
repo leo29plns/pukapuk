@@ -16,7 +16,33 @@ document.addEventListener("click", (event) => {
   if (pending !== null) {
     rememberTransition(pending);
   }
+  if (
+    link?.hasAttribute("data-history-back") &&
+    !event.defaultPrevented &&
+    !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) &&
+    history.length > 1 &&
+    cameFrom(link.href)
+  ) {
+    event.preventDefault();
+    history.back();
+  }
 });
+
+/**
+ * Tells whether the previous page shows the same thing as a link. Only the end
+ * of the address counts: a photo is both in its album and in the favorites.
+ */
+function cameFrom(href: string): boolean {
+  if (!URL.canParse(document.referrer)) {
+    return false;
+  }
+  const previous = new URL(document.referrer);
+  const target = new URL(href);
+  return (
+    previous.origin === target.origin &&
+    previous.pathname.split("/").at(-1) === target.pathname.split("/").at(-1)
+  );
+}
 
 window.addEventListener("pageswap", (event) => {
   const pending =

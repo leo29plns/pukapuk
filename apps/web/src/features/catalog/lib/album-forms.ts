@@ -13,6 +13,7 @@ export const albumActions = [
   "cover",
   "delete-media",
   "retry-media",
+  "cancel-processing",
 ] as const;
 
 export type AlbumAction = (typeof albumActions)[number];

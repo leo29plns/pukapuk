@@ -9,6 +9,7 @@ export interface E2EEnvironment {
   fixtureDir: string;
   heicFixture: string;
   movFixture: string;
+  slowFixture: string;
 }
 
 /** Each browser has its own account, so that they can run side by side. */

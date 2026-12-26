@@ -129,6 +129,15 @@ class UploadManagerElement extends ConnectedElement {
     this.find("[data-upload-summary]").textContent = busy
       ? `Envoi de ${items.length} fichier${items.length > 1 ? "s" : ""}…`
       : `${added} fichier${added > 1 ? "s" : ""} sur ${items.length} dans l’album`;
+    const hint = this.find("[data-upload-hint]");
+    const advice = busy
+      ? "Gardez cette page ouverte pendant l’envoi."
+      : added > 0
+        ? "Vous pouvez quitter cette page : la suite se fait en arrière-plan."
+        : "";
+    if (hint.textContent !== advice) {
+      hint.textContent = advice;
+    }
     this.find<HTMLElement>("[data-upload-cancel]").hidden = !busy;
     this.find<HTMLElement>("[data-upload-close]").hidden = busy;
     if (!busy && items.every(({ state }) => state.status === "added")) {

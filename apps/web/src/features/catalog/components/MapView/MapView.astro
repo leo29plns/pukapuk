@@ -1,9 +1,9 @@
 ---
-import type { AlbumDetail } from "@pukapuk/shared";
+import { type AlbumDetail, viewerPath } from "@pukapuk/shared";
 
 import EmptyState from "../../../../shared/components/EmptyState/EmptyState.astro";
 import IconButton from "../../../../shared/components/IconButton/IconButton.astro";
-import { placeOf } from "../../lib/places";
+import { mapTransitionKey, placeOf } from "../../lib/places";
 import PhotoMap from "../PhotoMap/PhotoMap.astro";
 import styles from "./MapView.module.css";
 
@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { album, collectionPath, focus } = Astro.props;
+const origin = album.media.find(({ id }) => id === focus);
 const hasPlaces = album.media.some((media) => placeOf(media) !== null);
 ---
 
@@ -22,9 +23,11 @@ const hasPlaces = album.media.some((media) => placeOf(media) !== null);
   <header class={styles.top}>
     <IconButton
       icon="back"
-      label={`Retour à ${album.title}`}
-      href={collectionPath}
+      label={origin ? "Retour au média" : `Retour à ${album.title}`}
+      href={origin ? viewerPath(collectionPath, origin.id) : collectionPath}
       data-transition="close"
+      data-transition-key={origin && mapTransitionKey(album.id)}
+      data-history-back
     />
     <h1>{album.title}</h1>
   </header>
@@ -34,6 +37,7 @@ const hasPlaces = album.media.some((media) => placeOf(media) !== null);
         media={album.media}
         collectionPath={collectionPath}
         focus={focus}
+        transitionKey={mapTransitionKey(album.id)}
       />
     ) : (
       <EmptyState

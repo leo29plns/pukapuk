@@ -10,6 +10,11 @@ export function placeOf(media: Media): Place | null {
   return media.status === "ready" ? (media.metadata?.location ?? null) : null;
 }
 
+/** Pairs the small map of a medium with the one of its album. */
+export function mapTransitionKey(albumId: string): string {
+  return `map-${albumId}`;
+}
+
 /** Page of OpenStreetMap with a mark on the place. */
 export function openStreetMapUrl({ latitude, longitude }: Place): string {
   const url = new URL("https://www.openstreetmap.org/");
