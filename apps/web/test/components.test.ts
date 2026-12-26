@@ -93,6 +93,23 @@ describe("viewer", () => {
   });
 });
 
+describe("captions", () => {
+  const caption = "<b>Nous</b> deux";
+
+  it("shows the caption over a photo, in its name and in the form", async () => {
+    const media = { ...photo(first), caption };
+    const html = await render(Viewer, {
+      album: albumDetail([media]),
+      position: { media, index: 0 },
+      collectionPath: "/albums/a",
+    });
+    expect(html).toContain(`de l’album Été : ${caption}"`);
+    expect(html).not.toContain(`>${caption}`);
+    expect(html).not.toMatch(/<textarea[^>]*required/);
+    expect(html.match(/&lt;b&gt;Nous&lt;\/b&gt; deux/g)?.length).toBe(2);
+  });
+});
+
 describe("reel", () => {
   it("plays inline and muted, and only preloads near the first video", async () => {
     const props = {

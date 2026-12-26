@@ -14,6 +14,7 @@ export abstract class AlbumRepository {
   abstract create(album: NewAlbumRecord): void;
   abstract rename(albumId: string, title: string): void;
   abstract setSortOrder(albumId: string, sortOrder: SortOrder): void;
+  abstract setNote(albumId: string, note: string | null): void;
   abstract setCoverMedia(albumId: string, mediaId: string | null): void;
   abstract setCoverMediaIfMissing(albumId: string, mediaId: string): void;
   abstract delete(albumId: string): void;

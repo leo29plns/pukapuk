@@ -1,0 +1,15 @@
+@layer components {
+  .form {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .status {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .status:empty {
+    display: none;
+  }
+}

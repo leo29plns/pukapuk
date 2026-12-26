@@ -23,6 +23,7 @@ export const albums = sqliteTable("albums", {
     .$type<SortOrder>()
     .notNull()
     .default("oldest-first"),
+  note: text(),
 });
 
 export const media = sqliteTable(
@@ -46,6 +47,7 @@ export const media = sqliteTable(
       .notNull()
       .default("ready"),
     processingError: text("processing_error"),
+    caption: text(),
   },
   (table) => [
     unique("media_album_content_hash_unique").on(

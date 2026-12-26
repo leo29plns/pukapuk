@@ -9,14 +9,17 @@ import {
   formatFileSize,
 } from "../../lib/format";
 import { mapTransitionKey, openStreetMapUrl, placeOf } from "../../lib/places";
+import CaptionForm from "../CaptionForm/CaptionForm.astro";
 import PhotoMap from "../PhotoMap/PhotoMap.astro";
 import styles from "./MediaDetails.module.css";
 
 interface Props {
   media: Media;
+  /** Page of the medium in the collection being browsed. */
+  path: string;
 }
 
-const { media } = Astro.props;
+const { media, path } = Astro.props;
 const { metadata } = media;
 const place = placeOf(media);
 const megapixels = Math.round((media.width * media.height) / 1e6);
@@ -39,6 +42,7 @@ const details = [
 ---
 
 <section class={styles.root} aria-label="Informations">
+  <CaptionForm media={media} returnTo={path} />
   {
     place !== null && (
       <div class={styles.place}>

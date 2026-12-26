@@ -6,24 +6,51 @@ interface Props {
   /** Only used once per page, as it also identifies the field. */
   name: string;
   type?: "text" | "password";
+  /** Takes several lines, and grows with them. */
+  multiline?: boolean;
+  value?: string;
+  required?: boolean;
   [attribute: string]: unknown;
 }
 
-const { label, name, type = "text", ...attributes } = Astro.props;
+const {
+  label,
+  name,
+  type = "text",
+  multiline = false,
+  value,
+  required = true,
+  ...attributes
+} = Astro.props;
 const id = `field-${name}`;
 ---
 
 <div class={styles.field}>
   <label for={id}>{label}</label>
   <div class={styles.control}>
-    <input
-      id={id}
-      class={styles.input}
-      type={type}
-      name={name}
-      required
-      {...attributes}
-    />
+    {
+      multiline ? (
+        <textarea
+          id={id}
+          class:list={[styles.input, styles.multiline]}
+          name={name}
+          rows="2"
+          required={required}
+          {...attributes}
+          set:text={value ?? ""}
+        />
+      ) : (
+        <input
+          id={id}
+          class={styles.input}
+          type={type}
+          name={name}
+          value={value}
+          required={required}
+          {...attributes}
+        />
+      )
+    }
     <slot name="action" />
   </div>
 </div>

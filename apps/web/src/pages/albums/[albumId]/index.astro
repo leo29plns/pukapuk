@@ -3,10 +3,10 @@ import { albumEditPath, albumMapPath, mediaPath } from "@pukapuk/shared";
 
 import AlbumMenu from "../../../features/catalog/components/AlbumMenu/AlbumMenu.astro";
 import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import DescribeSheet from "../../../features/catalog/components/DescribeSheet/DescribeSheet.astro";
 import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
 import ProcessingNotice from "../../../features/catalog/components/ProcessingNotice/ProcessingNotice.astro";
 import QrDialog from "../../../features/catalog/components/QrDialog/QrDialog.astro";
-import RenameSheet from "../../../features/catalog/components/RenameSheet/RenameSheet.astro";
 import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
 import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
 import { formatCount } from "../../../features/catalog/lib/format";
@@ -84,6 +84,7 @@ const error = formErrorMessage(Astro.url);
     <p id="album-count" class={styles.count} data-live>
       {formatCount(album.media.length)}
     </p>
+    {album.note !== null && <p class={styles.note}>{album.note}</p>}
     {error !== undefined && <Notice>{error}</Notice>}
   </PageHeader>
   <MediaGrid album={album} collectionPath={path}>
@@ -102,7 +103,7 @@ const error = formErrorMessage(Astro.url);
     <UploadForm albumId={album.id} returnTo={path} />
   </div>
   <ProcessingNotice album={album} />
-  <RenameSheet album={album} />
+  <DescribeSheet album={album} />
   <DeleteAlbumSheet album={album} />
   <QrDialog id="share-album" path={path} filename={album.title} />
 </BaseLayout>

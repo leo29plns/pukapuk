@@ -24,8 +24,8 @@ test("opens the sheets and the file picker from the album menu", async ({
   await openAlbum(page);
   const albumUrl = page.url();
 
-  await chooseInAlbumMenu(page, albumTitle(), "Renommer");
-  const rename = page.getByRole("dialog", { name: "Renommer l’album" });
+  await chooseInAlbumMenu(page, albumTitle(), "Nom et petit mot");
+  const rename = page.getByRole("dialog", { name: "Nom et petit mot" });
   await expect(rename.getByLabel("Nom de l’album")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(rename).toBeHidden();
@@ -73,11 +73,17 @@ test("creates an album, fills it, edits it and deletes it", async ({
   await page.getByRole("button", { name: "Couverture" }).click();
   await expect(page).toHaveURL(albumUrl);
 
-  await chooseInAlbumMenu(page, title, "Renommer");
+  await chooseInAlbumMenu(page, title, "Nom et petit mot");
   await page.getByLabel("Nom de l’album").fill(`${title} renommé`);
+  await page
+    .getByRole("textbox", { name: "Petit mot" })
+    .fill("Trois jours de pluie,\net alors ?");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(
     page.getByRole("heading", { name: `${title} renommé`, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: "Trois jours de pluie" }),
   ).toBeVisible();
   expect(page.url()).toBe(albumUrl);
   await page.waitForLoadState();

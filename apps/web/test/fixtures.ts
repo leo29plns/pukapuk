@@ -41,6 +41,7 @@ export function photo(id: string, width = 1200, height = 800): PhotoMedia {
     position: 0,
     isFavorite: false,
     status: "ready",
+    caption: null,
   };
 }
 
@@ -61,6 +62,7 @@ export function album(): AlbumSummary {
     mediaCount: 1,
     isVirtual: false,
     sortOrder: "oldest-first",
+    note: null,
     createdAt: "2026-01-01T00:00:00.000Z",
   };
 }

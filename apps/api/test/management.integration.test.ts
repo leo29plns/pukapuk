@@ -612,6 +612,53 @@ describe("album management HTTP integration", () => {
     );
   });
 
+  it("keeps the caption of a medium and the note of an album until emptied", async () => {
+    const album = await createAlbum(application, cookie, "Mots");
+    const response = await upload(application, cookie, album.id, [
+      { bytes: await photo({ r: 4, g: 5, b: 6 }), filename: "a.png" },
+    ]);
+    const { media } = uploadedMedia(
+      addMediaResponseSchema.parse(await response.json()),
+    );
+    const write = (path: string, body: object) =>
+      fetch(`${application.baseUrl}/api${path}`, {
+        method: "PATCH",
+        headers: {
+          cookie,
+          origin: application.baseUrl,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+    const texts = async () => {
+      const detail = await albumDetail(application, cookie, album.id);
+      return [detail.note, detail.media[0]?.caption];
+    };
+    expect(await texts()).toEqual([null, null]);
+
+    // The end of the conversion must not erase what was written meanwhile.
+    await write(`/albums/${album.id}`, { note: " Notre été " });
+    await write(`/media/${media.id}`, { caption: "Toi" });
+    await expect
+      .poll(async () => {
+        const detail = await albumDetail(application, cookie, album.id);
+        return detail.media[0]?.status;
+      })
+      .toBe("ready");
+    expect(await texts()).toEqual(["Notre été", "Toi"]);
+
+    await write(`/albums/${album.id}`, { note: "" });
+    await write(`/media/${media.id}`, { caption: null });
+    expect(await texts()).toEqual([null, null]);
+
+    const tooLong = await write(`/media/${media.id}`, {
+      caption: "a".repeat(501),
+    });
+    expect(tooLong.status).toBe(400);
+    const unknown = await write(`/media/${randomUUID()}`, { caption: "x" });
+    expect(unknown.status).toBe(404);
+  });
+
   it("leaves no file behind when a medium is deleted during its conversion", async () => {
     const album = await createAlbum(application, cookie, "Rapide");
     const response = await upload(application, cookie, album.id, [

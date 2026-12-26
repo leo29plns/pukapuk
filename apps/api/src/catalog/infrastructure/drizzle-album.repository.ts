@@ -87,6 +87,14 @@ export class DrizzleAlbumRepository extends AlbumRepository {
       .run();
   }
 
+  setNote(albumId: string, note: string | null): void {
+    this.txHost.tx
+      .update(albums)
+      .set({ note })
+      .where(eq(albums.id, albumId))
+      .run();
+  }
+
   setCoverMedia(albumId: string, mediaId: string | null): void {
     this.txHost.tx
       .update(albums)

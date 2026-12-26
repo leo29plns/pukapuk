@@ -35,12 +35,15 @@ const actions: Record<
   AlbumAction,
   (context: ActionContext) => Promise<string>
 > = {
-  async rename({ request, albumId, form }) {
+  async describe({ request, albumId, form }) {
     const input = updateAlbumInputSchema.safeParse({
       title: form.get("title"),
+      note: form.get("note") ?? undefined,
     });
     if (!input.success) {
-      return withParameter(albumEditPath(albumId), "error", "title");
+      const [issue] = input.error.issues;
+      const error = issue?.path[0] === "note" ? "note" : "title";
+      return withParameter(albumEditPath(albumId), "error", error);
     }
     await updateAlbum(request, albumId, input.data);
     return albumPath(albumId);

@@ -11,9 +11,11 @@ export interface AlbumChanges {
   /** Null returns to the automatic cover. */
   coverMediaId?: string | null | undefined;
   sortOrder?: SortOrder | undefined;
+  /** Null removes it. */
+  note?: string | null | undefined;
 }
 
-/** Renames an album, changes its cover and its order, all or nothing. */
+/** Changes what is said of an album, its cover and its order, all or nothing. */
 @Injectable()
 export class UpdateAlbum {
   constructor(
@@ -40,6 +42,9 @@ export class UpdateAlbum {
     }
     if (changes.sortOrder !== undefined) {
       this.albums.setSortOrder(albumId, changes.sortOrder);
+    }
+    if (changes.note !== undefined) {
+      this.albums.setNote(albumId, changes.note);
     }
     return Promise.resolve();
   }

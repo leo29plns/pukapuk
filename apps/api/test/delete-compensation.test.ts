@@ -32,6 +32,7 @@ const album: AlbumRecord = {
   coverMediaId: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   sortOrder: "oldest-first",
+  note: null,
 };
 const media: MediaRecord = {
   id: "00000000-0000-4000-8000-000000000011",
@@ -48,6 +49,7 @@ const media: MediaRecord = {
   createdAt: "2026-01-01T00:00:00.000Z",
   status: "ready",
   processingError: null,
+  caption: null,
 };
 
 const pending = { cancel: () => undefined } as unknown as ProcessPendingMedia;
