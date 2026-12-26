@@ -1,5 +1,12 @@
 # pukapuk
 
+## 0.2.0
+
+### Minor Changes
+
+- d045b45: Les albums vont de la plus ancienne photo à la plus récente, ou l’inverse depuis leur menu. Chaque photo montre ses informations et son lieu, et une carte OpenStreetMap réunit les lieux d’un album
+- 1640081: Dans la visionneuse, seules les photos glissent. « Tout sélectionner » arrive dans les albums, les menus se ferment sans ouvrir ce qui se trouve dessous, et le site a un `favicon.ico`
+
 ## 0.2.0-rc.0
 
 ### Minor Changes
