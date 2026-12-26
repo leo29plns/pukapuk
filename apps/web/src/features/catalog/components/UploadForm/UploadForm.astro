@@ -1,0 +1,38 @@
+---
+import { apiAlbumMediaPath } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import UploadTray from "../UploadTray/UploadTray.svelte";
+import styles from "./UploadForm.module.css";
+
+interface Props {
+  albumId: string;
+  /** Page to come back to without JavaScript. */
+  returnTo: string;
+}
+
+const { albumId, returnTo } = Astro.props;
+---
+
+{/* Replaced by the tray when JavaScript is available. */}
+<form
+  class="stack without-script"
+  method="post"
+  action={apiAlbumMediaPath(albumId)}
+  enctype="multipart/form-data"
+>
+  <input type="hidden" name="next" value={returnTo} />
+  <label>
+    Photos et vidéos
+    <input
+      class={styles.input}
+      type="file"
+      name="file"
+      accept="image/*,video/*,.heic,.heif"
+      multiple
+      required
+    />
+  </label>
+  <Button variant="primary" type="submit">Envoyer</Button>
+</form>
+<UploadTray client:only="svelte" albumId={albumId} />

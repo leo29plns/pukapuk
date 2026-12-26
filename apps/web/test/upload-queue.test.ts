@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type UploadFailure,
   UploadQueue,
-} from "../src/features/catalog/lib/upload-queue";
+} from "../src/features/catalog/lib/upload-queue.svelte";
 
 /** Queue whose requests end when the test says so. */
 function controlledQueue() {
@@ -26,7 +26,6 @@ function controlledQueue() {
       };
     },
     failureOf: (error) => (error as Error).message as UploadFailure,
-    onChange: () => undefined,
   });
   const states = () => queue.items.map(({ state }) => state.status);
   return { queue, requests, cancel, states };

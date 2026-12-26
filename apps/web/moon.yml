@@ -19,6 +19,6 @@ tasks:
     deps:
       - "~:typecheck"
   typecheck:
-    command: "pnpm exec astro check"
+    script: "pnpm exec astro check && pnpm exec svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings"
     options:
       mergeArgs: "replace"
