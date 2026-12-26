@@ -26,7 +26,7 @@ export class GetAlbum {
     if (album === null) {
       throw new AlbumNotFoundError();
     }
-    const media = this.media.listMediaByAlbum(album.id);
+    const media = this.media.listMediaByAlbum(album.id, album.sortOrder);
     return {
       album,
       media,

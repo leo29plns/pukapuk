@@ -1,19 +1,23 @@
 {
   "name": "@pukapuk/web",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "dependencies": {
     "@astrojs/node": "11.1.15",
+    "@fontsource-variable/albert-sans": "5.3.1",
+    "@fontsource-variable/parkinsans": "5.3.1",
     "@pukapuk/shared": "workspace:*",
     "@tabler/icons": "3.54.0",
     "astro": "7.4.14",
+    "leaflet": "1.9.4",
     "sharp": "catalog:",
     "uqr": "0.1.3",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@types/leaflet": "1.9.23",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite": "8.4.2",

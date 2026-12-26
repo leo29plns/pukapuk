@@ -1,0 +1,43 @@
+---
+import { PASSWORD_MIN_LENGTH } from "@pukapuk/shared";
+
+import PasswordForm from "../features/identity/components/PasswordForm/PasswordForm.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Notice from "../shared/components/Notice/Notice.astro";
+import PageHeader from "../shared/components/PageHeader/PageHeader.astro";
+
+const messages: Record<string, string> = {
+  password: "Le mot de passe actuel est incorrect.",
+  length: `Le nouveau mot de passe doit avoir entre ${PASSWORD_MIN_LENGTH} et 256 caractères.`,
+  throttle: "Trop de tentatives. Attendez une minute avant de réessayer.",
+  unavailable: "Le mot de passe n’a pas pu être changé. Réessayez.",
+};
+
+const error = Astro.url.searchParams.get("error");
+const changed = Astro.url.searchParams.has("changed");
+const username = Astro.locals.user?.username ?? "";
+---
+
+<BaseLayout title="Mon compte">
+  <PageHeader
+    title="Mon compte"
+    back={{ href: "/", label: "Retour aux albums" }}
+  >
+    <p>Compte <strong>{username}</strong></p>
+  </PageHeader>
+  <div class="content-narrow">
+    {error !== null && <Notice>{messages[error] ?? messages.unavailable}</Notice>}
+    {
+      changed && (
+        <Notice tone="success">
+          Votre mot de passe est changé. Vos autres appareils devront se
+          reconnecter.
+        </Notice>
+      )
+    }
+    <section class="stack" aria-labelledby="password-title">
+      <h2 id="password-title">Changer le mot de passe</h2>
+      <PasswordForm username={username} />
+    </section>
+  </div>
+</BaseLayout>

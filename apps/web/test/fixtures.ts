@@ -2,6 +2,7 @@ import type {
   AlbumDetail,
   AlbumSummary,
   Media,
+  MediaMetadata,
   PhotoMedia,
   User,
   VideoMedia,
@@ -13,6 +14,20 @@ export const user: User = {
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
+/** Metadata of a file whose camera wrote nothing. */
+export function metadata(): MediaMetadata {
+  return {
+    fileSize: 1000,
+    camera: null,
+    lens: null,
+    exposureTime: null,
+    aperture: null,
+    iso: null,
+    focalLength: null,
+    location: null,
+  };
+}
+
 export function photo(id: string, width = 1200, height = 800): PhotoMedia {
   return {
     id,
@@ -22,6 +37,7 @@ export function photo(id: string, width = 1200, height = 800): PhotoMedia {
     height,
     durationMs: null,
     takenAt: "2026-01-01T00:00:00.000Z",
+    metadata: null,
     position: 0,
     isFavorite: false,
     status: "ready",
@@ -44,6 +60,7 @@ export function album(): AlbumSummary {
     coverMedia: cover,
     mediaCount: 1,
     isVirtual: false,
+    sortOrder: "oldest-first",
     createdAt: "2026-01-01T00:00:00.000Z",
   };
 }

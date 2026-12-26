@@ -1,0 +1,19 @@
+---
+import MapView from "../../../features/catalog/components/MapView/MapView.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { loadAlbum } from "../../_views/collection";
+
+const collection = await loadAlbum(Astro.request, Astro.params.albumId);
+if (collection === null) {
+  return Astro.rewrite("/404");
+}
+const { path, album } = collection;
+---
+
+<BaseLayout title={`Carte · ${album.title}`}>
+  <MapView
+    album={album}
+    collectionPath={path}
+    focus={Astro.url.searchParams.get("media") ?? undefined}
+  />
+</BaseLayout>

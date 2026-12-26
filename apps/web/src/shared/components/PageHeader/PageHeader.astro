@@ -5,7 +5,12 @@ import styles from "./PageHeader.module.css";
 interface Props {
   title: string;
   /** Parent page. Without it, the title sits in the bar and shrinks there. */
-  back?: { href: string; label: string };
+  back?: {
+    href: string;
+    label: string;
+    /** Element of this page that the parent page also shows. */
+    transitionKey?: string | undefined;
+  };
 }
 
 const { title, back } = Astro.props;
@@ -22,6 +27,7 @@ const { title, back } = Astro.props;
           href={back.href}
           label={back.label}
           data-transition="close"
+          data-transition-key={back.transitionKey}
         />
         <span class={styles.compactTitle} aria-hidden="true">
           {title}
@@ -34,7 +40,10 @@ const { title, back } = Astro.props;
 {
   back !== undefined && (
     <div class={styles.heading}>
-      <h1>{title}</h1>
+      <div class={styles.titleRow}>
+        <h1>{title}</h1>
+        <slot name="title-action" />
+      </div>
       <slot />
     </div>
   )

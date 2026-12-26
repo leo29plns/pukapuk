@@ -10,6 +10,8 @@ export function protect(app: INestApplication): void {
         // Tiles set their place in the mosaic with a style attribute.
         styleSrc: ["'self'"],
         styleSrcAttr: ["'unsafe-inline'"],
+        // The maps are drawn by OpenStreetMap.
+        imgSrc: ["'self'", "data:", "https://tile.openstreetmap.org"],
         // HTTPS is the job of the reverse proxy, and local use has none.
         upgradeInsecureRequests: null,
       },

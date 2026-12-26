@@ -1,6 +1,7 @@
 @layer tokens {
   :root {
-    --font-sans: system-ui, sans-serif;
+    --font-sans: "Albert Sans Variable", system-ui, sans-serif;
+    --font-title: "Parkinsans Variable", var(--font-sans);
     --font-size-title: clamp(2.125rem, 1.75rem + 1.5vw, 2.75rem);
     --radius-small: 0.75rem;
     --radius-medium: 1rem;
@@ -12,12 +13,5 @@
       env(safe-area-inset-left),
       env(safe-area-inset-right)
     );
-    --glass-filter: blur(1.25rem) saturate(1.8);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    :root {
-      --glass-filter: none;
-    }
   }
 }

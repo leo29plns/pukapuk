@@ -1,5 +1,16 @@
 ---
 import styles from "./Notice.module.css";
+
+interface Props {
+  tone?: "danger" | "success";
+}
+
+const { tone = "danger" } = Astro.props;
 ---
 
-<p class={styles.notice} role="alert"><slot /></p>
+<p
+  class:list={[styles.notice, styles[tone]]}
+  role={tone === "danger" ? "alert" : "status"}
+>
+  <slot />
+</p>

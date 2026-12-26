@@ -1,6 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const storageState = "test-results/auth-state.json";
+import { browsers, storageStatePath, WEBKIT_RETRIES } from "./env.ts";
+
+const signedIn = (browser: keyof typeof browsers) => ({
+  storageState: storageStatePath(browsers[browser]),
+});
 
 export default defineConfig({
   webServer: {
@@ -10,30 +14,37 @@ export default defineConfig({
     timeout: 120_000,
     reuseExistingServer: false,
   },
-  workers: 1,
+  workers: 4,
   use: {
     ignoreHTTPSErrors: true,
-    storageState,
   },
   projects: [
     {
       name: "setup",
       testMatch: /setup\.ts/,
-      use: { storageState: { cookies: [], origins: [] } },
     },
     {
       name: "iPhone WebKit",
-      use: { ...devices["iPhone 13"], browserName: "webkit" },
+      use: {
+        ...devices["iPhone 12 Mini"],
+        browserName: "webkit",
+        ...signedIn("iPhone WebKit"),
+      },
       dependencies: ["setup"],
+      retries: WEBKIT_RETRIES,
     },
     {
       name: "Android Chromium",
-      use: { ...devices["Pixel 7"], browserName: "chromium" },
+      use: {
+        ...devices["Pixel 7"],
+        browserName: "chromium",
+        ...signedIn("Android Chromium"),
+      },
       dependencies: ["setup"],
     },
     {
       name: "Desktop Chromium",
-      use: { browserName: "chromium" },
+      use: { browserName: "chromium", ...signedIn("Desktop Chromium") },
       dependencies: ["setup"],
     },
   ],

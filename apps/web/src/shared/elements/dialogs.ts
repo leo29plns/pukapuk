@@ -19,6 +19,17 @@ document.addEventListener("click", (event) => {
   }
 });
 
+/**
+ * Safari on iPhone leaves a menu open when the tap lands on something that is
+ * not interactive.
+ */
+document.addEventListener("pointerup", ({ target }) => {
+  const menu = document.querySelector<HTMLElement>(":popover-open");
+  if (target instanceof Element && !menu?.contains(target)) {
+    menu?.hidePopover();
+  }
+});
+
 function closeFromBackdrop(dialog: HTMLDialogElement, event: MouseEvent): void {
   const box = dialog.getBoundingClientRect();
   const inside =

@@ -64,7 +64,9 @@ describe("video media processor", () => {
       await mkdir(workDir);
       const binaries = new FakeBinaryRunner();
       const processor = new FfmpegVideoMediaProcessor(binaries);
-      const result = await processor.process(join(directory, "source.mov"), {
+      const source = join(directory, "source.mov");
+      await writeFile(source, "original");
+      const result = await processor.process(source, {
         displayPath: join(directory, "display.mp4"),
         thumbnailPath: join(directory, "thumbnail.webp"),
         workDir,
@@ -75,6 +77,16 @@ describe("video media processor", () => {
         height: 1080,
         durationMs: 4250,
         takenAt: "2024-02-03T04:05:06.000Z",
+        metadata: {
+          fileSize: 8,
+          camera: null,
+          lens: null,
+          exposureTime: null,
+          aperture: null,
+          iso: null,
+          focalLength: null,
+          location: null,
+        },
       });
       expect(binaries.calls.map((call) => call.file)).toEqual([
         "ffprobe",

@@ -1,0 +1,27 @@
+@layer components {
+  .root {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: var(--control-size) minmax(0, 1fr) var(
+        --control-size
+      );
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
+    padding-inline: var(--page-inset);
+  }
+
+  .top h1 {
+    overflow: hidden;
+    font-size: 1.0625rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

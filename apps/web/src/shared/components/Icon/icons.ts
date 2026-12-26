@@ -1,12 +1,17 @@
 import play from "@tabler/icons/filled/player-play.svg?raw";
 import starFilled from "@tabler/icons/filled/star.svg?raw";
 import alert from "@tabler/icons/outline/alert-triangle.svg?raw";
+import sort from "@tabler/icons/outline/arrows-sort.svg?raw";
 import check from "@tabler/icons/outline/check.svg?raw";
 import back from "@tabler/icons/outline/chevron-left.svg?raw";
 import forward from "@tabler/icons/outline/chevron-right.svg?raw";
 import more from "@tabler/icons/outline/dots.svg?raw";
+import show from "@tabler/icons/outline/eye.svg?raw";
+import hide from "@tabler/icons/outline/eye-off.svg?raw";
+import info from "@tabler/icons/outline/info-circle.svg?raw";
 import photo from "@tabler/icons/outline/library-photo.svg?raw";
 import logout from "@tabler/icons/outline/logout.svg?raw";
+import map from "@tabler/icons/outline/map-2.svg?raw";
 import rename from "@tabler/icons/outline/pencil.svg?raw";
 import addPhoto from "@tabler/icons/outline/photo-plus.svg?raw";
 import cover from "@tabler/icons/outline/photo-star.svg?raw";
@@ -29,7 +34,10 @@ export const icons = {
   close,
   cover,
   forward,
+  hide,
+  info,
   logout,
+  map,
   more,
   muted,
   photo,
@@ -38,6 +46,8 @@ export const icons = {
   qrcode,
   rename,
   retry,
+  show,
+  sort,
   sound,
   star,
   "star-filled": starFilled,

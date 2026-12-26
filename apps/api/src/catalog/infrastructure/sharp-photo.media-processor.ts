@@ -2,6 +2,7 @@ import { readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import type { MediaMetadata } from "@pukapuk/shared";
 import sharp from "sharp";
 
 import type {
@@ -10,7 +11,7 @@ import type {
 } from "../domain/entities/gallery.js";
 import { PhotoMediaProcessor } from "../domain/ports/media-processor.js";
 import { BinaryRunner } from "./binary-runner.js";
-import { photoTakenAt } from "./media-metadata.js";
+import { describePhoto } from "./media-metadata.js";
 import { writeThumbnail } from "./thumbnail.js";
 
 const applyOrientation = (
@@ -65,8 +66,12 @@ export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
       width: metadata.autoOrient.width,
       height: metadata.autoOrient.height,
       durationMs: null,
-      takenAt: await photoTakenAt(sourcePath),
+      ...(await describePhoto(sourcePath)),
     };
+  }
+
+  async readMetadata(sourcePath: string): Promise<MediaMetadata> {
+    return (await describePhoto(sourcePath)).metadata;
   }
 
   private isHeic(sourcePath: string): boolean {

@@ -51,9 +51,15 @@ class VideoReelsElement extends ConnectedElement {
   private enhance(reel: Reel, signal: AbortSignal): void {
     const { slide, video, sound, progress } = reel;
     video.controls = false;
-    video.addEventListener("click", () => this.togglePlayback(reel), {
-      signal,
-    });
+    slide.addEventListener(
+      "click",
+      ({ target }) => {
+        if (target === slide || target === video) {
+          this.togglePlayback(reel);
+        }
+      },
+      { signal },
+    );
     video.addEventListener("play", () => delete slide.dataset.paused, {
       signal,
     });
@@ -95,7 +101,7 @@ class VideoReelsElement extends ConnectedElement {
     this.renderSound();
     history.replaceState(null, "", reel.slide.dataset.path);
     const back = this.find<HTMLElement>("[data-reels-back]");
-    back.dataset.transitionKey = reel.slide.dataset.transitionKey ?? "";
+    back.dataset.transitionKey = reel.slide.dataset.mediaId ?? "";
     void this.start(reel);
   }
 

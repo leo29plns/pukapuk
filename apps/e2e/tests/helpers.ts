@@ -1,6 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import {
   type AlbumSummary,
+  accountPath,
   albumDetailSchema,
   albumEditPath,
   albumPath,
@@ -11,9 +12,9 @@ import {
   apiFavoritePath,
   favoritesPath,
 } from "@pukapuk/shared";
-import sharp from "sharp";
+import sharp, { type Exif } from "sharp";
 
-import { readEnvironment } from "../env.ts";
+import { browsers, readEnvironment } from "../env.ts";
 import { settleViewTransition } from "./fixtures.js";
 
 function environment() {
@@ -29,7 +30,7 @@ export function origin(): string {
 }
 
 export function username(): string {
-  return environment().username;
+  return browsers[test.info().project.name as keyof typeof browsers];
 }
 
 export function password(): string {
@@ -106,6 +107,8 @@ export async function createPhotoAlbum(
   page: Page,
   title: string,
   photoCount: number,
+  /** What the camera wrote in each photo. */
+  exif: (index: number) => Exif = () => ({}),
 ): Promise<AlbumSummary> {
   const album = await createAlbumApi(page, title);
   for (let index = 0; index < photoCount; index += 1) {
@@ -122,6 +125,7 @@ export async function createPhotoAlbum(
       },
     })
       .jpeg()
+      .withExif(exif(index))
       .toBuffer();
     const response = await page
       .context()
@@ -166,13 +170,14 @@ export async function chooseInAlbumMenu(
 }
 
 export async function nextMedia(page: Page): Promise<void> {
-  await settleViewTransition(page);
-  const previousPath = new URL(page.url()).pathname;
   const next = page.getByRole("link", { name: "Média suivant" });
   await expect(next).toBeAttached();
+  await page.waitForLoadState();
+  await settleViewTransition(page);
+  const previousPath = new URL(page.url()).pathname;
   await page.keyboard.press("ArrowRight");
   await page.waitForURL((url) => url.pathname !== previousPath);
   await settleViewTransition(page);
 }
 
-export { albumEditPath, albumPath, favoritesPath };
+export { accountPath, albumEditPath, albumPath, favoritesPath };

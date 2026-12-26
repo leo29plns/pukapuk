@@ -1,6 +1,8 @@
 @layer components {
   .slide {
     position: relative;
+    display: grid;
+    place-items: center;
     block-size: 100dvh;
     overflow: hidden;
     scroll-snap-align: start;
@@ -8,9 +10,9 @@
   }
 
   .video {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
+    inline-size: min(100vw, 100dvh * var(--ratio));
+    block-size: auto;
+    aspect-ratio: var(--ratio);
   }
 
   .paused {

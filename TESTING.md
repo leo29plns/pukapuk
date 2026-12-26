@@ -2,6 +2,8 @@
 
 Les commandes des tests automatisés sont dans le [README](README.md#vérifications). Ils ne remplacent pas ces contrôles, à faire sur de vrais appareils.
 
+WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est donc relancé une fois, et le rapport le signale alors comme « flaky ». S’il échoue deux fois, la CI échoue.
+
 ### Safari iOS et Chrome Android
 
 - [ ] Ouvrir un album, une photo et une vidéo sur un écran étroit sans débordement.

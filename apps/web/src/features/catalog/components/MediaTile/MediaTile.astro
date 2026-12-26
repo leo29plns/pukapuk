@@ -15,11 +15,13 @@ interface Props {
   collectionPath: string;
   mobile: TileSpan;
   desktop: TileSpan;
+  /** Loads the picture at once: the page may open with it on screen. */
+  eager: boolean;
   /** Id of the form that receives the selection, if there is one. */
   selectionForm?: string | undefined;
 }
 
-const { media, label, collectionPath, mobile, desktop, selectionForm } =
+const { media, label, collectionPath, mobile, desktop, eager, selectionForm } =
   Astro.props;
 const spans = [
   `--columns:${mobile.columns}`,
@@ -42,15 +44,16 @@ const spans = [
         class={styles.link}
         href={mediaPath(collectionPath, media)}
         data-transition="open"
-        data-transition-key={`media-${media.id}`}
+        data-transition-key={media.id}
       >
         <img
           class={styles.image}
+          data-transition-target={media.id}
           src={apiMediaThumbnailPath(media.id)}
           alt={label}
           width={media.width}
           height={media.height}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
         />
         {media.kind === "video" && (

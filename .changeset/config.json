@@ -1,0 +1,15 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "baseBranch": "origin/develop",
+  "format": false,
+  "fixed": [["pukapuk", "@pukapuk/api", "@pukapuk/web"]],
+  "ignore": [
+    "@pukapuk/e2e",
+    "@pukapuk/shared",
+    "@pukapuk/test-data",
+    "@pukapuk/tsconfig"
+  ],
+  "privatePackages": {
+    "version": true
+  }
+}

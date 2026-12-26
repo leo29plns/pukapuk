@@ -1,5 +1,6 @@
 ---
 import Button from "../../../../shared/components/Button/Button.astro";
+import PasswordField from "../../../../shared/components/PasswordField/PasswordField.astro";
 import TextField from "../../../../shared/components/TextField/TextField.astro";
 
 interface Props {
@@ -21,10 +22,9 @@ const { next } = Astro.props;
     maxlength="64"
     autofocus
   />
-  <TextField
+  <PasswordField
     label="Mot de passe"
     name="password"
-    type="password"
     autocomplete="current-password"
     maxlength="256"
   />

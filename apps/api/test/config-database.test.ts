@@ -3,9 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { envSchema } from "../src/config/env.schema.js";
+import { storageConfig } from "../src/config/storage.config.js";
+import { webConfig } from "../src/config/web.config.js";
 import { createDatabase, type Database } from "../src/database/database.js";
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -18,11 +20,39 @@ describe("configuration and database", () => {
       PORT: 3000,
       HOST: "127.0.0.1",
       DATA_DIR: "/data",
-      WEB_ALLOWED_HOSTS: "127.0.0.1,localhost",
+      WEB_ALLOWED_HOSTS: "",
       TRUST_PROXY: false,
       NODE_ENV: "development",
     });
     expect(envSchema.safeParse({ PORT: "invalid" }).success).toBe(false);
+  });
+
+  it("keeps the library in a bucket only when one is given", () => {
+    vi.stubEnv("S3_ENDPOINT", "https://s3.example.com");
+    try {
+      expect(storageConfig().s3).toBeNull();
+      vi.stubEnv("S3_BUCKET", "gallery");
+      expect(storageConfig().s3).toEqual({
+        bucket: "gallery",
+        endpoint: "https://s3.example.com",
+        forcePathStyle: true,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("keeps the local addresses when a public host is allowed", () => {
+    vi.stubEnv("WEB_ALLOWED_HOSTS", "gallery.example.com, ");
+    try {
+      expect(webConfig().allowedHosts).toEqual([
+        "127.0.0.1",
+        "localhost",
+        "gallery.example.com",
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("runs Drizzle migrations once and enforces constraints", async () => {
@@ -37,7 +67,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 3 });
+      ).toMatchObject({ count: 4 });
       expect(db.$client.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -107,7 +137,7 @@ describe("configuration and database", () => {
         reopened.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 3 });
+      ).toMatchObject({ count: 4 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });
@@ -179,6 +209,7 @@ describe("configuration and database", () => {
         { name: "source_dir" },
         { name: "cover_media_id" },
         { name: "created_at" },
+        { name: "sort_order" },
       ]);
       expect(
         db.$client.prepare("SELECT id, album_id FROM media;").get(),
@@ -195,7 +226,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 3 });
+      ).toMatchObject({ count: 4 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });

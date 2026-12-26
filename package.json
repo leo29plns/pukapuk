@@ -1,5 +1,6 @@
 {
   "name": "pukapuk",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",
@@ -10,13 +11,16 @@
     "dev": "moon run api:build && moon run shared:dev api:dev web:dev",
     "lint:fix": "biome check --write .",
     "user:create": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-create.cli.js",
+    "user:password": "moon run api:build && pnpm --dir apps/api exec node dist/identity/presentation/user-password.cli.js",
     "library:import": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/library-import.cli.js",
     "library:reprocess": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/library-reprocess.cli.js",
     "trash:purge": "moon run api:build && pnpm --dir apps/api exec node dist/catalog/presentation/trash-purge.cli.js",
+    "changeset": "changeset",
     "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@changesets/cli": "3.1.0",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@commitlint/types": "21.3.0",

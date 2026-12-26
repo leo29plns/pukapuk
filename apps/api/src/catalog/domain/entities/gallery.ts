@@ -1,3 +1,5 @@
+import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
+
 export interface AlbumRecord {
   id: string;
   title: string;
@@ -5,6 +7,7 @@ export interface AlbumRecord {
   sourceDir: string;
   coverMediaId: string | null;
   createdAt: string;
+  sortOrder: SortOrder;
 }
 
 export type MediaKind = "photo" | "video";
@@ -21,6 +24,8 @@ export interface MediaRecord {
   height: number;
   durationMs: number | null;
   takenAt: string | null;
+  /** Null until the original has been read. */
+  metadata: MediaMetadata | null;
   position: number;
   createdAt: string;
   status: MediaStatus;
@@ -34,12 +39,13 @@ export interface AlbumOverview {
   mediaCount: number;
 }
 
-export type NewAlbumRecord = Omit<AlbumRecord, "coverMediaId">;
+export type NewAlbumRecord = Omit<AlbumRecord, "coverMediaId" | "sortOrder">;
 export type NewMediaRecord = Omit<
   MediaRecord,
-  "takenAt" | "status" | "processingError"
+  "takenAt" | "metadata" | "status" | "processingError"
 > & {
   takenAt: string;
+  metadata?: MediaMetadata | null;
   status?: MediaStatus;
   processingError?: string | null;
 };
@@ -47,6 +53,7 @@ export type NewMediaRecord = Omit<
 export interface ProcessingPaths {
   displayPath: string;
   thumbnailPath: string;
+  /** Free space for intermediate files. */
   workDir: string;
 }
 
@@ -55,19 +62,20 @@ export interface ProcessedMedia {
   height: number;
   durationMs: number | null;
   takenAt: string;
+  metadata: MediaMetadata;
 }
 
 export type MediaFileVariant = "file" | "thumbnail";
 
-/** Name of a converted file, whose extension also gives its type. */
-export function mediaFilename(
-  { id, kind }: Pick<MediaRecord, "id" | "kind">,
-  variant: MediaFileVariant,
-): string {
-  if (variant === "thumbnail") {
-    return `${id}-thumbnail.webp`;
-  }
-  return `${id}.${kind === "photo" ? "webp" : "mp4"}`;
+/** Names of the converted files, whose extensions also give their types. */
+export function mediaFilenames({
+  id,
+  kind,
+}: Pick<MediaRecord, "id" | "kind">): Record<MediaFileVariant, string> {
+  return {
+    file: `${id}.${kind === "photo" ? "webp" : "mp4"}`,
+    thumbnail: `${id}-thumbnail.webp`,
+  };
 }
 
 /** Uses the chosen cover, or the first ready medium when none is usable. */

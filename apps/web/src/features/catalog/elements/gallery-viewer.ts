@@ -1,10 +1,8 @@
+import { fetchPage } from "../../../shared/api/client";
 import { ConnectedElement } from "../../../shared/elements/connected-element";
 import {
-  isTransitionType,
-  rememberTransition,
-} from "../../../shared/elements/pending-transition";
-import {
   cameFromCollection,
+  type Direction,
   type Point,
   swipeDirection,
 } from "../lib/navigation";
@@ -14,14 +12,25 @@ const ORIGIN_KEY = "pukapuk:viewer-origin";
 /** Height of the native controls at the bottom of a video, in CSS pixels. */
 const VIDEO_CONTROLS_HEIGHT = 56;
 
+/** How far a neighbor waits outside the screen, as in the stylesheet. */
+const NEIGHBOR_OFFSET = "(100% + 1rem)";
+
 /**
  * Adds swipes, keyboard and hidden controls to the viewer. Moving between media
- * replaces the history entry, so going back always returns to the album.
+ * slides the pictures, then takes the new controls from the page of the next
+ * medium: the interface stays in place, and the server remains the only one to
+ * know the markup. The history entry is replaced, so going back always returns
+ * to the album.
  */
 class GalleryViewerElement extends ConnectedElement {
   private start: Point | undefined;
+  private moving = false;
+  /** The pages of the neighbors, asked for in advance. */
+  private pages = new Map<string, Promise<Document | null>>();
+  private signal: AbortSignal | undefined;
 
   protected connect(signal: AbortSignal): void {
+    this.signal = signal;
     const stage = this.find<HTMLElement>("[data-viewer-stage]");
     const canGoBack = this.rememberOrigin();
 
@@ -49,15 +58,19 @@ class GalleryViewerElement extends ConnectedElement {
     document.addEventListener("keydown", (event) => this.onKey(event), {
       signal,
     });
-    this.centerFilmstrip();
+    this.centerFilmstrip("instant");
+    this.prepareNeighbors();
   }
 
-  private centerFilmstrip(): void {
+  private centerFilmstrip(behavior: ScrollBehavior): void {
     const strip = this.find<HTMLElement>("[data-viewer-strip]");
     const current = strip.querySelector<HTMLElement>("[aria-current]");
     if (current !== null) {
-      strip.scrollLeft =
-        current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+      strip.scrollTo({
+        left:
+          current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
+        behavior,
+      });
     }
   }
 
@@ -90,21 +103,147 @@ class GalleryViewerElement extends ConnectedElement {
     const link = target.closest<HTMLAnchorElement>("[data-viewer-link]");
     if (link !== null) {
       event.preventDefault();
-      this.open(link);
+      void this.open(link);
     }
   }
 
-  private open(link: HTMLAnchorElement): void {
-    const type = link.dataset.transition;
-    if (isTransitionType(type)) {
-      rememberTransition({ type, key: null });
+  /** Slides to a neighbor; a thumbnail further away is shown at once. */
+  private async open(link: HTMLAnchorElement): Promise<void> {
+    if (this.moving) {
+      return;
     }
-    location.replace(link.href);
+    this.moving = true;
+    const { href } = link;
+    const direction = link.dataset.viewerLink;
+    const [page] = await Promise.all([
+      this.page(href),
+      direction === "previous" || direction === "next"
+        ? this.slide(direction)
+        : undefined,
+    ]);
+    if (this.signal?.aborted) {
+      return;
+    }
+    const viewer = page?.querySelector("gallery-viewer") ?? null;
+    if (page === null || viewer === null) {
+      // Signed out, deleted or offline: the browser shows what happened.
+      location.replace(href);
+      return;
+    }
+    this.show(viewer);
+    history.replaceState(history.state, "", href);
+    document.title = page.title;
+    this.moving = false;
+    this.prepareNeighbors();
+  }
+
+  private async slide(direction: Direction): Promise<void> {
+    const stage = this.find<HTMLElement>("[data-viewer-stage]");
+    stage.style.removeProperty("--settle");
+    stage.style.setProperty(
+      "--drag",
+      `calc(${direction === "next" ? "-1 * " : ""}${NEIGHBOR_OFFSET})`,
+    );
+    const track = this.find<HTMLElement>("[data-viewer-track]");
+    await Promise.allSettled(
+      track.getAnimations().map(({ finished }) => finished),
+    );
+  }
+
+  private page(href: string): Promise<Document | null> {
+    const known = this.pages.get(href);
+    if (known !== undefined) {
+      return known;
+    }
+    const page = fetchPage(href, this.signal ?? AbortSignal.abort()).then(
+      (html) => new DOMParser().parseFromString(html, "text/html"),
+      () => null,
+    );
+    this.pages.set(href, page);
+    return page;
+  }
+
+  private prepareNeighbors(): void {
+    this.pages.clear();
+    for (const direction of ["previous", "next"] as const) {
+      const link = this.link(direction);
+      if (link !== null) {
+        void this.page(link.href);
+      }
+    }
+  }
+
+  /** Takes the medium and the controls of another viewer. */
+  private show(viewer: Element): void {
+    const focused = this.contains(document.activeElement)
+      ? document.activeElement?.getAttribute("aria-label")
+      : undefined;
+    const stage = this.find<HTMLElement>("[data-viewer-stage]");
+    const track = viewer.querySelector("[data-viewer-track]");
+    if (track !== null) {
+      this.find("[data-viewer-track]").replaceWith(track);
+    }
+    this.reset(stage);
+    for (const part of this.querySelectorAll<HTMLElement>(
+      "[data-viewer-part]",
+    )) {
+      const fresh = viewer.querySelector(
+        `[data-viewer-part="${part.dataset.viewerPart}"]`,
+      );
+      if (fresh !== null) {
+        part.replaceWith(fresh);
+      }
+    }
+    this.updateFilmstrip(viewer);
+    this.find("[data-viewer-status]").textContent =
+      this.find("[data-transition-target]").getAttribute("alt") ??
+      this.find("[data-transition-target]").getAttribute("aria-label");
+    if (focused) {
+      this.querySelector<HTMLElement>(
+        `[aria-label="${CSS.escape(focused)}"]`,
+      )?.focus({ preventScroll: true });
+    }
+  }
+
+  /** Keeps the thumbnails already there, then rolls to the new one. */
+  private updateFilmstrip(viewer: Element): void {
+    const strip = this.find<HTMLElement>("[data-viewer-strip]");
+    const links = new Map(
+      [...strip.querySelectorAll("a")].map((link) => [
+        link.getAttribute("href"),
+        link,
+      ]),
+    );
+    const anchor = strip.querySelector<HTMLElement>("[aria-current]");
+    const left = (anchor?.offsetLeft ?? 0) - strip.scrollLeft;
+    const fresh = [
+      ...viewer.querySelectorAll<HTMLAnchorElement>("[data-viewer-strip] a"),
+    ];
+    strip.replaceChildren(
+      ...fresh.map((link) => {
+        const existing = links.get(link.getAttribute("href"));
+        existing?.toggleAttribute("aria-current", false);
+        if (link.hasAttribute("aria-current")) {
+          existing?.setAttribute("aria-current", "true");
+        }
+        return existing ?? link;
+      }),
+    );
+    if (anchor?.isConnected) {
+      strip.scrollLeft = anchor.offsetLeft - left;
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.centerFilmstrip(still ? "instant" : "smooth");
   }
 
   private press(event: PointerEvent): void {
     const zoomed = (window.visualViewport?.scale ?? 1) > 1;
-    if (event.isPrimary && !zoomed && !isOnVideoControls(event)) {
+    if (
+      event.isPrimary &&
+      !this.moving &&
+      !zoomed &&
+      !isOnVideoControls(event)
+    ) {
       this.start = { x: event.clientX, y: event.clientY };
     }
   }
@@ -136,7 +275,7 @@ class GalleryViewerElement extends ConnectedElement {
     const link = direction === null ? null : this.link(direction);
     this.start = undefined;
     if (link !== null) {
-      this.open(link);
+      void this.open(link);
       return;
     }
     this.reset(stage);
@@ -165,8 +304,8 @@ class GalleryViewerElement extends ConnectedElement {
     }
   }
 
-  private link(direction: "previous" | "next"): HTMLAnchorElement | null {
-    return this.querySelector(`[data-transition="${direction}"]`);
+  private link(direction: Direction): HTMLAnchorElement | null {
+    return this.querySelector(`[data-viewer-link="${direction}"]`);
   }
 }
 

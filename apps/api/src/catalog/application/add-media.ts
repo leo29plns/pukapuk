@@ -5,8 +5,9 @@ import { Injectable } from "@nestjs/common";
 import type { MediaRecord } from "../domain/entities/gallery.js";
 import { AlbumNotFoundError, MediaNotFoundError } from "../domain/errors.js";
 import { AlbumRepository } from "../domain/ports/album-repository.js";
+import { LibraryStorage } from "../domain/ports/library-storage.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
-import { OriginalStorage } from "../domain/ports/original-storage.js";
+import { WorkFiles } from "../domain/ports/work-files.js";
 import { ProcessPendingMedia } from "./process-pending-media.js";
 import { RegisterMedia } from "./register-media.js";
 
@@ -21,7 +22,8 @@ export class AddMedia {
   constructor(
     private readonly albums: AlbumRepository,
     private readonly media: MediaRepository,
-    private readonly originals: OriginalStorage,
+    private readonly library: LibraryStorage,
+    private readonly workFiles: WorkFiles,
     private readonly registerMedia: RegisterMedia,
     private readonly pending: ProcessPendingMedia,
   ) {}
@@ -33,8 +35,8 @@ export class AddMedia {
       if (album === null) {
         throw new AlbumNotFoundError();
       }
-      const detected = await this.originals.inspect(path);
-      const contentHash = await this.originals.hash(path);
+      const detected = await this.workFiles.inspect(path);
+      const contentHash = await this.workFiles.hash(path);
       const id = randomUUID();
       const now = new Date().toISOString();
       // The record comes first: a library import running at the same time then
@@ -62,7 +64,7 @@ export class AddMedia {
       await this.storeOriginal(path, media, created);
       return { media: this.submit(media.id), duplicate: false };
     } finally {
-      await this.originals.remove(path);
+      await this.workFiles.remove(path);
     }
   }
 
@@ -72,7 +74,7 @@ export class AddMedia {
     created: boolean,
   ): Promise<void> {
     try {
-      await this.originals.store(path, media.sourcePath);
+      await this.library.store(path, media.sourcePath);
     } catch (error) {
       if (created) {
         this.media.delete(media.id);

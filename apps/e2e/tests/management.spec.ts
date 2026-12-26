@@ -48,7 +48,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
-  const title = `Gestion ${testInfo.project.name}`;
+  const title = `Gestion ${testInfo.project.name} ${testInfo.retry}`;
   await page.goto(appUrl("/"));
   await page.getByRole("link", { name: "Nouvel album" }).click();
   await page.getByLabel("Nom de l’album").fill(title);
@@ -56,6 +56,8 @@ test("creates an album, fills it, edits it and deletes it", async ({
   await expect(page.getByText("Album vide")).toBeVisible();
   const albumUrl = page.url();
 
+  // After a click, a page shows before its scripts listen to the user.
+  await page.waitForLoadState();
   await fileInput(page).setInputFiles([heicFixture(), movFixture()]);
   await expect(page.locator("[data-media-tile]")).toHaveCount(2);
   // The converted media appear without reloading the page.
@@ -77,6 +79,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
     page.getByRole("heading", { name: `${title} renommé`, exact: true }),
   ).toBeVisible();
   expect(page.url()).toBe(albumUrl);
+  await page.waitForLoadState();
 
   await select.click();
   await page.locator("[data-media-tile] label").first().click();
@@ -89,6 +92,7 @@ test("creates an album, fills it, edits it and deletes it", async ({
     .getByRole("button", { name: "Supprimer" })
     .click();
   await expect(page.locator("[data-media-tile]")).toHaveCount(1);
+  await page.waitForLoadState();
 
   await chooseInAlbumMenu(page, `${title} renommé`, "Supprimer l’album");
   await page
@@ -118,6 +122,11 @@ test("leaves the selection without keeping any choice", async ({
     await checks.nth(1).click();
     await expect(page.getByText("2 sélectionnés")).toBeVisible();
     await expect(cover).toBeDisabled();
+    await page.getByRole("button", { name: "Tout sélectionner" }).click();
+    await expect(page.getByText("3 sélectionnés")).toBeVisible();
+    await page.getByRole("button", { name: "Tout désélectionner" }).click();
+    await expect(page.getByText("Touchez des photos")).toBeVisible();
+    await checks.nth(0).click();
     await page.getByRole("button", { name: "Terminé" }).click();
     await expect(cover).toBeHidden();
     await page.getByRole("button", { name: "Sélectionner" }).click();

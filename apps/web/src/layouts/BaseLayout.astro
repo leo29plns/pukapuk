@@ -1,6 +1,11 @@
 ---
+import sansUrl from "@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url";
+import titleUrl from "@fontsource-variable/parkinsans/files/parkinsans-latin-wght-normal.woff2?url";
 import { readPreferences } from "../features/preferences/api/preferences";
 import { themeColor } from "../features/preferences/theme-colors";
+import "@fontsource-variable/albert-sans/wght.css";
+import "@fontsource-variable/parkinsans/wght.css";
+import transitionsUrl from "../shared/elements/page-transitions?worker&url";
 import firstUrl from "../shared/styles/first.css?url";
 import "../shared/styles/reset.css";
 import "../shared/styles/tokens.css";
@@ -38,10 +43,18 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
         />
       ))
     }
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    {
+      [sansUrl, titleUrl].map((href) => (
+        <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+      ))
+    }
     <link rel="stylesheet" href={firstUrl} />
+    {/* A transition starts with the first frame, which has to wait for this. */}
+    <script type="module" src={transitionsUrl} blocking="render" is:inline></script>
     <title>{title} · Pukapuk</title>
   </head>
   <body>
@@ -56,7 +69,3 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
     <slot name="navigation" />
   </body>
 </html>
-
-<script>
-  import "../shared/elements/page-transitions";
-</script>

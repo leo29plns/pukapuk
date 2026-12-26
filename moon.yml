@@ -1,10 +1,10 @@
 project:
   name: "Pukapuk tooling"
   description: "Workspace quality tooling"
-# Every project lints itself, so only the root files are listed here.
+# Every project lints itself, so only the files outside them are listed here.
 tasks:
   lint:
-    command: "pnpm exec biome check *.json *.md *.ts"
+    command: "pnpm exec biome check *.json *.md *.ts .changeset .dagger"
     options:
       mergeArgs: "replace"
       shell: true

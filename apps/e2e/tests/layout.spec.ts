@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "./fixtures.js";
 import {
+  accountPath,
   albumEditPath,
   albumId,
   albumTitle,
@@ -46,6 +47,27 @@ test("keeps menus and sheets inside the screen", async ({ page }) => {
   await expectInViewport(page, page.getByRole("dialog"));
 });
 
+test("closes a menu without opening what lies under the tap", async ({
+  page,
+}) => {
+  await page.goto(appUrl("/"));
+  const menu = page.locator("#account-menu");
+  await page
+    .getByRole("button", { name: `Menu du compte ${username()}` })
+    .click();
+  await expect(menu).toBeVisible();
+  const card = await page
+    .getByRole("main")
+    .getByRole("link", { name: /Favoris/ })
+    .boundingBox();
+  if (card === null) {
+    throw new Error("The favorites have no box");
+  }
+  await page.mouse.click(card.x + 8, card.y + card.height - 8);
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(appUrl("/"));
+});
+
 test("never scrolls sideways, even on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const path of [
@@ -54,6 +76,7 @@ test("never scrolls sideways, even on a small phone", async ({ page }) => {
     `/albums/${albumId()}`,
     albumEditPath(albumId()),
     "/albums/new",
+    accountPath(),
   ]) {
     await page.goto(appUrl(path));
     const overflow = await page.evaluate(
@@ -94,7 +117,9 @@ test("reads the layer order from the first stylesheet", async ({ page }) => {
     .getAttribute("href");
   const response = await page.request.get(appUrl(first ?? ""));
   const css = await response.text();
-  expect(css).toMatch(/@layer reset,\s*tokens,\s*base,\s*layout,\s*components/);
+  expect(css).toMatch(
+    /@layer vendor,\s*reset,\s*tokens,\s*base,\s*layout,\s*components/,
+  );
   expect(css).toContain("@view-transition");
   expect(response.headers()["cache-control"]).toContain("immutable");
 });

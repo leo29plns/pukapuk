@@ -1,0 +1,58 @@
+name: Publish release
+
+on:
+  push:
+    branches: [main, "release/**", "hotfix/**"]
+  # Publishes again after a failure.
+  workflow_dispatch:
+  # The manual workflows run another step.
+  workflow_call:
+    inputs:
+      step:
+        type: string
+        required: true
+
+permissions:
+  actions: write
+  contents: write
+  packages: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  # Dagger sends no usage data.
+  DO_NOT_TRACK: "1"
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: v1.0.0
+      - name: Checks
+        run: dagger check --parallel 2
+      - name: Release
+        env:
+          IMAGE: ${{ vars.IMAGE || format('ghcr.io/{0}', github.repository) }}
+          REGISTRY_USERNAME: ${{ vars.REGISTRY_USERNAME || github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          STEP: ${{ inputs.step || 'publish' }}
+        run: >
+          dagger api call release
+          --step="$STEP"
+          --branch="$GITHUB_REF_NAME"
+          --repository="$GITHUB_REPOSITORY"
+          --image="$IMAGE"
+          --username="$REGISTRY_USERNAME"
+          --password=env://REGISTRY_PASSWORD
+          --token=env://GITHUB_TOKEN

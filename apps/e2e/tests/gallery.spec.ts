@@ -53,6 +53,7 @@ test("goes from the albums to a photo and marks it as a favorite", async ({
   const photo = page.getByRole("img", { name: photoName });
   const back = page.getByRole("link", { name: `Retour à ${albumTitle()}` });
   await expect(back).toBeVisible();
+  await page.waitForLoadState();
   await photo.click();
   await expect(back).toBeHidden();
   await photo.click();
@@ -67,7 +68,10 @@ test("goes from the albums to a photo and marks it as a favorite", async ({
 test("browses the favorites without leaving them", async ({ page }) => {
   await openAlbum(page);
   await page.locator("[data-media-tile] a").first().click();
-  await page.getByRole("button", { name: "Favori" }).click();
+  const favorite = page.getByRole("button", { name: "Favori" });
+  await expect(favorite).toBeVisible();
+  await page.waitForLoadState();
+  await favorite.click();
   await expect(page.getByText("Ajouté aux favoris.")).toBeAttached();
 
   await page.goto(appUrl(favoritesPath()));
@@ -89,7 +93,63 @@ test("browses the favorites without leaving them", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${albumPath(albumId())}/`));
 });
 
-test("plays one reel at a time, with sound and progress", async ({ page }) => {
+test("plays the first video from the title of the album", async ({ page }) => {
+  await openAlbum(page);
+  await page.getByRole("link", { name: "Lire la première vidéo" }).click();
+  await expect(
+    page.getByRole("article", { name: "Vidéo 1 sur 2" }),
+  ).toBeInViewport();
+  await expect.poll(() => isPaused(page, 1)).toBe(false);
+});
+
+test("moves the same picture from page to page", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.addEventListener("pagereveal", ({ viewTransition }) => {
+      void viewTransition?.ready.then(() => {
+        const moves = document.getAnimations().some(({ effect }) => {
+          const target = effect instanceof KeyframeEffect && effect;
+          return (
+            target &&
+            target.pseudoElement === "::view-transition-group(shared-media)"
+          );
+        });
+        document.documentElement.dataset.morph = String(moves);
+      });
+    });
+  });
+  const morph = page.locator("html[data-morph=true]");
+  const back = (name: string) => page.getByRole("link", { name });
+
+  await page.goto(appUrl("/"));
+  await page.getByRole("link", { name: new RegExp(albumTitle()) }).click();
+  await expect(back("Retour aux albums")).toBeVisible();
+  await expect(morph).toBeAttached();
+  await page.locator("[data-media-tile] a").first().click();
+  await expect(back(`Retour à ${albumTitle()}`)).toBeVisible();
+  await expect(morph).toBeAttached();
+  await page.waitForLoadState();
+  await back(`Retour à ${albumTitle()}`).click();
+  await expect(back("Retour aux albums")).toBeVisible();
+  await expect(morph).toBeAttached();
+  await back("Retour aux albums").click();
+  await expect(page).toHaveURL(appUrl("/"));
+  await expect(morph).toBeAttached();
+});
+
+test("plays one reel at a time, with sound and progress", async ({
+  page,
+  browserName,
+}) => {
+  if (browserName === "webkit") {
+    // The Linux player of Playwright, unlike Safari, hangs on looping videos.
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        this.loop = false;
+        return play.call(this);
+      };
+    });
+  }
   await openAlbum(page);
   await videoTile(page, 2).click();
   const first = page.getByRole("article", { name: "Vidéo 1 sur 2" });

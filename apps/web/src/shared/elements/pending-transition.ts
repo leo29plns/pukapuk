@@ -1,7 +1,7 @@
 const STORAGE_KEY = "pukapuk:transition";
 
 /** Direction of a page change, exposed to CSS as a view transition type. */
-export const transitionTypes = ["open", "close", "previous", "next"] as const;
+export const transitionTypes = ["open", "close"] as const;
 
 export type TransitionType = (typeof transitionTypes)[number];
 
@@ -10,6 +10,8 @@ export interface PendingTransition {
   type: TransitionType;
   /** Identifies the element shown on both pages, if any. */
   key: string | null;
+  /** Address of the page left. */
+  from: string;
 }
 
 export function isTransitionType(
@@ -37,12 +39,15 @@ export function takeTransition(): PendingTransition | null {
       value !== null &&
       "type" in value &&
       "key" in value &&
+      "from" in value &&
+      typeof value.from === "string" &&
       typeof value.type === "string" &&
       isTransitionType(value.type)
     ) {
       return {
         type: value.type,
         key: typeof value.key === "string" ? value.key : null,
+        from: value.from,
       };
     }
   } catch {

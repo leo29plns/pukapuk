@@ -1,11 +1,16 @@
 @layer components {
   .sheet {
     inline-size: min(26rem, 100% - 1rem);
-    max-block-size: calc(100dvh - 2rem);
+    max-block-size: calc(
+      100dvh -
+      2rem -
+      env(safe-area-inset-top) -
+      env(safe-area-inset-bottom)
+    );
     padding: 1.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--color-glass-border);
+    border: 0;
     border-radius: var(--radius-large);
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-panel);
@@ -14,9 +19,7 @@
     translate: 0 1.5rem;
     transition:
       opacity 200ms,
-      translate 200ms,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+      translate 200ms;
   }
 
   .sheet[open] {
@@ -39,10 +42,7 @@
   .sheet::backdrop {
     background: var(--color-scrim);
     opacity: 0;
-    transition:
-      opacity 200ms,
-      display 200ms allow-discrete,
-      overlay 200ms allow-discrete;
+    transition: opacity 200ms;
   }
 
   .sheet[open]::backdrop {
@@ -50,6 +50,25 @@
 
     @starting-style {
       opacity: 0;
+    }
+  }
+
+  /* Without `overlay`, a closing sheet would jump to its place in the page: it
+     closes at once instead. */
+  @supports (overlay: auto) {
+    .sheet {
+      transition:
+        opacity 200ms,
+        translate 200ms,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+    }
+
+    .sheet::backdrop {
+      transition:
+        opacity 200ms,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
     }
   }
 

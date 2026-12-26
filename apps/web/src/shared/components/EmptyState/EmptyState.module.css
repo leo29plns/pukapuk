@@ -19,6 +19,7 @@
 
   .title {
     color: var(--color-text);
+    font-family: var(--font-title);
     font-size: 1.375rem;
   }
 

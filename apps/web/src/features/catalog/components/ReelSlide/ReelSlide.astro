@@ -32,10 +32,11 @@ const dialogId = `share-${media.id}`;
   data-reel
   data-media-id={media.id}
   data-path={mediaPath(collectionPath, media)}
-  data-transition-key={`media-${media.id}`}
 >
   <video
     class={styles.video}
+    style={`--ratio:${media.width / media.height}`}
+    data-transition-target={media.id}
     src={apiMediaFilePath(media.id)}
     poster={near ? apiMediaThumbnailPath(media.id) : undefined}
     width={media.width}

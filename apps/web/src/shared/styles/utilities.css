@@ -27,6 +27,22 @@
     display: none;
   }
 
+  /* The tap that closes a menu must not also open what lies under it. */
+  body:has(:popover-open) :not(:popover-open, :popover-open *) {
+    pointer-events: none;
+  }
+
+  body :popover-open {
+    pointer-events: auto;
+  }
+
+  /* The page stays still behind a sheet. */
+  @media (pointer: coarse) {
+    :root:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+
   @media (scripting: none) {
     .needs-script {
       display: none;
