@@ -12,12 +12,33 @@ export interface PendingTransition {
   key: string | null;
   /** Address of the page left. */
   from: string;
+  /** How the page left showed the element. */
+  shape?: SharedShape | undefined;
+}
+
+/** What the page entered needs to know to start from the same look. */
+export interface SharedShape {
+  /** Corners, as in CSS. */
+  radius: string;
+  /** Address of the picture, when only a part of it is visible. */
+  cropped: string | null;
 }
 
 export function isTransitionType(
   value: string | undefined,
 ): value is TransitionType {
   return transitionTypes.some((type) => type === value);
+}
+
+function isSharedShape(value: unknown): value is SharedShape {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "radius" in value &&
+    typeof value.radius === "string" &&
+    "cropped" in value &&
+    (value.cropped === null || typeof value.cropped === "string")
+  );
 }
 
 export function rememberTransition(transition: PendingTransition): void {
@@ -48,6 +69,10 @@ export function takeTransition(): PendingTransition | null {
         type: value.type,
         key: typeof value.key === "string" ? value.key : null,
         from: value.from,
+        shape:
+          "shape" in value && isSharedShape(value.shape)
+            ? value.shape
+            : undefined,
       };
     }
   } catch {
