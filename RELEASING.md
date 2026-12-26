@@ -7,7 +7,11 @@
 | `release/*`, `hotfix/*` | Une version à l’essai, avec une image candidate                | Des correctifs, jamais les nouveautés de `develop` |
 | `final/*`               | Une version finalisée, qui attend d’être fusionnée dans `main` | Rien                                               |
 
-GitHub bloque tout le reste, voir [Réglages du dépôt](#réglages-du-dépôt). Partout, une pull request demande une `CI` verte et se fusionne avec un commit de fusion : un squash ferait perdre à Git ce que les branches ont en commun.
+GitHub bloque tout le reste, voir [Réglages du dépôt](#réglages-du-dépôt). Partout, une pull request demande une `CI` verte.
+
+Une branche de travail ou un correctif se fusionne au choix : commit de fusion, squash ou rebase. Avec un squash, le titre de la pull request peut devenir le message de commit : l’écrire selon la même norme.
+
+Entre `main` et les autres branches permanentes, il faut un commit de fusion, sinon Git ne sait plus ce qu’elles ont en commun. GitHub l’impose vers `main`. Au retour de `main` dans `develop`, la fusion automatique s’en charge ; en cas de conflit, choisir « Create a merge commit ».
 
 ## Version
 
@@ -63,7 +67,7 @@ for name in main develop release final; do gh api -X POST repos/{owner}/{repo}/r
 ```
 
 ```bash
-gh api -X PATCH repos/{owner}/{repo} -F allow_squash_merge=false -F allow_rebase_merge=false -F allow_auto_merge=true -F delete_branch_on_merge=true
+gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true -F delete_branch_on_merge=true
 ```
 
 ```bash
@@ -71,7 +75,7 @@ gh api -X PUT repos/{owner}/{repo}/actions/permissions/workflow -f default_workf
 ```
 
 - Règles des branches : pas de fusion sans `CI` verte, pas de push direct ni forcé, `main` et `develop` ne se suppriment pas et `final/*` ne change pas. Les fichiers s’importent aussi dans Settings > Rules > Rulesets > Import a ruleset.
-- Fusions : ni squash ni rebase. Les branches fusionnées sont supprimées, et la fusion automatique attend la CI.
+- Fusions : `main` n’accepte que les commits de fusion. Les branches fusionnées sont supprimées, et la fusion automatique attend la CI.
 - Actions : les workflows peuvent ouvrir des pull requests. Sinon, le workflow échoue en le demandant ; lancer ensuite `Publish release` sur la branche indiquée ouvre la pull request, sans rien publier de nouveau.
 
 GitHub n’applique ces règles à un dépôt privé qu’avec un abonnement payant.

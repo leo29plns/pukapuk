@@ -146,10 +146,6 @@ export class Ci {
     head: string,
   ): Promise<void> {
     const repository = this.repository();
-    await repository
-      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
-      .sync();
-
     const target = base.replace(/^origin\//, "");
     if (target === "main") {
       if (!FINAL_BRANCH.test(head)) {
@@ -167,9 +163,13 @@ export class Ci {
     if (RELEASE_BRANCH.test(target)) {
       await this.refuseNovelties(repository, base);
     }
+    // The commits of a release were checked when they entered develop.
     if (head === "main") {
       return;
     }
+    await repository
+      .withExec(["pnpm", "exec", "commitlint", "--from", base, "--to", "HEAD"])
+      .sync();
     const added = await repository
       .withExec([
         ..."git diff --name-only --diff-filter=A".split(" "),
