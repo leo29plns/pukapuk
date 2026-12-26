@@ -109,6 +109,11 @@ test("shows the metadata of a photo, then the places of the album", async ({
     await page.getByRole("link", { name: "Retour au média" }).click();
     await expect(page).toHaveURL(photoUrl);
     await settleViewTransition(page);
+    // The details are still open, so that the map returns to its card.
+    await expect(info).toHaveAttribute("aria-expanded", "true");
+    await expect(details.getByRole("region", { name: "Carte" })).toBeInViewport(
+      { ratio: 0.9 },
+    );
     await page.locator("[data-viewer-back]").click();
     await expect(page).toHaveURL(appUrl(`/albums/${album.id}`));
 
