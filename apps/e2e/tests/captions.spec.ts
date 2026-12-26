@@ -33,6 +33,11 @@ test("saves a caption when its field is left, and shows it on the photo", async 
       "Notre premier matin",
     );
 
+    // The arrows are hidden while the details are open.
+    await page.keyboard.press("ArrowUp");
+    await expect(
+      page.getByRole("button", { name: "Informations" }),
+    ).toHaveAttribute("aria-expanded", "false");
     await nextMedia(page);
     await expect(page.getByRole("textbox", { name: "Légende" })).toHaveValue(
       "",
