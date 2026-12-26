@@ -1,5 +1,13 @@
 # pukapuk
 
+## 0.3.0
+
+### Minor Changes
+
+- 23e4ea2: Après l’envoi, l’album dit que la page peut être quittée, et la préparation en cours peut être annulée
+- 705cf7d: Chaque photo et chaque vidéo peut porter une légende, écrite en faisant défiler sous l’image et affichée par-dessus. Un album peut s’ouvrir sur un petit mot, écrit depuis son menu
+- 23e4ea2: La carte s’ouvre à côté du bouton de lecture de l’album. Sous chaque photo, un défilement montre sa carte et ses informations
+
 ## 0.2.0
 
 ### Minor Changes
