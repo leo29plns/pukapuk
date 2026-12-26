@@ -2,6 +2,7 @@ export interface PullRequest {
   number: number;
   node_id: string;
   html_url: string;
+  draft: boolean;
 }
 
 interface Page {
@@ -80,7 +81,7 @@ export class GitHub {
     return (body ?? "").replaceAll("\r\n", "\n").trim();
   }
 
-  /** Opens a pull request, or updates the text of the one already open. */
+  /** Opens a pull request, or updates the one already open. */
   async propose(head: string, base: string, page: Page): Promise<PullRequest> {
     const [owner] = this.repository.split("/");
     const search = await this.request(
@@ -102,7 +103,12 @@ export class GitHub {
       );
     }
     await this.expectSuccess(response);
-    return (await response.json()) as PullRequest;
+    const pullRequest = (await response.json()) as PullRequest;
+    if (pullRequest.draft && !page.draft) {
+      // If GitHub refuses, the page says how to do it by hand.
+      await this.mutate("markPullRequestReadyForReview", pullRequest);
+    }
+    return pullRequest;
   }
 
   /**
@@ -111,19 +117,35 @@ export class GitHub {
    * @returns false when it refuses: the branches conflict, or the repository
    * has no auto-merge.
    */
-  async mergeWhenReady({ node_id }: PullRequest): Promise<boolean> {
+  async mergeWhenReady(pullRequest: PullRequest): Promise<boolean> {
+    const refused = await this.mutate(
+      "enablePullRequestAutoMerge",
+      pullRequest,
+      ", mergeMethod: MERGE",
+    );
+    return refused === undefined;
+  }
+
+  /**
+   * Does what only the GraphQL API of GitHub can.
+   *
+   * @returns the errors of GitHub, if it refuses.
+   */
+  private async mutate(
+    mutation: string,
+    { node_id }: PullRequest,
+    options = "",
+  ): Promise<unknown> {
     const response = await fetch("https://api.github.com/graphql", {
       method: "POST",
       headers: this.headers,
       body: JSON.stringify({
-        query:
-          "mutation ($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: MERGE }) { clientMutationId } }",
+        query: `mutation ($id: ID!) { ${mutation}(input: { pullRequestId: $id${options} }) { clientMutationId } }`,
         variables: { id: node_id },
       }),
     });
     await this.expectSuccess(response);
-    const { errors } = (await response.json()) as { errors?: unknown };
-    return errors === undefined;
+    return ((await response.json()) as { errors?: unknown }).errors;
   }
 
   async runWorkflow(file: string, ref: string): Promise<void> {

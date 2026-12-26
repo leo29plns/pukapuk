@@ -27,16 +27,47 @@
     overflow: clip;
   }
 
-  /* The larger page has the whole picture, which its box crops like the tile:
-     fading between both would show the subject twice. */
-  :root:active-view-transition-type(open)::view-transition-old(shared-media),
-  :root:active-view-transition-type(close)::view-transition-new(shared-media) {
-    display: none;
+  /* Its corners go from those of one page to those of the other. */
+  ::view-transition-image-pair(shared-media) {
+    overflow: clip;
   }
 
-  :root:active-view-transition-type(open)::view-transition-new(shared-media),
-  :root:active-view-transition-type(close)::view-transition-old(shared-media) {
-    animation: none;
+  /* Both pages crop the picture: the picture itself covers them, so that its
+     framing follows the box. The old page shows until it is decoded. */
+  :root:active-view-transition-type(cropped) {
+    &::view-transition-old(shared-media),
+    &::view-transition-new(shared-media) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    &::view-transition-new(shared-media) {
+      background: var(--shared-picture) center / cover;
+      object-fit: none;
+      object-position: 200vw;
+    }
+  }
+
+  /* A map shows more or less around its center, at the same size. */
+  :root:active-view-transition-type(still) {
+    &::view-transition-old(shared-media),
+    &::view-transition-new(shared-media) {
+      object-fit: none;
+    }
+  }
+
+  /* The larger page has the whole picture, which its box crops like the tile:
+     fading between both would show the subject twice. */
+  :root:active-view-transition-type(whole) {
+    &:active-view-transition-type(open)::view-transition-old(shared-media),
+    &:active-view-transition-type(close)::view-transition-new(shared-media) {
+      display: none;
+    }
+
+    &:active-view-transition-type(open)::view-transition-new(shared-media),
+    &:active-view-transition-type(close)::view-transition-old(shared-media) {
+      animation: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

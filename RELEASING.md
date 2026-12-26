@@ -1,13 +1,12 @@
 # Branches et versions
 
-| Branche                 | Rôle                                                           | Ce qui peut y être fusionné                        |
-| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
-| `main`                  | La version en service                                          | `final/*`                                          |
-| `develop`               | La prochaine version                                           | Les branches de travail, et `main`                 |
-| `release/*`, `hotfix/*` | Une version à l’essai, avec une image candidate                | Des correctifs, jamais les nouveautés de `develop` |
-| `final/*`               | Une version finalisée, qui attend d’être fusionnée dans `main` | Rien                                               |
+| Branche                 | Rôle                                            | Ce qui peut y être fusionné                                                 |
+| ----------------------- | ----------------------------------------------- | --------------------------------------------------------------------------- |
+| `main`                  | La version en service                           | `release/*` et `hotfix/*`, une fois finalisées                              |
+| `develop`               | La prochaine version                            | Les branches de travail, et `main`                                          |
+| `release/*`, `hotfix/*` | Une version à l’essai, avec une image candidate | Des correctifs, jamais les nouveautés de `develop`. Rien une fois finalisée |
 
-GitHub bloque tout le reste, voir [Réglages du dépôt](#réglages-du-dépôt). Partout, une pull request demande une `CI` verte.
+La CI refuse tout le reste. GitHub bloque la fusion vers `main` et `develop` sans `CI` verte, voir [Réglages du dépôt](#réglages-du-dépôt).
 
 Une branche de travail ou un correctif se fusionne au choix : commit de fusion, squash ou rebase. Avec un squash, le titre de la pull request peut devenir le message de commit : l’écrire selon la même norme.
 
@@ -33,29 +32,33 @@ dagger api call pull-request --base=origin/develop --head="$(git branch --show-c
 
 ## Sortir une version
 
-1. Dans l’onglet Actions, lancer `Start release` sur `develop`. Changesets calcule la version suivante. Le workflow crée la branche `release/1.2.0`, publie `v1.2.0-rc.0` et son image, puis ouvre une pull request en brouillon qui suit la release : candidate en cours, changements et prochaine étape.
+1. Dans l’onglet Actions, lancer `Start release` sur `develop`. Changesets calcule la version suivante. Le workflow crée la branche `release/1.2.0`, publie `v1.2.0-rc.0` et son image, puis ouvre une pull request en brouillon vers `main`, qui suit la release : candidate en cours, changements et prochaine étape.
 2. Essayer l’image `:rc`. Pour corriger, partir de `release/1.2.0` et ouvrir une pull request vers elle, avec un changeset : sa fusion publie la candidate suivante. Avec un changeset vide, rien ne change pour les utilisateurs et aucune candidate n’est publiée.
-3. Dans l’onglet Actions, lancer `Finalize release`, sans choisir de branche : il trouve la release en cours. `final/1.2.0` remplace `release/1.2.0`, et une pull request s’ouvre vers `main`.
-4. La fusionner. `v1.2.0` et son image sont publiées, puis une pull request ramène `main` dans `develop`. Elle se fusionne seule quand la CI est verte ; en cas de conflit, le faire à la main.
+3. Dans l’onglet Actions, lancer `Finalize release`, sans choisir de branche : il trouve la release en cours et y écrit la version finale. La même pull request devient prête à fusionner, et rien ne doit plus entrer dans `release/1.2.0`.
+4. Dans cette pull request, cliquer sur « Approve workflows to run », puis la fusionner quand la CI est verte. `v1.2.0` et son image sont publiées, puis une pull request ramène `main` dans `develop`. Approuver aussi ses workflows : elle se fusionne ensuite seule quand la CI est verte. En cas de conflit, le faire à la main.
+
+GitHub demande ces deux approbations pour toute pull request ouverte ou modifiée par un workflow. Seuls une GitHub App ou un jeton personnel les éviteraient.
 
 Une seule release peut être en cours. Un correctif urgent commence par une branche `hotfix/*` créée à la main depuis `main`, puis suit les étapes 2 à 4. Si une release est aussi en cours, choisir la branche au moment de lancer `Finalize release`.
 
-| Workflow           | Lancement                                    | Branche                         |
-| ------------------ | -------------------------------------------- | ------------------------------- |
-| `Start release`    | à la main                                    | `develop`                       |
-| `Publish release`  | à chaque fusion, ou à la main pour réessayer | `release/*`, `hotfix/*`, `main` |
-| `Finalize release` | à la main                                    | au choix                        |
+| Workflow           | Lancement                                        | Branche                         |
+| ------------------ | ------------------------------------------------ | ------------------------------- |
+| `Start release`    | à la main                                        | `develop`                       |
+| `Publish release`  | à chaque changement, ou à la main pour réessayer | `release/*`, `hotfix/*`, `main` |
+| `Finalize release` | à la main                                        | au choix                        |
 
 Le résultat de chaque étape est écrit en haut de la page de son workflow.
 
 ### Changer d’avis après la finalisation
 
-`final/1.2.0` ne change plus. Pour corriger encore, rouvrir la release au commit d’avant, puis supprimer la branche finale :
+Pour corriger encore, recréer la branche au commit d’avant la version finale. Une nouvelle pull request s’ouvre alors :
 
 ```bash
 git fetch origin
-git push origin origin/final/1.2.0^:refs/heads/release/1.2.0
-git push origin --delete final/1.2.0
+git branch reouverte origin/release/1.2.0^
+git push origin --delete release/1.2.0
+git push origin reouverte:refs/heads/release/1.2.0
+git branch -D reouverte
 ```
 
 ## Réglages du dépôt
@@ -63,7 +66,7 @@ git push origin --delete final/1.2.0
 À faire une fois, dans cet ordre, avec le compte propriétaire. S’arrêter si une commande échoue : sans la règle de `main`, la deuxième la laisserait supprimer après une fusion.
 
 ```bash
-for name in main develop release final; do gh api -X POST repos/{owner}/{repo}/rulesets --input .github/rulesets/$name.json || break; done
+for name in main develop; do gh api -X POST repos/{owner}/{repo}/rulesets --input .github/rulesets/$name.json || break; done
 ```
 
 ```bash
@@ -74,7 +77,7 @@ gh api -X PATCH repos/{owner}/{repo} -F allow_auto_merge=true -F delete_branch_o
 gh api -X PUT repos/{owner}/{repo}/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
 ```
 
-- Règles des branches : pas de fusion sans `CI` verte, pas de push direct ni forcé, `main` et `develop` ne se suppriment pas et `final/*` ne change pas. Les fichiers s’importent aussi dans Settings > Rules > Rulesets > Import a ruleset.
+- Règles des branches : pas de fusion sans `CI` verte, pas de push direct ni forcé, `main` et `develop` ne se suppriment pas. `release/*` et `hotfix/*` n’ont pas de règle, car les workflows doivent y écrire la version : ne pas y fusionner une pull request dont la CI est rouge. Une erreur ne peut pas atteindre `main`, dont la CI refuse une version qui n’est pas finalisée. Les fichiers s’importent aussi dans Settings > Rules > Rulesets > Import a ruleset.
 - Fusions : `main` n’accepte que les commits de fusion. Les branches fusionnées sont supprimées, et la fusion automatique attend la CI.
 - Actions : les workflows peuvent ouvrir des pull requests. Sinon, le workflow échoue en le demandant ; lancer ensuite `Publish release` sur la branche indiquée ouvre la pull request, sans rien publier de nouveau.
 

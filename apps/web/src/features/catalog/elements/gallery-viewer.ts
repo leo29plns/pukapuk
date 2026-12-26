@@ -80,6 +80,7 @@ class GalleryViewerElement extends ConnectedElement {
       },
       { signal },
     );
+    this.renderDetailsState();
     this.centerFilmstrip("instant");
     this.prepareNeighbors();
   }

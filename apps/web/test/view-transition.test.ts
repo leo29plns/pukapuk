@@ -61,6 +61,16 @@ describe("cross-document transition hand-over", () => {
     expect(takeTransition()).toBeNull();
   });
 
+  it("hands over the shape of the element, unless it is not one", () => {
+    stubSessionStorage();
+    const pending = { type: "close", key: "1", from: "/" } as const;
+    const shape = { radius: "12px", cropped: "/a.webp" };
+    rememberTransition({ ...pending, shape });
+    expect(takeTransition()?.shape).toEqual(shape);
+    rememberTransition({ ...pending, shape: { radius: 1 } as never });
+    expect(takeTransition()?.shape).toBeUndefined();
+  });
+
   it("ignores an unexpected stored value", () => {
     const values = stubSessionStorage();
     values.set("pukapuk:transition", "not json");

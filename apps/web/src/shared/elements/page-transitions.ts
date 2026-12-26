@@ -2,10 +2,14 @@ import {
   isTransitionType,
   type PendingTransition,
   rememberTransition,
+  type SharedShape,
   takeTransition,
 } from "./pending-transition";
+import { keepScroll } from "./scroll-memory";
 
 const SHARED_NAME = "shared-media";
+
+keepScroll();
 
 document.addEventListener("click", (event) => {
   const link =
@@ -51,15 +55,19 @@ window.addEventListener("pageswap", (event) => {
   if (event.viewTransition === null || pending === null) {
     return;
   }
-  rememberTransition(pending);
   const destination = event.activation?.entry.url ?? null;
-  animate(event.viewTransition, pending, destination);
+  const element = animate(event.viewTransition, pending, destination);
+  rememberTransition({ ...pending, shape: element && shapeOf(element) });
 });
 
 window.addEventListener("pagereveal", (event) => {
   const pending = takeTransition();
-  if (event.viewTransition !== null && pending !== null) {
-    animate(event.viewTransition, pending, pending.from);
+  if (event.viewTransition === null || pending === null) {
+    return;
+  }
+  const element = animate(event.viewTransition, pending, pending.from);
+  if (element !== undefined && pending.shape !== undefined) {
+    morph(event.viewTransition, pending.shape, element);
   }
 });
 
@@ -84,15 +92,79 @@ function animate(
   transition: ViewTransition,
   { type, key }: PendingTransition,
   otherPage: string | null,
-): void {
+): HTMLElement | undefined {
   transition.types.add(type);
   const element = key === null ? undefined : sharedElement(key, otherPage);
   if (element === undefined || !isNearScreen(element)) {
-    return;
+    return undefined;
   }
   element.style.viewTransitionName = SHARED_NAME;
   const release = (): void => {
     element.style.viewTransitionName = "";
+  };
+  transition.finished.then(release, release);
+  return element;
+}
+
+function shapeOf(element: HTMLElement): SharedShape {
+  const picture = element.matches("img")
+    ? (element as HTMLImageElement)
+    : element.querySelector("img");
+  const isCropped =
+    picture !== null &&
+    !isStill(element) &&
+    getComputedStyle(picture).objectFit === "cover";
+  return {
+    radius: getComputedStyle(element).borderRadius,
+    cropped: isCropped ? picture.currentSrc || picture.src : null,
+  };
+}
+
+/** A map shows more when it grows: its content keeps its size. */
+function isStill(element: HTMLElement): boolean {
+  return element.hasAttribute("data-transition-still");
+}
+
+/** Goes from one shape to the other; the stylesheet does the rest by type. */
+function morph(
+  transition: ViewTransition,
+  from: SharedShape,
+  element: HTMLElement,
+): void {
+  const root = document.documentElement;
+  const to = shapeOf(element);
+  if (isStill(element)) {
+    transition.types.add("still");
+  } else if (from.cropped !== null && to.cropped !== null) {
+    transition.types.add("cropped");
+    root.style.setProperty(
+      "--shared-picture",
+      `url(${JSON.stringify(from.cropped)})`,
+    );
+  } else {
+    transition.types.add("whole");
+  }
+  transition.ready.then(
+    () => {
+      const group = `::view-transition-group(${SHARED_NAME})`;
+      const { animationDuration, animationTimingFunction } = getComputedStyle(
+        root,
+        group,
+      );
+      root.animate(
+        { borderRadius: [from.radius, to.radius] },
+        {
+          duration: Number.parseFloat(animationDuration) * 1000,
+          easing: animationTimingFunction,
+          fill: "both",
+          pseudoElement: `::view-transition-image-pair(${SHARED_NAME})`,
+        },
+      );
+    },
+    () => undefined,
+  );
+  const release = (): void => {
+    root.style.removeProperty("--shared-picture");
   };
   transition.finished.then(release, release);
 }
