@@ -1,10 +1,12 @@
 import { readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
 import type { MediaMetadata } from "@pukapuk/shared";
 import sharp from "sharp";
 
+import { mediaConfig } from "../../config/media.config.js";
 import type {
   ProcessedMedia,
   ProcessingPaths,
@@ -34,8 +36,12 @@ const applyOrientation = (
 
 @Injectable()
 export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
-  constructor(private readonly binaries: BinaryRunner) {
+  constructor(
+    private readonly binaries: BinaryRunner,
+    @Inject(mediaConfig.KEY) config: ConfigType<typeof mediaConfig>,
+  ) {
     super();
+    sharp.concurrency(config.conversionThreads);
   }
 
   async process(
@@ -48,19 +54,18 @@ export class SharpPhotoMediaProcessor extends PhotoMediaProcessor {
       ? await this.convertHeic(sourcePath, paths.workDir, signal)
       : sourcePath;
     const oriented = applyOrientation(sharp(inputPath), metadata.orientation);
-    await Promise.all([
-      oriented
-        .clone()
-        .resize({
-          width: 2048,
-          height: 2048,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 82 })
-        .toFile(paths.displayPath),
-      writeThumbnail(oriented.clone(), paths.thumbnailPath),
-    ]);
+    // One after the other: both at once would use two cores.
+    await oriented
+      .clone()
+      .resize({
+        width: 2048,
+        height: 2048,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 82 })
+      .toFile(paths.displayPath);
+    await writeThumbnail(oriented.clone(), paths.thumbnailPath);
 
     return {
       width: metadata.autoOrient.width,

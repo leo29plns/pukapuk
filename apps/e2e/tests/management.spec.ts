@@ -10,6 +10,7 @@ import {
   heicFixture,
   movFixture,
   openAlbum,
+  slowFixture,
 } from "./helpers.js";
 
 const fileInput = (page: Page) => page.locator("[data-upload-input]");
@@ -199,6 +200,30 @@ test("offers to convert a damaged file again, or to delete it", async ({
     await retry.click();
     await expect(page).toHaveURL(appUrl(`/albums/${album.id}`));
     await expect(retry).toBeVisible({ timeout: 15_000 });
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("prepares the files in the background, until it is cancelled", async ({
+  page,
+}, testInfo) => {
+  const album = await createAlbumApi(page, `Fond ${testInfo.project.name}`);
+  try {
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await fileInput(page).setInputFiles(slowFixture());
+    const notice = page.locator("#album-processing");
+    await expect(notice).toContainText("Vous pouvez quitter cette page");
+    await expect(uploads(page)).toBeHidden();
+    // It does not depend on the page that sent the file.
+    await page.goto(appUrl("/"));
+    await page.goto(appUrl(`/albums/${album.id}`));
+    await expect(notice).toContainText("1 élément");
+    await notice
+      .getByRole("button", { name: "Annuler la préparation" })
+      .click();
+    await expect(notice).toBeHidden();
+    await expect(page.getByText("Album vide")).toBeVisible();
   } finally {
     await deleteAlbumApi(page, album.id);
   }

@@ -9,6 +9,8 @@ const probeSchema = z.object({
   streams: z.array(
     z.object({
       codec_type: z.string().optional(),
+      codec_name: z.string().optional(),
+      pix_fmt: z.string().optional(),
       width: z.number().int().positive().optional(),
       height: z.number().int().positive().optional(),
       color_transfer: z.string().optional(),
@@ -18,11 +20,17 @@ const probeSchema = z.object({
       tags: tagsSchema,
     }),
   ),
-  format: z.object({ duration: z.string().optional(), tags: tagsSchema }),
+  format: z.object({
+    duration: z.string().optional(),
+    bit_rate: z.coerce.number().optional(),
+    tags: tagsSchema,
+  }),
 });
 
 const HDR_TRANSFERS = new Set(["arib-std-b67", "smpte2084"]);
 const MAX_LONG_SIDE = 1920;
+/** Above this, a phone away from home could not play without waiting. */
+const MAX_COPIED_BIT_RATE = 20_000_000;
 
 export interface VideoProbe {
   /** Dimensions as displayed, once the rotation of the phone is applied. */
@@ -30,6 +38,9 @@ export interface VideoProbe {
   height: number;
   durationMs: number;
   isHdr: boolean;
+  /** Every browser plays the picture as it is: encoding again is useless. */
+  isPlayable: boolean;
+  hasPlayableSound: boolean;
   takenAt: Date | null;
   camera: string | null;
   location: MediaMetadata["location"];
@@ -47,7 +58,7 @@ export const PROBE_ARGUMENTS = [
   "-v",
   "error",
   "-show_entries",
-  "format=duration:format_tags:stream=codec_type,width,height,color_transfer:stream_tags:stream_side_data=rotation",
+  "format=duration,bit_rate:format_tags:stream=codec_type,codec_name,pix_fmt,width,height,color_transfer:stream_tags:stream_side_data=rotation",
   "-of",
   "json",
 ];
@@ -56,6 +67,7 @@ export const PROBE_ARGUMENTS = [
 export function parseProbe(output: string): VideoProbe {
   const { streams, format } = probeSchema.parse(JSON.parse(output));
   const video = streams.find((stream) => stream.codec_type === "video");
+  const audio = streams.find((stream) => stream.codec_type === "audio");
   const durationMs = Math.round(Number(format.duration) * 1000);
   if (
     video?.width === undefined ||
@@ -67,12 +79,20 @@ export function parseProbe(output: string): VideoProbe {
   const rotation =
     video.side_data_list.find((item) => item.rotation !== undefined)
       ?.rotation ?? 0;
+  const isHdr = HDR_TRANSFERS.has(video.color_transfer ?? "");
   const isSideways = Math.abs(rotation) % 180 === 90;
   return {
     width: isSideways ? video.height : video.width,
     height: isSideways ? video.width : video.height,
     durationMs,
-    isHdr: HDR_TRANSFERS.has(video.color_transfer ?? ""),
+    isHdr,
+    isPlayable:
+      video.codec_name === "h264" &&
+      ["yuv420p", "yuvj420p"].includes(video.pix_fmt ?? "") &&
+      !isHdr &&
+      Math.max(video.width, video.height) <= MAX_LONG_SIDE &&
+      (format.bit_rate ?? Number.POSITIVE_INFINITY) <= MAX_COPIED_BIT_RATE,
+    hasPlayableSound: audio?.codec_name === "aac",
     takenAt:
       // iPhones write the export date in creation_time and keep this one.
       validDate(format.tags["com.apple.quicktime.creationdate"]) ??

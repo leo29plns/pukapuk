@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { MediaNotFoundError } from "../domain/errors.js";
 import { LibraryStorage } from "../domain/ports/library-storage.js";
 import { MediaRepository } from "../domain/ports/media-repository.js";
+import { ProcessPendingMedia } from "./process-pending-media.js";
 
 /** Moves a medium to the trash; its files return if the record cannot be deleted. */
 @Injectable()
@@ -10,6 +11,7 @@ export class DeleteMedia {
   constructor(
     private readonly media: MediaRepository,
     private readonly library: LibraryStorage,
+    private readonly pending: ProcessPendingMedia,
   ) {}
 
   async execute(id: string): Promise<void> {
@@ -24,5 +26,6 @@ export class DeleteMedia {
       await this.library.restore(moves);
       throw error;
     }
+    this.pending.cancel(id);
   }
 }

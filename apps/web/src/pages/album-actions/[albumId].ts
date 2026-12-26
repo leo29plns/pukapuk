@@ -10,6 +10,7 @@ import type { APIRoute } from "astro";
 import {
   deleteAlbum,
   deleteMedia,
+  getAlbum,
   retryMedia,
   updateAlbum,
 } from "../../features/catalog/api/albums";
@@ -73,6 +74,16 @@ const actions: Record<
   async "retry-media"({ request, mediaIds, origin }) {
     for (const id of mediaIds) {
       await retryMedia(request, id);
+    }
+    return origin;
+  },
+  /** Asks what is still in progress: the page may be older than that. */
+  async "cancel-processing"({ request, albumId, origin }) {
+    const { media } = await getAlbum(request, albumId);
+    for (const { id, status } of media) {
+      if (status === "processing") {
+        await deleteMedia(request, id);
+      }
     }
     return origin;
   },

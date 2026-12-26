@@ -1,0 +1,40 @@
+@layer components {
+  .notice {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline: 0;
+    z-index: 14;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 1rem;
+    inline-size: min(28rem, 100% - 2rem);
+    margin-inline: auto;
+    padding: 1rem;
+    border-radius: var(--radius-large);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-panel);
+    font-size: 0.875rem;
+  }
+
+  .hint strong {
+    display: block;
+    font-size: 1rem;
+  }
+
+  .count {
+    grid-row: 2;
+    color: var(--color-muted);
+  }
+
+  .notice form {
+    grid-row: span 2;
+  }
+
+  /* The files still being sent, or the selection, take its place. */
+  .notice:not(:has(p)),
+  :global(:root:has(media-grid[data-selecting])) .notice,
+  :global(:root:has([data-upload-tray]:not([hidden]))) .notice {
+    display: none;
+  }
+}

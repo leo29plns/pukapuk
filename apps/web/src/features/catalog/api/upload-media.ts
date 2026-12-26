@@ -1,7 +1,7 @@
 import { addMediaResponseSchema, apiAlbumMediaPath } from "@pukapuk/shared";
 
 import { ApiRequestError, apiUpload } from "../../../shared/api/client";
-import type { UploadFailure, UploadTask } from "../lib/upload-queue";
+import type { UploadFailure, UploadTask } from "../lib/upload-queue.svelte";
 
 export function uploadMedia(
   albumId: string,

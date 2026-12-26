@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import AlbumCard from "../src/features/catalog/components/AlbumCard/AlbumCard.astro";
 import MediaGrid from "../src/features/catalog/components/MediaGrid/MediaGrid.astro";
+import ProcessingNotice from "../src/features/catalog/components/ProcessingNotice/ProcessingNotice.astro";
 import QrDialog from "../src/features/catalog/components/QrDialog/QrDialog.astro";
 import ReelSlide from "../src/features/catalog/components/ReelSlide/ReelSlide.astro";
 import Viewer from "../src/features/catalog/components/Viewer/Viewer.astro";
@@ -56,6 +57,24 @@ describe("media grid", () => {
     expect(html).toContain('value="retry-media"');
     expect(html).not.toContain(`/api/media/${first}/thumbnail`);
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
+  });
+});
+
+describe("processing notice", () => {
+  it("says that the page can be left, only while something is converted", async () => {
+    const busy = await render(ProcessingNotice, {
+      album: albumDetail([
+        { ...photo(first), status: "processing" },
+        photo(second),
+      ]),
+    });
+    expect(busy).toContain("Vous pouvez quitter cette page");
+    expect(busy).toContain("1 élément");
+    expect(busy).toContain('value="cancel-processing"');
+    const done = await render(ProcessingNotice, {
+      album: albumDetail([photo(first)]),
+    });
+    expect(done).not.toContain("<p");
   });
 });
 

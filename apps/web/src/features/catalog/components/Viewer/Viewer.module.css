@@ -10,6 +10,28 @@
     touch-action: pan-y pinch-zoom;
   }
 
+  /* The details wait under the picture, as in the photos of a phone. */
+  .scroller {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  /* Stops while the middle of the picture is still above the details. */
+  .screen {
+    position: sticky;
+    inset-block-start: -32%;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  .details {
+    position: relative;
+    background: var(--color-background);
+  }
+
   .stage {
     position: absolute;
     inset: 0;
@@ -48,7 +70,8 @@
       visibility 200ms;
   }
 
-  .viewer[data-immersive] :is(.top, .bottom, .arrow) {
+  .viewer[data-immersive] :is(.top, .bottom, .arrow),
+  .viewer[data-details] :is(.bottom, .arrow) {
     opacity: 0;
     visibility: hidden;
   }

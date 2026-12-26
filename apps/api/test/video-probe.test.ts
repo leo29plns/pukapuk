@@ -74,6 +74,28 @@ describe("video probe", () => {
     expect(filters(641, 361)).toBe("scale=642:362,format=yuv420p");
   });
 
+  it("only copies what every browser can play", () => {
+    const playable = {
+      codec_name: "h264",
+      pix_fmt: "yuv420p",
+      width: 1920,
+      height: 1080,
+    };
+    const isPlayable = (video: object, bitRate = "9000000") =>
+      parseProbe(
+        JSON.stringify({
+          streams: [{ codec_type: "video", ...playable, ...video }],
+          format: { duration: "2", bit_rate: bitRate },
+        }),
+      ).isPlayable;
+    expect(isPlayable({})).toBe(true);
+    expect(isPlayable({ codec_name: "hevc" })).toBe(false);
+    expect(isPlayable({ pix_fmt: "yuv420p10le" })).toBe(false);
+    expect(isPlayable({ width: 3840, height: 2160 })).toBe(false);
+    expect(isPlayable({ color_transfer: "smpte2084" })).toBe(false);
+    expect(isPlayable({}, "50000000")).toBe(false);
+  });
+
   it("converts high dynamic range to standard colors", () => {
     const parsed = parseProbe(
       probe({ width: 1920, height: 1080, color_transfer: "arib-std-b67" }),

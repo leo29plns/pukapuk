@@ -58,7 +58,7 @@ export function swipeDirection(
   return deltaX > 0 ? "previous" : "next";
 }
 
-/** Tells whether the browser history leads back to the collection. */
+/** Tells whether the browser history leads back to the collection or its map. */
 export function cameFromCollection(
   collectionPath: string,
   referrer: string,
@@ -68,5 +68,8 @@ export function cameFromCollection(
     return false;
   }
   const url = new URL(referrer);
-  return url.origin === origin && url.pathname === collectionPath;
+  return (
+    url.origin === origin &&
+    [collectionPath, `${collectionPath}/carte`].includes(url.pathname)
+  );
 }

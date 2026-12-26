@@ -14,9 +14,17 @@ interface Props {
   focus?: string | undefined;
   /** Small map, that only shows a place. */
   compact?: boolean;
+  /** Pairs this map with the one of another page. */
+  transitionKey?: string | undefined;
 }
 
-const { media, collectionPath, focus, compact = false } = Astro.props;
+const {
+  media,
+  collectionPath,
+  focus,
+  compact = false,
+  transitionKey,
+} = Astro.props;
 const items = media.flatMap((item) => {
   const place = placeOf(item);
   return place === null ? [] : [{ item, place }];
@@ -33,6 +41,7 @@ const items = media.flatMap((item) => {
     role="region"
     aria-label="Carte"
     data-map-canvas
+    data-transition-target={transitionKey}
   >
   </div>
   <div class={styles.panel} hidden={compact}>

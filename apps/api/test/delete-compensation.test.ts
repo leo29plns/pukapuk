@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DeleteAlbum } from "../src/catalog/application/delete-album.js";
 import { DeleteMedia } from "../src/catalog/application/delete-media.js";
+import type { ProcessPendingMedia } from "../src/catalog/application/process-pending-media.js";
 import type {
   AlbumRecord,
   MediaRecord,
@@ -48,6 +49,8 @@ const media: MediaRecord = {
   status: "ready",
   processingError: null,
 };
+
+const pending = { cancel: () => undefined } as unknown as ProcessPendingMedia;
 
 describe("delete compensation", () => {
   let dataDir: string;
@@ -94,7 +97,7 @@ describe("delete compensation", () => {
     const mediaRepository = {
       listMediaByAlbum: () => [media],
     } as unknown as MediaRepository;
-    const useCase = new DeleteAlbum(albums, mediaRepository, files);
+    const useCase = new DeleteAlbum(albums, mediaRepository, files, pending);
 
     await expect(useCase.execute(album.id)).rejects.toThrow(
       "database unavailable",
@@ -109,7 +112,7 @@ describe("delete compensation", () => {
         throw new Error("database unavailable");
       },
     } as unknown as MediaRepository;
-    const useCase = new DeleteMedia(mediaRepository, files);
+    const useCase = new DeleteMedia(mediaRepository, files, pending);
 
     await expect(useCase.execute(media.id)).rejects.toThrow(
       "database unavailable",
@@ -125,7 +128,7 @@ describe("delete compensation", () => {
     const mediaRepository = {
       listMediaByAlbum: () => [media],
     } as unknown as MediaRepository;
-    const useCase = new DeleteAlbum(albums, mediaRepository, files);
+    const useCase = new DeleteAlbum(albums, mediaRepository, files, pending);
 
     await useCase.execute(album.id);
 

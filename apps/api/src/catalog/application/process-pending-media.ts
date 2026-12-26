@@ -9,6 +9,7 @@ import { ProcessMedia } from "./process-media.js";
 @Injectable()
 export class ProcessPendingMedia {
   private readonly logger = new Logger(ProcessPendingMedia.name);
+  private current: { id: string; controller: AbortController } | undefined;
 
   constructor(
     private readonly media: MediaRepository,
@@ -30,6 +31,13 @@ export class ProcessPendingMedia {
     this.schedule(id);
   }
 
+  /** Interrupts the conversion of a medium that was just deleted. */
+  cancel(id: string): void {
+    if (this.current?.id === id) {
+      this.current.controller.abort();
+    }
+  }
+
   private schedule(id: string): void {
     this.queue
       .run((signal) => this.process(id, signal))
@@ -46,8 +54,13 @@ export class ProcessPendingMedia {
     if (media?.status !== "processing") {
       return;
     }
+    const controller = new AbortController();
+    this.current = { id, controller };
     try {
-      const processed = await this.processMedia.execute(media, signal);
+      const processed = await this.processMedia.execute(
+        media,
+        AbortSignal.any([signal, controller.signal]),
+      );
       if (!(await this.complete.execute(id, processed))) {
         // The medium was deleted while it was being converted.
         await this.processMedia.cleanup(media);
@@ -56,9 +69,15 @@ export class ProcessPendingMedia {
       if (signal.aborted) {
         throw error;
       }
+      if (controller.signal.aborted) {
+        await this.processMedia.cleanup(media);
+        return;
+      }
       const message = error instanceof Error ? error.message : "Unknown error";
       this.media.markFailed(id, message);
       this.logger.error(`Could not process media ${id}: ${message}`);
+    } finally {
+      this.current = undefined;
     }
   }
 }

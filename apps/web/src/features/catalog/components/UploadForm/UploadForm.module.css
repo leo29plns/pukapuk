@@ -1,0 +1,8 @@
+@layer components {
+  .input {
+    display: block;
+    inline-size: 100%;
+    margin-block-start: 0.5rem;
+    padding-block: 0.5rem;
+  }
+}

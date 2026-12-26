@@ -1,0 +1,47 @@
+---
+import type { AlbumDetail } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import { albumActionPath } from "../../lib/album-forms";
+import { formatCount } from "../../lib/format";
+import styles from "./ProcessingNotice.module.css";
+
+interface Props {
+  album: AlbumDetail;
+}
+
+const { album } = Astro.props;
+const count = album.media.filter(
+  ({ status }) => status === "processing",
+).length;
+---
+
+<div id="album-processing" class={styles.notice} role="status" data-live>
+  {
+    count > 0 && (
+      <>
+        <p id="processing-hint" class={styles.hint}>
+          <strong>Préparation en arrière-plan</strong>
+          Vous pouvez quitter cette page.
+        </p>
+        <p id="processing-count" class={styles.count} aria-live="off">
+          {formatCount(count)}
+        </p>
+        <form
+          id="processing-cancel"
+          method="post"
+          action={albumActionPath(album.id)}
+        >
+          <Button
+            type="submit"
+            name="action"
+            value="cancel-processing"
+            aria-label="Annuler la préparation"
+          >
+            Annuler
+          </Button>
+        </form>
+      </>
+    )
+  }
+</div>

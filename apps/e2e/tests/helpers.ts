@@ -57,6 +57,10 @@ export function movFixture(): string {
   return environment().movFixture;
 }
 
+export function slowFixture(): string {
+  return environment().slowFixture;
+}
+
 export async function createAlbumApi(
   page: Page,
   title: string,

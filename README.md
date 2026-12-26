@@ -32,7 +32,7 @@ pnpm dev
 - `packages/shared` : schémas zod, types et constructeurs d’URL, seul contrat entre l’API et le site.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers : le composant se charge avec `client:only`, et un formulaire natif le remplace sans JavaScript.
 
 Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/shared`, et ses couleurs de barre dans `features/preferences/theme-colors.ts`.
 
@@ -171,6 +171,7 @@ podman run --detach --name pukapuk \
 | `HOST`                                       | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
 | `DATA_DIR`                                   | `/data`                                            | Originaux, dérivés et SQLite                                     |
 | `MAX_UPLOAD_BYTES`                           | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `CONVERSION_THREADS`                         | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
 | `TRASH_RETENTION_DAYS`                       | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
 | `S3_BUCKET`                                  | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
 | `S3_ENDPOINT`                                | Amazon                                             | Adresse d’un autre service compatible S3                         |

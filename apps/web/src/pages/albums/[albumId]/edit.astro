@@ -2,7 +2,7 @@
 import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
 import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
 import RenameForm from "../../../features/catalog/components/RenameForm/RenameForm.astro";
-import UploadManager from "../../../features/catalog/components/UploadManager/UploadManager.astro";
+import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
 import {
   albumActionPath,
   formErrorMessage,
@@ -37,7 +37,7 @@ const error = formErrorMessage(Astro.url);
     <section id="add" class="stack" aria-labelledby="add-title">
       <h2 id="add-title">Ajouter des photos</h2>
       <Button class="needs-script" data-upload-open>Choisir des fichiers</Button>
-      <UploadManager albumId={album.id} returnTo={path} />
+      <UploadForm albumId={album.id} returnTo={path} />
     </section>
     <section id="media" class="stack" aria-labelledby="media-title">
       <h2 id="media-title">Photos et vidéos</h2>
