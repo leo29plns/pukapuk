@@ -32,6 +32,7 @@ import { RetryMedia } from "./application/retry-media.js";
 import { StartLibrary } from "./application/start-library.js";
 import { UpdateAlbum } from "./application/update-album.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
+import { LibraryMigration } from "./domain/ports/library-migration.js";
 import { LibraryStorage } from "./domain/ports/library-storage.js";
 import {
   PhotoMediaProcessor,
@@ -47,6 +48,7 @@ import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-p
 import { LibraryPaths } from "./infrastructure/library-paths.js";
 import {
   createDerivedDisk,
+  createLibraryMigration,
   createLibraryStorage,
 } from "./infrastructure/library-storage.factory.js";
 import { LocalWorkFiles } from "./infrastructure/local-work.files.js";
@@ -124,6 +126,11 @@ function uploadDestination(directory: string) {
       provide: LibraryStorage,
       inject: [storageConfig.KEY, LibraryPaths],
       useFactory: createLibraryStorage,
+    },
+    {
+      provide: LibraryMigration,
+      inject: [storageConfig.KEY],
+      useFactory: createLibraryMigration,
     },
     { provide: WorkFiles, useClass: LocalWorkFiles },
     { provide: PhotoMediaProcessor, useClass: SharpPhotoMediaProcessor },

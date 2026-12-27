@@ -4,15 +4,17 @@ import {
   usernameSchema,
 } from "@pukapuk/shared";
 
+import { defineCommand } from "../../cli/command.js";
 import { readPassword } from "../../cli/read-password.js";
-import { runCommand } from "../../cli/run-command.js";
 import { SetPassword } from "../application/set-password.js";
 
-await runCommand(
-  async () => {
-    const username = usernameSchema.safeParse(process.argv[2]);
-    if (!username.success) {
-      throw new Error("Usage: user:password <username>");
+export const userPassword = defineCommand({
+  usage: "<username>",
+  description: "Replace a forgotten password",
+  async prepare([name, ...others]) {
+    const username = usernameSchema.safeParse(name);
+    if (!username.success || others.length > 0) {
+      return undefined;
     }
     const password = changePasswordInputSchema.shape.newPassword.safeParse(
       await readPassword(),
@@ -24,8 +26,8 @@ await runCommand(
     }
     return { username: username.data, password: password.data };
   },
-  async (app, { username, password }) => {
+  async execute(app, { username, password }) {
     await app.get(SetPassword).execute(username, password);
     return `Password of ${username} changed`;
   },
-);
+});

@@ -344,30 +344,16 @@ async function main(): Promise<void> {
       changingUsername(username, attempt),
     ),
   ]);
+  const puka = join(repositoryRoot, "apps/api/bin/puka.js");
   for (const username of usernames) {
     await run(
       process.execPath,
-      [
-        join(
-          repositoryRoot,
-          "apps/api/dist/identity/presentation/user-create.cli.js",
-        ),
-        username,
-      ],
+      [puka, "user:create", username],
       cliEnv,
       `${password}\n`,
     );
   }
-  await run(
-    process.execPath,
-    [
-      join(
-        repositoryRoot,
-        "apps/api/dist/catalog/presentation/library-import.cli.js",
-      ),
-    ],
-    cliEnv,
-  );
+  await run(process.execPath, [puka, "library:import"], cliEnv);
 
   const apiOrigin = `http://127.0.0.1:${appPort}`;
   let output = "";

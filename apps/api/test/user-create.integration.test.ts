@@ -1,55 +1,23 @@
-import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-interface CliResult {
-  code: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-const cliPath = (command: string): string =>
-  fileURLToPath(
-    new URL(`../dist/identity/presentation/${command}.cli.js`, import.meta.url),
-  );
+import { puka } from "./helpers/puka.js";
 
 const runCli = (
   dataDir: string,
   username: string,
   password: string,
-  command = "user-create",
-): Promise<CliResult> =>
-  new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cliPath(command), username], {
-      env: { ...process.env, DATA_DIR: dataDir, NODE_ENV: "test" },
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.setEncoding("utf8");
-    child.stderr.setEncoding("utf8");
-    child.stdout.on("data", (chunk: string) => {
-      stdout += chunk;
-    });
-    child.stderr.on("data", (chunk: string) => {
-      stderr += chunk;
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      resolve({ code, stdout, stderr });
-    });
-    child.stdin.end(`${password}\n`);
-  });
+  command = "user:create",
+) => puka(dataDir, [command, username], { input: `${password}\n` });
 
 describe("user:password command", () => {
   it("replaces a forgotten password, and explains a refusal", async () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-cli-"));
     const reset = (username: string, password: string) =>
-      runCli(directory, username, password, "user-password");
+      runCli(directory, username, password, "user:password");
     try {
       await runCli(directory, "alice", "test-password");
       expect(await reset("alice", "a-better-secret")).toMatchObject({
@@ -79,6 +47,31 @@ describe("user:create command", () => {
       const duplicate = await runCli(directory, "alice", "test-password");
       expect(duplicate.code).toBe(1);
       expect(duplicate.stderr).toContain("User alice already exists");
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("puka", () => {
+  it("lists its commands and explains a wrong use", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "pukapuk-cli-"));
+    try {
+      const help = await puka(directory, []);
+      expect(help).toMatchObject({ code: 0, stderr: "" });
+      expect(help.stdout).toContain("user:create <username>");
+      expect(help.stdout).toContain("storage:migrate [--remove-local]");
+      const unknown = await puka(directory, ["user:delete"]);
+      expect(unknown.code).toBe(1);
+      expect(unknown.stderr).toContain("Unknown command: user:delete");
+      expect(await puka(directory, ["user:create"])).toMatchObject({
+        code: 1,
+        stderr: "Usage: puka user:create <username>\n",
+      });
+      expect(await puka(directory, ["storage:migrate"])).toMatchObject({
+        code: 1,
+        stderr: "S3_BUCKET is not set: there is no bucket to migrate to\n",
+      });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
