@@ -170,6 +170,37 @@ test("goes back to the last photo seen, even far from the first one", async ({
   }
 });
 
+test("reaches every photo from the filmstrip", async ({ page }, testInfo) => {
+  test.slow();
+  const count = 60;
+  const album = await createPhotoAlbum(
+    page,
+    `Bande ${testInfo.project.name}`,
+    count,
+  );
+  try {
+    await page.goto(appUrl(albumPath(album.id)));
+    await page.locator("[data-media-tile] a").first().click();
+    await settleViewTransition(page);
+    const strip = page.locator("[data-viewer-strip]");
+    const last = strip.getByRole("link", { name: `Photo ${count}` });
+    await expect(async () => {
+      await strip.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+      });
+      await expect(last).toBeInViewport({ timeout: 500 });
+    }).toPass();
+    await last.dispatchEvent("click", { button: 0 });
+    await expect(page.locator("[data-viewer-status]")).toContainText(
+      `Photo ${count}`,
+    );
+    await expect(last).toHaveAttribute("aria-current", "true");
+    await expect(last).toBeInViewport();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
 test("restores the album scroll position when leaving a photo", async ({
   page,
 }, testInfo) => {

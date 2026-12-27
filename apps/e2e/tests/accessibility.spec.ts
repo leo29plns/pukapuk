@@ -1,6 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-
-import { expect, type Page, test } from "./fixtures.js";
+import { expect, test } from "./fixtures.js";
 import {
   accountPath,
   albumEditPath,
@@ -8,25 +6,10 @@ import {
   albumTitle,
   appUrl,
   chooseInAlbumMenu,
+  expectNoViolations,
   openAlbum,
   username,
 } from "./helpers.js";
-
-async function expectNoViolations(page: Page): Promise<void> {
-  // Audits the final colors, not those of a running transition.
-  await page.evaluate(() =>
-    Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((animation) => animation.timeline === document.timeline)
-        .map((animation) => animation.finished),
-    ),
-  );
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
-}
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} mode`, () => {

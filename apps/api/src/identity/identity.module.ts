@@ -6,14 +6,18 @@ import { ChangePassword } from "./application/change-password.js";
 import { CreateUser } from "./application/create-user.js";
 import { Login } from "./application/login.js";
 import { Logout } from "./application/logout.js";
+import { ManageUsers } from "./application/manage-users.js";
+import { SetAdmin } from "./application/set-admin.js";
 import { SetPassword } from "./application/set-password.js";
 import { VerifyCredentials } from "./application/verify-credentials.js";
 import { SessionRepository } from "./domain/ports/session-repository.js";
 import { UsersRepository } from "./domain/ports/users-repository.js";
 import { DrizzleSessionStore } from "./infrastructure/drizzle-session.store.js";
 import { DrizzleUsersRepository } from "./infrastructure/drizzle-users.repository.js";
+import { AdminGuard } from "./presentation/admin.guard.js";
 import { AuthController } from "./presentation/auth.controller.js";
 import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
+import { UsersController } from "./presentation/users.controller.js";
 
 @Module({
   imports: [
@@ -23,10 +27,13 @@ import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
       setHeaders: true,
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, UsersController],
   providers: [
     ChangePassword,
     CreateUser,
+    AdminGuard,
+    ManageUsers,
+    SetAdmin,
     SetPassword,
     VerifyCredentials,
     Login,

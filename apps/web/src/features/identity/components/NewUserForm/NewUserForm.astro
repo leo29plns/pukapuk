@@ -1,0 +1,33 @@
+---
+import { PASSWORD_MIN_LENGTH } from "@pukapuk/shared";
+
+import Button from "../../../../shared/components/Button/Button.astro";
+import PasswordField from "../../../../shared/components/PasswordField/PasswordField.astro";
+import TextField from "../../../../shared/components/TextField/TextField.astro";
+---
+
+<form class="stack" method="post" action="/user-actions">
+  <input type="hidden" name="action" value="create" />
+  <TextField
+    label="Nom d’utilisateur"
+    name="username"
+    autocomplete="off"
+    autocapitalize="none"
+    spellcheck="false"
+    maxlength="64"
+    aria-describedby="username-hint"
+  />
+  <p id="username-hint">Des lettres, des chiffres, et les signes « . », « _ » et « - ».</p>
+  <PasswordField
+    label="Mot de passe"
+    name="password"
+    autocomplete="new-password"
+    minlength={PASSWORD_MIN_LENGTH}
+    maxlength="256"
+    aria-describedby="password-hint"
+  />
+  <p id="password-hint">
+    Au moins {PASSWORD_MIN_LENGTH} caractères. Chacun peut ensuite le changer dans « Mon compte ».
+  </p>
+  <Button variant="primary" type="submit">Créer le compte</Button>
+</form>

@@ -3,7 +3,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
     gap: 1.5rem 1rem;
-    padding-block-start: 1rem;
     padding-inline: var(--page-inset);
   }
 

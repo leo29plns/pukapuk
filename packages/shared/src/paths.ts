@@ -65,6 +65,16 @@ export function accountPath(): string {
   return "/compte";
 }
 
+/** Builds the path of the accounts, for administrators. */
+export function usersPath(): string {
+  return "/utilisateurs";
+}
+
+/** Builds the management page path of an account. */
+export function userPath(userId: string): string {
+  return `${usersPath()}/${encode(userId)}`;
+}
+
 /** Builds the login path with an optional validated return path. */
 export function loginPath(next?: string): string {
   if (next !== undefined && !isInternalPath(next)) {
@@ -136,4 +146,19 @@ export function apiPasswordPath(): string {
 /** Builds the current-user API path. */
 export function apiAuthMePath(): string {
   return "/api/auth/me";
+}
+
+/** Builds the API path of the accounts, for administrators. */
+export function apiUsersPath(): string {
+  return "/api/users";
+}
+
+/** Builds the API path of an account. */
+export function apiUserPath(userId: string): string {
+  return `${apiUsersPath()}/${encode(userId)}`;
+}
+
+/** Builds the API path that replaces the password of an account. */
+export function apiUserPasswordPath(userId: string): string {
+  return `${apiUserPath(userId)}/password`;
 }

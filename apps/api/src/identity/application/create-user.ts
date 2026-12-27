@@ -14,12 +14,16 @@ export class CreateUser {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async execute(username: string, password: string): Promise<User> {
+  async execute(
+    username: string,
+    password: string,
+    isAdmin = false,
+  ): Promise<User> {
     const input = loginInputSchema.parse({ username, password });
     if (this.users.findByUsername(input.username) !== null) {
       throw new UsernameTakenError(input.username);
     }
     const passwordHash = await this.passwordHasher.hash(input.password);
-    return this.users.create(input.username, passwordHash);
+    return this.users.create(input.username, passwordHash, isAdmin);
   }
 }

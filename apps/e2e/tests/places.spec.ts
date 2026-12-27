@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { AlbumSummary } from "@pukapuk/shared";
 
 import { expect, type Page, settleViewTransition, test } from "./fixtures.js";
@@ -7,6 +6,7 @@ import {
   chooseInAlbumMenu,
   createPhotoAlbum,
   deleteAlbumApi,
+  expectNoViolations,
 } from "./helpers.js";
 
 const tiles = "https://tile.openstreetmap.org/**";
@@ -35,13 +35,6 @@ const createTrip = (page: Page, title: string): Promise<AlbumSummary> =>
           },
         }),
   }));
-
-async function expectNoViolations(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(violations).toEqual([]);
-}
 
 test("sorts an album from the oldest photo, or the other way round", async ({
   page,
