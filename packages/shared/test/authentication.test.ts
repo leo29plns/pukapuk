@@ -9,6 +9,7 @@ describe("authentication schemas", () => {
         id: "00000000-0000-4000-8000-000000000001",
         username: "Alice",
         createdAt: "2026-01-02T03:04:05.000Z",
+        isAdmin: false,
       }),
     ).toMatchObject({ username: "Alice" });
     expect(
