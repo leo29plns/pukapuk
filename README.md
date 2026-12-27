@@ -8,21 +8,31 @@ Il faut Node.js `26.15.1`, pnpm `12.30.1`, ffmpeg et libheif (`brew install ffmp
 
 ```bash
 pnpm install
-pnpm user:create alice
+pnpm puka user:create alice
 pnpm dev
 ```
 
-`pnpm user:create` demande le mot de passe deux fois, sans l’afficher ; il accepte aussi une entrée redirigée. Le site écoute sur `http://127.0.0.1:4321` et ses données sont dans `apps/api/.data`.
+`user:create` demande le mot de passe deux fois, sans l’afficher ; il accepte aussi une entrée redirigée. Le site écoute sur `http://127.0.0.1:4321` et ses données sont dans `apps/api/.data`.
 
-| Commande                   | Rôle                                                        |
-| -------------------------- | ----------------------------------------------------------- |
-| `pnpm dev`                 | API et site, rechargés à chaque modification                |
-| `pnpm user:create <nom>`   | Créer un compte                                             |
-| `pnpm user:password <nom>` | Remplacer un mot de passe oublié                            |
-| `pnpm library:import`      | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
-| `pnpm library:reprocess`   | Refaire toutes les conversions, sans toucher aux originaux  |
-| `pnpm trash:purge [jours]` | Vider la corbeille, 30 jours d’ancienneté par défaut        |
-| `pnpm lint:fix`            | Formater et corriger                                        |
+| Commande               | Rôle                                         |
+| ---------------------- | -------------------------------------------- |
+| `pnpm dev`             | API et site, rechargés à chaque modification |
+| `pnpm puka <commande>` | Administrer la galerie                       |
+| `pnpm lint:fix`        | Formater et corriger                         |
+
+### Administrer avec `puka`
+
+`puka <commande>` lance toutes les commandes d’administration, et `puka` seul en donne la liste. Dans le conteneur : `podman exec -it pukapuk puka <commande>`.
+
+| Commande                           | Rôle                                                        |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `user:create <nom> [--admin]`      | Créer un compte                                             |
+| `user:admin <nom> [--revoke]`      | Donner ou retirer les droits d’administrateur               |
+| `user:password <nom>`              | Remplacer un mot de passe oublié                            |
+| `library:import`                   | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
+| `library:reprocess`                | Refaire toutes les conversions, sans toucher aux originaux  |
+| `storage:migrate [--remove-local]` | Copier les fichiers du volume vers le bucket S3             |
+| `trash:purge [jours]`              | Vider la corbeille, 30 jours d’ancienneté par défaut        |
 
 ## Architecture
 
@@ -32,7 +42,7 @@ pnpm dev
 - `packages/shared` : schémas zod, types et constructeurs d’URL, seul contrat entre l’API et le site.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers : le composant se charge avec `client:only`, et un formulaire natif le remplace sans JavaScript.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
 
 Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/shared`, et ses couleurs de barre dans `features/preferences/theme-colors.ts`.
 
@@ -62,15 +72,19 @@ La publication ci-dessus est limitée à l’interface loopback de la machine. L
 Le mot de passe est demandé dans le terminal, jamais passé en argument :
 
 ```bash
-podman exec -it pukapuk node apps/api/dist/identity/presentation/user-create.cli.js alice
+podman exec -it pukapuk puka user:create alice
 ```
 
-Il n’y a pas d’inscription publique.
+Il n’y a pas d’inscription publique. Un administrateur gère les autres comptes dans le menu du compte, « Utilisateurs » : il en voit la liste, en crée, en supprime et change leur mot de passe. Pour en nommer un :
+
+```bash
+podman exec pukapuk puka user:admin alice
+```
 
 Chacun change son mot de passe dans le menu du compte, « Mon compte » : ses autres appareils sont alors déconnectés. Pour un mot de passe oublié :
 
 ```bash
-podman exec -it pukapuk node apps/api/dist/identity/presentation/user-password.cli.js alice
+podman exec -it pukapuk puka user:password alice
 ```
 
 ### Déposer et importer des médias
@@ -80,7 +94,7 @@ La structure attendue est `/data/library/<Titre de l’album>/<fichiers>`. Depui
 ```bash
 podman exec pukapuk mkdir -p /data/library
 podman cp ./library/. pukapuk:/data/library/
-podman exec pukapuk node apps/api/dist/catalog/presentation/library-import.cli.js
+podman exec pukapuk puka library:import
 ```
 
 Les originaux ne sont jamais modifiés. Les WebP, vignettes et MP4 H.264/AAC `+faststart` sont écrits dans `/data/derived`, et SQLite dans `/data/db/gallery.sqlite`. JPEG, PNG, WebP, HEIC, MP4 et MOV sont pris en charge. Un fichier illisible est journalisé sans arrêter les autres imports.
@@ -90,7 +104,7 @@ Les originaux ne sont jamais modifiés. Les WebP, vignettes et MP4 H.264/AAC `+f
 Après une mise à jour qui change la conversion des photos ou des vidéos, relancer la conversion de toute la bibliothèque. Les liens, favoris et couvertures ne changent pas :
 
 ```bash
-podman exec pukapuk node apps/api/dist/catalog/presentation/library-reprocess.cli.js
+podman exec pukapuk puka library:reprocess
 ```
 
 ### Exploitation
@@ -106,11 +120,11 @@ podman start pukapuk
 Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
 
 ```bash
-pnpm trash:purge      # entrées de plus de 30 jours
-pnpm trash:purge 7    # âge minimal de 7 jours
+podman exec pukapuk puka trash:purge      # entrées de plus de 30 jours
+podman exec pukapuk puka trash:purge 7    # âge minimal de 7 jours
 ```
 
-Dans le conteneur, la même commande est `node apps/api/dist/catalog/presentation/trash-purge.cli.js` avec `DATA_DIR` pointant sur le volume. Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
+Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
 
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 
@@ -137,13 +151,22 @@ La clé doit pouvoir lister, lire, écrire et supprimer dans ce bucket. Pour Ama
 - L’import fonctionne pareil : déposer les fichiers sous `library/<Titre de l’album>/` dans le bucket, puis lancer la commande d’import.
 - Un fichier de plus de 5 Gio supprimé ou restauré transite par le serveur, car S3 ne sait pas le copier en une fois.
 
-Le bucket a les mêmes dossiers que `/data`. Pour y passer une galerie existante, arrêter l’application, copier les trois dossiers, puis redémarrer avec les variables ci-dessus :
+Pour y passer une galerie existante :
 
-```bash
-for dossier in library derived trash; do
-  rclone copy /chemin/vers/data/$dossier distant:mes-photos/$dossier --exclude '.nest-storage/**'
-done
-```
+1. Sauvegarder `/data`, puis redémarrer le conteneur avec les variables ci-dessus et le même volume. Les photos ne s’affichent plus jusqu’à la fin de la copie.
+2. Copier les fichiers. Les photos reviennent au fur et à mesure :
+
+   ```bash
+   podman exec pukapuk puka storage:migrate
+   ```
+
+3. Vérifier la galerie, puis libérer le volume :
+
+   ```bash
+   podman exec pukapuk puka storage:migrate --remove-local
+   ```
+
+La commande reprend où elle en était si elle est interrompue. Elle n’écrase jamais un original, ne touche pas à la base, et ne supprime rien du volume tant qu’un seul fichier manque dans le bucket. Attendre la fin avant de supprimer des photos ou des albums. Dans la corbeille, l’âge des fichiers repart de la copie.
 
 ## HTTPS et domaine
 

@@ -118,6 +118,89 @@ test("swipes from a video to its neighbor outside the control bar", async ({
   ).toBeVisible();
 });
 
+test("goes back to the last photo seen, even far from the first one", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 320 });
+  const album = await createPhotoAlbum(
+    page,
+    `Loin ${testInfo.project.name}`,
+    13,
+  );
+  try {
+    await page.addInitScript(() => {
+      window.addEventListener("pagereveal", ({ viewTransition }) => {
+        void viewTransition?.ready.then(() => {
+          document.documentElement.dataset.moved = String(
+            document
+              .getAnimations()
+              .some(
+                ({ effect }) =>
+                  effect instanceof KeyframeEffect &&
+                  effect.pseudoElement ===
+                    "::view-transition-group(shared-media)",
+              ),
+          );
+        });
+      });
+    });
+    await page.goto(appUrl(albumPath(album.id)));
+    const tiles = page.locator("[data-media-tile] a");
+    await expect(tiles.last()).not.toBeInViewport();
+    await tiles.first().click();
+    await settleViewTransition(page);
+    await page.waitForLoadState();
+    // Far away in the strip: dispatched, as a real click would scroll to it.
+    await page
+      .locator("[data-viewer-strip] a")
+      .last()
+      .dispatchEvent("click", { button: 0 });
+    await expect(page.locator("[data-viewer-status]")).toContainText(
+      "Photo 13",
+    );
+
+    await page.locator("[data-viewer-back]").click();
+    await expect(page).toHaveURL(appUrl(albumPath(album.id)));
+    await settleViewTransition(page);
+    await page.waitForLoadState();
+    await expect(page.locator("html")).toHaveAttribute("data-moved", "true");
+    await expect(tiles.last()).toBeInViewport();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("reaches every photo from the filmstrip", async ({ page }, testInfo) => {
+  test.slow();
+  const count = 60;
+  const album = await createPhotoAlbum(
+    page,
+    `Bande ${testInfo.project.name}`,
+    count,
+  );
+  try {
+    await page.goto(appUrl(albumPath(album.id)));
+    await page.locator("[data-media-tile] a").first().click();
+    await settleViewTransition(page);
+    const strip = page.locator("[data-viewer-strip]");
+    const last = strip.getByRole("link", { name: `Photo ${count}` });
+    await expect(async () => {
+      await strip.evaluate((element) => {
+        element.scrollLeft = element.scrollWidth;
+      });
+      await expect(last).toBeInViewport({ timeout: 500 });
+    }).toPass();
+    await last.dispatchEvent("click", { button: 0 });
+    await expect(page.locator("[data-viewer-status]")).toContainText(
+      `Photo ${count}`,
+    );
+    await expect(last).toHaveAttribute("aria-current", "true");
+    await expect(last).toBeInViewport();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
 test("restores the album scroll position when leaving a photo", async ({
   page,
 }, testInfo) => {

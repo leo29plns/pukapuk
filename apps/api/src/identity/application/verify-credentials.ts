@@ -25,6 +25,7 @@ export class VerifyCredentials {
           id: credentials.id,
           username: credentials.username,
           createdAt: credentials.createdAt,
+          isAdmin: credentials.isAdmin,
         }
       : null;
   }

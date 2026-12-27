@@ -1,19 +1,31 @@
+import { parseArgs } from "node:util";
+
 import { usernameSchema } from "@pukapuk/shared";
 
+import { defineCommand } from "../../cli/command.js";
 import { readPassword } from "../../cli/read-password.js";
-import { runCommand } from "../../cli/run-command.js";
 import { CreateUser } from "../application/create-user.js";
 
-await runCommand(
-  async () => {
-    const username = usernameSchema.safeParse(process.argv[2]);
-    if (!username.success) {
-      throw new Error("Usage: user:create <username>");
-    }
-    return { username: username.data, password: await readPassword() };
+export const userCreate = defineCommand({
+  usage: "<username> [--admin]",
+  description: "Create an account",
+  async prepare(args) {
+    const { positionals, values } = parseArgs({
+      args: [...args],
+      allowPositionals: true,
+      options: { admin: { type: "boolean", default: false } },
+    });
+    const username = usernameSchema.safeParse(positionals[0]);
+    return username.success && positionals.length === 1
+      ? {
+          username: username.data,
+          isAdmin: values.admin,
+          password: await readPassword(),
+        }
+      : undefined;
   },
-  async (app, { username, password }) => {
-    await app.get(CreateUser).execute(username, password);
-    return `User ${username} created`;
+  async execute(app, { username, password, isAdmin }) {
+    await app.get(CreateUser).execute(username, password, isAdmin);
+    return `User ${username} created${isAdmin ? " as an administrator" : ""}`;
   },
-);
+});

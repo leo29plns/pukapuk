@@ -67,7 +67,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 5 });
+      ).toMatchObject({ count: 6 });
       expect(db.$client.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -137,7 +137,7 @@ describe("configuration and database", () => {
         reopened.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 5 });
+      ).toMatchObject({ count: 6 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });
@@ -227,7 +227,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 5 });
+      ).toMatchObject({ count: 6 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });

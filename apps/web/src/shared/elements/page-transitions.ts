@@ -65,6 +65,9 @@ window.addEventListener("pagereveal", (event) => {
   if (event.viewTransition === null || pending === null) {
     return;
   }
+  if (pending.type === "close" && pending.key !== null) {
+    bringBack(sharedElement(pending.key, pending.from));
+  }
   const element = animate(event.viewTransition, pending, pending.from);
   if (element !== undefined && pending.shape !== undefined) {
     morph(event.viewTransition, pending.shape, element);
@@ -183,6 +186,30 @@ function sharedElement(
     candidates.find((element) => element.closest("a")?.href === otherPage) ??
     candidates[0]
   );
+}
+
+/**
+ * The page left may show another picture than the one it opened with, after a
+ * few swipes: the page entered goes to it, as its own scroll position is that
+ * of the first one.
+ */
+function bringBack(element: HTMLElement | undefined): void {
+  if (element === undefined) {
+    return;
+  }
+  const { top, bottom } = element.getBoundingClientRect();
+  if (bottom <= 0 || top >= window.innerHeight) {
+    // Safari would otherwise return to the first picture after the load.
+    history.scrollRestoration = "manual";
+    window.addEventListener(
+      "pagehide",
+      () => {
+        history.scrollRestoration = "auto";
+      },
+      { once: true },
+    );
+    element.scrollIntoView({ block: "center", behavior: "instant" });
+  }
 }
 
 /** A picture may come from just outside the screen, but not from far away. */

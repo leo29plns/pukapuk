@@ -2,6 +2,7 @@ export interface User {
   id: string;
   username: string;
   createdAt: string;
+  isAdmin: boolean;
 }
 
 export interface UserCredentials extends User {

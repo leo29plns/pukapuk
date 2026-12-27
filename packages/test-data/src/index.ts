@@ -55,6 +55,7 @@ export function createTestDataFactories(
       id: faker.string.uuid(),
       username: faker.string.alphanumeric(12).toLowerCase(),
       createdAt: pastIso(),
+      isAdmin: false,
       ...overrides,
     });
 

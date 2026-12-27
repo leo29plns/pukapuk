@@ -1,47 +1,12 @@
-import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
 
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-interface CliResult {
-  code: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-const cliPath = fileURLToPath(
-  new URL(
-    "../dist/catalog/presentation/library-import.cli.js",
-    import.meta.url,
-  ),
-);
-
-const runCli = (dataDir: string): Promise<CliResult> =>
-  new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cliPath], {
-      env: { ...process.env, DATA_DIR: dataDir, NODE_ENV: "test" },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.setEncoding("utf8");
-    child.stderr.setEncoding("utf8");
-    child.stdout.on("data", (chunk: string) => {
-      stdout += chunk;
-    });
-    child.stderr.on("data", (chunk: string) => {
-      stderr += chunk;
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      resolve({ code, stdout, stderr });
-    });
-  });
+import { puka } from "./helpers/puka.js";
 
 describe("library:import command", () => {
   it("imports once and skips the same file on a second process", async () => {
@@ -63,10 +28,10 @@ describe("library:import command", () => {
         .toFile(originalPath);
       const original = await readFile(originalPath);
 
-      const first = await runCli(directory);
+      const first = await puka(directory, ["library:import"]);
       expect(first).toMatchObject({ code: 0, stderr: "" });
       expect(first.stdout).toContain("1 imported, 0 skipped, 0 failed");
-      const second = await runCli(directory);
+      const second = await puka(directory, ["library:import"]);
       expect(second).toMatchObject({ code: 0, stderr: "" });
       expect(second.stdout).toContain("0 imported, 1 skipped, 0 failed");
       expect(await readFile(originalPath)).toEqual(original);

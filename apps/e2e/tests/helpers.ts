@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import {
   type AlbumSummary,
@@ -97,6 +98,22 @@ export async function resetFavorites(page: Page): Promise<void> {
       });
     expect(removed.ok()).toBeTruthy();
   }
+}
+
+export async function expectNoViolations(page: Page): Promise<void> {
+  // Audits the final colors, not those of a running transition.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished),
+    ),
+  );
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
 }
 
 export async function openAlbum(page: Page): Promise<void> {

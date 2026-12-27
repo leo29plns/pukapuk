@@ -24,10 +24,12 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg libheif-examples \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data \
-    && chown node:node /data
+    && chown node:node /data \
+    && ln -s /app/apps/api/bin/puka.js /usr/local/bin/puka
 
 WORKDIR /app
 COPY apps/api/package.json ./apps/api/package.json
+COPY apps/api/bin ./apps/api/bin
 COPY apps/web/package.json ./apps/web/package.json
 COPY --from=prod-deps /runtime/apps/api/node_modules ./apps/api/node_modules
 COPY --from=prod-deps /runtime/apps/web/node_modules ./apps/web/node_modules

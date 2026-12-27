@@ -30,6 +30,9 @@ export function changingUsername(username: string, attempt: number): string {
   return `${username}-password-${attempt}`;
 }
 
+/** Manages the accounts; the others cannot. */
+export const ADMIN_USERNAME = "admin";
+
 export function storageStatePath(username: string): string {
   return fileURLToPath(
     new URL(`./test-results/auth-${username}.json`, import.meta.url),

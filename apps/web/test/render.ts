@@ -1,3 +1,4 @@
+import svelteRenderer from "@astrojs/svelte/server.js";
 import type { User } from "@pukapuk/shared";
 import {
   experimental_AstroContainer as AstroContainer,
@@ -14,6 +15,14 @@ export async function render(
 ): Promise<string> {
   const { user = null, ...rest } = options;
   const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: "@astrojs/svelte",
+    renderer: svelteRenderer,
+  });
+  container.addClientRenderer({
+    name: "@astrojs/svelte",
+    entrypoint: "@astrojs/svelte/client.js",
+  });
   return container.renderToString(component, {
     props,
     locals: { user },

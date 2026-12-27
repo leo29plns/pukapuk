@@ -1,8 +1,11 @@
 {
   "name": "@pukapuk/api",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "puka": "./bin/puka.js"
+  },
   "scripts": {
     "start": "node dist/main.js"
   },

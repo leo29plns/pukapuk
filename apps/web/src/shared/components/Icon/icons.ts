@@ -21,6 +21,7 @@ import retry from "@tabler/icons/outline/refresh.svg?raw";
 import star from "@tabler/icons/outline/star.svg?raw";
 import trash from "@tabler/icons/outline/trash.svg?raw";
 import user from "@tabler/icons/outline/user.svg?raw";
+import users from "@tabler/icons/outline/users.svg?raw";
 import sound from "@tabler/icons/outline/volume.svg?raw";
 import muted from "@tabler/icons/outline/volume-off.svg?raw";
 import close from "@tabler/icons/outline/x.svg?raw";
@@ -53,6 +54,7 @@ export const icons = {
   "star-filled": starFilled,
   trash,
   user,
+  users,
 };
 
 /** Name of an available icon. */
