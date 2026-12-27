@@ -6,6 +6,7 @@ import {
   type Point,
   swipeDirection,
 } from "../lib/navigation";
+import { MEDIA_SHOWN } from "./events";
 
 const ORIGIN_KEY = "pukapuk:viewer-origin";
 
@@ -81,19 +82,17 @@ class GalleryViewerElement extends ConnectedElement {
       { signal },
     );
     this.renderDetailsState();
-    this.centerFilmstrip("instant");
+    this.centerFilmstrip();
     this.prepareNeighbors();
   }
 
-  private centerFilmstrip(behavior: ScrollBehavior): void {
+  /** The filmstrip does it too, but only starts after the first frame. */
+  private centerFilmstrip(): void {
     const strip = this.find<HTMLElement>("[data-viewer-strip]");
-    const current = strip.querySelector<HTMLElement>("[aria-current]");
+    const current = strip.querySelector("[aria-current]");
     if (current !== null) {
-      strip.scrollTo({
-        left:
-          current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
-        behavior,
-      });
+      const { left, width } = current.getBoundingClientRect();
+      strip.scrollLeft += left + width / 2 - window.innerWidth / 2;
     }
   }
 
@@ -183,6 +182,7 @@ class GalleryViewerElement extends ConnectedElement {
     }
     this.show(viewer);
     history.replaceState(history.state, "", href);
+    document.dispatchEvent(new CustomEvent(MEDIA_SHOWN));
     document.title = page.title;
     this.moving = false;
     this.prepareNeighbors();
@@ -245,7 +245,6 @@ class GalleryViewerElement extends ConnectedElement {
         part.replaceWith(fresh);
       }
     }
-    this.updateFilmstrip(viewer);
     this.find("[data-viewer-status]").textContent =
       this.find("[data-transition-target]").getAttribute("alt") ??
       this.find("[data-transition-target]").getAttribute("aria-label");
@@ -254,37 +253,6 @@ class GalleryViewerElement extends ConnectedElement {
         `[aria-label="${CSS.escape(focused)}"]`,
       )?.focus({ preventScroll: true });
     }
-  }
-
-  /** Keeps the thumbnails already there, then rolls to the new one. */
-  private updateFilmstrip(viewer: Element): void {
-    const strip = this.find<HTMLElement>("[data-viewer-strip]");
-    const links = new Map(
-      [...strip.querySelectorAll("a")].map((link) => [
-        link.getAttribute("href"),
-        link,
-      ]),
-    );
-    const anchor = strip.querySelector<HTMLElement>("[aria-current]");
-    const left = (anchor?.offsetLeft ?? 0) - strip.scrollLeft;
-    const fresh = [
-      ...viewer.querySelectorAll<HTMLAnchorElement>("[data-viewer-strip] a"),
-    ];
-    strip.replaceChildren(
-      ...fresh.map((link) => {
-        const existing = links.get(link.getAttribute("href"));
-        existing?.toggleAttribute("aria-current", false);
-        if (link.hasAttribute("aria-current")) {
-          existing?.setAttribute("aria-current", "true");
-        }
-        return existing ?? link;
-      }),
-    );
-    if (anchor?.isConnected) {
-      strip.scrollLeft = anchor.offsetLeft - left;
-    }
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.centerFilmstrip(still ? "instant" : "smooth");
   }
 
   private press(event: PointerEvent): void {

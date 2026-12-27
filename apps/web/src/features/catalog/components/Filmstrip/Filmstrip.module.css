@@ -1,21 +1,35 @@
 @layer components {
   .strip {
-    display: flex;
-    gap: 0.125rem;
+    --pitch: calc(var(--control-size) + 0.125rem);
+
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-block: 0.25rem;
-    padding-inline: calc(50% - 1.375rem);
+    /* The first and the last thumbnails also reach the middle. */
+    padding-inline: calc(50% - var(--control-size) / 2);
     scrollbar-width: none;
   }
 
+  /* Has the size of the whole collection, but only the thumbnails in sight. */
+  .list {
+    position: relative;
+    inline-size: calc(var(--pitch) * var(--count));
+    block-size: var(--control-size);
+  }
+
   .thumbnail {
-    flex: 0 0 var(--control-size);
+    position: absolute;
+    inset-inline-start: calc(var(--pitch) * var(--place));
+    inline-size: var(--control-size);
     block-size: var(--control-size);
     overflow: hidden;
     border-radius: 0.25rem;
+    background: var(--color-surface-raised);
     opacity: 0.55;
-    transition: opacity 200ms;
+    transition:
+      opacity 200ms ease,
+      translate 200ms ease;
+    translate: calc(var(--pitch) * var(--gap));
   }
 
   .thumbnail:hover {
@@ -23,7 +37,6 @@
   }
 
   .thumbnail[aria-current] {
-    margin-inline: 0.5rem;
     opacity: 1;
   }
 
