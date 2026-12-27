@@ -11,6 +11,11 @@
     pointer-events: none;
   }
 
+  /* Without a heading below it, the bar keeps the content away itself. */
+  .bar:has(.rootTitle) {
+    margin-block-end: 1rem;
+  }
+
   /* The content fades out under the bar instead of meeting a hard edge. */
   .bar::before {
     position: absolute;
