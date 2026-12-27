@@ -13,6 +13,7 @@ const userRowSchema = z.object({
   username: z.string(),
   passwordHash: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
+  isAdmin: z.boolean(),
 });
 
 type UserRow = z.infer<typeof userRowSchema>;
@@ -22,12 +23,14 @@ const columns = {
   username: users.username,
   passwordHash: users.passwordHash,
   createdAt: users.createdAt,
+  isAdmin: users.isAdmin,
 };
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
   username: row.username,
   createdAt: row.createdAt,
+  isAdmin: row.isAdmin,
 });
 
 @Injectable()
@@ -63,17 +66,35 @@ export class DrizzleUsersRepository extends UsersRepository {
     return { ...toUser(parsed), passwordHash: parsed.passwordHash };
   }
 
-  create(username: string, passwordHash: string): User {
+  list(): User[] {
+    return this.txHost.tx
+      .select(columns)
+      .from(users)
+      .all()
+      .map((row) => toUser(userRowSchema.parse(row)))
+      .sort((one, other) => one.username.localeCompare(other.username));
+  }
+
+  create(username: string, passwordHash: string, isAdmin: boolean): User {
     const user: User = {
       id: randomUUID(),
       username,
       createdAt: new Date().toISOString(),
+      isAdmin,
     };
     this.txHost.tx
       .insert(users)
       .values({ ...user, passwordHash })
       .run();
     return user;
+  }
+
+  setAdmin(id: string, isAdmin: boolean): void {
+    this.txHost.tx.update(users).set({ isAdmin }).where(eq(users.id, id)).run();
+  }
+
+  delete(id: string): void {
+    this.txHost.tx.delete(users).where(eq(users.id, id)).run();
   }
 
   setPasswordHash(id: string, passwordHash: string): void {

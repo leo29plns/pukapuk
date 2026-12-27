@@ -7,6 +7,7 @@ import { libraryReprocess } from "../catalog/presentation/library-reprocess.cli.
 import { storageMigrate } from "../catalog/presentation/storage-migrate.cli.js";
 import { trashPurge } from "../catalog/presentation/trash-purge.cli.js";
 import { CoreModule } from "../core.module.js";
+import { userAdmin } from "../identity/presentation/user-admin.cli.js";
 import { userCreate } from "../identity/presentation/user-create.cli.js";
 import { userPassword } from "../identity/presentation/user-password.cli.js";
 import type { Command } from "./command.js";
@@ -15,6 +16,7 @@ import { errorMessage } from "./error-message.js";
 const commands = new Map<string, Command>([
   ["user:create", userCreate],
   ["user:password", userPassword],
+  ["user:admin", userAdmin],
   ["library:import", libraryImport],
   ["library:reprocess", libraryReprocess],
   ["storage:migrate", storageMigrate],

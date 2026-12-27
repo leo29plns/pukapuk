@@ -53,20 +53,45 @@ describe("user:create command", () => {
   });
 });
 
+describe("user:admin command", () => {
+  it("names an administrator, then takes the right back", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "pukapuk-cli-"));
+    try {
+      const admin = (...args: string[]) =>
+        puka(directory, ["user:admin", ...args]);
+      expect(
+        await puka(directory, ["user:create", "alice", "--admin"], {
+          input: "test-password\n",
+        }),
+      ).toMatchObject({ stdout: "User alice created as an administrator\n" });
+      expect(await admin("alice", "--revoke")).toMatchObject({
+        code: 0,
+        stdout: "alice is no longer an administrator\n",
+      });
+      expect(await admin("alice")).toMatchObject({
+        stdout: "alice is now an administrator\n",
+      });
+      expect(await admin("bob")).toMatchObject({ code: 1 });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("puka", () => {
   it("lists its commands and explains a wrong use", async () => {
     const directory = await mkdtemp(join(tmpdir(), "pukapuk-cli-"));
     try {
       const help = await puka(directory, []);
       expect(help).toMatchObject({ code: 0, stderr: "" });
-      expect(help.stdout).toContain("user:create <username>");
+      expect(help.stdout).toContain("user:create <username> [--admin]");
       expect(help.stdout).toContain("storage:migrate [--remove-local]");
       const unknown = await puka(directory, ["user:delete"]);
       expect(unknown.code).toBe(1);
       expect(unknown.stderr).toContain("Unknown command: user:delete");
       expect(await puka(directory, ["user:create"])).toMatchObject({
         code: 1,
-        stderr: "Usage: puka user:create <username>\n",
+        stderr: "Usage: puka user:create <username> [--admin]\n",
       });
       expect(await puka(directory, ["storage:migrate"])).toMatchObject({
         code: 1,

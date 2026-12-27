@@ -32,3 +32,15 @@ export class WrongPasswordError extends DomainError {
     super("The current password is wrong");
   }
 }
+
+/**
+ * An administrator cannot lock everyone out, nor change their own password
+ * without giving the current one.
+ */
+export class OwnAccountError extends DomainError {
+  readonly kind = "forbidden";
+
+  constructor() {
+    super("Administrators cannot manage their own account here");
+  }
+}

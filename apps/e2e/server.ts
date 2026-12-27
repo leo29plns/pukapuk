@@ -26,6 +26,7 @@ import { createTestDataFactories } from "@pukapuk/test-data";
 import sharp from "sharp";
 
 import {
+  ADMIN_USERNAME,
   browsers,
   changingUsername,
   type E2EEnvironment,
@@ -353,6 +354,12 @@ async function main(): Promise<void> {
       `${password}\n`,
     );
   }
+  await run(
+    process.execPath,
+    [puka, "user:create", ADMIN_USERNAME, "--admin"],
+    cliEnv,
+    `${password}\n`,
+  );
   await run(process.execPath, [puka, "library:import"], cliEnv);
 
   const apiOrigin = `http://127.0.0.1:${appPort}`;

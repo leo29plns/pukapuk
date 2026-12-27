@@ -26,7 +26,8 @@ pnpm dev
 
 | Commande                           | Rôle                                                        |
 | ---------------------------------- | ----------------------------------------------------------- |
-| `user:create <nom>`                | Créer un compte                                             |
+| `user:create <nom> [--admin]`      | Créer un compte                                             |
+| `user:admin <nom> [--revoke]`      | Donner ou retirer les droits d’administrateur               |
 | `user:password <nom>`              | Remplacer un mot de passe oublié                            |
 | `library:import`                   | Importer `<DATA_DIR>/library/<Titre de l’album>/<fichiers>` |
 | `library:reprocess`                | Refaire toutes les conversions, sans toucher aux originaux  |
@@ -41,7 +42,7 @@ pnpm dev
 - `packages/shared` : schémas zod, types et constructeurs d’URL, seul contrat entre l’API et le site.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers : le composant se charge avec `client:only`, et un formulaire natif le remplace sans JavaScript.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
 
 Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/shared`, et ses couleurs de barre dans `features/preferences/theme-colors.ts`.
 
@@ -74,7 +75,11 @@ Le mot de passe est demandé dans le terminal, jamais passé en argument :
 podman exec -it pukapuk puka user:create alice
 ```
 
-Il n’y a pas d’inscription publique.
+Il n’y a pas d’inscription publique. Un administrateur gère les autres comptes dans le menu du compte, « Utilisateurs » : il en voit la liste, en crée, en supprime et change leur mot de passe. Pour en nommer un :
+
+```bash
+podman exec pukapuk puka user:admin alice
+```
 
 Chacun change son mot de passe dans le menu du compte, « Mon compte » : ses autres appareils sont alors déconnectés. Pour un mot de passe oublié :
 

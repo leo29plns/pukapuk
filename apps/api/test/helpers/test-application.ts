@@ -16,7 +16,11 @@ export interface TestApplication {
   app: NestNodeApplication;
   baseUrl: string;
   users: {
-    createUser(username: string, password: string): Promise<User>;
+    createUser(
+      username: string,
+      password: string,
+      isAdmin?: boolean,
+    ): Promise<User>;
   };
 }
 
@@ -69,8 +73,8 @@ export async function createTestApplication(
     app,
     baseUrl: `http://127.0.0.1:${address.port}`,
     users: {
-      createUser: (username, password) =>
-        createUser.execute(username, password),
+      createUser: (username, password, isAdmin) =>
+        createUser.execute(username, password, isAdmin),
     },
   };
 }

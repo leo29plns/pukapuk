@@ -1,0 +1,37 @@
+---
+import { accountPath, type User, userPath } from "@pukapuk/shared";
+
+import Icon from "../../../../shared/components/Icon/Icon.astro";
+import LocalTime from "../../../../shared/components/LocalTime/LocalTime.astro";
+import styles from "./UserList.module.css";
+
+interface Props {
+  users: User[];
+  /** Whoever is signed in, who manages their own account elsewhere. */
+  currentId: string;
+}
+
+const { users, currentId } = Astro.props;
+---
+
+<ul class={styles.list} aria-label="Comptes">
+  {
+    users.map(({ id, username, isAdmin, createdAt }) => (
+      <li>
+        <a
+          class={styles.user}
+          href={id === currentId ? accountPath() : userPath(id)}
+        >
+          <span class={styles.name}>
+            {username}
+            {id === currentId && " (vous)"}
+          </span>
+          <span class={styles.hint}>
+            {isAdmin && "Admin · "}Créé le <LocalTime value={createdAt} />
+          </span>
+          <Icon name="forward" class={styles.chevron} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
