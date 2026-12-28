@@ -1,7 +1,6 @@
 <script lang="ts">
 import Button from "@pukapuk/ui/Button.svelte";
 import IconButton from "@pukapuk/ui/IconButton.svelte";
-import { closeIcon } from "@pukapuk/ui/icons";
 
 import { uploadFailure, uploadMedia } from "../../../api/upload-media";
 import { MEDIA_ADDED } from "../../../elements/events";
@@ -132,7 +131,7 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
       <Button onclick={() => queue.cancel()}>Annuler</Button>
     {:else}
       <IconButton
-        icon={closeIcon}
+        icon="close"
         label="Fermer les envois"
         variant="plain"
         onclick={() => queue.clear()}

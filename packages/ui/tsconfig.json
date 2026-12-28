@@ -1,11 +1,10 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  "extends": "@pukapuk/tsconfig/base.json",
   "compilerOptions": {
-    "types": ["astro/client", "node", "svelte"],
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["vite/client", "node", "svelte"]
   },
   "include": ["src", "test", "*.config.ts"]
 }

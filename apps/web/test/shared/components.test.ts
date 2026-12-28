@@ -106,7 +106,10 @@ describe("captions", () => {
     expect(html).toContain(`de l’album Été : ${caption}"`);
     expect(html).not.toContain(`>${caption}`);
     expect(html).not.toMatch(/<textarea[^>]*required/);
-    expect(html.match(/&lt;b&gt;Nous&lt;\/b&gt; deux/g)?.length).toBe(2);
+    // Under the photo and in the field, where Svelte leaves ">" as it is.
+    expect(
+      html.match(/&lt;b(?:&gt;|>)Nous&lt;\/b(?:&gt;|>) deux/g)?.length,
+    ).toBe(2);
   });
 });
 

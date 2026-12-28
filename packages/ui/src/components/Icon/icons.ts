@@ -27,9 +27,6 @@ import sound from "@tabler/icons/outline/volume.svg?raw";
 import muted from "@tabler/icons/outline/volume-off.svg?raw";
 import close from "@tabler/icons/outline/x.svg?raw";
 
-/** On its own, so that a browser script does not bring every icon. */
-export { close as closeIcon };
-
 /** Inline SVG sources, named after their meaning in the interface. */
 export const icons = {
   "add-photo": addPhoto,

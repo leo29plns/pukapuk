@@ -456,18 +456,15 @@ importers:
         specifier: 3.54.0
         version: 3.54.0
     devDependencies:
-      '@astrojs/check':
-        specifier: 0.9.12
-        version: 0.9.12(prettier@3.10.2)(typescript@6.0.3)
-      '@astrojs/svelte':
-        specifier: 9.1.7
-        version: 9.1.7(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.60.2)(typescript@6.0.3)(yaml@2.9.1)
+      '@pukapuk/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@sveltejs/vite-plugin-svelte':
+        specifier: 7.3.3
+        version: 7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      astro:
-        specifier: 7.4.14
-        version: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       svelte:
         specifier: 5.60.2
         version: 5.60.2
@@ -477,6 +474,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))

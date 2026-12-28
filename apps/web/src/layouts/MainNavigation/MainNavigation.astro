@@ -1,10 +1,11 @@
 ---
 import { favoritesPath } from "@pukapuk/contract/favorites";
-import TabBar from "@pukapuk/ui/TabBar.astro";
+import TabBar from "@pukapuk/ui/TabBar.svelte";
 ---
 
 <TabBar
   label="Navigation principale"
+  current={Astro.url.pathname}
   tabs={[
     { href: "/", icon: "photo", label: "Albums" },
     { href: favoritesPath(), icon: "star", label: "Favoris" },

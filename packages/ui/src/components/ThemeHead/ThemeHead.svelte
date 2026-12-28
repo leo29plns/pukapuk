@@ -1,4 +1,4 @@
----
+<script lang="ts">
 import sansUrl from "@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url";
 import titleUrl from "@fontsource-variable/parkinsans/files/parkinsans-latin-wght-normal.woff2?url";
 import "@fontsource-variable/albert-sans/wght.css";
@@ -22,21 +22,17 @@ interface Props {
   mode: Mode;
 }
 
-const { theme, mode } = Astro.props;
----
+const { theme, mode }: Props = $props();
+</script>
 
-{
-  (["light", "dark"] as const).map((scheme) => (
-    <meta
-      name="theme-color"
-      media={`(prefers-color-scheme: ${scheme})`}
-      content={themeColor(theme, mode, scheme)}
-    />
-  ))
-}
-{
-  [sansUrl, titleUrl].map((href) => (
-    <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
-  ))
-}
+{#each ["light", "dark"] as const as scheme (scheme)}
+  <meta
+    name="theme-color"
+    media={`(prefers-color-scheme: ${scheme})`}
+    content={themeColor(theme, mode, scheme)}
+  />
+{/each}
+{#each [sansUrl, titleUrl] as href (href)}
+  <link rel="preload" as="font" type="font/woff2" {href} crossorigin="anonymous" />
+{/each}
 <link rel="stylesheet" href={firstUrl} />

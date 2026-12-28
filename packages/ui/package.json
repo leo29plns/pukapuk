@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*.astro": "./src/components/*/*.astro",
     "./*.svelte": "./src/components/*/*.svelte",
+    "./elements": "./src/elements/index.ts",
     "./elements/*": "./src/elements/*.ts",
-    "./icons": "./src/components/Icon/icons.ts",
     "./themes": "./src/themes.ts"
   },
   "dependencies": {
@@ -16,17 +15,16 @@
     "@tabler/icons": "3.54.0"
   },
   "peerDependencies": {
-    "astro": "7.4.14",
     "svelte": "5.60.2"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.12",
-    "@astrojs/svelte": "9.1.7",
+    "@pukapuk/tsconfig": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "catalog:",
-    "astro": "7.4.14",
     "svelte": "5.60.2",
     "svelte-check": "4.7.9",
     "typescript": "catalog:",
+    "vite": "8.4.2",
     "vitest": "catalog:"
   }
 }
