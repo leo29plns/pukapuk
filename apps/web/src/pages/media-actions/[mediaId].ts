@@ -1,5 +1,5 @@
-import { updateMediaInputSchema } from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
+import { updateMediaInputSchema } from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
 import type { APIRoute } from "astro";
 
 import { captionMedia } from "../../features/catalog/api/albums";

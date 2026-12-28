@@ -1,7 +1,7 @@
 import {
   accountPath,
   changePasswordInputSchema,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 import type { APIRoute } from "astro";
 
 import {

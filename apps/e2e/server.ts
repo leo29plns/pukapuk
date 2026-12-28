@@ -17,8 +17,8 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { albumSummarySchema, apiAlbumsPath } from "@pukapuk/shared/catalog";
-import { apiLoginPath } from "@pukapuk/shared/identity";
+import { albumSummarySchema, apiAlbumsPath } from "@pukapuk/contract/catalog";
+import { apiLoginPath } from "@pukapuk/contract/identity";
 import { createTestDataFactories } from "@pukapuk/test-data";
 import sharp from "sharp";
 

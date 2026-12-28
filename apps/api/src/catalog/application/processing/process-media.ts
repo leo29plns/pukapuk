@@ -1,7 +1,7 @@
 import { extname, join } from "node:path";
 
 import { Injectable } from "@nestjs/common";
-import type { MediaMetadata } from "@pukapuk/shared/catalog";
+import type { MediaMetadata } from "@pukapuk/contract/catalog";
 
 import {
   type MediaKind,

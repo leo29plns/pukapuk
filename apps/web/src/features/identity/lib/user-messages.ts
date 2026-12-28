@@ -1,4 +1,4 @@
-import { PASSWORD_MIN_LENGTH } from "@pukapuk/shared/identity";
+import { PASSWORD_MIN_LENGTH } from "@pukapuk/contract/identity";
 
 const errors: Record<string, string> = {
   username:

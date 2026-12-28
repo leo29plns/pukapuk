@@ -28,9 +28,9 @@ import {
   createAlbumInputSchema,
   type UpdateAlbumInput,
   updateAlbumInputSchema,
-} from "@pukapuk/shared/catalog";
-import { idSchema, isInternalPath } from "@pukapuk/shared/common";
-import type { User } from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/catalog";
+import { idSchema, isInternalPath } from "@pukapuk/contract/common";
+import type { User } from "@pukapuk/contract/identity";
 import { z } from "zod";
 
 import { GetFavoriteIds } from "../../../favorites/index.js";

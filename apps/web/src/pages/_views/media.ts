@@ -1,5 +1,9 @@
-import { albumPath, mediaPath, type VideoMedia } from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
+import {
+  albumPath,
+  mediaPath,
+  type VideoMedia,
+} from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
 
 import { getMedia } from "../../features/catalog/api/albums";
 import {

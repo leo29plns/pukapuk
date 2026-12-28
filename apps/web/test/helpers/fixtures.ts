@@ -5,8 +5,8 @@ import type {
   MediaMetadata,
   PhotoMedia,
   VideoMedia,
-} from "@pukapuk/shared/catalog";
-import type { User } from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/catalog";
+import type { User } from "@pukapuk/contract/identity";
 
 export const user: User = {
   id: "00000000-0000-4000-8000-000000000001",

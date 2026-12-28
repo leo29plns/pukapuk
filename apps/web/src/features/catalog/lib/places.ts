@@ -1,4 +1,4 @@
-import type { Media } from "@pukapuk/shared/catalog";
+import type { Media } from "@pukapuk/contract/catalog";
 
 export interface Place {
   latitude: number;

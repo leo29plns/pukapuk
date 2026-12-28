@@ -1,5 +1,5 @@
 import svelteRenderer from "@astrojs/svelte/server.js";
-import type { User } from "@pukapuk/shared/identity";
+import type { User } from "@pukapuk/contract/identity";
 import {
   experimental_AstroContainer as AstroContainer,
   type ContainerRenderOptions,

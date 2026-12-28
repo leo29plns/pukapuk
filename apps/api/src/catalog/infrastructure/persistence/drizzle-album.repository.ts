@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { SortOrder } from "@pukapuk/shared/catalog";
+import type { SortOrder } from "@pukapuk/contract/catalog";
 import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { albums, media } from "../../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../../database/transaction-host.js";

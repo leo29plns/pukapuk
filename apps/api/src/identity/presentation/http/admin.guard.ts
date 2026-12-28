@@ -4,7 +4,7 @@ import {
   ForbiddenException,
   Injectable,
 } from "@nestjs/common";
-import type { User } from "@pukapuk/shared/identity";
+import type { User } from "@pukapuk/contract/identity";
 
 /** Runs after the guard that reads the session, which finds the user again. */
 @Injectable()

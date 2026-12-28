@@ -1,4 +1,4 @@
-import { isInternalPath } from "@pukapuk/shared/common";
+import { isInternalPath } from "@pukapuk/contract/common";
 
 export function internalNext(
   value: FormDataEntryValue | string | null | undefined,

@@ -1,7 +1,7 @@
 import {
   type Preferences,
   preferencesSchema,
-} from "@pukapuk/shared/preferences";
+} from "@pukapuk/contract/preferences";
 
 import { ConnectedElement } from "../../../shared/elements/connected-element";
 import { runViewTransition } from "../../../shared/elements/view-transition";

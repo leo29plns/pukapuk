@@ -1,4 +1,4 @@
-import type { MediaMetadata } from "@pukapuk/shared/catalog";
+import type { MediaMetadata } from "@pukapuk/contract/catalog";
 import { z } from "zod";
 
 import { cameraName, validDate, validLocation } from "./media-metadata.js";

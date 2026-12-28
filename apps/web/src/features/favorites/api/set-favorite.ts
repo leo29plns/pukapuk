@@ -1,7 +1,7 @@
 import {
   apiFavoritePath,
   favoriteStateSchema,
-} from "@pukapuk/shared/favorites";
+} from "@pukapuk/contract/favorites";
 
 import { ApiRequestError, apiRequest } from "../../../shared/api/client";
 

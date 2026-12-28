@@ -1,6 +1,6 @@
-import { type AlbumDetail, albumPath } from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
-import { favoritesPath } from "@pukapuk/shared/favorites";
+import { type AlbumDetail, albumPath } from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
+import { favoritesPath } from "@pukapuk/contract/favorites";
 
 import { getAlbum } from "../../features/catalog/api/albums";
 import { getFavorites } from "../../features/favorites/api/favorites";

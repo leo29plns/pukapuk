@@ -9,9 +9,9 @@ import {
   apiAlbumDetailPath,
   apiAlbumMediaPath,
   apiAlbumsPath,
-} from "@pukapuk/shared/catalog";
-import { apiFavoritePath, favoritesPath } from "@pukapuk/shared/favorites";
-import { accountPath } from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/catalog";
+import { apiFavoritePath, favoritesPath } from "@pukapuk/contract/favorites";
+import { accountPath } from "@pukapuk/contract/identity";
 import sharp, { type Exif } from "sharp";
 
 import { browsers, readEnvironment } from "../env.ts";

@@ -1,4 +1,4 @@
-import { apiAuthMePath, userSchema } from "@pukapuk/shared/identity";
+import { apiAuthMePath, userSchema } from "@pukapuk/contract/identity";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { currentUser } from "../../src/features/identity/api/session.js";

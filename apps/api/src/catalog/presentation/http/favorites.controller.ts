@@ -1,9 +1,9 @@
 import { CurrentUser } from "@nestjs/authentication";
 import { Controller, Delete, Get, Param, Put } from "@nestjs/common";
-import type { AlbumDetail } from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
-import type { FavoriteState } from "@pukapuk/shared/favorites";
-import type { User } from "@pukapuk/shared/identity";
+import type { AlbumDetail } from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
+import type { FavoriteState } from "@pukapuk/contract/favorites";
+import type { User } from "@pukapuk/contract/identity";
 
 import { GetFavoriteIds, SetFavorite } from "../../../favorites/index.js";
 import { GetMedia } from "../../application/media/get-media.js";

@@ -1,4 +1,4 @@
-import { albumPath, createAlbumInputSchema } from "@pukapuk/shared/catalog";
+import { albumPath, createAlbumInputSchema } from "@pukapuk/contract/catalog";
 import type { APIRoute } from "astro";
 
 import { createAlbum } from "../features/catalog/api/albums";

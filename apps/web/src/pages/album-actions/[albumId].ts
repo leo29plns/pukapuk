@@ -3,8 +3,8 @@ import {
   albumPath,
   sortOrderSchema,
   updateAlbumInputSchema,
-} from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
+} from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
 import type { APIRoute } from "astro";
 
 import {

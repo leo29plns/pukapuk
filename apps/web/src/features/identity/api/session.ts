@@ -7,7 +7,7 @@ import {
   type LoginInput,
   type User,
   userSchema,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 
 import { ApiRequestError, apiRequest } from "../../../shared/api/server-client";
 

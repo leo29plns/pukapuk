@@ -1,4 +1,4 @@
-import type { User } from "@pukapuk/shared/identity";
+import type { User } from "@pukapuk/contract/identity";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {

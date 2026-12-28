@@ -2,7 +2,7 @@ import {
   changePasswordInputSchema,
   PASSWORD_MIN_LENGTH,
   usernameSchema,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 
 import { defineCommand } from "../../../cli/command.js";
 import { readPassword } from "../../../cli/read-password.js";

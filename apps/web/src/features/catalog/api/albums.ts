@@ -12,7 +12,7 @@ import {
   mediaSchema,
   type UpdateAlbumInput,
   type UpdateMediaInput,
-} from "@pukapuk/shared/catalog";
+} from "@pukapuk/contract/catalog";
 
 import { apiCommand, apiData } from "../../../shared/api/server-client";
 

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { MediaMetadata, SortOrder } from "@pukapuk/shared/catalog";
+import type { MediaMetadata, SortOrder } from "@pukapuk/contract/catalog";
 import { and, asc, eq, inArray, isNull, max } from "drizzle-orm";
 import { media } from "../../../database/schema/catalog.js";
 import { DatabaseTransactionHost } from "../../../database/transaction-host.js";

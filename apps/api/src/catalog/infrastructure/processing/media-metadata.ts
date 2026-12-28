@@ -5,7 +5,7 @@ import { readFile, stat } from "node:fs/promises";
 import {
   type MediaMetadata,
   mediaMetadataSchema,
-} from "@pukapuk/shared/catalog";
+} from "@pukapuk/contract/catalog";
 import ExifReader, { type ExpandedTags } from "exifreader";
 import { type ZodType, z } from "zod";
 

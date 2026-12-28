@@ -16,7 +16,7 @@ import {
   type LoginInput,
   loginInputSchema,
   type User,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 
 import { ChangePassword } from "../../application/change-password.js";
 import { Login } from "../../application/login.js";

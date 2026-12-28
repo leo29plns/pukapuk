@@ -8,7 +8,7 @@
     "node": "26.15.1"
   },
   "scripts": {
-    "dev": "moon run api:build && moon run shared:dev api:dev web:dev",
+    "dev": "moon run api:build && moon run contract:dev api:dev web:dev",
     "lint:fix": "biome check --write .",
     "puka": "moon run api:build && pnpm --dir apps/api exec node bin/puka.js",
     "changeset": "changeset",

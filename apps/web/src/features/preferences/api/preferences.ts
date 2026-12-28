@@ -1,7 +1,7 @@
 import {
   type Preferences,
   preferencesSchema,
-} from "@pukapuk/shared/preferences";
+} from "@pukapuk/contract/preferences";
 
 export const PREFERENCES_COOKIE = "pukapuk_preferences";
 export const DEFAULT_PREFERENCES: Preferences = {

@@ -3,7 +3,7 @@ import { extname, join } from "node:path";
 
 import { Inject, Injectable } from "@nestjs/common";
 import type { ConfigType } from "@nestjs/config";
-import type { MediaMetadata } from "@pukapuk/shared/catalog";
+import type { MediaMetadata } from "@pukapuk/contract/catalog";
 import sharp from "sharp";
 
 import { mediaConfig } from "../../../config/media.config.js";

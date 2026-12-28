@@ -1,4 +1,4 @@
-import { albumDetailSchema, type Media } from "@pukapuk/shared/catalog";
+import { albumDetailSchema, type Media } from "@pukapuk/contract/catalog";
 
 import { apiData } from "../../../shared/api/client";
 

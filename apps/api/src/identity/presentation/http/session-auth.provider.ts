@@ -4,7 +4,7 @@ import {
   type SessionRecord,
 } from "@nestjs/authentication";
 import { Injectable } from "@nestjs/common";
-import type { User } from "@pukapuk/shared/identity";
+import type { User } from "@pukapuk/contract/identity";
 
 import { UsersRepository } from "../../domain/ports/users-repository.js";
 

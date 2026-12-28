@@ -5,7 +5,7 @@ import {
   albumSummarySchema,
   type Media,
   mediaSchema,
-} from "@pukapuk/shared/catalog";
+} from "@pukapuk/contract/catalog";
 
 import type { AlbumWithMedia } from "../../application/albums/get-album.js";
 import type {

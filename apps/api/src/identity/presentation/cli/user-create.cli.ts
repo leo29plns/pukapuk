@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { usernameSchema } from "@pukapuk/shared/identity";
+import { usernameSchema } from "@pukapuk/contract/identity";
 
 import { defineCommand } from "../../../cli/command.js";
 import { readPassword } from "../../../cli/read-password.js";

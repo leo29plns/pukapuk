@@ -1,10 +1,10 @@
-import { idSchema } from "@pukapuk/shared/common";
+import { idSchema } from "@pukapuk/contract/common";
 import {
   createUserInputSchema,
   resetPasswordInputSchema,
   userPath,
   usersPath,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 import type { APIRoute } from "astro";
 
 import {

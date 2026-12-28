@@ -1,4 +1,4 @@
-import type { Mode, Theme } from "@pukapuk/shared/preferences";
+import type { Mode, Theme } from "@pukapuk/contract/preferences";
 
 /** Page background of each theme, for the browser interface around the page. */
 export const themeColors: Record<Theme, { light: string; dark: string }> = {

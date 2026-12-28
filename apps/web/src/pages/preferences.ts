@@ -1,4 +1,4 @@
-import { preferencesSchema } from "@pukapuk/shared/preferences";
+import { preferencesSchema } from "@pukapuk/contract/preferences";
 import type { APIRoute } from "astro";
 
 import { preferencesSetCookie } from "../features/preferences/api/preferences";

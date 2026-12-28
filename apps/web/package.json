@@ -8,7 +8,7 @@
     "@astrojs/svelte": "9.1.7",
     "@fontsource-variable/albert-sans": "5.3.1",
     "@fontsource-variable/parkinsans": "5.3.1",
-    "@pukapuk/shared": "workspace:*",
+    "@pukapuk/contract": "workspace:*",
     "@tabler/icons": "3.54.0",
     "astro": "7.4.14",
     "leaflet": "1.9.4",

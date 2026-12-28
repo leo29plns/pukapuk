@@ -1,5 +1,5 @@
 <script lang="ts">
-import { apiMediaThumbnailPath, viewerPath } from "@pukapuk/shared/catalog";
+import { apiMediaThumbnailPath, viewerPath } from "@pukapuk/contract/catalog";
 import { onMount, tick } from "svelte";
 
 import { type FilmstripItem, getFilmstrip } from "../../../api/filmstrip";

@@ -17,7 +17,7 @@ import {
   addMediaResponseSchema,
   albumDetailSchema,
   albumSummarySchema,
-} from "@pukapuk/shared/catalog";
+} from "@pukapuk/contract/catalog";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ImportLibrary } from "../../src/catalog/application/library/import-library.js";

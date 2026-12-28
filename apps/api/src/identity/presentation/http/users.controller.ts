@@ -11,14 +11,14 @@ import {
   Put,
   UseGuards,
 } from "@nestjs/common";
-import { idSchema } from "@pukapuk/shared/common";
+import { idSchema } from "@pukapuk/contract/common";
 import {
   type CreateUserInput,
   createUserInputSchema,
   type ResetPasswordInput,
   resetPasswordInputSchema,
   type User,
-} from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/identity";
 
 import { CreateUser } from "../../application/create-user.js";
 import { ManageUsers } from "../../application/manage-users.js";

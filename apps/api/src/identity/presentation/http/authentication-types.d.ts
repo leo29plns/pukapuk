@@ -1,4 +1,4 @@
-import type { User } from "@pukapuk/shared/identity";
+import type { User } from "@pukapuk/contract/identity";
 
 declare module "@nestjs/authentication" {
   interface AuthenticationTypes {

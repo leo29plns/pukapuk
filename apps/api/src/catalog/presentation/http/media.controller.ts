@@ -19,9 +19,9 @@ import {
   type Media,
   type UpdateMediaInput,
   updateMediaInputSchema,
-} from "@pukapuk/shared/catalog";
-import { idSchema } from "@pukapuk/shared/common";
-import type { User } from "@pukapuk/shared/identity";
+} from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
+import type { User } from "@pukapuk/contract/identity";
 
 import { GetFavoriteIds } from "../../../favorites/index.js";
 import { CaptionMedia } from "../../application/media/caption-media.js";

@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { loginPath } from "@pukapuk/shared/identity";
+import { loginPath } from "@pukapuk/contract/identity";
 
 import { currentUser } from "./features/identity/api/session";
 import { currentInternalPath, seeOther } from "./shared/lib/navigation";

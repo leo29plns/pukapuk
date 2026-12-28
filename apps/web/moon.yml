@@ -2,7 +2,7 @@ project:
   name: "Gallery web"
   description: "Astro SSR pages and browser interactions"
 dependsOn:
-  - "shared"
+  - "contract"
 tags: ["build", "vitest"]
 env:
   ASTRO_TELEMETRY_DISABLED: "1"

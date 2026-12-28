@@ -1,4 +1,4 @@
-import { idSchema } from "@pukapuk/shared/common";
+import { idSchema } from "@pukapuk/contract/common";
 
 /** Page that receives the native forms acting on an album. */
 export function albumActionPath(albumId: string): string {

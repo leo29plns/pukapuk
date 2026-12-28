@@ -2,7 +2,7 @@ import {
   mediaMetadataSchema,
   type SortOrder,
   sortOrderSchema,
-} from "@pukapuk/shared/catalog";
+} from "@pukapuk/contract/catalog";
 import { asc, desc, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 

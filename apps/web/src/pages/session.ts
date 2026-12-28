@@ -1,4 +1,4 @@
-import { loginInputSchema } from "@pukapuk/shared/identity";
+import { loginInputSchema } from "@pukapuk/contract/identity";
 import type { APIRoute } from "astro";
 
 import {

@@ -1,6 +1,6 @@
 project:
-  name: "Shared contract"
-  description: "Zod schemas, inferred types and URL constructors"
+  name: "Contract"
+  description: "Zod schemas, inferred types and paths, by feature"
 tags: ["build", "vitest"]
 tasks:
   dev:

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Transactional } from "@nestjs-cls/transactional";
-import type { SortOrder } from "@pukapuk/shared/catalog";
+import type { SortOrder } from "@pukapuk/contract/catalog";
 
 import { AlbumNotFoundError, InvalidCoverError } from "../../domain/errors.js";
 import { AlbumRepository } from "../../domain/ports/album-repository.js";

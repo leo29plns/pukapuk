@@ -6,8 +6,8 @@ import {
   albumDetailSchema,
   albumSummarySchema,
   mediaSchema,
-} from "@pukapuk/shared/catalog";
-import { favoriteStateSchema } from "@pukapuk/shared/favorites";
+} from "@pukapuk/contract/catalog";
+import { favoriteStateSchema } from "@pukapuk/contract/favorites";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
