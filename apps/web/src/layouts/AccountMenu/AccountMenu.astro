@@ -1,12 +1,12 @@
 ---
-import { accountPath, usersPath } from "@pukapuk/shared";
+import { accountPath, usersPath } from "@pukapuk/contract/identity";
 
 import LogoutButton from "../../features/identity/components/LogoutButton/LogoutButton.astro";
 import { readPreferences } from "../../features/preferences/api/preferences";
 import PreferenceForm from "../../features/preferences/components/PreferenceForm/PreferenceForm.astro";
 import Menu from "../../shared/components/Menu/Menu.astro";
 import MenuItem from "../../shared/components/MenuItem/MenuItem.astro";
-import { currentInternalPath } from "../../shared/navigation";
+import { currentInternalPath } from "../../shared/lib/navigation";
 import styles from "./AccountMenu.module.css";
 
 const { username = "", isAdmin = false } = Astro.locals.user ?? {};

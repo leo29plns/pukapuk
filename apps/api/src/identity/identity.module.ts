@@ -14,10 +14,10 @@ import { SessionRepository } from "./domain/ports/session-repository.js";
 import { UsersRepository } from "./domain/ports/users-repository.js";
 import { DrizzleSessionStore } from "./infrastructure/drizzle-session.store.js";
 import { DrizzleUsersRepository } from "./infrastructure/drizzle-users.repository.js";
-import { AdminGuard } from "./presentation/admin.guard.js";
-import { AuthController } from "./presentation/auth.controller.js";
-import { SessionAuthProvider } from "./presentation/session-auth.provider.js";
-import { UsersController } from "./presentation/users.controller.js";
+import { AdminGuard } from "./presentation/http/admin.guard.js";
+import { AuthController } from "./presentation/http/auth.controller.js";
+import { SessionAuthProvider } from "./presentation/http/session-auth.provider.js";
+import { UsersController } from "./presentation/http/users.controller.js";
 
 @Module({
   imports: [

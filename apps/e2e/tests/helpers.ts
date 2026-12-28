@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import {
   type AlbumSummary,
-  accountPath,
   albumDetailSchema,
   albumEditPath,
   albumPath,
@@ -10,9 +9,9 @@ import {
   apiAlbumDetailPath,
   apiAlbumMediaPath,
   apiAlbumsPath,
-  apiFavoritePath,
-  favoritesPath,
-} from "@pukapuk/shared";
+} from "@pukapuk/contract/catalog";
+import { apiFavoritePath, favoritesPath } from "@pukapuk/contract/favorites";
+import { accountPath } from "@pukapuk/contract/identity";
 import sharp, { type Exif } from "sharp";
 
 import { browsers, readEnvironment } from "../env.ts";

@@ -6,7 +6,7 @@ import { appConfig } from "./config/app.config.js";
 import { configModule } from "./config/config.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { IdentityModule } from "./identity/identity.module.js";
-import { createAuthenticationOptions } from "./identity/presentation/authentication-options.js";
+import { createAuthenticationOptions } from "./identity/presentation/http/authentication-options.js";
 
 /** Everything the server and the administration commands have in common. */
 @Module({

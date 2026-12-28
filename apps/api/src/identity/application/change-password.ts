@@ -1,6 +1,6 @@
 import { SignInService } from "@nestjs/authentication";
 import { Injectable } from "@nestjs/common";
-import type { ChangePasswordInput } from "@pukapuk/shared";
+import type { ChangePasswordInput } from "@pukapuk/contract/identity";
 
 import type { User } from "../domain/entities/user.js";
 import { WrongPasswordError } from "../domain/errors.js";

@@ -8,10 +8,10 @@
     border-radius: var(--radius-small);
     background: var(--color-accent-fill);
     color: var(--color-accent-contrast);
-  }
 
-  .skip-link:not(:focus) {
-    translate: 0 -200%;
+    &:not(:focus) {
+      translate: 0 -200%;
+    }
   }
 
   .visually-hidden {

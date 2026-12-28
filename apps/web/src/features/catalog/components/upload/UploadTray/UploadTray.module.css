@@ -1,0 +1,74 @@
+@layer components {
+  .tray {
+    position: fixed;
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    inset-inline: 0;
+    z-index: 16;
+    display: grid;
+    gap: 0.5rem;
+    inline-size: min(28rem, 100% - 2rem);
+    margin-inline: auto;
+    padding: 1rem;
+    border-radius: var(--radius-large);
+    background: var(--gradient-panel);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .summary {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .hint {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .list {
+    display: grid;
+    gap: 1rem;
+    max-block-size: 30dvh;
+    overflow-y: auto;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+
+    &[data-state="failed"] button {
+      grid-row: span 2;
+    }
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .state {
+    color: var(--color-muted);
+
+    .item[data-state="failed"] & {
+      grid-row: 2;
+      color: var(--color-danger);
+    }
+  }
+
+  .progress {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: 0.25rem;
+    accent-color: var(--color-accent);
+  }
+}

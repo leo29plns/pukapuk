@@ -1,8 +1,8 @@
 project:
   name: "Test data"
-  description: "Deterministic Faker factories validated by shared schemas"
+  description: "Deterministic Faker factories validated by the contract schemas"
 dependsOn:
-  - "shared"
+  - "contract"
 tags: ["build", "vitest"]
 tasks:
   build:

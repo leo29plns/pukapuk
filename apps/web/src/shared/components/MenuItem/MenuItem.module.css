@@ -13,10 +13,10 @@
     text-align: start;
     text-decoration: none;
     transition: background-color 200ms;
-  }
 
-  .item:is(:hover, :active) {
-    background: var(--color-fill);
+    &:is(:hover, :active) {
+      background: var(--color-fill);
+    }
   }
 
   .icon {

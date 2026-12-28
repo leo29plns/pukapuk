@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import sharp from "sharp";
 
 import favicon from "../../public/favicon.svg?raw";
-import { encodeIco } from "../shared/ico";
+import { encodeIco } from "../shared/lib/ico";
 
 /** Written once, during the build, next to the other static files. */
 export const prerender = true;

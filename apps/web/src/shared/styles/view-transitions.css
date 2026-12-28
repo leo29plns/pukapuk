@@ -7,16 +7,20 @@
   }
 
   /* A picture that travels needs more time than a page that fades. */
-  :root:active-view-transition-type(open, close)::view-transition-group(*),
-  :root:active-view-transition-type(open, close)::view-transition-old(*),
-  :root:active-view-transition-type(open, close)::view-transition-new(*) {
-    animation-duration: 450ms;
+  :root:active-view-transition-type(open, close) {
+    &::view-transition-group(*),
+    &::view-transition-old(*),
+    &::view-transition-new(*) {
+      animation-duration: 450ms;
+    }
   }
 
-  :root:active-view-transition-type(control)::view-transition-group(*),
-  :root:active-view-transition-type(control)::view-transition-old(*),
-  :root:active-view-transition-type(control)::view-transition-new(*) {
-    animation-duration: 200ms;
+  :root:active-view-transition-type(control) {
+    &::view-transition-group(*),
+    &::view-transition-old(*),
+    &::view-transition-new(*) {
+      animation-duration: 200ms;
+    }
   }
 
   /* A cropped tile and its full picture share one box while it grows. */

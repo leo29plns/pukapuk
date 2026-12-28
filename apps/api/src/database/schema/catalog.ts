@@ -1,4 +1,4 @@
-import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
+import type { MediaMetadata, SortOrder } from "@pukapuk/contract/catalog";
 import { sql } from "drizzle-orm";
 import {
   type AnySQLiteColumn,

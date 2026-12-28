@@ -1,8 +1,8 @@
 import { defineMiddleware } from "astro:middleware";
-import { loginPath } from "@pukapuk/shared";
+import { loginPath } from "@pukapuk/contract/identity";
 
 import { currentUser } from "./features/identity/api/session";
-import { currentInternalPath, seeOther } from "./shared/navigation";
+import { currentInternalPath, seeOther } from "./shared/lib/navigation";
 
 const openPaths = new Set(["/login", "/session", "/preferences", "/_image"]);
 

@@ -1,8 +1,13 @@
-import { idSchema, updateMediaInputSchema } from "@pukapuk/shared";
+import { updateMediaInputSchema } from "@pukapuk/contract/catalog";
+import { idSchema } from "@pukapuk/contract/common";
 import type { APIRoute } from "astro";
 
 import { captionMedia } from "../../features/catalog/api/albums";
-import { internalNext, seeOther, withParameter } from "../../shared/navigation";
+import {
+  internalNext,
+  seeOther,
+  withParameter,
+} from "../../shared/lib/navigation";
 
 /** Receives the native form of a caption. */
 export const POST: APIRoute = async ({ request, params }) => {

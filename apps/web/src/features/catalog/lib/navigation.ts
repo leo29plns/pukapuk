@@ -1,4 +1,4 @@
-import type { Media } from "@pukapuk/shared";
+import type { Media } from "@pukapuk/contract/catalog";
 
 export interface Point {
   x: number;

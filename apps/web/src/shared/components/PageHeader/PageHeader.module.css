@@ -9,29 +9,29 @@
     padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
     padding-inline: var(--page-inset);
     pointer-events: none;
-  }
 
-  /* Without a heading below it, the bar keeps the content away itself. */
-  .bar:has(.rootTitle) {
-    margin-block-end: 1rem;
-  }
+    /* Without a heading below it, the bar keeps the content away itself. */
+    &:has(.rootTitle) {
+      margin-block-end: 1rem;
+    }
 
-  /* The content fades out under the bar instead of meeting a hard edge. */
-  .bar::before {
-    position: absolute;
-    inset: 0;
-    inset-block-end: -1rem;
-    z-index: -1;
-    background: linear-gradient(
-      var(--color-background) 30%,
-      color-mix(in srgb, var(--color-background) 60%, transparent) 65%,
-      transparent
-    );
-    content: "";
-  }
+    /* The content fades out under the bar instead of meeting a hard edge. */
+    &::before {
+      position: absolute;
+      inset: 0;
+      inset-block-end: -1rem;
+      z-index: -1;
+      background: linear-gradient(
+        var(--color-background) 30%,
+        color-mix(in srgb, var(--color-background) 60%, transparent) 65%,
+        transparent
+      );
+      content: "";
+    }
 
-  .bar > * {
-    pointer-events: auto;
+    > * {
+      pointer-events: auto;
+    }
   }
 
   .rootTitle {
@@ -65,19 +65,19 @@
     gap: 0.25rem;
     padding-block: 0.5rem 1rem;
     padding-inline: var(--page-inset);
+
+    h1 {
+      min-inline-size: 0;
+      font-family: var(--font-title);
+      font-size: var(--font-size-title);
+      overflow-wrap: anywhere;
+    }
   }
 
   .titleRow {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  .heading h1 {
-    min-inline-size: 0;
-    font-family: var(--font-title);
-    font-size: var(--font-size-title);
-    overflow-wrap: anywhere;
   }
 
   @supports (animation-timeline: scroll()) {

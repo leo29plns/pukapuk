@@ -1,4 +1,4 @@
-import type { MediaMetadata } from "@pukapuk/shared";
+import type { MediaMetadata } from "@pukapuk/contract/catalog";
 
 /** Formats a count of album items. */
 export function formatCount(count: number): string {

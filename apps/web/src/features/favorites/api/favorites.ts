@@ -1,8 +1,5 @@
-import {
-  type AlbumDetail,
-  albumDetailSchema,
-  apiFavoritesPath,
-} from "@pukapuk/shared";
+import { type AlbumDetail, albumDetailSchema } from "@pukapuk/contract/catalog";
+import { apiFavoritesPath } from "@pukapuk/contract/favorites";
 
 import { apiData } from "../../../shared/api/server-client";
 

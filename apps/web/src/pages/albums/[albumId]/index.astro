@@ -1,13 +1,17 @@
 ---
-import { albumEditPath, albumMapPath, mediaPath } from "@pukapuk/shared";
+import {
+  albumEditPath,
+  albumMapPath,
+  mediaPath,
+} from "@pukapuk/contract/catalog";
 
-import AlbumMenu from "../../../features/catalog/components/AlbumMenu/AlbumMenu.astro";
-import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
-import DescribeSheet from "../../../features/catalog/components/DescribeSheet/DescribeSheet.astro";
-import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
-import ProcessingNotice from "../../../features/catalog/components/ProcessingNotice/ProcessingNotice.astro";
-import QrDialog from "../../../features/catalog/components/QrDialog/QrDialog.astro";
-import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
+import AlbumMenu from "../../../features/catalog/components/album/AlbumMenu/AlbumMenu.astro";
+import DeleteAlbumSheet from "../../../features/catalog/components/album/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import DescribeSheet from "../../../features/catalog/components/album/DescribeSheet/DescribeSheet.astro";
+import QrDialog from "../../../features/catalog/components/album/QrDialog/QrDialog.astro";
+import MediaGrid from "../../../features/catalog/components/grid/MediaGrid/MediaGrid.astro";
+import ProcessingNotice from "../../../features/catalog/components/grid/ProcessingNotice/ProcessingNotice.astro";
+import UploadForm from "../../../features/catalog/components/upload/UploadForm/UploadForm.astro";
 import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
 import { formatCount } from "../../../features/catalog/lib/format";
 import { placeOf } from "../../../features/catalog/lib/places";

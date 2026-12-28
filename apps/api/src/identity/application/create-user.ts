@@ -1,6 +1,6 @@
 import { PasswordHasher } from "@nestjs/authentication";
 import { Injectable } from "@nestjs/common";
-import { loginInputSchema } from "@pukapuk/shared";
+import { loginInputSchema } from "@pukapuk/contract/identity";
 
 import type { User } from "../domain/entities/user.js";
 import { UsernameTakenError } from "../domain/errors.js";

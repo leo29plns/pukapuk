@@ -2,7 +2,7 @@ project:
   name: "Gallery end-to-end"
   description: "Production browser journeys on mobile and desktop profiles"
 dependsOn:
-  - "shared"
+  - "contract"
   - "test-data"
 tasks:
   e2e:

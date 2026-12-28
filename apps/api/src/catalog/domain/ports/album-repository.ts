@@ -1,4 +1,4 @@
-import type { SortOrder } from "@pukapuk/shared";
+import type { SortOrder } from "@pukapuk/contract/catalog";
 
 import type {
   AlbumOverview,

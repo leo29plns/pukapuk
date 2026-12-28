@@ -13,6 +13,22 @@
     transition:
       scale 200ms,
       filter 200ms;
+
+    &:hover {
+      filter: brightness(1.06);
+    }
+
+    &:active {
+      filter: brightness(0.94);
+      scale: 0.94;
+    }
+
+    &:disabled {
+      cursor: default;
+      filter: none;
+      scale: none;
+      opacity: 0.45;
+    }
   }
 
   .plain {
@@ -28,21 +44,5 @@
     background: var(--gradient-play);
     box-shadow: var(--shadow-color);
     color: #ffffff;
-  }
-
-  .button:hover {
-    filter: brightness(1.06);
-  }
-
-  .button:active {
-    filter: brightness(0.94);
-    scale: 0.94;
-  }
-
-  .button:disabled {
-    cursor: default;
-    filter: none;
-    scale: none;
-    opacity: 0.45;
   }
 }
