@@ -55,6 +55,8 @@ async function run(
   }
   const app = await NestFactory.createApplicationContext(CoreModule, {
     logger: false,
+    // Otherwise Nest exits by itself, without a word.
+    abortOnError: false,
   });
   try {
     console.log(await command.execute(app, input));

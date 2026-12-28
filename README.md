@@ -140,8 +140,8 @@ podman run --detach --name pukapuk \
   --env S3_BUCKET=mes-photos \
   --env S3_ENDPOINT=https://s3.fr-par.scw.cloud \
   --env S3_REGION=fr-par \
-  --env AWS_ACCESS_KEY_ID \
-  --env AWS_SECRET_ACCESS_KEY \
+  --env S3_ACCESS_KEY_ID \
+  --env S3_SECRET_ACCESS_KEY \
   pukapuk:latest
 ```
 
@@ -188,23 +188,23 @@ podman run --detach --name pukapuk \
 
 ## Configuration
 
-| Variable                                     | Défaut                                             | Rôle                                                             |
-| -------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `NODE_ENV`                                   | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
-| `PORT`                                       | `3000`                                             | Port HTTP unique en production                                   |
-| `HOST`                                       | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
-| `DATA_DIR`                                   | `/data`                                            | Originaux, dérivés et SQLite                                     |
-| `MAX_UPLOAD_BYTES`                           | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
-| `CONVERSION_THREADS`                         | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
-| `TRASH_RETENTION_DAYS`                       | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
-| `S3_BUCKET`                                  | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
-| `S3_ENDPOINT`                                | Amazon                                             | Adresse d’un autre service compatible S3                         |
-| `S3_REGION`                                  | `us-east-1`                                        | Région du bucket (`auto` pour Cloudflare R2)                     |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | aucun                                              | Clé d’accès au bucket                                            |
-| `API_ORIGIN`                                 | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
-| `WEB_DIST_DIR`                               | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
-| `WEB_ALLOWED_HOSTS`                          | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
-| `TRUST_PROXY`                                | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
+| Variable                                   | Défaut                                             | Rôle                                                             |
+| ------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`                                 | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
+| `PORT`                                     | `3000`                                             | Port HTTP unique en production                                   |
+| `HOST`                                     | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
+| `DATA_DIR`                                 | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `MAX_UPLOAD_BYTES`                         | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `CONVERSION_THREADS`                       | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
+| `TRASH_RETENTION_DAYS`                     | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
+| `S3_BUCKET`                                | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
+| `S3_ENDPOINT`                              | Amazon                                             | Adresse d’un autre service compatible S3                         |
+| `S3_REGION`                                | `us-east-1`                                        | Région du bucket (`auto` pour Cloudflare R2)                     |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | aucun                                              | Clé d’accès au bucket, obligatoire avec `S3_BUCKET`              |
+| `API_ORIGIN`                               | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
+| `WEB_DIST_DIR`                             | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
+| `WEB_ALLOWED_HOSTS`                        | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
+| `TRUST_PROXY`                              | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
 
 En production hors conteneur, après `pnpm exec moon run api:build web:build` :
 
