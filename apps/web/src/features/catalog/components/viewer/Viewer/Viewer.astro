@@ -11,10 +11,10 @@ import {
 } from "@pukapuk/contract/catalog";
 import { apiFavoritesPath } from "@pukapuk/contract/favorites";
 
-import IconButton from "@pukapuk/ui/IconButton.astro";
-import LocalTime from "@pukapuk/ui/LocalTime.astro";
-import Menu from "@pukapuk/ui/Menu.astro";
-import MenuItem from "@pukapuk/ui/MenuItem.astro";
+import IconButton from "@pukapuk/ui/IconButton.svelte";
+import LocalTime from "@pukapuk/ui/LocalTime.svelte";
+import Menu from "@pukapuk/ui/Menu.svelte";
+import MenuItem from "@pukapuk/ui/MenuItem.svelte";
 import { type MediaPosition, windowAround } from "../../../lib/navigation";
 import QrDialog from "../../album/QrDialog/QrDialog.astro";
 import CoverForm from "../CoverForm/CoverForm.astro";
@@ -169,7 +169,7 @@ const box = ({ id, width, height }: Media) => ({
               ? "Télécharger la photo"
               : "Télécharger la vidéo"}
             href={apiMediaOriginalPath(media.id)}
-            download
+            download=""
           />
           <slot name="actions" />
         </div>

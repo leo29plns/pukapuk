@@ -4,11 +4,11 @@ import {
   albumMapPath,
   mediaPath,
 } from "@pukapuk/contract/catalog";
-import Button from "@pukapuk/ui/Button.astro";
-import EmptyState from "@pukapuk/ui/EmptyState.astro";
-import IconButton from "@pukapuk/ui/IconButton.astro";
-import Notice from "@pukapuk/ui/Notice.astro";
-import PageHeader from "@pukapuk/ui/PageHeader.astro";
+import Button from "@pukapuk/ui/Button.svelte";
+import EmptyState from "@pukapuk/ui/EmptyState.svelte";
+import IconButton from "@pukapuk/ui/IconButton.svelte";
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
 import AlbumMenu from "../../../features/catalog/components/album/AlbumMenu/AlbumMenu.astro";
 import DeleteAlbumSheet from "../../../features/catalog/components/album/DeleteAlbumSheet/DeleteAlbumSheet.astro";
 import DescribeSheet from "../../../features/catalog/components/album/DescribeSheet/DescribeSheet.astro";
@@ -60,7 +60,7 @@ const error = formErrorMessage(Astro.url);
       </Button>
       <div class={styles.menu}><AlbumMenu album={album} /></div>
     </Fragment>
-    <div id="album-views" class={styles.views} slot="title-action" data-live>
+    <div id="album-views" class={styles.views} slot="titleAction" data-live>
       {
         firstVideo !== undefined && (
           <IconButton

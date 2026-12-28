@@ -1,5 +1,5 @@
 ---
-import ThemeHead from "@pukapuk/ui/ThemeHead.astro";
+import ThemeHead from "@pukapuk/ui/ThemeHead.svelte";
 
 import { readPreferences } from "../features/preferences/api/preferences";
 import transitionsUrl from "../shared/elements/page-transitions?worker&url";
@@ -43,5 +43,8 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
       <slot />
     </main>
     <slot name="navigation" />
+    <script>
+      import "@pukapuk/ui/elements";
+    </script>
   </body>
 </html>
