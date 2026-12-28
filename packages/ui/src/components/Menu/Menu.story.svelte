@@ -1,10 +1,25 @@
 <script lang="ts">
 import type { Hst as HistoireComponents } from "@histoire/plugin-svelte";
+import { onTest } from "histoire/client";
+import { expect, it } from "vitest";
 
 import MenuItem from "../MenuItem/MenuItem.svelte";
 import Menu from "./Menu.svelte";
 
 export let Hst: HistoireComponents;
+
+onTest(({ canvas }) => {
+  const menu = () => canvas.querySelector<HTMLElement>("[popover]");
+
+  it("opens from its button, and closes with a touch anywhere else", () => {
+    canvas.querySelector("button")?.click();
+    expect(menu()?.matches(":popover-open")).toBe(true);
+    document.body.dispatchEvent(
+      new PointerEvent("pointerup", { bubbles: true }),
+    );
+    expect(menu()?.matches(":popover-open")).toBe(false);
+  });
+});
 </script>
 
 <Hst.Story title="Menu">

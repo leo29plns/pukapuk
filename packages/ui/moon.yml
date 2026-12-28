@@ -6,6 +6,20 @@ tasks:
   stories:
     command: "pnpm exec histoire dev"
     preset: "server"
+  book:
+    command: "pnpm exec histoire build"
+    inputs:
+      - "@group(sources)"
+      - "@group(configs)"
+    outputs:
+      - ".histoire/dist/**/*"
+  test-stories:
+    command: "pnpm exec histoire test"
+    inputs:
+      - "@group(sources)"
+      - "@group(configs)"
+    deps:
+      - "~:typecheck"
   typecheck:
     command: "pnpm exec svelte-check --tsconfig tsconfig.json --fail-on-warnings"
     options:
