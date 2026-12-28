@@ -1,0 +1,32 @@
+{
+  "name": "@pukapuk/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.astro": "./src/components/*/*.astro",
+    "./*.svelte": "./src/components/*/*.svelte",
+    "./elements/*": "./src/elements/*.ts",
+    "./icons": "./src/components/Icon/icons.ts",
+    "./themes": "./src/themes.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/albert-sans": "5.3.1",
+    "@fontsource-variable/parkinsans": "5.3.1",
+    "@tabler/icons": "3.54.0"
+  },
+  "peerDependencies": {
+    "astro": "7.4.14",
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/svelte": "9.1.7",
+    "@types/node": "catalog:",
+    "astro": "7.4.14",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

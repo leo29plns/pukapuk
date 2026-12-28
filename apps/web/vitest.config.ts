@@ -15,6 +15,8 @@ export default getViteConfig(
       include: ["test/**/*.test.ts"],
       environment: "node",
       fileParallelism: false,
+      // Node cannot load the icons and fonts of the ui package itself.
+      server: { deps: { inline: [/@tabler\/icons/, /@fontsource/] } },
     },
   }),
 );

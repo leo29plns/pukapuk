@@ -1,11 +1,11 @@
 ---
+import Notice from "@pukapuk/ui/Notice.astro";
+import PageHeader from "@pukapuk/ui/PageHeader.astro";
 import { listUsers } from "../../features/identity/api/users";
 import NewUserForm from "../../features/identity/components/NewUserForm/NewUserForm.astro";
 import UserList from "../../features/identity/components/UserList/UserList.astro";
 import { userMessage } from "../../features/identity/lib/user-messages";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Notice from "../../shared/components/Notice/Notice.astro";
-import PageHeader from "../../shared/components/PageHeader/PageHeader.astro";
 
 const { user } = Astro.locals;
 if (user?.isAdmin !== true) {

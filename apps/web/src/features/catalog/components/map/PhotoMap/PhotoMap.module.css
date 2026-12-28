@@ -61,7 +61,7 @@
       span {
         display: block;
         block-size: 100%;
-        border: 2px solid #ffffff;
+        border: 2px solid var(--color-on-vivid);
         border-radius: 0.75rem;
         box-shadow: var(--shadow-panel);
       }

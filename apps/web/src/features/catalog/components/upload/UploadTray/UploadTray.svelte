@@ -1,8 +1,8 @@
 <script lang="ts">
-import closeIcon from "@tabler/icons/outline/x.svg?raw";
+import Button from "@pukapuk/ui/Button.svelte";
+import IconButton from "@pukapuk/ui/IconButton.svelte";
+import { closeIcon } from "@pukapuk/ui/icons";
 
-import button from "../../../../../shared/components/Button/Button.module.css";
-import iconButton from "../../../../../shared/components/IconButton/IconButton.module.css";
 import { uploadFailure, uploadMedia } from "../../../api/upload-media";
 import { MEDIA_ADDED } from "../../../elements/events";
 import {
@@ -129,22 +129,14 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
       {/if}
     </div>
     {#if queue.busy}
-      <button
-        type="button"
-        class={[button.button, button.secondary]}
-        onclick={() => queue.cancel()}
-      >
-        Annuler
-      </button>
+      <Button onclick={() => queue.cancel()}>Annuler</Button>
     {:else}
-      <button
-        type="button"
-        class={[iconButton.button, iconButton.plain]}
-        aria-label="Fermer les envois"
+      <IconButton
+        icon={closeIcon}
+        label="Fermer les envois"
+        variant="plain"
         onclick={() => queue.clear()}
-      >
-        {@html closeIcon}
-      </button>
+      />
     {/if}
   </header>
   <ul class={styles.list}>
@@ -153,13 +145,7 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
         <span class={styles.name}>{item.file.name}</span>
         <span class={styles.state}>{describe(item.state)}</span>
         {#if canRetry(item.state)}
-          <button
-            type="button"
-            class={[button.button, button.secondary]}
-            onclick={() => queue.retry(item)}
-          >
-            Réessayer
-          </button>
+          <Button onclick={() => queue.retry(item)}>Réessayer</Button>
         {/if}
         {#if item.state.status === "sending"}
           <progress

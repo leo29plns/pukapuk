@@ -1,0 +1,45 @@
+/*
+ * A theme only gives its own palette, fonts and corners. The tokens of the
+ * components come from them, in tokens.css.
+ */
+@layer tokens {
+  :root[data-theme="ios"] {
+    /* Warm grays, from the lightest to the darkest. */
+    --theme-neutral-0: #fffdfa;
+    --theme-neutral-50: #fdfbf8;
+    --theme-neutral-100: #f8f3ed;
+    --theme-neutral-150: #f4f0eb;
+    --theme-neutral-200: #ddd6ce;
+    --theme-neutral-300: #b8afa6;
+    --theme-neutral-400: #a89a8c;
+    --theme-neutral-500: #8a8178;
+    --theme-neutral-600: #786858;
+    --theme-neutral-700: #625b54;
+    --theme-neutral-750: #4b4541;
+    --theme-neutral-800: #3f3a36;
+    --theme-neutral-850: #35302d;
+    --theme-neutral-900: #272321;
+    --theme-neutral-950: #221f1d;
+    --theme-neutral-1000: #12100f;
+
+    --theme-accent-300: #78bcff;
+    --theme-accent-400: #0a84ff;
+    --theme-accent-500: #007aff;
+    --theme-accent-600: #1b70d6;
+    --theme-accent-700: #0062cc;
+    --theme-accent-800: #0056b8;
+    /* What stays readable on the accent. */
+    --theme-on-accent: #ffffff;
+
+    /* Shadows on a light page: a warm brown is softer than black. */
+    --theme-shadow: #4a341e;
+
+    --theme-font-text: "Albert Sans Variable", system-ui, sans-serif;
+    --theme-font-title: "Parkinsans Variable", var(--theme-font-text);
+
+    --theme-radius-small: 0.75rem;
+    --theme-radius-medium: 1rem;
+    --theme-radius-large: 1.75rem;
+    --theme-radius-pill: 999rem;
+  }
+}

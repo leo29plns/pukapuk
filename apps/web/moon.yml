@@ -3,6 +3,12 @@ project:
   description: "Astro SSR pages and browser interactions"
 dependsOn:
   - "contract"
+  - "ui"
+fileGroups:
+  # Compiled with the application.
+  sources:
+    - "src/**/*"
+    - "/packages/ui/src/**/*"
 tags: ["build", "vitest"]
 env:
   ASTRO_TELEMETRY_DISABLED: "1"

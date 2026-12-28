@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { drawQrMatrix, qrFilename, qrMatrix, qrSvg } from "../lib/qr";
 
 /** Shows and exports the QR code of a path on the current site. */

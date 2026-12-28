@@ -6,10 +6,7 @@
   "dependencies": {
     "@astrojs/node": "11.1.15",
     "@astrojs/svelte": "9.1.7",
-    "@fontsource-variable/albert-sans": "5.3.1",
-    "@fontsource-variable/parkinsans": "5.3.1",
     "@pukapuk/contract": "workspace:*",
-    "@tabler/icons": "3.54.0",
     "astro": "7.4.14",
     "leaflet": "1.9.4",
     "sharp": "catalog:",
@@ -19,6 +16,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@pukapuk/ui": "workspace:*",
     "@types/leaflet": "1.9.23",
     "@types/node": "catalog:",
     "svelte-check": "4.7.9",

@@ -1,0 +1,12 @@
+---
+import { favoritesPath } from "@pukapuk/contract/favorites";
+import TabBar from "@pukapuk/ui/TabBar.astro";
+---
+
+<TabBar
+  label="Navigation principale"
+  tabs={[
+    { href: "/", icon: "photo", label: "Albums" },
+    { href: favoritesPath(), icon: "star", label: "Favoris" },
+  ]}
+/>

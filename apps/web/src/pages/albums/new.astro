@@ -1,9 +1,9 @@
 ---
+import Notice from "@pukapuk/ui/Notice.astro";
+import PageHeader from "@pukapuk/ui/PageHeader.astro";
 import NewAlbumForm from "../../features/catalog/components/album/NewAlbumForm/NewAlbumForm.astro";
 import { formErrorMessage } from "../../features/catalog/lib/album-forms";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Notice from "../../shared/components/Notice/Notice.astro";
-import PageHeader from "../../shared/components/PageHeader/PageHeader.astro";
 
 const error = formErrorMessage(Astro.url);
 ---

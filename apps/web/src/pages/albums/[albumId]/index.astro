@@ -4,7 +4,11 @@ import {
   albumMapPath,
   mediaPath,
 } from "@pukapuk/contract/catalog";
-
+import Button from "@pukapuk/ui/Button.astro";
+import EmptyState from "@pukapuk/ui/EmptyState.astro";
+import IconButton from "@pukapuk/ui/IconButton.astro";
+import Notice from "@pukapuk/ui/Notice.astro";
+import PageHeader from "@pukapuk/ui/PageHeader.astro";
 import AlbumMenu from "../../../features/catalog/components/album/AlbumMenu/AlbumMenu.astro";
 import DeleteAlbumSheet from "../../../features/catalog/components/album/DeleteAlbumSheet/DeleteAlbumSheet.astro";
 import DescribeSheet from "../../../features/catalog/components/album/DescribeSheet/DescribeSheet.astro";
@@ -16,11 +20,6 @@ import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
 import { formatCount } from "../../../features/catalog/lib/format";
 import { placeOf } from "../../../features/catalog/lib/places";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Button from "../../../shared/components/Button/Button.astro";
-import EmptyState from "../../../shared/components/EmptyState/EmptyState.astro";
-import IconButton from "../../../shared/components/IconButton/IconButton.astro";
-import Notice from "../../../shared/components/Notice/Notice.astro";
-import PageHeader from "../../../shared/components/PageHeader/PageHeader.astro";
 import styles from "../../_views/album.module.css";
 import { loadAlbum } from "../../_views/collection";
 
