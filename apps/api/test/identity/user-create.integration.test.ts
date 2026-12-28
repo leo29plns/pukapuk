@@ -97,6 +97,14 @@ describe("puka", () => {
         code: 1,
         stderr: "S3_BUCKET is not set: there is no bucket to migrate to\n",
       });
+      expect(
+        await puka(directory, ["storage:migrate"], {
+          env: { S3_BUCKET: "gallery" },
+        }),
+      ).toMatchObject({
+        code: 1,
+        stderr: "S3_BUCKET needs S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY\n",
+      });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

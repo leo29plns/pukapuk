@@ -32,8 +32,12 @@ describe("configuration and database", () => {
     try {
       expect(storageConfig().s3).toBeNull();
       vi.stubEnv("S3_BUCKET", "gallery");
+      expect(() => storageConfig()).toThrow("needs S3_ACCESS_KEY_ID");
+      vi.stubEnv("S3_ACCESS_KEY_ID", "id");
+      vi.stubEnv("S3_SECRET_ACCESS_KEY", "secret");
       expect(storageConfig().s3).toEqual({
         bucket: "gallery",
+        credentials: { accessKeyId: "id", secretAccessKey: "secret" },
         endpoint: "https://s3.example.com",
         forcePathStyle: true,
       });

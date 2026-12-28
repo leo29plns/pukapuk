@@ -4,13 +4,22 @@ import { registerAs } from "@nestjs/config";
 
 import { type Environment, envSchema } from "./env.schema.js";
 
-/** The keys come from AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY. */
 function bucketOptions(env: Environment) {
   if (env.S3_BUCKET === undefined) {
     return null;
   }
+  const { S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env;
+  if (S3_ACCESS_KEY_ID === undefined || S3_SECRET_ACCESS_KEY === undefined) {
+    throw new Error(
+      "S3_BUCKET needs S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY",
+    );
+  }
   return {
     bucket: env.S3_BUCKET,
+    credentials: {
+      accessKeyId: S3_ACCESS_KEY_ID,
+      secretAccessKey: S3_SECRET_ACCESS_KEY,
+    },
     ...(env.S3_REGION === undefined ? {} : { region: env.S3_REGION }),
     // Other services rarely have one host name per bucket.
     ...(env.S3_ENDPOINT === undefined
