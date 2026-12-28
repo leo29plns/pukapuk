@@ -18,11 +18,11 @@
     "svelte": "5.60.2"
   },
   "devDependencies": {
-    "@histoire/plugin-svelte": "1.0.0-beta.6",
+    "@histoire/plugin-svelte": "1.0.0-beta.7",
     "@pukapuk/tsconfig": "workspace:*",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "catalog:",
-    "histoire": "1.0.0-beta.6",
+    "histoire": "1.0.0-beta.7",
     "svelte": "5.60.2",
     "svelte-check": "4.7.9",
     "typescript": "catalog:",
