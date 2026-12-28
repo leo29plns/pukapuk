@@ -4,14 +4,12 @@
     grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
     gap: 1.5rem 1rem;
     padding-inline: var(--page-inset);
-  }
 
-  .grid > li {
-    min-inline-size: 0;
-  }
+    > li {
+      min-inline-size: 0;
+    }
 
-  @media (min-width: 48rem) {
-    .grid {
+    @media (min-width: 48rem) {
       grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
       gap: 2rem 1.5rem;
     }

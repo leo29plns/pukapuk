@@ -37,6 +37,7 @@
     --gradient-orange: linear-gradient(#ffb84d, #ee7a0b);
     --gradient-red: linear-gradient(#ff8177, #d8302a);
     --gradient-gray: linear-gradient(#aba298, #776e66);
+
     /* A bright upper edge and a short shadow, as on a lit object. */
     --shadow-control:
       inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 14%)),

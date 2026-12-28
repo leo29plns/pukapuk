@@ -9,6 +9,10 @@
     color: var(--color-muted);
     text-align: center;
     text-wrap: balance;
+
+    > :is(a, button) {
+      margin-block-start: 1rem;
+    }
   }
 
   .icon {
@@ -21,9 +25,5 @@
     color: var(--color-text);
     font-family: var(--font-title);
     font-size: 1.375rem;
-  }
-
-  .root > :is(a, button) {
-    margin-block-start: 1rem;
   }
 }

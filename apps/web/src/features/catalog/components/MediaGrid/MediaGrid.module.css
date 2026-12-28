@@ -1,10 +1,10 @@
 @layer components {
   .root {
     display: block;
-  }
 
-  .root[data-selecting] {
-    --selection-display: grid;
+    &[data-selecting] {
+      --selection-display: grid;
+    }
   }
 
   .frame {
@@ -23,10 +23,8 @@
     );
     grid-template-columns: repeat(var(--column-count), 1fr);
     gap: var(--gap);
-  }
 
-  @container (min-width: 48rem) {
-    .grid {
+    @container (min-width: 48rem) {
       --column-count: 6;
     }
   }

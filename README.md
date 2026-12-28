@@ -42,7 +42,7 @@ pnpm dev
 - `packages/shared` : schémas zod, types et constructeurs d’URL, seul contrat entre l’API et le site.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Les états, les enfants et les variantes d’une classe s’imbriquent dans son bloc. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
 
 Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/shared`, et ses couleurs de barre dans `features/preferences/theme-colors.ts`.
 

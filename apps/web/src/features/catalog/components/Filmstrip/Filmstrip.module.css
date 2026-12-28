@@ -5,6 +5,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-block: 0.25rem;
+
     /* The first and the last thumbnails also reach the middle. */
     padding-inline: calc(50% - var(--control-size) / 2);
     scrollbar-width: none;
@@ -30,19 +31,19 @@
       opacity 200ms ease,
       translate 200ms ease;
     translate: calc(var(--pitch) * var(--gap));
-  }
 
-  .thumbnail:hover {
-    opacity: 0.85;
-  }
+    &:hover {
+      opacity: 0.85;
+    }
 
-  .thumbnail[aria-current] {
-    opacity: 1;
-  }
+    &[aria-current] {
+      opacity: 1;
+    }
 
-  .thumbnail img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
   }
 }

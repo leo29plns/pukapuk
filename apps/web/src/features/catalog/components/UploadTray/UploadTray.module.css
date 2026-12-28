@@ -44,6 +44,10 @@
     gap: 0.25rem 0.5rem;
     align-items: center;
     font-size: 0.875rem;
+
+    &[data-state="failed"] button {
+      grid-row: span 2;
+    }
   }
 
   .name {
@@ -54,15 +58,11 @@
 
   .state {
     color: var(--color-muted);
-  }
 
-  .item[data-state="failed"] .state {
-    grid-row: 2;
-    color: var(--color-danger);
-  }
-
-  .item[data-state="failed"] button {
-    grid-row: span 2;
+    .item[data-state="failed"] & {
+      grid-row: 2;
+      color: var(--color-danger);
+    }
   }
 
   .progress {

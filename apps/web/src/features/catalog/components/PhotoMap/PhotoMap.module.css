@@ -5,22 +5,6 @@
     min-block-size: 0;
   }
 
-  /* Leaflet stacks its layers up to 1000: they stay under the menus. */
-  .canvas {
-    flex: 1;
-    min-block-size: 0;
-    isolation: isolate;
-    background: var(--color-fill);
-    font: inherit;
-  }
-
-  .compact .canvas {
-    flex: none;
-    block-size: 13rem;
-    border-radius: var(--radius-medium) var(--radius-medium) 0 0;
-    isolation: auto;
-  }
-
   .panel:not([hidden]) {
     display: grid;
     gap: 0.5rem;
@@ -50,55 +34,73 @@
     block-size: 4.5rem;
     overflow: hidden;
     border-radius: 0.5rem;
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
   }
 
-  .link img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
+  /* Leaflet stacks its layers up to 1000: they stay under the menus. */
+  .canvas {
+    flex: 1;
+    min-block-size: 0;
+    isolation: isolate;
+    background: var(--color-fill);
+    font: inherit;
 
-  .canvas :global(.photo-marker span) {
-    display: block;
-    block-size: 100%;
-    border: 2px solid #ffffff;
-    border-radius: 0.75rem;
-    box-shadow: var(--shadow-panel);
-  }
+    .compact & {
+      flex: none;
+      block-size: 13rem;
+      border-radius: var(--radius-medium) var(--radius-medium) 0 0;
+      isolation: auto;
+    }
 
-  .canvas :global(.photo-marker img) {
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: 0.625rem;
-    object-fit: cover;
-  }
+    :global(.photo-marker) {
+      span {
+        display: block;
+        block-size: 100%;
+        border: 2px solid #ffffff;
+        border-radius: 0.75rem;
+        box-shadow: var(--shadow-panel);
+      }
 
-  .canvas :global(.photo-marker b) {
-    position: absolute;
-    inset-block-start: -0.5rem;
-    inset-inline-end: -0.5rem;
-    min-inline-size: 1.5rem;
-    padding-inline: 0.375rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent-fill);
-    color: var(--color-accent-contrast);
-    font-size: 0.8125rem;
-    line-height: 1.5rem;
-    text-align: center;
-  }
+      img {
+        inline-size: 100%;
+        block-size: 100%;
+        border-radius: 0.625rem;
+        object-fit: cover;
+      }
 
-  .canvas :global(.leaflet-bar) {
-    margin: 0 0.75rem 0.75rem;
-    border: 0;
-    border-radius: var(--radius-medium);
-    overflow: hidden;
-    box-shadow: var(--shadow-panel);
-  }
+      b {
+        position: absolute;
+        inset-block-start: -0.5rem;
+        inset-inline-end: -0.5rem;
+        min-inline-size: 1.5rem;
+        padding-inline: 0.375rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-accent-fill);
+        color: var(--color-accent-contrast);
+        font-size: 0.8125rem;
+        line-height: 1.5rem;
+        text-align: center;
+      }
+    }
 
-  .canvas :global(.leaflet-bar a) {
-    inline-size: var(--control-size);
-    block-size: var(--control-size);
-    line-height: var(--control-size);
-    color: #1c1a19;
+    :global(.leaflet-bar) {
+      margin: 0 0.75rem 0.75rem;
+      border: 0;
+      border-radius: var(--radius-medium);
+      overflow: hidden;
+      box-shadow: var(--shadow-panel);
+
+      a {
+        inline-size: var(--control-size);
+        block-size: var(--control-size);
+        line-height: var(--control-size);
+        color: #1c1a19;
+      }
+    }
   }
 }

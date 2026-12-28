@@ -25,10 +25,10 @@
     filter: drop-shadow(0 0 1rem rgb(0 0 0 / 50%));
     pointer-events: none;
     transition: opacity 200ms;
-  }
 
-  .slide[data-paused] .paused {
-    opacity: 0.85;
+    .slide[data-paused] & {
+      opacity: 0.85;
+    }
   }
 
   .about {
@@ -65,9 +65,11 @@
     gap: 1rem;
   }
 
-  .sound[aria-pressed="true"] .off,
-  .sound[aria-pressed="false"] .on {
-    display: none;
+  .sound {
+    &[aria-pressed="true"] .off,
+    &[aria-pressed="false"] .on {
+      display: none;
+    }
   }
 
   /* A thin line in a target tall enough for a finger. */
@@ -86,20 +88,20 @@
       0 100% / 100% 0.1875rem no-repeat;
     cursor: pointer;
     transition: background-size 200ms;
-  }
 
-  .progress:is(:hover, :focus-visible, :active) {
-    background-size: 100% 0.5rem;
-  }
+    &:is(:hover, :focus-visible, :active) {
+      background-size: 100% 0.5rem;
+    }
 
-  .progress::-webkit-slider-thumb {
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    appearance: none;
-  }
+    &::-webkit-slider-thumb {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      appearance: none;
+    }
 
-  .progress::-moz-range-thumb {
-    border: 0;
-    background: none;
+    &::-moz-range-thumb {
+      border: 0;
+      background: none;
+    }
   }
 }

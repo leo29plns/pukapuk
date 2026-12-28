@@ -7,9 +7,9 @@
   .status {
     color: var(--color-muted);
     font-size: 0.875rem;
-  }
 
-  .status:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
 }

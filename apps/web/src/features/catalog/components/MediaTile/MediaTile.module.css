@@ -4,10 +4,8 @@
     grid-column: span var(--columns);
     grid-row: span var(--rows);
     background: var(--color-surface);
-  }
 
-  @container (min-width: 48rem) {
-    .tile {
+    @container (min-width: 48rem) {
       grid-column: span var(--wide-columns);
       grid-row: span var(--wide-rows);
     }
@@ -17,11 +15,11 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-  }
 
-  .link:focus-visible {
-    z-index: 1;
-    outline-offset: -0.1875rem;
+    &:focus-visible {
+      z-index: 1;
+      outline-offset: -0.1875rem;
+    }
   }
 
   .image {
@@ -29,10 +27,10 @@
     block-size: 100%;
     object-fit: cover;
     transition: opacity 200ms;
-  }
 
-  .link:hover .image {
-    opacity: 0.88;
+    .link:hover & {
+      opacity: 0.88;
+    }
   }
 
   .duration {
@@ -78,17 +76,15 @@
     border-block-start-color: var(--color-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 4s;
+    }
   }
 
   @keyframes spin {
     to {
       rotate: 1turn;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .spinner {
-      animation-duration: 4s;
     }
   }
 
@@ -101,30 +97,30 @@
     padding: 0.5rem;
     cursor: pointer;
     transition: background-color 200ms;
-  }
 
-  .check svg {
-    --icon-size: 1.5rem;
+    svg {
+      --icon-size: 1.5rem;
 
-    padding: 0.1875rem;
-    border: 1px solid #ffffff;
-    border-radius: 50%;
-    background: rgb(0 0 0 / 30%);
-    color: transparent;
-    stroke-width: 3;
-  }
+      padding: 0.1875rem;
+      border: 1px solid #ffffff;
+      border-radius: 50%;
+      background: rgb(0 0 0 / 30%);
+      color: transparent;
+      stroke-width: 3;
+    }
 
-  .check:has(:checked) {
-    background: rgb(255 255 255 / 35%);
-  }
+    &:has(:checked) {
+      background: rgb(255 255 255 / 35%);
 
-  .check:has(:checked) svg {
-    background: var(--color-accent-fill);
-    color: var(--color-accent-contrast);
-  }
+      svg {
+        background: var(--color-accent-fill);
+        color: var(--color-accent-contrast);
+      }
+    }
 
-  .check:has(:focus-visible) {
-    outline: 0.1875rem solid var(--color-accent);
-    outline-offset: -0.1875rem;
+    &:has(:focus-visible) {
+      outline: 0.1875rem solid var(--color-accent);
+      outline-offset: -0.1875rem;
+    }
   }
 }

@@ -1,5 +1,8 @@
 @layer components {
   .viewer {
+    /* Keeps the native controls of a video above the filmstrip and the caption. */
+    --footer: 9rem;
+
     position: fixed;
     inset: 0;
     display: block;
@@ -8,6 +11,16 @@
     color: var(--color-text);
     color-scheme: dark;
     touch-action: pan-y pinch-zoom;
+
+    &[data-immersive] :is(.top, .bottom, .arrow),
+    &[data-details] :is(.bottom, .arrow) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    &:has(.note:not(:empty)) {
+      --footer: 12.5rem;
+    }
   }
 
   /* The details wait under the picture, as in the photos of a phone. */
@@ -54,6 +67,11 @@
     display: grid;
     place-items: center;
     translate: calc(var(--side, 0) * (100% + 1rem));
+
+    &:has(video, [data-kind="video"]) {
+      inset-block-end: calc(var(--footer) + env(safe-area-inset-bottom));
+      inset-block-start: calc(4rem + env(safe-area-inset-top));
+    }
   }
 
   /* The box has the exact shape of the picture, so transitions can grow it. */
@@ -63,37 +81,30 @@
     aspect-ratio: var(--ratio);
     background: var(--placeholder) center / cover;
     user-select: none;
+
+    .panel:has(video, [data-kind="video"]) & {
+      inline-size: min(
+        100vw,
+        (
+          100dvh -
+          4rem -
+          var(--footer) -
+          env(safe-area-inset-bottom) -
+          env(safe-area-inset-top)
+        ) *
+        var(--ratio)
+      );
+    }
   }
 
+  /* Each has a transition name, to stay above the picture while it grows or
+     shrinks. */
   .top,
   .bottom,
   .arrow {
     transition:
       opacity 200ms,
       visibility 200ms;
-  }
-
-  /* Named, the controls stay above the picture while it grows or shrinks. */
-  .top {
-    view-transition-name: viewer-top;
-  }
-
-  .bottom {
-    view-transition-name: viewer-bottom;
-  }
-
-  .previous {
-    view-transition-name: viewer-previous;
-  }
-
-  .next {
-    view-transition-name: viewer-next;
-  }
-
-  .viewer[data-immersive] :is(.top, .bottom, .arrow),
-  .viewer[data-details] :is(.bottom, .arrow) {
-    opacity: 0;
-    visibility: hidden;
   }
 
   .top {
@@ -107,20 +118,21 @@
     padding-block: max(0.5rem, env(safe-area-inset-top)) 1.5rem;
     padding-inline: var(--page-inset);
     background: linear-gradient(var(--color-caption-shade), transparent);
+    view-transition-name: viewer-top;
   }
 
   .caption {
     min-inline-size: 0;
     font-size: 0.8125rem;
     text-align: center;
-  }
 
-  .caption h1 {
-    overflow: hidden;
-    font-size: 0.9375rem;
-    letter-spacing: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    h1 {
+      overflow: hidden;
+      font-size: 0.9375rem;
+      letter-spacing: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .bottom {
@@ -131,6 +143,7 @@
     gap: 0.5rem;
     padding-block: 1.5rem max(1rem, env(safe-area-inset-bottom));
     background: linear-gradient(transparent, var(--color-caption-shade));
+    view-transition-name: viewer-bottom;
   }
 
   .note {
@@ -146,10 +159,10 @@
     text-align: center;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-  }
 
-  .note:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
 
   .actions {
@@ -163,49 +176,23 @@
   .arrow {
     position: absolute;
     inset-block-start: calc(50% - var(--control-size) / 2);
+
+    /* Touch screens swipe instead. */
+    @media (pointer: coarse) {
+      &:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
   }
 
   .previous {
     inset-inline-start: 1rem;
+    view-transition-name: viewer-previous;
   }
 
   .next {
     inset-inline-end: 1rem;
-  }
-
-  /* Touch screens swipe instead. */
-  @media (pointer: coarse) {
-    .arrow:not(:focus-visible) {
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-
-  /* Keeps the native controls of a video above the filmstrip and the caption. */
-  .viewer {
-    --footer: 9rem;
-  }
-
-  .viewer:has(.note:not(:empty)) {
-    --footer: 12.5rem;
-  }
-
-  .panel:has(video, [data-kind="video"]) {
-    inset-block-end: calc(var(--footer) + env(safe-area-inset-bottom));
-    inset-block-start: calc(4rem + env(safe-area-inset-top));
-  }
-
-  .panel:has(video, [data-kind="video"]) .media {
-    inline-size: min(
-      100vw,
-      (
-        100dvh -
-        4rem -
-        var(--footer) -
-        env(safe-area-inset-bottom) -
-        env(safe-area-inset-top)
-      ) *
-      var(--ratio)
-    );
+    view-transition-name: viewer-next;
   }
 }

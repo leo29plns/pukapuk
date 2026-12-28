@@ -15,13 +15,13 @@
     gap: 0.5rem;
     padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
     padding-inline: var(--page-inset);
-  }
 
-  .top h1 {
-    overflow: hidden;
-    font-size: 1.0625rem;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    h1 {
+      overflow: hidden;
+      font-size: 1.0625rem;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }
