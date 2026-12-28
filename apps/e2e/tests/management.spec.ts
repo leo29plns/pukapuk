@@ -110,8 +110,8 @@ test("leaves the selection without keeping any choice", async ({
 }, testInfo) => {
   const album = await createPhotoAlbum(
     page,
-    // Without accents, which a browser drops where the system has no language.
-    `Choix ${testInfo.project.name}`,
+    // Some browsers change the accents and the spaces of a file name.
+    `Choix-${testInfo.project.name.replaceAll(" ", "-")}`,
     3,
   );
   try {
