@@ -1,5 +1,18 @@
 # pukapuk
 
+## 0.4.0
+
+### Minor Changes
+
+- 059868c: Un administrateur gère les comptes dans « Utilisateurs » : il en voit la liste, en crée, en supprime et change leur mot de passe. Pour en nommer un, lancer `puka user:admin <nom>` dans le conteneur
+- 11ed0d0: Toutes les commandes d’administration se lancent avec `puka <commande>` dans le conteneur, et remplacent les anciens chemins `node apps/api/dist/…cli.js`. La nouvelle commande `puka storage:migrate` copie une galerie existante vers un bucket S3, puis libère le volume avec `--remove-local`
+
+### Patch Changes
+
+- 21f282b: La bande de vignettes de la visionneuse donne accès à toutes les photos de l’album, et plus seulement aux 20 précédentes et aux 20 suivantes
+- afea7ea: Les favoris ont le même espace sous leur titre que la liste des albums
+- 9b10bee: En quittant la visionneuse après avoir fait défiler beaucoup de photos, l’album s’ouvre sur la dernière photo vue et l’animation de retour joue toujours. Avant, elle disparaissait dès que la photo était loin de la première ouverte
+
 ## 0.3.1
 
 ### Patch Changes
