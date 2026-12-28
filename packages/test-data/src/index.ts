@@ -6,11 +6,10 @@ import {
   albumSummarySchema,
   type PhotoMedia,
   photoMediaSchema,
-  type User,
-  userSchema,
   type VideoMedia,
   videoMediaSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/shared/catalog";
+import { type User, userSchema } from "@pukapuk/shared/identity";
 
 /** Default seed used by the deterministic test-data factories. */
 export const DEFAULT_TEST_SEED = 20261222;

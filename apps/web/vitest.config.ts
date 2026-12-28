@@ -5,8 +5,10 @@ export default getViteConfig(
   defineConfig({
     resolve: {
       alias: {
-        "astro:env/server": new URL("./test/astro-env.ts", import.meta.url)
-          .pathname,
+        "astro:env/server": new URL(
+          "./test/helpers/astro-env.ts",
+          import.meta.url,
+        ).pathname,
       },
     },
     test: {

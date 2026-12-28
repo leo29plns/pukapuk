@@ -1,4 +1,4 @@
-import type { AlbumSummary } from "@pukapuk/shared";
+import type { AlbumSummary } from "@pukapuk/shared/catalog";
 
 import { expect, type Page, settleViewTransition, test } from "./fixtures.js";
 import {

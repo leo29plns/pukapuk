@@ -2,7 +2,7 @@ import {
   apiMediaDetailPath,
   mediaSchema,
   type UpdateMediaInput,
-} from "@pukapuk/shared";
+} from "@pukapuk/shared/catalog";
 
 import { apiData } from "../../../shared/api/client";
 

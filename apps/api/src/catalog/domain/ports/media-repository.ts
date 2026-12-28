@@ -1,4 +1,4 @@
-import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
+import type { MediaMetadata, SortOrder } from "@pukapuk/shared/catalog";
 
 import type {
   MediaRecord,

@@ -1,4 +1,4 @@
-import { albumDetailSchema } from "@pukapuk/shared";
+import { albumDetailSchema } from "@pukapuk/shared/catalog";
 
 import { expect, test } from "./fixtures.js";
 import { appUrl, deleteAlbumApi, fixturePath } from "./helpers.js";

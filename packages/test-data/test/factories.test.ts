@@ -2,9 +2,9 @@ import {
   albumDetailSchema,
   albumSummarySchema,
   photoMediaSchema,
-  userSchema,
   videoMediaSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/shared/catalog";
+import { userSchema } from "@pukapuk/shared/identity";
 import { describe, expect, it } from "vitest";
 
 import { createTestDataFactories, DEFAULT_TEST_SEED } from "../src/index.js";

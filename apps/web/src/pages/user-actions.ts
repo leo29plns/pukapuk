@@ -1,10 +1,10 @@
+import { idSchema } from "@pukapuk/shared/common";
 import {
   createUserInputSchema,
-  idSchema,
   resetPasswordInputSchema,
   userPath,
   usersPath,
-} from "@pukapuk/shared";
+} from "@pukapuk/shared/identity";
 import type { APIRoute } from "astro";
 
 import {
@@ -13,7 +13,7 @@ import {
   resetPassword,
 } from "../features/identity/api/users";
 import { ApiRequestError } from "../shared/api/client";
-import { seeOther, withParameter } from "../shared/navigation";
+import { seeOther, withParameter } from "../shared/lib/navigation";
 
 const failed = (path: string, error: string): string =>
   withParameter(path, "error", error);

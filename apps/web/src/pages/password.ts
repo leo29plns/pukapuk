@@ -1,11 +1,14 @@
-import { accountPath, changePasswordInputSchema } from "@pukapuk/shared";
+import {
+  accountPath,
+  changePasswordInputSchema,
+} from "@pukapuk/shared/identity";
 import type { APIRoute } from "astro";
 
 import {
   changePassword,
   withSessionCookie,
 } from "../features/identity/api/session";
-import { seeOther, withParameter } from "../shared/navigation";
+import { seeOther, withParameter } from "../shared/lib/navigation";
 
 const errors: Record<number, string> = { 403: "password", 429: "throttle" };
 

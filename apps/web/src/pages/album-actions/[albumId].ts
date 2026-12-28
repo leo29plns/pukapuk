@@ -1,10 +1,10 @@
 import {
   albumEditPath,
   albumPath,
-  idSchema,
   sortOrderSchema,
   updateAlbumInputSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/shared/catalog";
+import { idSchema } from "@pukapuk/shared/common";
 import type { APIRoute } from "astro";
 
 import {
@@ -19,7 +19,11 @@ import {
   albumActions,
   selectedMediaIds,
 } from "../../features/catalog/lib/album-forms";
-import { internalNext, seeOther, withParameter } from "../../shared/navigation";
+import {
+  internalNext,
+  seeOther,
+  withParameter,
+} from "../../shared/lib/navigation";
 
 interface ActionContext {
   request: Request;

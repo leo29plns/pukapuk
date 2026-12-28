@@ -1,3 +1,3 @@
-export { PurgeTrash } from "./application/purge-trash.js";
-export { StartLibrary } from "./application/start-library.js";
+export { PurgeTrash } from "./application/library/purge-trash.js";
+export { StartLibrary } from "./application/library/start-library.js";
 export { CatalogModule } from "./catalog.module.js";
