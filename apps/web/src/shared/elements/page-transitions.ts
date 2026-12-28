@@ -5,7 +5,7 @@ import {
   type SharedShape,
   takeTransition,
 } from "./pending-transition";
-import { keepScroll } from "./scroll-memory";
+import { keepScroll, takeOverScroll } from "./scroll-memory";
 
 const SHARED_NAME = "shared-media";
 
@@ -19,6 +19,9 @@ document.addEventListener("click", (event) => {
   const pending = link === null ? null : transitionOf(link);
   if (pending !== null) {
     rememberTransition(pending);
+    if (pending.type === "open") {
+      takeOverScroll();
+    }
   }
   if (
     link?.hasAttribute("data-history-back") &&
@@ -199,16 +202,17 @@ function bringBack(element: HTMLElement | undefined): void {
   }
   const { top, bottom } = element.getBoundingClientRect();
   if (bottom <= 0 || top >= window.innerHeight) {
-    // Safari would otherwise return to the first picture after the load.
-    history.scrollRestoration = "manual";
-    window.addEventListener(
-      "pagehide",
-      () => {
-        history.scrollRestoration = "auto";
-      },
-      { once: true },
-    );
+    takeOverScroll();
     element.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  // Those waiting for a scroll would appear one by one during the change.
+  for (const image of document.querySelectorAll<HTMLImageElement>(
+    'img[loading="lazy"]',
+  )) {
+    if (isNearScreen(image)) {
+      image.loading = "eager";
+      image.decoding = "sync";
+    }
   }
 }
 

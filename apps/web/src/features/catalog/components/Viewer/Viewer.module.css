@@ -73,6 +73,23 @@
       visibility 200ms;
   }
 
+  /* Named, the controls stay above the picture while it grows or shrinks. */
+  .top {
+    view-transition-name: viewer-top;
+  }
+
+  .bottom {
+    view-transition-name: viewer-bottom;
+  }
+
+  .previous {
+    view-transition-name: viewer-previous;
+  }
+
+  .next {
+    view-transition-name: viewer-next;
+  }
+
   .viewer[data-immersive] :is(.top, .bottom, .arrow),
   .viewer[data-details] :is(.bottom, .arrow) {
     opacity: 0;
