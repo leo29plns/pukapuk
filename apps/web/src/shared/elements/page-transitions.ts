@@ -5,11 +5,33 @@ import {
   type SharedShape,
   takeTransition,
 } from "./pending-transition";
-import { keepScroll } from "./scroll-memory";
+import {
+  keepScroll,
+  rememberLastSeen,
+  takeLastSeen,
+  takeOverScroll,
+} from "./scroll-memory";
 
 const SHARED_NAME = "shared-media";
 
 keepScroll();
+showLastSeen();
+
+// Kept in memory, a page does not run again.
+window.addEventListener("pageshow", ({ persisted }) => {
+  if (persisted) {
+    showLastSeen();
+  }
+});
+
+// Whatever the way back: this button, the one of the browser or a gesture.
+window.addEventListener("pagehide", () => {
+  const link = closeLink();
+  const key = link?.dataset.transitionKey;
+  if (link !== null && key !== undefined) {
+    rememberLastSeen(link.pathname, key);
+  }
+});
 
 document.addEventListener("click", (event) => {
   const link =
@@ -19,6 +41,9 @@ document.addEventListener("click", (event) => {
   const pending = link === null ? null : transitionOf(link);
   if (pending !== null) {
     rememberTransition(pending);
+    if (pending.type === "open") {
+      takeOverScroll();
+    }
   }
   if (
     link?.hasAttribute("data-history-back") &&
@@ -79,11 +104,13 @@ function transitionOf(link: HTMLAnchorElement): PendingTransition | null {
   return isTransitionType(type) ? { type, key, from: location.href } : null;
 }
 
+function closeLink(): HTMLAnchorElement | null {
+  return document.querySelector('a[data-transition="close"]');
+}
+
 /** The browser's back button moves the picture as the one of the page does. */
 function goingBack(): PendingTransition | null {
-  const link = document.querySelector<HTMLAnchorElement>(
-    'a[data-transition="close"]',
-  );
+  const link = closeLink();
   return link === null ? null : transitionOf(link);
 }
 
@@ -188,6 +215,14 @@ function sharedElement(
   );
 }
 
+/** Opens an album where the viewer left it, before its first frame. */
+function showLastSeen(): void {
+  const key = takeLastSeen(location.pathname);
+  if (key !== null) {
+    bringBack(sharedElement(key, null));
+  }
+}
+
 /**
  * The page left may show another picture than the one it opened with, after a
  * few swipes: the page entered goes to it, as its own scroll position is that
@@ -197,18 +232,20 @@ function bringBack(element: HTMLElement | undefined): void {
   if (element === undefined) {
     return;
   }
-  const { top, bottom } = element.getBoundingClientRect();
-  if (bottom <= 0 || top >= window.innerHeight) {
-    // Safari would otherwise return to the first picture after the load.
-    history.scrollRestoration = "manual";
-    window.addEventListener(
-      "pagehide",
-      () => {
-        history.scrollRestoration = "auto";
-      },
-      { once: true },
-    );
+  const { top, bottom, height } = element.getBoundingClientRect();
+  const visible = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+  if (visible < height / 2) {
+    takeOverScroll();
     element.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  // Those waiting for a scroll would appear one by one during the change.
+  for (const image of document.querySelectorAll<HTMLImageElement>(
+    'img[loading="lazy"]',
+  )) {
+    if (isNearScreen(image)) {
+      image.loading = "eager";
+      image.decoding = "sync";
+    }
   }
 }
 
