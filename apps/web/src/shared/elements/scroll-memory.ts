@@ -1,4 +1,5 @@
 const STORAGE_KEY = "pukapuk:scroll";
+const LAST_SEEN_KEY = "pukapuk:last-seen";
 
 /**
  * Browsers find the scroll position of a page again when going back, but not
@@ -64,4 +65,33 @@ function remember(path: string, top: number): void {
   } catch {
     // Without storage, the page opens at its top.
   }
+}
+
+/** Notes what the page left showed, for the page it was opened from. */
+export function rememberLastSeen(path: string, key: string): void {
+  try {
+    sessionStorage.setItem(LAST_SEEN_KEY, JSON.stringify([path, key]));
+  } catch {
+    // Without storage, the page opens where it was left.
+  }
+}
+
+/** Returns what was last seen from this page, once. */
+export function takeLastSeen(path: string): string | null {
+  try {
+    const stored: unknown = JSON.parse(
+      sessionStorage.getItem(LAST_SEEN_KEY) ?? "null",
+    );
+    if (
+      Array.isArray(stored) &&
+      stored[0] === path &&
+      typeof stored[1] === "string"
+    ) {
+      sessionStorage.removeItem(LAST_SEEN_KEY);
+      return stored[1];
+    }
+  } catch {
+    // Same as an absent value.
+  }
+  return null;
 }

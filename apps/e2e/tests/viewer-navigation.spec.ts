@@ -165,6 +165,30 @@ test("goes back to the last photo seen, even far from the first one", async ({
     await page.waitForLoadState();
     await expect(page.locator("html")).toHaveAttribute("data-moved", "true");
     await expect(tiles.last()).toBeInViewport();
+
+    // A gesture of the browser comes back without this transition.
+    await tiles.first().evaluate((tile: HTMLElement) => {
+      tile.scrollIntoView();
+      tile.click();
+    });
+    await settleViewTransition(page);
+    await page.waitForLoadState();
+    await page
+      .locator("[data-viewer-strip] a")
+      .last()
+      .dispatchEvent("click", { button: 0 });
+    await expect(page.locator("[data-viewer-status]")).toContainText(
+      "Photo 13",
+    );
+    await page.evaluate(() => {
+      window.addEventListener("pagehide", () => {
+        sessionStorage.removeItem("pukapuk:transition");
+      });
+      history.back();
+    });
+    await expect(page).toHaveURL(appUrl(albumPath(album.id)));
+    await settleViewTransition(page);
+    await expect(tiles.last()).toBeInViewport();
   } finally {
     await deleteAlbumApi(page, album.id);
   }
