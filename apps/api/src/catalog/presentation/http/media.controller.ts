@@ -14,7 +14,7 @@ import {
   type StreamableFile,
 } from "@nestjs/common";
 import { type NodeRequest, NodeResponse } from "@nestjs/platform-node";
-import { StorageDisk, serveFile } from "@nestjs/storage";
+import { InjectDisk, StorageDisk, serveFile } from "@nestjs/storage";
 import {
   type Media,
   type UpdateMediaInput,
@@ -29,7 +29,10 @@ import { DeleteMedia } from "../../application/media/delete-media.js";
 import { GetMedia } from "../../application/media/get-media.js";
 import { GetMediaFile } from "../../application/media/get-media-file.js";
 import { RetryMedia } from "../../application/media/retry-media.js";
-import type { MediaFileVariant } from "../../domain/entities/gallery.js";
+import {
+  type MediaFileVariant,
+  originalKey,
+} from "../../domain/entities/gallery.js";
 import { toMedia } from "./catalog.mapper.js";
 
 @Controller("api/media")
@@ -42,6 +45,7 @@ export class MediaController {
     private readonly deleteMedia: DeleteMedia,
     private readonly retryMedia: RetryMedia,
     private readonly derived: StorageDisk,
+    @InjectDisk("library") private readonly library: StorageDisk,
   ) {}
 
   @Get(":id")
@@ -101,6 +105,19 @@ export class MediaController {
     @Res({ passthrough: true }) response: NodeResponse,
   ): Promise<StreamableFile | undefined> {
     return this.serve(id, "thumbnail", request, response);
+  }
+
+  /** Downloads the file as it was added, under its own name. */
+  @Get(":id/original")
+  original(
+    @Param("id", { schema: idSchema }) id: string,
+    @Req() request: NodeRequest,
+    @Res({ passthrough: true }) response: NodeResponse,
+  ): Promise<StreamableFile | undefined> {
+    return serveFile(this.library, originalKey(this.getMedia.execute(id)), {
+      req: request,
+      res: response,
+    });
   }
 
   private async serve(

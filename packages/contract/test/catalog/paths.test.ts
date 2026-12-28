@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   albumEditPath,
   albumPath,
+  apiAlbumArchivePath,
   apiAlbumMediaPath,
   apiMediaFilePath,
+  apiMediaOriginalPath,
   apiMediaRetryPath,
   apiMediaThumbnailPath,
   mediaPath,
@@ -32,6 +34,10 @@ describe("path constructors", () => {
     expect(apiMediaThumbnailPath(mediaId)).toBe(
       `/api/media/${mediaId}/thumbnail`,
     );
+    expect(apiMediaOriginalPath(mediaId)).toBe(
+      `/api/media/${mediaId}/original`,
+    );
+    expect(apiAlbumArchivePath(albumId)).toBe(`/api/albums/${albumId}/archive`);
     expect(apiMediaRetryPath(mediaId)).toBe(`/api/media/${mediaId}/retry`);
   });
 

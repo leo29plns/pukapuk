@@ -17,6 +17,11 @@
     &:is(:hover, :active) {
       background: var(--color-fill);
     }
+
+    &:disabled {
+      background: none;
+      cursor: default;
+    }
   }
 
   .icon {

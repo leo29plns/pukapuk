@@ -1,4 +1,5 @@
 ---
+import { apiAlbumArchivePath } from "@pukapuk/contract/catalog";
 import Button from "@pukapuk/ui/Button.astro";
 import Icon from "@pukapuk/ui/Icon.astro";
 import Sheet from "@pukapuk/ui/Sheet.astro";
@@ -27,12 +28,11 @@ const { albumId, formId, returnTo } = Astro.props;
   <button
     class={styles.action}
     type="submit"
-    name="action"
-    value="cover"
-    data-selection-cover
+    formaction={apiAlbumArchivePath(albumId)}
+    data-selection-download
   >
-    <Icon name="cover" />
-    Couverture
+    <Icon name="download" />
+    Télécharger
   </button>
   <p class={styles.count} role="status" data-selection-count>
     Touchez des photos

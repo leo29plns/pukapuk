@@ -23,6 +23,14 @@ export function createDerivedDisk({ dataDir, s3 }: StorageConfig): StorageDisk {
     : new S3Disk({ ...s3, prefix: DERIVED_PREFIX });
 }
 
+/**
+ * Lets the originals be downloaded. The module keeps a folder of its own at the
+ * root of a disk: under `library`, it would pass for an album.
+ */
+export function createLibraryDisk({ dataDir, s3 }: StorageConfig): StorageDisk {
+  return s3 === null ? new LocalDisk({ root: dataDir }) : new S3Disk(s3);
+}
+
 export function createLibraryStorage(
   { s3 }: StorageConfig,
   paths: LibraryPaths,

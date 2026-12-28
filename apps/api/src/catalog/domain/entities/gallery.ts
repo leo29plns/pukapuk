@@ -83,6 +83,15 @@ export function mediaFilenames({
   };
 }
 
+/** Where the originals are, in the data volume as in a bucket. */
+export const LIBRARY_PREFIX = "library/";
+
+export function originalKey({
+  sourcePath,
+}: Pick<MediaRecord, "sourcePath">): string {
+  return `${LIBRARY_PREFIX}${sourcePath}`;
+}
+
 /** Uses the chosen cover, or the first ready medium when none is usable. */
 export function selectCover(
   album: AlbumRecord,

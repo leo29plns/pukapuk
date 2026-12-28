@@ -49,6 +49,7 @@ import { SharpPhotoMediaProcessor } from "./infrastructure/processing/sharp-phot
 import { LibraryPaths } from "./infrastructure/storage/library-paths.js";
 import {
   createDerivedDisk,
+  createLibraryDisk,
   createLibraryMigration,
   createLibraryStorage,
 } from "./infrastructure/storage/library-storage.factory.js";
@@ -77,12 +78,15 @@ function uploadDestination(directory: string) {
   imports: [
     DatabaseModule,
     FavoritesModule,
-    // Only the converted files, which the browser reads.
+    // What the browser reads.
     StorageModule.forRootAsync({
       inject: [storageConfig.KEY],
       useFactory: (config: ConfigType<typeof storageConfig>) => ({
         default: "derived",
-        disks: { derived: createDerivedDisk(config) },
+        disks: {
+          derived: createDerivedDisk(config),
+          library: createLibraryDisk(config),
+        },
       }),
     }),
     MulterModule.registerAsync({

@@ -19,6 +19,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 - [ ] Ouvrir un favori depuis `/favoris`, balayer : seuls les favoris défilent.
 - [ ] Ajouter le site à l’écran d’accueil et vérifier l’icône, le plein écran et la couleur des barres.
 - [ ] Ajouter et retirer un favori puis recharger pour confirmer sa persistance propre au compte.
+- [ ] Télécharger une photo depuis la visionneuse, puis plusieurs depuis la sélection ; ouvrir la photo et le zip sur l’appareil.
 - [ ] Télécharger les QR SVG et PNG et vérifier leur ouverture sur l’appareil.
 
 ### Navigation clavier

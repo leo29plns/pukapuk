@@ -67,11 +67,6 @@ test("creates an album, fills it, edits it and deletes it", async ({
   await expect(uploads(page)).toBeHidden();
 
   const select = page.getByRole("button", { name: "Sélectionner" });
-  await select.click();
-  await page.locator("[data-media-tile] label").last().click();
-  await expect(page.getByText("1 sélectionné")).toBeVisible();
-  await page.getByRole("button", { name: "Couverture" }).click();
-  await expect(page).toHaveURL(albumUrl);
 
   await chooseInAlbumMenu(page, title, "Nom et petit mot");
   await page.getByLabel("Nom de l’album").fill(`${title} renommé`);
@@ -115,27 +110,32 @@ test("leaves the selection without keeping any choice", async ({
 }, testInfo) => {
   const album = await createPhotoAlbum(
     page,
-    `Sélection ${testInfo.project.name}`,
+    // Without accents, which a browser drops where the system has no language.
+    `Choix ${testInfo.project.name}`,
     3,
   );
   try {
     await page.goto(appUrl(`/albums/${album.id}`));
     await page.getByRole("button", { name: "Sélectionner" }).click();
-    const cover = page.getByRole("button", { name: "Couverture" });
-    await expect(cover).toBeDisabled();
+    const download = page.getByRole("button", { name: "Télécharger" });
+    await expect(download).toBeDisabled();
     const checks = page.locator("[data-media-tile] label");
     await checks.nth(0).click();
-    await expect(cover).toBeEnabled();
+    const one = page.waitForEvent("download");
+    await download.click();
+    expect((await one).suggestedFilename()).toMatch(/\.jpg$/);
     await checks.nth(1).click();
     await expect(page.getByText("2 sélectionnés")).toBeVisible();
-    await expect(cover).toBeDisabled();
+    const several = page.waitForEvent("download");
+    await download.click();
+    expect((await several).suggestedFilename()).toBe(`${album.title}.zip`);
     await page.getByRole("button", { name: "Tout sélectionner" }).click();
     await expect(page.getByText("3 sélectionnés")).toBeVisible();
     await page.getByRole("button", { name: "Tout désélectionner" }).click();
     await expect(page.getByText("Touchez des photos")).toBeVisible();
     await checks.nth(0).click();
     await page.getByRole("button", { name: "Terminé" }).click();
-    await expect(cover).toBeHidden();
+    await expect(download).toBeHidden();
     await page.getByRole("button", { name: "Sélectionner" }).click();
     await expect(page.getByText("Touchez des photos")).toBeVisible();
   } finally {

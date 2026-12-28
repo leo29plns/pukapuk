@@ -6,6 +6,7 @@ import check from "@tabler/icons/outline/check.svg?raw";
 import back from "@tabler/icons/outline/chevron-left.svg?raw";
 import forward from "@tabler/icons/outline/chevron-right.svg?raw";
 import more from "@tabler/icons/outline/dots.svg?raw";
+import download from "@tabler/icons/outline/download.svg?raw";
 import show from "@tabler/icons/outline/eye.svg?raw";
 import hide from "@tabler/icons/outline/eye-off.svg?raw";
 import info from "@tabler/icons/outline/info-circle.svg?raw";
@@ -37,6 +38,7 @@ export const icons = {
   check,
   close,
   cover,
+  download,
   forward,
   hide,
   info,
