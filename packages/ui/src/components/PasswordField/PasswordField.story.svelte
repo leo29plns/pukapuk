@@ -7,7 +7,7 @@ export let Hst: HistoireComponents;
 </script>
 
 <Hst.Story title="PasswordField">
-  <Hst.Variant title="Mot de passe">
+  <Hst.Variant title="Password">
     <PasswordField label="Mot de passe" name="password" value="exemple" />
   </Hst.Variant>
 </Hst.Story>

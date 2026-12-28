@@ -8,7 +8,7 @@ export let Hst: HistoireComponents;
 </script>
 
 <Hst.Story title="Sheet">
-  <Hst.Variant title="À ouvrir">
+  <Hst.Variant title="To open">
     <Button data-opens="story-sheet">Supprimer…</Button>
     <Sheet id="story-sheet" title="Supprimer l’album ?">
       <p>Ses photos seront supprimées aussi.</p>

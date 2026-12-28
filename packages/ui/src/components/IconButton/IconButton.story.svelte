@@ -13,7 +13,7 @@ let disabled = false;
 </script>
 
 <Hst.Story title="IconButton">
-  <Hst.Variant title="À régler">
+  <Hst.Variant title="Playground">
     <IconButton {icon} {variant} {disabled} label="Exemple" />
     <svelte:fragment slot="controls">
       <Hst.Select bind:value={icon} options={names} title="icon" />
@@ -21,7 +21,7 @@ let disabled = false;
       <Hst.Checkbox bind:value={disabled} title="disabled" />
     </svelte:fragment>
   </Hst.Variant>
-  <Hst.Variant title="En relief"><IconButton icon="more" label="Autres actions" /></Hst.Variant>
-  <Hst.Variant title="À plat"><IconButton icon="close" label="Fermer" variant="plain" /></Hst.Variant>
-  <Hst.Variant title="Lecture"><IconButton icon="play" label="Lire la vidéo" variant="play" /></Hst.Variant>
+  <Hst.Variant title="Raised"><IconButton icon="more" label="Autres actions" /></Hst.Variant>
+  <Hst.Variant title="Plain"><IconButton icon="close" label="Fermer" variant="plain" /></Hst.Variant>
+  <Hst.Variant title="Play"><IconButton icon="play" label="Lire la vidéo" variant="play" /></Hst.Variant>
 </Hst.Story>

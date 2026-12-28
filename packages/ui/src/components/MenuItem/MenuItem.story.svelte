@@ -7,7 +7,7 @@ export let Hst: HistoireComponents;
 </script>
 
 <Hst.Story title="MenuItem">
-  <Hst.Variant title="Couleurs">
+  <Hst.Variant title="Colors">
     <MenuItem icon="logout">Gris</MenuItem>
     <MenuItem icon="qrcode" tint="blue">Bleu</MenuItem>
     <MenuItem icon="add-photo" tint="green">Vert</MenuItem>

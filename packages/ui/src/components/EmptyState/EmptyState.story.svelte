@@ -14,7 +14,7 @@ let message = "Cet album est encore vide.";
 </script>
 
 <Hst.Story title="EmptyState">
-  <Hst.Variant title="À régler">
+  <Hst.Variant title="Playground">
     <EmptyState {icon} {title} {message} />
     <svelte:fragment slot="controls">
       <Hst.Select bind:value={icon} options={names} title="icon" />
@@ -22,7 +22,7 @@ let message = "Cet album est encore vide.";
       <Hst.Text bind:value={message} title="message" />
     </svelte:fragment>
   </Hst.Variant>
-  <Hst.Variant title="Avec une action">
+  <Hst.Variant title="With an action">
     <EmptyState icon="photo" title="Aucun album" message="Créez-en un pour commencer.">
       <Button variant="primary">Nouvel album</Button>
     </EmptyState>

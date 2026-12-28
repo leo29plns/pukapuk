@@ -12,7 +12,7 @@ let required = true;
 </script>
 
 <Hst.Story title="TextField">
-  <Hst.Variant title="À régler">
+  <Hst.Variant title="Playground">
     <TextField name="example" {label} {placeholder} {multiline} {required} />
     <svelte:fragment slot="controls">
       <Hst.Text bind:value={label} title="label" />
@@ -21,8 +21,8 @@ let required = true;
       <Hst.Checkbox bind:value={required} title="required" />
     </svelte:fragment>
   </Hst.Variant>
-  <Hst.Variant title="Une ligne"><TextField label="Nom de l’album" name="title" value="Balades" /></Hst.Variant>
-  <Hst.Variant title="Plusieurs lignes">
+  <Hst.Variant title="One line"><TextField label="Nom de l’album" name="title" value="Balades" /></Hst.Variant>
+  <Hst.Variant title="Several lines">
     <TextField
       label="Petit mot"
       name="note"

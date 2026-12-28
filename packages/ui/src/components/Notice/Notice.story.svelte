@@ -7,10 +7,10 @@ export let Hst: HistoireComponents;
 </script>
 
 <Hst.Story title="Notice">
-  <Hst.Variant title="Échec">
+  <Hst.Variant title="Failure">
     <Notice>L’action n’a pas abouti. Réessayez dans un instant.</Notice>
   </Hst.Variant>
-  <Hst.Variant title="Réussite">
+  <Hst.Variant title="Success">
     <Notice tone="success">Le mot de passe a été changé.</Notice>
   </Hst.Variant>
 </Hst.Story>

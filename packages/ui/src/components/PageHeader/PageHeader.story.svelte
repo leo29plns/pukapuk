@@ -8,12 +8,12 @@ export let Hst: HistoireComponents;
 </script>
 
 <Hst.Story title="PageHeader">
-  <Hst.Variant title="Page principale">
+  <Hst.Variant title="Main page">
     <PageHeader title="Albums">
       {#snippet actions()}<IconButton icon="plus" label="Nouvel album" />{/snippet}
     </PageHeader>
   </Hst.Variant>
-  <Hst.Variant title="Avec un retour">
+  <Hst.Variant title="With a way back">
     <PageHeader title="Balades" back={{ href: "#albums", label: "Retour aux albums" }}>
       {#snippet actions()}<IconButton icon="more" label="Autres actions" />{/snippet}
       <p>3 éléments</p>

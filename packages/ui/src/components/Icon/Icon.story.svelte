@@ -10,7 +10,7 @@ const names = Object.keys(icons) as IconName[];
 </script>
 
 <Hst.Story title="Icon">
-  <Hst.Variant title="Toutes">
+  <Hst.Variant title="All">
     <ul style="display: flex; flex-wrap: wrap; gap: 0.75rem 0;">
       {#each names as name (name)}
         <li style="display: grid; gap: 0.25rem; justify-items: center; inline-size: 20%; font-size: 0.75rem;">
