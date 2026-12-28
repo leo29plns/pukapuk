@@ -1,0 +1,16 @@
+@layer ui {
+  .notice {
+    padding: 1rem;
+    border-radius: var(--radius-medium);
+  }
+
+  .danger {
+    background: var(--color-danger-surface);
+    color: var(--color-danger);
+  }
+
+  .success {
+    background: var(--color-success-surface);
+    color: var(--color-success);
+  }
+}

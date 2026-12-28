@@ -354,18 +354,9 @@ importers:
       '@astrojs/svelte':
         specifier: 9.1.7
         version: 9.1.7(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.60.2)(typescript@6.0.3)(yaml@2.9.1)
-      '@fontsource-variable/albert-sans':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource-variable/parkinsans':
-        specifier: 5.3.1
-        version: 5.3.1
       '@pukapuk/contract':
         specifier: workspace:*
         version: link:../../packages/contract
-      '@tabler/icons':
-        specifier: 3.54.0
-        version: 3.54.0
       astro:
         specifier: 7.4.14
         version: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
@@ -388,6 +379,9 @@ importers:
       '@astrojs/check':
         specifier: 0.9.12
         version: 0.9.12(prettier@3.10.2)(typescript@6.0.3)
+      '@pukapuk/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@types/leaflet':
         specifier: 1.9.23
         version: 1.9.23
@@ -443,6 +437,43 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/tsconfig: {}
+
+  packages/ui:
+    dependencies:
+      '@fontsource-variable/albert-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/parkinsans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@tabler/icons':
+        specifier: 3.54.0
+        version: 3.54.0
+    devDependencies:
+      '@astrojs/check':
+        specifier: 0.9.12
+        version: 0.9.12(prettier@3.10.2)(typescript@6.0.3)
+      '@astrojs/svelte':
+        specifier: 9.1.7
+        version: 9.1.7(@types/node@26.6.11)(astro@7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(svelte@5.60.2)(typescript@6.0.3)(yaml@2.9.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      astro:
+        specifier: 7.4.14
+        version: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
+      svelte:
+        specifier: 5.60.2
+        version: 5.60.2
+      svelte-check:
+        specifier: 4.7.9
+        version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:
 

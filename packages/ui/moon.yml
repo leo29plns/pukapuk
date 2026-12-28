@@ -1,0 +1,11 @@
+project:
+  name: "Design system"
+  description: "Tokens, themes and interface components, without business rules"
+tags: ["vitest"]
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+tasks:
+  typecheck:
+    script: "pnpm exec astro check && pnpm exec svelte-check --tsconfig tsconfig.svelte.json --fail-on-warnings"
+    options:
+      mergeArgs: "replace"

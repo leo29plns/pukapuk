@@ -84,7 +84,11 @@
     margin: 0;
     appearance: none;
     background:
-      linear-gradient(to right, #ffffff var(--played), rgb(255 255 255 / 30%) 0)
+      linear-gradient(
+        to right,
+        var(--color-on-vivid) var(--played),
+        rgb(255 255 255 / 30%) 0
+      )
       0 100% / 100% 0.1875rem no-repeat;
     cursor: pointer;
     transition: background-size 200ms;

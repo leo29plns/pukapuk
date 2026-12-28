@@ -37,15 +37,18 @@ pnpm dev
 ## Architecture
 
 - `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun en `domain`, `application`, `infrastructure` et `presentation`. Le domaine ne connaît ni HTTP ni la base ; les ports sont des classes abstraites injectées par Nest. Dans `catalog`, chaque couche est rangée par sujet (`albums`, `media`, `processing`, `library`, `storage`…) ; `presentation` sépare `http` et `cli`.
-- `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les composants, styles et outils communs. Les composants de `catalog` sont rangés par écran.
+- `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les outils communs. Le site ne contient que des composants métier : l’interface vient de `packages/ui`. Les composants de `catalog` sont rangés par écran.
 - `apps/e2e` : parcours Playwright sur le build de production.
 - `packages/contract` : seul contrat entre l’API et le site, avec un dossier par fonctionnalité (`@pukapuk/contract/catalog`, `/favorites`, `/identity`, `/preferences`) et un dossier `common`. Dans chacun, les schémas zod et leurs types, les chemins des pages et ceux de l’API ont leur propre fichier.
+- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Astro (`@pukapuk/ui/Button.astro`), leurs équivalents Svelte quand un composant Svelte en a besoin (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. `ThemeHead` apporte les styles à la page.
 - Les dossiers de `test` suivent ceux de `src`.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Les états, les enfants et les variantes d’une classe s’imbriquent dans son bloc. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer ui` pour `packages/ui` et `@layer components` pour le site, qui passe toujours devant. Les composants ne lisent que des tokens (`--color-…`, `--radius-…`), jamais les couleurs d’un thème. Les états, les enfants et les variantes d’une classe s’imbriquent dans son bloc. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
 
-Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/contract/src/preferences`, et ses couleurs de barre dans `features/preferences/lib/theme-colors.ts`.
+Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`.
+
+Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, importé dans `ThemeHead`, son fond de page dans `packages/ui/src/themes.ts`, son nom dans `packages/contract/src/preferences` et son libellé dans `PreferenceForm`. Les tests vérifient qu’il donne toutes les valeurs attendues.
 
 Après une modification du schéma, générer, relire et committer la migration ; elle est appliquée au démarrage :
 

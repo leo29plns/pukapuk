@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { setCaption } from "../api/set-caption";
 
 /** Saves the caption as soon as the field is left, without a button. */

@@ -1,0 +1,84 @@
+@layer ui {
+  .sheet {
+    inline-size: min(26rem, 100% - 1rem);
+    max-block-size: calc(
+      100dvh -
+      2rem -
+      env(safe-area-inset-top) -
+      env(safe-area-inset-bottom)
+    );
+    padding: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: var(--radius-large);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-text);
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 200ms,
+      translate 200ms;
+
+    &[open] {
+      display: grid;
+      gap: 1rem;
+      opacity: 1;
+      translate: 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 1.5rem;
+      }
+
+      &::backdrop {
+        opacity: 1;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+
+    /* Stays clear of the on-screen keyboard. */
+    &:has(input[type="text"]) {
+      margin-block-start: 12dvh;
+    }
+
+    &::backdrop {
+      background: var(--color-scrim);
+      opacity: 0;
+      transition: opacity 200ms;
+    }
+
+    /* Without `overlay`, a closing sheet would jump to its place in the page: it
+       closes at once instead. */
+    @supports (overlay: auto) {
+      transition:
+        opacity 200ms,
+        translate 200ms,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+
+      &::backdrop {
+        transition:
+          opacity 200ms,
+          display 200ms allow-discrete,
+          overlay 200ms allow-discrete;
+      }
+    }
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h2 {
+      font-size: 1.25rem;
+      overflow-wrap: anywhere;
+    }
+  }
+}

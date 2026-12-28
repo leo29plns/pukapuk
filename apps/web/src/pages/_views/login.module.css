@@ -34,6 +34,6 @@
     border-radius: 1.25rem;
     background: var(--gradient-blue);
     box-shadow: var(--shadow-color), var(--shadow-card);
-    color: #ffffff;
+    color: var(--color-on-vivid);
   }
 }

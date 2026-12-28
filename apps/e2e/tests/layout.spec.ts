@@ -118,7 +118,7 @@ test("reads the layer order from the first stylesheet", async ({ page }) => {
   const response = await page.request.get(appUrl(first ?? ""));
   const css = await response.text();
   expect(css).toMatch(
-    /@layer vendor,\s*reset,\s*tokens,\s*base,\s*layout,\s*components/,
+    /@layer vendor,\s*reset,\s*tokens,\s*base,\s*layout,\s*ui,\s*components/,
   );
   expect(css).toContain("@view-transition");
   expect(response.headers()["cache-control"]).toContain("immutable");

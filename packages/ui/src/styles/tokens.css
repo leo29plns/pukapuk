@@ -1,0 +1,147 @@
+/*
+ * What the components read: names say what a value is for, never what it looks
+ * like. The theme gives the palette, and the mode picks a side of `light-dark`.
+ */
+@layer tokens {
+  :root {
+    --font-sans: var(--theme-font-text);
+    --font-title: var(--theme-font-title);
+    --font-size-title: clamp(2.125rem, 1.75rem + 1.5vw, 2.75rem);
+
+    --radius-small: var(--theme-radius-small);
+    --radius-medium: var(--theme-radius-medium);
+    --radius-large: var(--theme-radius-large);
+    --radius-pill: var(--theme-radius-pill);
+
+    --control-size: 2.75rem;
+    --page-inset: max(
+      clamp(1rem, 3vw, 2rem),
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
+
+    --color-background: light-dark(
+      var(--theme-neutral-50),
+      var(--theme-neutral-1000)
+    );
+    --color-surface: light-dark(
+      var(--theme-neutral-150),
+      var(--theme-neutral-950)
+    );
+    --color-surface-raised: light-dark(
+      var(--theme-neutral-0),
+      var(--theme-neutral-900)
+    );
+    --color-fill: light-dark(
+      color-mix(in srgb, var(--theme-neutral-600) 13%, transparent),
+      color-mix(in srgb, var(--theme-neutral-400) 24%, transparent)
+    );
+    --color-text: light-dark(var(--theme-neutral-950), var(--theme-neutral-50));
+    --color-muted: light-dark(
+      var(--theme-neutral-700),
+      var(--theme-neutral-300)
+    );
+    --color-separator: light-dark(
+      var(--theme-neutral-200),
+      var(--theme-neutral-800)
+    );
+    --color-control-border: var(--theme-neutral-500);
+
+    --color-accent: light-dark(
+      var(--theme-accent-500),
+      var(--theme-accent-400)
+    );
+    --color-accent-text: light-dark(
+      var(--theme-accent-700),
+      var(--theme-accent-300)
+    );
+    --color-accent-fill: var(--theme-accent-700);
+    --color-accent-contrast: var(--theme-on-accent);
+
+    /* These mean the same in every theme. */
+    --color-favorite: light-dark(#ffcc00, #ffd60a);
+    --color-danger: light-dark(#c4201a, #ff6961);
+    --color-danger-surface: light-dark(#fdeceb, #3a1715);
+    --color-success: light-dark(#1b6b34, #6fdc8c);
+    --color-success-surface: light-dark(#e6f6ea, #12301b);
+    --color-scrim: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 55%));
+    /* On a picture or a vivid color, whatever the mode. */
+    --color-on-vivid: #ffffff;
+    --color-caption-shade: rgb(0 0 0 / 65%);
+    --color-qr-background: #ffffff;
+    --color-qr-foreground: #000000;
+
+    --gradient-control: linear-gradient(
+      light-dark(#ffffff, var(--theme-neutral-750)),
+      light-dark(var(--theme-neutral-150), var(--theme-neutral-850))
+    );
+    --gradient-panel: linear-gradient(
+      light-dark(var(--theme-neutral-0), var(--theme-neutral-850)),
+      light-dark(var(--theme-neutral-100), var(--theme-neutral-900))
+    );
+    --gradient-accent: linear-gradient(
+      var(--theme-accent-600),
+      var(--theme-accent-800)
+    );
+    --gradient-danger: linear-gradient(#d83a31, #b01d16);
+    --gradient-play: linear-gradient(#f2683c, #cf3527);
+    --gradient-blue: linear-gradient(#5fb0ff, #1472e0);
+    --gradient-green: linear-gradient(#63d381, #1f9a48);
+    --gradient-orange: linear-gradient(#ffb84d, #ee7a0b);
+    --gradient-red: linear-gradient(#ff8177, #d8302a);
+    --gradient-gray: linear-gradient(#aba298, #776e66);
+
+    /* A bright upper edge and a short shadow, as on a lit object. */
+    --shadow-control:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 90%), rgb(255 255 255 / 14%)),
+      0 0 0 0.5px
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 18%, transparent),
+        rgb(0 0 0 / 60%)
+      ),
+      0 0.0625rem 0.1875rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 18%, transparent),
+        rgb(0 0 0 / 45%)
+      );
+    --shadow-color:
+      inset 0 1px 0 rgb(255 255 255 / 32%),
+      0 0.0625rem 0.1875rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 30%, transparent),
+        rgb(0 0 0 / 50%)
+      );
+    --shadow-field: inset 0 0.0625rem 0.125rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 10%, transparent),
+        rgb(0 0 0 / 35%)
+      );
+    --shadow-card: 0 0.125rem 0.625rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 14%, transparent),
+        rgb(0 0 0 / 45%)
+      );
+    --shadow-bar:
+      0 0 0 0.5px
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 16%, transparent),
+        rgb(255 255 255 / 12%)
+      ),
+      0 0.375rem 1.25rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 16%, transparent),
+        rgb(0 0 0 / 50%)
+      );
+    --shadow-panel:
+      0 0 0 0.5px
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 18%, transparent),
+        rgb(255 255 255 / 14%)
+      ),
+      0 1rem 3rem
+      light-dark(
+        color-mix(in srgb, var(--theme-shadow) 24%, transparent),
+        rgb(0 0 0 / 65%)
+      );
+  }
+}

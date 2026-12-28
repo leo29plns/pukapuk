@@ -1,5 +1,5 @@
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { fetchPage } from "../../../shared/api/client";
-import { ConnectedElement } from "../../../shared/elements/connected-element";
 import {
   cameFromCollection,
   type Direction,

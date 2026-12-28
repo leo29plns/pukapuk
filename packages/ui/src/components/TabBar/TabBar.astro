@@ -1,0 +1,27 @@
+---
+import Icon from "../Icon/Icon.astro";
+import type { IconName } from "../Icon/icons";
+import styles from "./TabBar.module.css";
+
+interface Props {
+  label: string;
+  tabs: readonly { href: string; icon: IconName; label: string }[];
+}
+
+const { label, tabs } = Astro.props;
+---
+
+<nav class={styles.bar} aria-label={label}>
+  {
+    tabs.map((tab) => (
+      <a
+        class={styles.tab}
+        href={tab.href}
+        aria-current={Astro.url.pathname === tab.href ? "page" : undefined}
+      >
+        <Icon name={tab.icon} />
+        {tab.label}
+      </a>
+    ))
+  }
+</nav>

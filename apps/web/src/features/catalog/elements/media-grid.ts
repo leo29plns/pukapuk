@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { refreshLiveRegions } from "../../../shared/elements/live-regions";
 import { MEDIA_ADDED } from "./events";
 
