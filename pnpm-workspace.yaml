@@ -19,3 +19,6 @@ allowBuilds:
   exifreader: true
   drizzle-kit: false
   skills: false
+  # Of Histoire, which works without them.
+  esbuild: false
+  msw: false
