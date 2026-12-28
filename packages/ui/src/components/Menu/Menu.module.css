@@ -10,7 +10,10 @@
   .panel {
     position-anchor: --menu;
     position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
     inset: auto;
     inline-size: min(17rem, 100vw - 2rem);
     max-block-size: calc(100% - 1rem);

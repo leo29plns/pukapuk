@@ -10,6 +10,7 @@ interface Props {
   /** Color of the icon. */
   tint?: "blue" | "green" | "orange" | "red" | "gray";
   danger?: boolean;
+  class?: string | undefined;
   [attribute: string]: unknown;
 }
 
@@ -19,13 +20,14 @@ const {
   type = "button",
   danger = false,
   tint = danger ? "red" : "gray",
+  class: className,
   ...attributes
 } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
 ---
 
 <Tag
-  class:list={[styles.item, danger && styles.danger]}
+  class:list={[styles.item, danger && styles.danger, className]}
   {...href === undefined ? { type } : { href }}
   {...attributes}
 >

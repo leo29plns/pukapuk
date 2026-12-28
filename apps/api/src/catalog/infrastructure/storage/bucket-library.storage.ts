@@ -8,6 +8,7 @@ import { type StorageDisk, StorageFileNotFoundError } from "@nestjs/storage";
 
 import {
   type AlbumRecord,
+  LIBRARY_PREFIX,
   type MediaRecord,
   mediaFilenames,
   type ProcessingPaths,
@@ -19,7 +20,6 @@ import {
 import type { LibraryPaths } from "./library-paths.js";
 
 export const DERIVED_PREFIX = "derived/";
-const LIBRARY_PREFIX = "library/";
 const TRASH_PREFIX = "trash/";
 
 /** S3 copies at most 5 GiB in one request; larger files go through the server. */

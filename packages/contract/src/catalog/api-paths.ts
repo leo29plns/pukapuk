@@ -31,3 +31,13 @@ export function apiMediaThumbnailPath(mediaId: string): string {
 export function apiMediaRetryPath(mediaId: string): string {
   return `${apiMediaDetailPath(mediaId)}/retry`;
 }
+
+/** Builds the API path of the original of a media item, to download it. */
+export function apiMediaOriginalPath(mediaId: string): string {
+  return `${apiMediaDetailPath(mediaId)}/original`;
+}
+
+/** Builds the API path that downloads several originals of an album. */
+export function apiAlbumArchivePath(albumId: string): string {
+  return `${apiAlbumDetailPath(albumId)}/archive`;
+}

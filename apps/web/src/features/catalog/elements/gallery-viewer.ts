@@ -6,7 +6,7 @@ import {
   type Point,
   swipeDirection,
 } from "../lib/navigation";
-import { MEDIA_SHOWN } from "./events";
+import { COVER_CHANGED, MEDIA_SHOWN } from "./events";
 
 const ORIGIN_KEY = "pukapuk:viewer-origin";
 
@@ -81,6 +81,10 @@ class GalleryViewerElement extends ConnectedElement {
       },
       { signal },
     );
+    // The pages asked for in advance still tell the previous cover.
+    document.addEventListener(COVER_CHANGED, () => this.prepareNeighbors(), {
+      signal,
+    });
     this.renderDetailsState();
     this.centerFilmstrip();
     this.prepareNeighbors();
@@ -313,7 +317,8 @@ class GalleryViewerElement extends ConnectedElement {
 
   private onKey(event: KeyboardEvent): void {
     const inVideo = event.target instanceof HTMLVideoElement;
-    if (document.querySelector("dialog[open]") !== null || inVideo) {
+    const covered = document.querySelector("dialog[open], :popover-open");
+    if (covered !== null || inVideo) {
       return;
     }
     if (event.target instanceof HTMLTextAreaElement) {

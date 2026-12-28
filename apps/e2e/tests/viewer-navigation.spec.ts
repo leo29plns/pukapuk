@@ -278,3 +278,50 @@ test("restores the album scroll position when leaving a photo", async ({
     await deleteAlbumApi(page, album.id);
   }
 });
+
+test("downloads the original and chooses the cover from the viewer", async ({
+  page,
+}, testInfo) => {
+  const album = await createPhotoAlbum(
+    page,
+    `Couverture ${testInfo.project.name}`,
+    3,
+  );
+  try {
+    await page.goto(appUrl(albumPath(album.id)));
+    await page.locator("[data-media-tile] a").first().click();
+    await expect(page).toHaveURL(new RegExp(`${album.id}/`));
+    await settleViewTransition(page);
+    const viewerUrl = page.url();
+
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Télécharger la photo" }).click();
+    expect((await pending).suggestedFilename()).toMatch(/\.jpg$/);
+
+    const menu = page.getByRole("button", { name: "Autres actions" });
+    const choose = page.getByRole("button", {
+      name: "Choisir comme couverture",
+    });
+    const chosen = page.getByRole("button", { name: "Couverture actuelle" });
+    // The first photo is the cover until another one is chosen.
+    await menu.click();
+    await expect(chosen).toBeDisabled();
+    // Only closes the menu.
+    await page.keyboard.press("Escape");
+    await expect(chosen).toBeHidden();
+    expect(page.url()).toBe(viewerUrl);
+
+    await nextMedia(page);
+    await menu.click();
+    await choose.click();
+    await expect(chosen).toBeDisabled();
+    await page.keyboard.press("Escape");
+    // The neighbor, asked for in advance, is not the cover anymore.
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(viewerUrl);
+    await menu.click();
+    await expect(choose).toBeEnabled();
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});

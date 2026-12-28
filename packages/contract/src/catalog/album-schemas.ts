@@ -23,6 +23,11 @@ export const updateAlbumInputSchema = z
     { message: "At least one album field must be provided" },
   );
 
+/** Validates the media to download: a form sends one value or several. */
+export const albumArchiveInputSchema = z.object({
+  mediaId: z.union([idSchema.transform((id) => [id]), z.array(idSchema)]),
+});
+
 /** Validates the public summary of an album. */
 export const albumSummarySchema = z.object({
   id: idSchema,
@@ -47,4 +52,5 @@ export type AlbumSummary = z.infer<typeof albumSummarySchema>;
 export type AlbumDetail = z.infer<typeof albumDetailSchema>;
 export type SortOrder = z.infer<typeof sortOrderSchema>;
 export type CreateAlbumInput = z.infer<typeof createAlbumInputSchema>;
+export type AlbumArchiveInput = z.infer<typeof albumArchiveInputSchema>;
 export type UpdateAlbumInput = z.infer<typeof updateAlbumInputSchema>;

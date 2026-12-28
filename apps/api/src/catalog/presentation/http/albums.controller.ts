@@ -12,6 +12,7 @@ import {
   Post,
   Req,
   Res,
+  type StreamableFile,
   UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
@@ -20,10 +21,13 @@ import {
   type NodeRequest,
   NodeResponse,
 } from "@nestjs/platform-node";
+import { InjectDisk, StorageDisk, serveFile } from "@nestjs/storage";
 import {
   type AddMediaResult,
+  type AlbumArchiveInput,
   type AlbumDetail,
   type AlbumSummary,
+  albumArchiveInputSchema,
   type CreateAlbumInput,
   createAlbumInputSchema,
   type UpdateAlbumInput,
@@ -40,8 +44,10 @@ import { GetAlbum } from "../../application/albums/get-album.js";
 import { ListAlbums } from "../../application/albums/list-albums.js";
 import { UpdateAlbum } from "../../application/albums/update-album.js";
 import { AddMedia } from "../../application/media/add-media.js";
+import { originalKey } from "../../domain/entities/gallery.js";
 import { WorkFiles } from "../../domain/ports/work-files.js";
 import { toAlbumDetail, toAlbumSummary, toMedia } from "./catalog.mapper.js";
+import { archiveOriginals } from "./originals-archive.js";
 
 const MAX_FILES = 1000;
 
@@ -67,6 +73,7 @@ export class AlbumsController {
     private readonly deleteAlbum: DeleteAlbum,
     private readonly addMedia: AddMedia,
     private readonly workFiles: WorkFiles,
+    @InjectDisk("library") private readonly library: StorageDisk,
   ) {}
 
   @Get()
@@ -136,6 +143,29 @@ export class AlbumsController {
     } finally {
       await Promise.all(files.map((file) => this.workFiles.remove(file.path)));
     }
+  }
+
+  /** Downloads one original as it is, or several in a zip file. */
+  @Post(":id/archive")
+  @HttpCode(HttpStatus.OK)
+  archive(
+    @Param("id", { schema: idSchema }) id: string,
+    @Body({ schema: albumArchiveInputSchema }) { mediaId }: AlbumArchiveInput,
+    @Req() request: NodeRequest,
+    @Res({ passthrough: true }) response: NodeResponse,
+  ): StreamableFile | Promise<StreamableFile | undefined> {
+    const { album, media } = this.getAlbum.execute(id);
+    const chosen = new Set(mediaId);
+    const [first, ...others] = media.filter((item) => chosen.has(item.id));
+    if (first === undefined) {
+      throw new BadRequestException("No medium of this album was chosen");
+    }
+    return others.length === 0
+      ? serveFile(this.library, originalKey(first), {
+          req: request,
+          res: response,
+        })
+      : archiveOriginals(this.library, album.title, [first, ...others]);
   }
 
   private async addFiles(
