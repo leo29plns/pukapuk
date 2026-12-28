@@ -38,7 +38,7 @@ pnpm dev
 
 - `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun en `domain`, `application`, `infrastructure` et `presentation`. Le domaine ne connaît ni HTTP ni la base ; les ports sont des classes abstraites injectées par Nest. Dans `catalog`, chaque couche est rangée par sujet (`albums`, `media`, `processing`, `library`, `storage`…) ; `presentation` sépare `http` et `cli`.
 - `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les outils communs. Le site ne contient que des composants métier : l’interface vient de `packages/ui`. Les composants de `catalog` sont rangés par écran.
-- `apps/e2e` : parcours Playwright sur le build de production.
+- `apps/e2e` : parcours Playwright sur le build de production, et images de référence du site et des composants.
 - `packages/contract` : seul contrat entre l’API et le site, avec un dossier par fonctionnalité (`@pukapuk/contract/catalog`, `/favorites`, `/identity`, `/preferences`) et un dossier `common`. Dans chacun, les schémas zod et leurs types, les chemins des pages et ceux de l’API ont leur propre fichier.
 - `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe).
 - Les dossiers de `test` suivent ceux de `src`.
@@ -243,6 +243,24 @@ pnpm --dir apps/e2e exec playwright install chromium webkit
 pnpm exec moon run e2e:e2e
 ```
 
+Comportement des composants, dans leurs stories (`onTest`) :
+
+```bash
+pnpm exec moon run ui:test-stories
+```
+
 Le serveur de test crée des données jetables dans `apps/e2e/test-results` et un proxy HTTPS local, nécessaire au cookie `Secure`. Les contrôles à faire à la main sont dans [TESTING.md](TESTING.md), l’accessibilité dans [OPQUAST.md](OPQUAST.md), les décisions et ce qui reste à faire dans [PROGRESS.md](PROGRESS.md).
+
+### Images de référence
+
+La CI photographie chaque story et les pages principales, en clair et en sombre, puis les compare à `apps/e2e/visual/references`. Elle échoue si une image change. Pour voir et accepter le changement, lancer `Update screenshots` dans l’onglet Actions, en choisissant sa branche : le workflow y ajoute les nouvelles images, et la pull request montre l’avant et l’après. Si le changement n’était pas voulu, corriger le code, puis relancer le workflow.
+
+Une nouvelle story est photographiée d’office. Une nouvelle page s’ajoute dans `apps/e2e/visual/pages.spec.ts`.
+
+Le texte se dessine autrement d’un ordinateur à l’autre, donc les images viennent toujours du conteneur de la CI. Avec Dagger, le même résultat s’obtient sur sa machine :
+
+```bash
+dagger api call screenshots export --path=apps/e2e/visual/references
+```
 
 La CI et la publication des versions sont décrites dans [RELEASING.md](RELEASING.md).

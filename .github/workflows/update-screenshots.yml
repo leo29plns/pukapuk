@@ -1,0 +1,41 @@
+name: Update screenshots
+
+# Draws the reference images again and commits them to the chosen branch, whose
+# pull request then shows what changed.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+
+env:
+  # Dagger sends no usage data.
+  DO_NOT_TRACK: "1"
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: v1.0.0
+      - name: Update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: >
+          dagger api call update-screenshots
+          --branch="$GITHUB_REF_NAME"
+          --repository="$GITHUB_REPOSITORY"
+          --token=env://GITHUB_TOKEN
+          | tee -a "$GITHUB_STEP_SUMMARY"
