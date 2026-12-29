@@ -1,39 +1,40 @@
 @layer components {
+  .split {
+    display: grid;
+    min-block-size: 100dvh;
+
+    @media (width >= 60rem) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Out of the flow, as only the form gives the height of the page. */
+  .picture {
+    display: none;
+    position: relative;
+
+    > svg {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* A phone only has room for the form, even on its side. */
+    @media (width >= 60rem) {
+      display: block;
+    }
+  }
+
   .panel {
     display: grid;
     gap: 1.5rem;
     align-content: center;
     inline-size: min(24rem, 100%);
-    min-block-size: 80dvh;
     margin-inline: auto;
-    padding: 2rem var(--page-inset);
+    padding: 2rem var(--page-inset) calc(2rem + env(safe-area-inset-bottom));
   }
 
-  .header {
-    display: grid;
-    gap: 0.5rem;
-    justify-items: center;
-    color: var(--color-muted);
-    text-align: center;
-    text-wrap: balance;
-
-    h1 {
-      color: var(--color-text);
-      font-family: var(--font-title);
-      font-size: var(--font-size-title);
-    }
-  }
-
-  .mark {
-    --icon-size: 2.5rem;
-
-    display: grid;
-    place-items: center;
-    inline-size: 5rem;
-    block-size: 5rem;
-    border-radius: 1.25rem;
-    background: var(--gradient-blue);
-    box-shadow: var(--shadow-color), var(--shadow-card);
-    color: var(--color-on-vivid);
+  .title {
+    font-family: var(--font-title);
+    font-size: var(--font-size-title);
   }
 }

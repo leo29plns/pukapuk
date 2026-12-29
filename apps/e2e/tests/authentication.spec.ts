@@ -43,7 +43,9 @@ test.describe("without JavaScript", () => {
     await page.goto(appUrl(path));
     await page.waitForURL((url) => url.pathname === "/login");
     expect(new URL(page.url()).searchParams.get("next")).toBe(path);
-    await expect(page.getByRole("heading", { name: "Pukapuk" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Bonjour !" }),
+    ).toBeVisible();
 
     await page
       .getByRole("textbox", { name: "Nom d’utilisateur" })

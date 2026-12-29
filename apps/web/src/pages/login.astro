@@ -1,9 +1,9 @@
 ---
 import type { User } from "@pukapuk/contract/identity";
-import Icon from "@pukapuk/ui/Icon.svelte";
 import Notice from "@pukapuk/ui/Notice.svelte";
 import { currentUser } from "../features/identity/api/session";
 import LoginForm from "../features/identity/components/LoginForm/LoginForm.astro";
+import LoginPicture from "../features/identity/components/LoginPicture/LoginPicture.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { internalNext } from "../shared/lib/navigation";
 import styles from "./_views/login.module.css";
@@ -28,14 +28,13 @@ if (user !== null) {
 }
 ---
 
-<BaseLayout title="Connexion">
-  <div class={styles.panel}>
-    <header class={styles.header}>
-      <span class={styles.mark}><Icon name="photo" /></span>
-      <h1>Pukapuk</h1>
-      <p>Connectez-vous pour retrouver vos photos et vos vidéos.</p>
-    </header>
-    {error !== null && <Notice>{messages[error] ?? messages.unavailable}</Notice>}
-    <LoginForm next={next} />
+<BaseLayout title="Connexion" fullBleed>
+  <div class={styles.split}>
+    <div class={styles.panel}>
+      <h1 class={styles.title}>Bonjour !</h1>
+      {error !== null && <Notice>{messages[error] ?? messages.unavailable}</Notice>}
+      <LoginForm next={next} />
+    </div>
+    <div class={styles.picture}><LoginPicture /></div>
   </div>
 </BaseLayout>

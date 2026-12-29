@@ -1,0 +1,142 @@
+/*
+ * Stained glass in the pinks and greens of the rose, with buildings in beige and
+ * brown, and the same place at night in dark mode.
+ */
+@layer components {
+  .picture {
+    --lead: #231f20;
+
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .lead {
+    stroke: var(--lead);
+    stroke-linejoin: round;
+    stroke-width: 5;
+  }
+
+  .hollow {
+    fill: none;
+  }
+
+  /* The lead around a rose, which shows between its panes. */
+  .outline {
+    stroke: var(--lead);
+    stroke-linejoin: round;
+    stroke-width: 9;
+  }
+
+  .light {
+    fill: light-dark(rgb(255 255 255 / 18%), rgb(232 79 87 / 20%));
+  }
+
+  .stars {
+    fill: light-dark(transparent, #fde6e4);
+  }
+
+  .sky1 {
+    fill: light-dark(#e84f57, #241019);
+  }
+
+  .sky2 {
+    fill: light-dark(#ee7079, #3a1424);
+  }
+
+  .sky3 {
+    fill: light-dark(#f492a1, #571b30);
+  }
+
+  .sky4 {
+    fill: light-dark(#f7afba, #7c2338);
+  }
+
+  .sky5 {
+    fill: light-dark(#fdd9c8, #a62b42);
+  }
+
+  .sky6 {
+    fill: light-dark(#fff0c9, #e84f57);
+  }
+
+  .sun {
+    fill: light-dark(#ffb84a, #f6dcc4);
+  }
+
+  .sunHeart {
+    fill: light-dark(#ffdc85, #fff8ee);
+  }
+
+  .town {
+    fill: light-dark(#96c95b, #40602a);
+  }
+
+  .stone {
+    fill: light-dark(#f1dfbd, #b8946a);
+  }
+
+  .shade {
+    fill: light-dark(#d2ad7c, #8d6845);
+  }
+
+  .roof {
+    fill: light-dark(#744a2c, #442a1a);
+  }
+
+  .window {
+    fill: light-dark(#4a2d1a, #ffd98a);
+  }
+
+  .cross {
+    fill: none;
+  }
+
+  .furrow {
+    fill: none;
+    stroke: var(--lead);
+    stroke-width: 37;
+  }
+
+  .band {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 27;
+  }
+
+  .pink {
+    color: light-dark(#f492a1, #a83a55);
+  }
+
+  .paleGreen {
+    color: light-dark(#bfe08f, #5d8534);
+  }
+
+  .lightGreen {
+    color: light-dark(#96c95b, #47692b);
+  }
+
+  .darkGreen {
+    color: light-dark(#749b37, #35501f);
+  }
+
+  .petalLight {
+    fill: #f492a1;
+  }
+
+  .petal {
+    fill: #e84f57;
+  }
+
+  .petalDark {
+    fill: #c42737;
+  }
+
+  .leaf {
+    fill: #96c95b;
+  }
+
+  .leafDark {
+    fill: #749b37;
+  }
+}
