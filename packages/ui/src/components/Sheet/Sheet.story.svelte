@@ -8,6 +8,9 @@ import Sheet from "./Sheet.svelte";
 
 export let Hst: HistoireComponents;
 
+/** Histoire keeps the preview beside the copy that it tests. */
+const id = crypto.randomUUID();
+
 onTest(({ canvas }) => {
   const sheet = () => canvas.querySelector("dialog");
   const open = () => canvas.querySelector<HTMLElement>("[data-opens]")?.click();
@@ -36,8 +39,8 @@ onTest(({ canvas }) => {
 
 <Hst.Story title="Sheet">
   <Hst.Variant title="To open">
-    <Button data-opens="story-sheet">Supprimer…</Button>
-    <Sheet id="story-sheet" title="Supprimer l’album ?">
+    <Button data-opens={id}>Supprimer…</Button>
+    <Sheet {id} title="Supprimer l’album ?">
       <p>Ses photos seront supprimées aussi.</p>
       <Button variant="danger">Supprimer</Button>
     </Sheet>

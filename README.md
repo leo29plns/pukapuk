@@ -52,6 +52,8 @@ Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.module.css` et `<Nom
 pnpm exec moon run ui:stories
 ```
 
+La première fois, cette commande installe aussi le Chromium de Playwright. Sans lui, Histoire affiche « No tests ». Les tests sont dans l’onglet Tests, filtre « All ».
+
 Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`.
 
 Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, importé dans `ThemeHead`, son fond de page dans `packages/ui/src/themes.ts`, son nom dans `packages/contract/src/preferences` et son libellé dans `PreferenceForm`. Les tests vérifient qu’il donne toutes les valeurs attendues.

@@ -3,8 +3,15 @@ project:
   description: "Tokens, themes and interface components, without business rules"
 tags: ["vitest"]
 tasks:
+  # Histoire shows no tests, and does not say why, without this browser.
+  browser:
+    command: "pnpm exec playwright install chromium"
+    options:
+      cache: false
   stories:
     command: "pnpm exec histoire dev"
+    deps:
+      - "~:browser"
     preset: "server"
   book:
     command: "pnpm exec histoire build"
@@ -19,6 +26,7 @@ tasks:
       - "@group(sources)"
       - "@group(configs)"
     deps:
+      - "~:browser"
       - "~:typecheck"
   typecheck:
     command: "pnpm exec svelte-check --tsconfig tsconfig.json --fail-on-warnings"
