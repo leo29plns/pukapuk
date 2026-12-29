@@ -14,6 +14,7 @@ const RELEASE_BRANCH = /^(release|hotfix)\//;
 const MEDIA_TOOLS = ["ffmpeg", "libheif-examples"];
 /** The application, the API and the site, which share one version. */
 const VERSIONED = [".", "apps/api", "apps/web"];
+const SCREENSHOTS = "apps/e2e/visual/references";
 const VERSION_FILES = VERSIONED.flatMap((path) => [
   `${path}/package.json`,
   `${path}/CHANGELOG.md`,
@@ -78,16 +79,60 @@ export class Ci {
   @func()
   @check()
   async e2e(): Promise<void> {
-    const manifest = this.source.file("apps/e2e/package.json");
-    const { devDependencies } = JSON.parse(await manifest.contents()) as {
-      devDependencies: Record<string, string>;
-    };
-    const browsers = this.tools(...MEDIA_TOOLS).withExec([
-      ..."pnpm dlx".split(" "),
-      `playwright@${devDependencies["@playwright/test"]}`,
-      ..."install --with-deps chromium webkit".split(" "),
-    ]);
-    await this.moon(this.withWorkspace(browsers), "e2e:e2e").sync();
+    await this.moon(await this.browsers(), "e2e:e2e").sync();
+  }
+
+  /** Behavior of the components, in their stories. */
+  @func()
+  @check()
+  async stories(): Promise<void> {
+    await this.moon(await this.browsers(), "ui:test-stories").sync();
+  }
+
+  /** Compares the components and the pages with their reference images. */
+  @func()
+  @check()
+  async visual(): Promise<void> {
+    await this.moon(await this.browsers(), "e2e:visual").sync();
+  }
+
+  /** The reference images, as the sources now draw them. */
+  @func()
+  async screenshots(): Promise<Directory> {
+    const container = (await this.browsers()).withoutDirectory(SCREENSHOTS);
+    return this.moon(
+      container,
+      "e2e:visual",
+      "--",
+      "--update-snapshots",
+    ).directory(SCREENSHOTS);
+  }
+
+  /** Commits the new reference images to a branch, then checks it. */
+  @func({ cache: "never" })
+  async updateScreenshots(
+    branch: string,
+    /** GitHub repository, as owner/name. */
+    repository: string,
+    token: Secret,
+  ): Promise<string> {
+    const updated = this.repository()
+      .withoutDirectory(SCREENSHOTS)
+      .withDirectory(SCREENSHOTS, await this.screenshots());
+    const changes = await updated
+      .withExec(["git", "status", "--porcelain", "--", SCREENSHOTS])
+      .stdout();
+    if (changes.trim() === "") {
+      return "The reference images are already up to date.";
+    }
+    await this.push(updated, repository, token, branch, {
+      message: "test: update the reference images",
+      files: [SCREENSHOTS],
+    });
+    // GitHub does not check by itself what a workflow pushes.
+    const github = new GitHub(repository, await token.plaintext());
+    await github.runWorkflow("ci.yml", branch);
+    return `Reference images updated on ${branch}:\n\n\`\`\`\n${changes.trim()}\n\`\`\``;
   }
 
   /** Every package, built as the image needs it. */
@@ -128,6 +173,7 @@ export class Ci {
     await Promise.all([this.lint(), this.typecheck()]);
     await Promise.all([this.test(), this.build()]);
     await Promise.all([this.imageStarts(), this.e2e()]);
+    await Promise.all([this.stories(), this.visual()]);
   }
 
   /** Rules of a pull request: its commits, its target and its changeset. */
@@ -394,7 +440,10 @@ export class Ci {
         `The latest state of ${branch} has no candidate: wait for "Publish release", or run it again if it failed.`,
       );
     }
-    await this.push(container, repository, token, version, branch);
+    await this.push(container, repository, token, branch, {
+      message: `chore(release): v${version}`,
+      files: [".changeset", ...VERSION_FILES],
+    });
     return this.proposeFinal(target, branch, version, changes);
   }
 
@@ -463,12 +512,26 @@ export class Ci {
       ]);
   }
 
+  /** The workspace with the browsers that its Playwright drives. */
+  private async browsers(): Promise<Container> {
+    const manifest = this.source.file("apps/e2e/package.json");
+    const { devDependencies } = JSON.parse(await manifest.contents()) as {
+      devDependencies: Record<string, string>;
+    };
+    const tools = this.tools(...MEDIA_TOOLS).withExec([
+      ..."pnpm dlx".split(" "),
+      `playwright@${devDependencies["@playwright/test"]}`,
+      ..."install --with-deps chromium webkit".split(" "),
+    ]);
+    return this.withWorkspace(tools);
+  }
+
   private withWorkspace(tools: Container): Container {
     return tools.withDirectory("/app", this.workspace().directory("/app"));
   }
 
-  private moon(container: Container, task: string): Container {
-    return container.withExec(["pnpm", "exec", "moon", "run", task]);
+  private moon(container: Container, ...task: string[]): Container {
+    return container.withExec(["pnpm", "exec", "moon", "run", ...task]);
   }
 
   /** The workspace with its Git history. */
@@ -545,21 +608,21 @@ export class Ci {
   }
 
   private async push(
-    versioned: Container,
+    changed: Container,
     repository: string,
     token: Secret,
-    version: string,
     branch: string,
+    { message, files }: { message: string; files: string[] },
   ): Promise<void> {
     const author = "github-actions[bot]";
-    await versioned
+    await changed
       .withExec(["git", "config", "--global", "user.name", author])
       .withExec([
         ..."git config --global user.email".split(" "),
         `41898282+${author}@users.noreply.github.com`,
       ])
-      .withExec(["git", "add", "--all", "--", ".changeset", ...VERSION_FILES])
-      .withExec(["git", "commit", "-m", `chore(release): v${version}`])
+      .withExec(["git", "add", "--all", "--", ...files])
+      .withExec(["git", "commit", "-m", message])
       .withSecretVariable("TOKEN", token)
       .withExec([
         "sh",

@@ -4,6 +4,7 @@ project:
 dependsOn:
   - "contract"
   - "test-data"
+  - "ui"
 tasks:
   e2e:
     command: "pnpm exec playwright test"
@@ -15,6 +16,20 @@ tasks:
       - "^:build"
       - "api:build"
       - "web:build"
+      - "~:typecheck"
+    options:
+      cache: false
+  visual:
+    command: "pnpm exec playwright test --config visual.config.ts"
+    inputs:
+      - "@group(sources)"
+      - "visual/**/*"
+      - "@group(configs)"
+    deps:
+      - "^:build"
+      - "api:build"
+      - "web:build"
+      - "ui:book"
       - "~:typecheck"
     options:
       cache: false

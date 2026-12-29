@@ -15,6 +15,7 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   workers: 4,
+  testIgnore: "visual/**",
   use: {
     ignoreHTTPSErrors: true,
   },

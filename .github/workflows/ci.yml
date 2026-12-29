@@ -37,5 +37,6 @@ jobs:
           BASE: origin/${{ github.base_ref }}
           HEAD: ${{ github.head_ref }}
         run: dagger api call pull-request --base="$BASE" --head="$HEAD"
+      # One at a time: browsers miss their deadlines on a busy machine.
       - name: Checks
-        run: dagger check --parallel 2
+        run: dagger check --parallel 1

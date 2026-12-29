@@ -47,6 +47,8 @@ Une seule release peut être en cours. Un correctif urgent commence par une bran
 | `Publish release`  | à chaque changement, ou à la main pour réessayer | `release/*`, `hotfix/*`, `main` |
 | `Finalize release` | à la main                                        | au choix                        |
 
+`Update screenshots` n’a pas de rapport avec les versions : il met à jour les [images de référence](README.md#images-de-référence).
+
 Le résultat de chaque étape est écrit en haut de la page de son workflow.
 
 ### Changer d’avis après la finalisation
