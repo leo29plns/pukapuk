@@ -38,11 +38,10 @@ const lightPanes = rays
 
 /** Bands of flowers, from the furthest to the nearest. */
 const bands = [
-  styles.yellow,
+  styles.darkGreen,
   styles.pink,
-  styles.orange,
-  styles.violet,
-  styles.green,
+  styles.paleGreen,
+  styles.darkGreen,
 ];
 const roses = [
   [-24, 590, 0.74],
@@ -64,7 +63,6 @@ const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
   of Saint-Quiriace, the roses of the town, and its niflettes, which are puff
   pastries filled with cream. Not a photo: anyone can open the login page.
 */}
-<div class={styles.frame}>
 <svg
   class={styles.picture}
   viewBox="0 -30 800 1000"
@@ -196,4 +194,3 @@ const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
     {niflettes.map((x) => <use href="#login-niflette" x={x} y="898" />)}
   </g>
 </svg>
-</div>
