@@ -1,0 +1,60 @@
+/* A sunset, and the same place at night in dark mode. */
+@layer components {
+  .picture {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .skyTop {
+    stop-color: light-dark(#3f93ee, #0b1430);
+  }
+
+  .skyMiddle {
+    stop-color: light-dark(#ffc9a0, #22336a);
+  }
+
+  .skyBottom {
+    stop-color: light-dark(#ff9d6b, #4a5795);
+  }
+
+  .seaTop {
+    stop-color: light-dark(#ffb27f, #3d4c88);
+  }
+
+  .seaBottom {
+    stop-color: light-dark(#2f7fd6, #0c1636);
+  }
+
+  .glow {
+    stop-color: light-dark(rgb(255 236 190 / 85%), rgb(190 208 255 / 35%));
+  }
+
+  .sun {
+    fill: light-dark(#fff3d6, #eef2ff);
+  }
+
+  .stars {
+    fill: light-dark(transparent, rgb(255 255 255 / 80%));
+  }
+
+  .clouds {
+    fill: light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 10%));
+  }
+
+  .mountains {
+    fill: light-dark(#c9789a, #2c3869);
+  }
+
+  .glints {
+    fill: light-dark(rgb(255 243 214 / 80%), rgb(238 242 255 / 45%));
+  }
+
+  .farHill {
+    fill: light-dark(#2f8f68, #13294a);
+  }
+
+  .nearHill {
+    fill: light-dark(#1c6b53, #0a1a33);
+  }
+}

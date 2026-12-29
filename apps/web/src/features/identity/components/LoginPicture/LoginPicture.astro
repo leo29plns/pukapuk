@@ -1,0 +1,70 @@
+---
+import styles from "./LoginPicture.module.css";
+---
+
+{/* A drawing and not a photo: anyone can open the login page. */}
+<svg
+  class={styles.picture}
+  viewBox="0 0 800 1000"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id="login-sky" x2="0" y2="1">
+      <stop class={styles.skyTop} />
+      <stop class={styles.skyMiddle} offset="0.6" />
+      <stop class={styles.skyBottom} offset="1" />
+    </linearGradient>
+    <linearGradient id="login-sea" x2="0" y2="1">
+      <stop class={styles.seaTop} />
+      <stop class={styles.seaBottom} offset="1" />
+    </linearGradient>
+    <radialGradient id="login-glow">
+      <stop class={styles.glow} />
+      <stop class={styles.glow} offset="1" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="620" fill="url(#login-sky)" />
+  <g class={styles.stars}>
+    <circle cx="96" cy="120" r="2.5" />
+    <circle cx="188" cy="262" r="2" />
+    <circle cx="262" cy="84" r="2" />
+    <circle cx="340" cy="190" r="3" />
+    <circle cx="452" cy="110" r="2" />
+    <circle cx="548" cy="236" r="2.5" />
+    <circle cx="634" cy="92" r="3" />
+    <circle cx="716" cy="206" r="2" />
+    <circle cx="118" cy="372" r="2.5" />
+    <circle cx="268" cy="346" r="2" />
+    <circle cx="668" cy="344" r="2.5" />
+    <circle cx="742" cy="420" r="2" />
+  </g>
+  <circle cx="470" cy="500" r="300" fill="url(#login-glow)" />
+  <circle class={styles.sun} cx="470" cy="500" r="74" />
+  <g class={styles.clouds}>
+    <rect x="96" y="396" width="190" height="22" rx="11" />
+    <rect x="150" y="426" width="210" height="16" rx="8" />
+    <rect x="590" y="352" width="160" height="20" rx="10" />
+    <rect x="560" y="380" width="120" height="14" rx="7" />
+  </g>
+  <path
+    class={styles.mountains}
+    d="M0 560 C70 520 120 470 180 478 C240 486 270 560 350 590 C420 612 470 606 540 588 C620 566 660 520 720 516 C760 514 780 530 800 542 V620 H0 Z"
+  />
+  <rect y="612" width="800" height="388" fill="url(#login-sea)" />
+  <g class={styles.glints}>
+    <rect x="396" y="628" width="148" height="7" rx="3.5" />
+    <rect x="424" y="650" width="112" height="7" rx="3.5" />
+    <rect x="386" y="674" width="130" height="8" rx="4" />
+    <rect x="436" y="700" width="92" height="8" rx="4" />
+    <rect x="404" y="728" width="76" height="8" rx="4" />
+  </g>
+  <path
+    class={styles.farHill}
+    d="M0 716 C110 676 210 690 320 744 C440 802 590 812 800 742 V1000 H0 Z"
+  />
+  <path
+    class={styles.nearHill}
+    d="M0 870 C150 800 290 806 430 846 C570 886 690 872 800 822 V1000 H0 Z"
+  />
+</svg>

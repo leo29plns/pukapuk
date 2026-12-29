@@ -3,7 +3,7 @@
     padding-block-end: calc(7rem + env(safe-area-inset-bottom));
   }
 
-  .page-immersive {
+  .page-full-bleed {
     padding: 0;
   }
 

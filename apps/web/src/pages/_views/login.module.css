@@ -1,22 +1,65 @@
 @layer components {
-  .panel {
-    --stack-action: center;
+  /* The picture is above the form on a tall screen, and beside it on a wide one. */
+  .split {
+    display: grid;
+    grid-template-rows: minmax(8rem, 1fr) auto;
+    min-block-size: 100dvh;
 
+    @media (width >= 40rem) and (orientation: landscape) {
+      grid-template-rows: none;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .picture {
+    position: relative;
+    overflow: hidden;
+
+    > svg {
+      position: absolute;
+      inset: 0;
+    }
+
+    @media (width >= 40rem) and (orientation: landscape) {
+      order: 1;
+    }
+  }
+
+  .panel {
     display: grid;
     gap: 1.5rem;
     align-content: center;
-    inline-size: min(24rem, 100%);
-    min-block-size: 80dvh;
+    inline-size: min(28rem, 100%);
     margin-inline: auto;
-    padding: 2rem var(--page-inset);
+    padding: 2rem var(--page-inset) calc(2rem + env(safe-area-inset-bottom));
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-title);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .mark {
+    --icon-size: 1.25rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 0.625rem;
+    background: var(--gradient-blue);
+    box-shadow: var(--shadow-color);
+    color: var(--color-on-vivid);
   }
 
   .header {
     display: grid;
     gap: 0.5rem;
-    justify-items: center;
     color: var(--color-muted);
-    text-align: center;
     text-wrap: balance;
 
     h1 {
@@ -24,18 +67,5 @@
       font-family: var(--font-title);
       font-size: var(--font-size-title);
     }
-  }
-
-  .mark {
-    --icon-size: 2.5rem;
-
-    display: grid;
-    place-items: center;
-    inline-size: 5rem;
-    block-size: 5rem;
-    border-radius: 1.25rem;
-    background: var(--gradient-blue);
-    box-shadow: var(--shadow-color), var(--shadow-card);
-    color: var(--color-on-vivid);
   }
 }
