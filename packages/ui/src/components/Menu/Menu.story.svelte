@@ -8,6 +8,9 @@ import Menu from "./Menu.svelte";
 
 export let Hst: HistoireComponents;
 
+/** Histoire keeps the preview beside the copy that it tests. */
+const id = crypto.randomUUID();
+
 onTest(({ canvas }) => {
   const menu = () => canvas.querySelector<HTMLElement>("[popover]");
 
@@ -24,7 +27,7 @@ onTest(({ canvas }) => {
 
 <Hst.Story title="Menu">
   <Hst.Variant title="Album">
-    <Menu id="album-menu" icon="more" label="Autres actions">
+    <Menu {id} icon="more" label="Autres actions">
       <MenuItem icon="rename" tint="orange">Nom et petit mot</MenuItem>
       <MenuItem icon="qrcode" tint="blue">QR code</MenuItem>
       <MenuItem icon="trash" danger>Supprimer l’album</MenuItem>
