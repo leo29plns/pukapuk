@@ -1,108 +1,123 @@
-/* Spring colors, and the same place at night in dark mode, with its windows lit. */
+/* Stained glass in spring colors, and the same place at night in dark mode. */
 @layer components {
+  .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+
   .picture {
+    --lead: #1d1826;
+    --height: max(100cqb, 125cqi);
+
     display: block;
     inline-size: 100%;
-    block-size: 100%;
+    block-size: var(--height);
+    /* Shows the picture down to its lower edge, or else the town, whose top is
+       at a third of the width. */
+    translate: 0 max(-33cqi, 100cqb - var(--height));
   }
 
-  .skyTop {
-    stop-color: light-dark(#8d7bff, #0d0829);
+  .lead {
+    stroke: var(--lead);
+    stroke-linejoin: round;
+    stroke-width: 5;
   }
 
-  .skyMiddle {
-    stop-color: light-dark(#ff9bd2, #3a158c);
+  .hollow {
+    fill: none;
   }
 
-  .skyBottom {
-    stop-color: light-dark(#ffd9ec, #e0348b);
+  /* The lead around a rose, which shows between its panes. */
+  .outline {
+    stroke: var(--lead);
+    stroke-linejoin: round;
+    stroke-width: 9;
   }
 
-  .glow {
-    stop-color: light-dark(rgb(255 244 150 / 90%), rgb(255 120 190 / 45%));
+  .light {
+    fill: rgb(255 255 255 / 18%);
+  }
+
+  .stars {
+    fill: light-dark(transparent, #ffe27a);
+  }
+
+  .sky1 {
+    fill: light-dark(#3f8cff, #1b1464);
+  }
+
+  .sky2 {
+    fill: light-dark(#6d6bff, #33208f);
+  }
+
+  .sky3 {
+    fill: light-dark(#b57bff, #5a28b5);
+  }
+
+  .sky4 {
+    fill: light-dark(#ff7cc4, #9b2ab0);
+  }
+
+  .sky5 {
+    fill: light-dark(#ffab3d, #d8348f);
+  }
+
+  .sky6 {
+    fill: light-dark(#ffe14d, #ff7a59);
   }
 
   .sun {
     fill: light-dark(#ff4a2b, #ffe27a);
   }
 
-  .stars {
-    fill: light-dark(transparent, rgb(255 255 255 / 85%));
-  }
-
-  .clouds {
-    fill: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 12%));
-  }
-
   .town {
-    fill: light-dark(#c4ec4a, #35208f);
+    fill: light-dark(#b9e63c, #2c6f8f);
   }
 
   .stone {
-    fill: light-dark(#fffaf5, #7a5cff);
+    fill: light-dark(#f6eeff, #8d78ff);
   }
 
   .shade {
-    fill: light-dark(#ffb3da, #5a3be0);
+    fill: light-dark(#ff9fd3, #6547e6);
   }
 
   .roof {
-    fill: light-dark(#2b22d6, #1a0c57);
+    fill: light-dark(#2f2be0, #2a1a86);
   }
 
   .window {
-    fill: light-dark(#2b22d6, #ffb02e);
+    fill: light-dark(#ffd91f, #ffb02e);
   }
 
-  .farHill {
-    fill: light-dark(#2fc46e, #24157a);
+  .border {
+    fill: light-dark(#4a24c9, #2a1580);
   }
 
-  .nearHill {
-    fill: light-dark(#0a7a52, #120a45);
+  .diamond {
+    fill: light-dark(#ff5fae, #b52b86);
+  }
+
+  .medallion {
+    fill: light-dark(#35c8e6, #1c7fa8);
   }
 
   .cross {
     fill: none;
-    stroke: light-dark(#2b22d6, #7a5cff);
-    stroke-width: 4;
   }
 
-  .rows {
+  .furrow {
     fill: none;
-    stroke-width: 13;
-
-    > path {
-      stroke: currentColor;
-    }
+    stroke: var(--lead);
+    stroke-width: 37;
   }
 
-  .leaf {
-    fill: light-dark(#4fd66f, #2f7f86);
-  }
-
-  .petal {
-    fill: light-dark(#f0177a, #c2187a);
-  }
-
-  .innerPetal {
-    fill: light-dark(#ff6bb0, #e34d9d);
-  }
-
-  .heart {
-    fill: #ffd83d;
-  }
-
-  .fold {
-    fill: rgb(255 255 255 / 28%);
-  }
-
-  .red {
-    color: light-dark(#ff3b30, #e0322f);
-  }
-
-  .orange {
-    color: light-dark(#ff8a1f, #f27a12);
+  .band {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 27;
   }
 
   .yellow {
@@ -113,7 +128,54 @@
     color: light-dark(#ff5fae, #e04a98);
   }
 
+  .orange {
+    color: light-dark(#ff8a1f, #f27a12);
+  }
+
   .violet {
     color: light-dark(#8a4dff, #8450f0);
+  }
+
+  .green {
+    color: light-dark(#22b866, #1c8f6c);
+  }
+
+  .crust {
+    fill: #f0a030;
+  }
+
+  .cream {
+    fill: #ffe98a;
+  }
+
+  .toasted {
+    fill: #e08a2c;
+    stroke: none;
+  }
+
+  .petalLight {
+    fill: #f492a1;
+  }
+
+  .petal {
+    fill: #e84f57;
+  }
+
+  .petalDark {
+    fill: #c42737;
+  }
+
+  .leaf {
+    fill: #96c95b;
+  }
+
+  .leafDark {
+    fill: #749b37;
+  }
+
+  .shine {
+    fill: none;
+    stroke: #ffffff;
+    stroke-linecap: round;
   }
 }

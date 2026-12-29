@@ -13,12 +13,6 @@
 
   .picture {
     position: relative;
-    overflow: hidden;
-
-    > svg {
-      position: absolute;
-      inset: 0;
-    }
 
     @media (width >= 40rem) and (orientation: landscape) {
       order: 1;
