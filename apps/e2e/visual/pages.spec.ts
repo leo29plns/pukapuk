@@ -67,6 +67,12 @@ const views: Record<string, (page: Page) => Promise<unknown>> = {
       data: { username: ADMIN_USERNAME, password: password() },
     });
     await page.goto(appUrl(usersPath()));
+    // The accounts are created during the test, and each date has its width.
+    await page.locator("time").evaluateAll((dates) => {
+      for (const date of dates) {
+        date.textContent = "1 janvier 2026";
+      }
+    });
   },
   "not-found": (page) => page.goto(appUrl("/nowhere")),
 };
@@ -78,10 +84,7 @@ for (const [name, open] of Object.entries(views)) {
       await open(page);
       await settleViewTransition(page);
       await page.waitForLoadState("networkidle");
-      await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`, {
-        // The accounts are created during the test.
-        mask: name === "users" ? [page.locator("time")] : [],
-      });
+      await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`);
     });
   }
 }
