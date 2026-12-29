@@ -17,7 +17,8 @@ const browserStart = {
 };
 
 export default defineConfig({
-  plugins: [svelte()],
+  // There is no other configuration of Svelte to look for.
+  plugins: [svelte({ configFile: false })],
   // Vite sends a style as CSS or as JavaScript from one address. Without this,
   // Firefox keeps the wrong one, and the controls of Histoire lose their style.
   server: { headers: { Vary: "Origin, Accept" } },
