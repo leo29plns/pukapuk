@@ -1,5 +1,7 @@
 @layer components {
   .panel {
+    --stack-action: center;
+
     display: grid;
     gap: 1.5rem;
     align-content: center;

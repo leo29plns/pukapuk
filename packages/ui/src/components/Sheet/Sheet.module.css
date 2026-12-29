@@ -1,5 +1,7 @@
 @layer ui {
   .sheet {
+    --stack-action: center;
+
     inline-size: min(26rem, 100% - 1rem);
     max-block-size: calc(
       100dvh -

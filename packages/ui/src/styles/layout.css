@@ -10,6 +10,11 @@
   .stack {
     display: grid;
     gap: 1rem;
+
+    > :is(a, button) {
+      justify-self: var(--stack-action, start);
+      margin-block-start: 0.5rem;
+    }
   }
 
   .content {
