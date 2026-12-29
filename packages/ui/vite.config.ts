@@ -18,6 +18,9 @@ const browserStart = {
 
 export default defineConfig({
   plugins: [svelte()],
+  // Vite sends a style as CSS or as JavaScript from one address. Without this,
+  // Firefox keeps the wrong one, and the controls of Histoire lose their style.
+  server: { headers: { Vary: "Origin, Accept" } },
   resolve: { alias: process.env.HISTOIRE ? browserStart : {} },
   test: {
     include: ["test/**/*.test.ts"],
