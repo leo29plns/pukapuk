@@ -171,6 +171,8 @@ test("goes back to the last photo seen, even far from the first one", async ({
       tile.scrollIntoView();
       tile.click();
     });
+    // Unlike a click of Playwright, this one does not wait for the next page.
+    await page.waitForURL((url) => url.pathname !== albumPath(album.id));
     await settleViewTransition(page);
     await page.waitForLoadState();
     await page
@@ -267,6 +269,7 @@ test("restores the album scroll position when leaving a photo", async ({
     await settleViewTransition(page);
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(appUrl(albumPath(album.id)));
+    await settleViewTransition(page);
 
     const after = await target.boundingBox();
     if (after === null) {
