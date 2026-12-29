@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { runViewTransition } from "../../../shared/elements/view-transition";
 import { setFavorite } from "../api/set-favorite";
 

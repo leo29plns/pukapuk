@@ -5,10 +5,10 @@ import {
   type Preferences,
   type Theme,
   themes,
-} from "@pukapuk/shared";
+} from "@pukapuk/contract/preferences";
 
-import Button from "../../../../shared/components/Button/Button.astro";
-import SegmentedControl from "../../../../shared/components/SegmentedControl/SegmentedControl.astro";
+import Button from "@pukapuk/ui/Button.svelte";
+import SegmentedControl from "@pukapuk/ui/SegmentedControl.svelte";
 import styles from "./PreferenceForm.module.css";
 
 interface Props {

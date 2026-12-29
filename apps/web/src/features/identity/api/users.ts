@@ -6,7 +6,7 @@ import {
   type ResetPasswordInput,
   type User,
   userSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/contract/identity";
 
 import { apiCommand, apiData } from "../../../shared/api/server-client";
 

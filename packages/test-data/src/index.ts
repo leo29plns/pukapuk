@@ -6,11 +6,10 @@ import {
   albumSummarySchema,
   type PhotoMedia,
   photoMediaSchema,
-  type User,
-  userSchema,
   type VideoMedia,
   videoMediaSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/contract/catalog";
+import { type User, userSchema } from "@pukapuk/contract/identity";
 
 /** Default seed used by the deterministic test-data factories. */
 export const DEFAULT_TEST_SEED = 20261222;
@@ -31,7 +30,7 @@ export interface TestDataFactories {
 
 const referenceDate = "2026-01-02T03:04:05.000Z";
 
-/** Creates isolated deterministic factories validated by the shared zod schemas. */
+/** Creates isolated deterministic factories validated by the zod schemas of the contract. */
 export function createTestDataFactories(
   seed = DEFAULT_TEST_SEED,
 ): TestDataFactories {

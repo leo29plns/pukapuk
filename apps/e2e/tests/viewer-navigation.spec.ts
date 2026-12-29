@@ -165,6 +165,30 @@ test("goes back to the last photo seen, even far from the first one", async ({
     await page.waitForLoadState();
     await expect(page.locator("html")).toHaveAttribute("data-moved", "true");
     await expect(tiles.last()).toBeInViewport();
+
+    // A gesture of the browser comes back without this transition.
+    await tiles.first().evaluate((tile: HTMLElement) => {
+      tile.scrollIntoView();
+      tile.click();
+    });
+    await settleViewTransition(page);
+    await page.waitForLoadState();
+    await page
+      .locator("[data-viewer-strip] a")
+      .last()
+      .dispatchEvent("click", { button: 0 });
+    await expect(page.locator("[data-viewer-status]")).toContainText(
+      "Photo 13",
+    );
+    await page.evaluate(() => {
+      window.addEventListener("pagehide", () => {
+        sessionStorage.removeItem("pukapuk:transition");
+      });
+      history.back();
+    });
+    await expect(page).toHaveURL(appUrl(albumPath(album.id)));
+    await settleViewTransition(page);
+    await expect(tiles.last()).toBeInViewport();
   } finally {
     await deleteAlbumApi(page, album.id);
   }
@@ -250,6 +274,53 @@ test("restores the album scroll position when leaving a photo", async ({
     }
     expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(2);
     expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(2);
+  } finally {
+    await deleteAlbumApi(page, album.id);
+  }
+});
+
+test("downloads the original and chooses the cover from the viewer", async ({
+  page,
+}, testInfo) => {
+  const album = await createPhotoAlbum(
+    page,
+    `Couverture ${testInfo.project.name}`,
+    3,
+  );
+  try {
+    await page.goto(appUrl(albumPath(album.id)));
+    await page.locator("[data-media-tile] a").first().click();
+    await expect(page).toHaveURL(new RegExp(`${album.id}/`));
+    await settleViewTransition(page);
+    const viewerUrl = page.url();
+
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Télécharger la photo" }).click();
+    expect((await pending).suggestedFilename()).toMatch(/\.jpg$/);
+
+    const menu = page.getByRole("button", { name: "Autres actions" });
+    const choose = page.getByRole("button", {
+      name: "Choisir comme couverture",
+    });
+    const chosen = page.getByRole("button", { name: "Couverture actuelle" });
+    // The first photo is the cover until another one is chosen.
+    await menu.click();
+    await expect(chosen).toBeDisabled();
+    // Only closes the menu.
+    await page.keyboard.press("Escape");
+    await expect(chosen).toBeHidden();
+    expect(page.url()).toBe(viewerUrl);
+
+    await nextMedia(page);
+    await menu.click();
+    await choose.click();
+    await expect(chosen).toBeDisabled();
+    await page.keyboard.press("Escape");
+    // The neighbor, asked for in advance, is not the cover anymore.
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(viewerUrl);
+    await menu.click();
+    await expect(choose).toBeEnabled();
   } finally {
     await deleteAlbumApi(page, album.id);
   }

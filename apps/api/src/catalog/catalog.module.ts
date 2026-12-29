@@ -9,28 +9,28 @@ import { StorageModule } from "@nestjs/storage";
 import { storageConfig } from "../config/storage.config.js";
 import { DatabaseModule } from "../database/database.module.js";
 import { FavoritesModule } from "../favorites/index.js";
-import { AddMedia } from "./application/add-media.js";
-import { CaptionMedia } from "./application/caption-media.js";
-import { CompleteMediaProcessing } from "./application/complete-media-processing.js";
-import { CompleteMetadata } from "./application/complete-metadata.js";
-import { CreateAlbum } from "./application/create-album.js";
-import { DeleteAlbum } from "./application/delete-album.js";
-import { DeleteMedia } from "./application/delete-media.js";
-import { GetAlbum } from "./application/get-album.js";
-import { GetMedia } from "./application/get-media.js";
-import { GetMediaFile } from "./application/get-media-file.js";
-import { ImportLibrary } from "./application/import-library.js";
-import { ListAlbums } from "./application/list-albums.js";
-import { ListReadyMedia } from "./application/list-ready-media.js";
-import { MediaProcessingQueue } from "./application/media-processing-queue.js";
-import { ProcessMedia } from "./application/process-media.js";
-import { ProcessPendingMedia } from "./application/process-pending-media.js";
-import { PurgeTrash } from "./application/purge-trash.js";
-import { RegisterMedia } from "./application/register-media.js";
-import { ReprocessLibrary } from "./application/reprocess-library.js";
-import { RetryMedia } from "./application/retry-media.js";
-import { StartLibrary } from "./application/start-library.js";
-import { UpdateAlbum } from "./application/update-album.js";
+import { CreateAlbum } from "./application/albums/create-album.js";
+import { DeleteAlbum } from "./application/albums/delete-album.js";
+import { GetAlbum } from "./application/albums/get-album.js";
+import { ListAlbums } from "./application/albums/list-albums.js";
+import { UpdateAlbum } from "./application/albums/update-album.js";
+import { ImportLibrary } from "./application/library/import-library.js";
+import { PurgeTrash } from "./application/library/purge-trash.js";
+import { ReprocessLibrary } from "./application/library/reprocess-library.js";
+import { StartLibrary } from "./application/library/start-library.js";
+import { AddMedia } from "./application/media/add-media.js";
+import { CaptionMedia } from "./application/media/caption-media.js";
+import { DeleteMedia } from "./application/media/delete-media.js";
+import { GetMedia } from "./application/media/get-media.js";
+import { GetMediaFile } from "./application/media/get-media-file.js";
+import { ListReadyMedia } from "./application/media/list-ready-media.js";
+import { RegisterMedia } from "./application/media/register-media.js";
+import { RetryMedia } from "./application/media/retry-media.js";
+import { CompleteMediaProcessing } from "./application/processing/complete-media-processing.js";
+import { CompleteMetadata } from "./application/processing/complete-metadata.js";
+import { MediaProcessingQueue } from "./application/processing/media-processing-queue.js";
+import { ProcessMedia } from "./application/processing/process-media.js";
+import { ProcessPendingMedia } from "./application/processing/process-pending-media.js";
 import { AlbumRepository } from "./domain/ports/album-repository.js";
 import { LibraryMigration } from "./domain/ports/library-migration.js";
 import { LibraryStorage } from "./domain/ports/library-storage.js";
@@ -40,22 +40,23 @@ import {
 } from "./domain/ports/media-processor.js";
 import { MediaRepository } from "./domain/ports/media-repository.js";
 import { WorkFiles } from "./domain/ports/work-files.js";
-import { BinaryCheckService } from "./infrastructure/binary-check.service.js";
-import { BinaryRunner } from "./infrastructure/binary-runner.js";
-import { DrizzleAlbumRepository } from "./infrastructure/drizzle-album.repository.js";
-import { DrizzleMediaRepository } from "./infrastructure/drizzle-media.repository.js";
-import { FfmpegVideoMediaProcessor } from "./infrastructure/ffmpeg-video.media-processor.js";
-import { LibraryPaths } from "./infrastructure/library-paths.js";
+import { DrizzleAlbumRepository } from "./infrastructure/persistence/drizzle-album.repository.js";
+import { DrizzleMediaRepository } from "./infrastructure/persistence/drizzle-media.repository.js";
+import { BinaryCheckService } from "./infrastructure/processing/binary-check.service.js";
+import { BinaryRunner } from "./infrastructure/processing/binary-runner.js";
+import { FfmpegVideoMediaProcessor } from "./infrastructure/processing/ffmpeg-video.media-processor.js";
+import { SharpPhotoMediaProcessor } from "./infrastructure/processing/sharp-photo.media-processor.js";
+import { LibraryPaths } from "./infrastructure/storage/library-paths.js";
 import {
   createDerivedDisk,
+  createLibraryDisk,
   createLibraryMigration,
   createLibraryStorage,
-} from "./infrastructure/library-storage.factory.js";
-import { LocalWorkFiles } from "./infrastructure/local-work.files.js";
-import { SharpPhotoMediaProcessor } from "./infrastructure/sharp-photo.media-processor.js";
-import { AlbumsController } from "./presentation/albums.controller.js";
-import { FavoritesController } from "./presentation/favorites.controller.js";
-import { MediaController } from "./presentation/media.controller.js";
+} from "./infrastructure/storage/library-storage.factory.js";
+import { LocalWorkFiles } from "./infrastructure/storage/local-work.files.js";
+import { AlbumsController } from "./presentation/http/albums.controller.js";
+import { FavoritesController } from "./presentation/http/favorites.controller.js";
+import { MediaController } from "./presentation/http/media.controller.js";
 
 function uploadDestination(directory: string) {
   return (
@@ -77,12 +78,15 @@ function uploadDestination(directory: string) {
   imports: [
     DatabaseModule,
     FavoritesModule,
-    // Only the converted files, which the browser reads.
+    // What the browser reads.
     StorageModule.forRootAsync({
       inject: [storageConfig.KEY],
       useFactory: (config: ConfigType<typeof storageConfig>) => ({
         default: "derived",
-        disks: { derived: createDerivedDisk(config) },
+        disks: {
+          derived: createDerivedDisk(config),
+          library: createLibraryDisk(config),
+        },
       }),
     }),
     MulterModule.registerAsync({

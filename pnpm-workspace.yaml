@@ -15,7 +15,13 @@ saveExact: true
 engineStrict: true
 minimumReleaseAge: 20160
 minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  # Its controls work with Svelte 5, unlike those of beta.6.
+  - histoire@1.0.0-beta.7
 allowBuilds:
   exifreader: true
   drizzle-kit: false
   skills: false
+  # Of Histoire, which works without them.
+  esbuild: false
+  msw: false

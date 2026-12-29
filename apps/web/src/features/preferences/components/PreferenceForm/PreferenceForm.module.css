@@ -8,9 +8,9 @@
   .status {
     color: var(--color-danger);
     font-size: 0.875rem;
-  }
 
-  .status:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
 }

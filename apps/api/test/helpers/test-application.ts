@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import { PasswordHasher } from "@nestjs/authentication";
 import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
-import type { User } from "@pukapuk/shared";
+import type { User } from "@pukapuk/contract/identity";
 import { appConfig } from "../../src/config/app.config.js";
 import { storageConfig } from "../../src/config/storage.config.js";
 import { webConfig } from "../../src/config/web.config.js";
+import { acceptLargeSelections } from "../../src/http/accept-large-selections.js";
 import { protect } from "../../src/http/protect.js";
 import { CreateUser } from "../../src/identity/application/create-user.js";
 
@@ -60,6 +61,7 @@ export async function createTestApplication(
     new NodeAdapter(),
   );
   protect(app);
+  acceptLargeSelections(app);
   await configure?.(app);
   await app.init();
   const server = await app.listen(0, "127.0.0.1");

@@ -1,14 +1,13 @@
 ---
-import { usersPath } from "@pukapuk/shared";
-
+import { usersPath } from "@pukapuk/contract/identity";
+import Button from "@pukapuk/ui/Button.svelte";
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
+import Sheet from "@pukapuk/ui/Sheet.svelte";
 import { listUsers } from "../../features/identity/api/users";
 import ResetPasswordForm from "../../features/identity/components/ResetPasswordForm/ResetPasswordForm.astro";
 import { userMessage } from "../../features/identity/lib/user-messages";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Button from "../../shared/components/Button/Button.astro";
-import Notice from "../../shared/components/Notice/Notice.astro";
-import PageHeader from "../../shared/components/PageHeader/PageHeader.astro";
-import Sheet from "../../shared/components/Sheet/Sheet.astro";
 
 const { user: admin } = Astro.locals;
 if (admin?.isAdmin !== true) {

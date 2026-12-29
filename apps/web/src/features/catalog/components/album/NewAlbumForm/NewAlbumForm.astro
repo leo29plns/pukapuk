@@ -1,0 +1,16 @@
+---
+import Button from "@pukapuk/ui/Button.svelte";
+import TextField from "@pukapuk/ui/TextField.svelte";
+---
+
+<form method="post" action="/albums" class="stack">
+  <TextField
+    label="Nom de l’album"
+    name="title"
+    maxlength="200"
+    autocomplete="off"
+    placeholder="Vacances, famille, souvenirs…"
+    autofocus
+  />
+  <Button variant="primary" type="submit">Créer l’album</Button>
+</form>

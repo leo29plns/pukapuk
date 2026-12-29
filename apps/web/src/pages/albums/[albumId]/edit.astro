@@ -1,16 +1,16 @@
 ---
-import DeleteAlbumSheet from "../../../features/catalog/components/DeleteAlbumSheet/DeleteAlbumSheet.astro";
-import DescribeForm from "../../../features/catalog/components/DescribeForm/DescribeForm.astro";
-import MediaGrid from "../../../features/catalog/components/MediaGrid/MediaGrid.astro";
-import UploadForm from "../../../features/catalog/components/UploadForm/UploadForm.astro";
+import Button from "@pukapuk/ui/Button.svelte";
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
+import DeleteAlbumSheet from "../../../features/catalog/components/album/DeleteAlbumSheet/DeleteAlbumSheet.astro";
+import DescribeForm from "../../../features/catalog/components/album/DescribeForm/DescribeForm.astro";
+import MediaGrid from "../../../features/catalog/components/grid/MediaGrid/MediaGrid.astro";
+import UploadForm from "../../../features/catalog/components/upload/UploadForm/UploadForm.astro";
 import {
   albumActionPath,
   formErrorMessage,
 } from "../../../features/catalog/lib/album-forms";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Button from "../../../shared/components/Button/Button.astro";
-import Notice from "../../../shared/components/Notice/Notice.astro";
-import PageHeader from "../../../shared/components/PageHeader/PageHeader.astro";
 import { loadAlbum } from "../../_views/collection";
 
 const collection = await loadAlbum(Astro.request, Astro.params.albumId);

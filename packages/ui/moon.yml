@@ -1,0 +1,12 @@
+project:
+  name: "Design system"
+  description: "Tokens, themes and interface components, without business rules"
+tags: ["vitest"]
+tasks:
+  stories:
+    command: "pnpm exec histoire dev"
+    preset: "server"
+  typecheck:
+    command: "pnpm exec svelte-check --tsconfig tsconfig.json --fail-on-warnings"
+    options:
+      mergeArgs: "replace"

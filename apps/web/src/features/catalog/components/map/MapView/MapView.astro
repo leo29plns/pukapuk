@@ -1,0 +1,50 @@
+---
+import { type AlbumDetail, viewerPath } from "@pukapuk/contract/catalog";
+
+import EmptyState from "@pukapuk/ui/EmptyState.svelte";
+import IconButton from "@pukapuk/ui/IconButton.svelte";
+import { mapTransitionKey, placeOf } from "../../../lib/places";
+import PhotoMap from "../PhotoMap/PhotoMap.astro";
+import styles from "./MapView.module.css";
+
+interface Props {
+  album: AlbumDetail;
+  collectionPath: string;
+  /** Id of the medium to show first. */
+  focus?: string | undefined;
+}
+
+const { album, collectionPath, focus } = Astro.props;
+const origin = album.media.find(({ id }) => id === focus);
+const hasPlaces = album.media.some((media) => placeOf(media) !== null);
+---
+
+<div class={styles.root}>
+  <header class={styles.top}>
+    <IconButton
+      icon="back"
+      label={origin ? "Retour au média" : `Retour à ${album.title}`}
+      href={origin ? viewerPath(collectionPath, origin.id) : collectionPath}
+      data-transition="close"
+      data-transition-key={origin && mapTransitionKey(album.id)}
+      data-history-back
+    />
+    <h1>{album.title}</h1>
+  </header>
+  {
+    hasPlaces ? (
+      <PhotoMap
+        media={album.media}
+        collectionPath={collectionPath}
+        focus={focus}
+        transitionKey={mapTransitionKey(album.id)}
+      />
+    ) : (
+      <EmptyState
+        icon="map"
+        title="Aucun lieu"
+        message="Aucune photo de cet album n’indique où elle a été prise."
+      />
+    )
+  }
+</div>

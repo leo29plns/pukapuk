@@ -18,6 +18,8 @@ export const envSchema = z.object({
   /** Address of a service other than Amazon. */
   S3_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),
   S3_REGION: z.string().min(1).optional(),
+  S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   WEB_DIST_DIR: z.string().min(1).optional(),
   WEB_ALLOWED_HOSTS: z.string().default(""),
   TRUST_PROXY: z

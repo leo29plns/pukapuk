@@ -1,4 +1,4 @@
-import { albumDetailSchema } from "@pukapuk/shared";
+import { albumDetailSchema } from "@pukapuk/contract/catalog";
 
 import { expect, test } from "./fixtures.js";
 import { appUrl, deleteAlbumApi, fixturePath } from "./helpers.js";
@@ -48,6 +48,14 @@ test("manages a whole album without JavaScript", async ({ page }, testInfo) => {
       page.getByRole("heading", { name: `${title} renommé`, exact: true }),
     ).toBeVisible();
     expect(page.url()).toBe(albumUrl);
+
+    await page.goto(albumUrl);
+    await page.locator("[data-media-tile] a").first().click();
+    const viewerUrl = page.url();
+    await page.getByRole("button", { name: "Autres actions" }).click();
+    await page.getByRole("button", { name: /couverture/i }).waitFor();
+    expect(page.url()).toBe(viewerUrl);
+    await page.goto(albumUrl);
 
     await page.getByRole("button", { name: "Sélectionner" }).click();
     await page.locator("[data-media-tile] label").first().click();

@@ -1,8 +1,8 @@
-import { albumPath, createAlbumInputSchema } from "@pukapuk/shared";
+import { albumPath, createAlbumInputSchema } from "@pukapuk/contract/catalog";
 import type { APIRoute } from "astro";
 
 import { createAlbum } from "../features/catalog/api/albums";
-import { seeOther, withParameter } from "../shared/navigation";
+import { seeOther, withParameter } from "../shared/lib/navigation";
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();

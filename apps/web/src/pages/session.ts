@@ -1,4 +1,4 @@
-import { loginInputSchema } from "@pukapuk/shared";
+import { loginInputSchema } from "@pukapuk/contract/identity";
 import type { APIRoute } from "astro";
 
 import {
@@ -6,7 +6,11 @@ import {
   logout,
   withSessionCookie,
 } from "../features/identity/api/session";
-import { internalNext, loginErrorPath, seeOther } from "../shared/navigation";
+import {
+  internalNext,
+  loginErrorPath,
+  seeOther,
+} from "../shared/lib/navigation";
 
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();

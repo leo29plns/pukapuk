@@ -2,14 +2,14 @@ import "reflect-metadata";
 
 import { NestFactory } from "@nestjs/core";
 
-import { libraryImport } from "../catalog/presentation/library-import.cli.js";
-import { libraryReprocess } from "../catalog/presentation/library-reprocess.cli.js";
-import { storageMigrate } from "../catalog/presentation/storage-migrate.cli.js";
-import { trashPurge } from "../catalog/presentation/trash-purge.cli.js";
+import { libraryImport } from "../catalog/presentation/cli/library-import.cli.js";
+import { libraryReprocess } from "../catalog/presentation/cli/library-reprocess.cli.js";
+import { storageMigrate } from "../catalog/presentation/cli/storage-migrate.cli.js";
+import { trashPurge } from "../catalog/presentation/cli/trash-purge.cli.js";
 import { CoreModule } from "../core.module.js";
-import { userAdmin } from "../identity/presentation/user-admin.cli.js";
-import { userCreate } from "../identity/presentation/user-create.cli.js";
-import { userPassword } from "../identity/presentation/user-password.cli.js";
+import { userAdmin } from "../identity/presentation/cli/user-admin.cli.js";
+import { userCreate } from "../identity/presentation/cli/user-create.cli.js";
+import { userPassword } from "../identity/presentation/cli/user-password.cli.js";
 import type { Command } from "./command.js";
 import { errorMessage } from "./error-message.js";
 
@@ -55,6 +55,8 @@ async function run(
   }
   const app = await NestFactory.createApplicationContext(CoreModule, {
     logger: false,
+    // Otherwise Nest exits by itself, without a word.
+    abortOnError: false,
   });
   try {
     console.log(await command.execute(app, input));

@@ -5,9 +5,10 @@
   "fixed": [["pukapuk", "@pukapuk/api", "@pukapuk/web"]],
   "ignore": [
     "@pukapuk/e2e",
-    "@pukapuk/shared",
+    "@pukapuk/contract",
     "@pukapuk/test-data",
-    "@pukapuk/tsconfig"
+    "@pukapuk/tsconfig",
+    "@pukapuk/ui"
   ],
   "privatePackages": {
     "version": true

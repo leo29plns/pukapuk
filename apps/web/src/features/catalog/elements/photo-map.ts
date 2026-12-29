@@ -1,6 +1,5 @@
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
-
-import { ConnectedElement } from "../../../shared/elements/connected-element";
 import { formatCount } from "../lib/format";
 import { groupPoints } from "../lib/places";
 

@@ -1,4 +1,4 @@
-import type { MediaMetadata } from "@pukapuk/shared";
+import type { MediaMetadata } from "@pukapuk/contract/catalog";
 
 import type { ProcessedMedia, ProcessingPaths } from "../entities/gallery.js";
 

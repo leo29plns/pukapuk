@@ -1,18 +1,8 @@
 ---
-import sansUrl from "@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url";
-import titleUrl from "@fontsource-variable/parkinsans/files/parkinsans-latin-wght-normal.woff2?url";
+import ThemeHead from "@pukapuk/ui/ThemeHead.svelte";
+
 import { readPreferences } from "../features/preferences/api/preferences";
-import { themeColor } from "../features/preferences/theme-colors";
-import "@fontsource-variable/albert-sans/wght.css";
-import "@fontsource-variable/parkinsans/wght.css";
 import transitionsUrl from "../shared/elements/page-transitions?worker&url";
-import firstUrl from "../shared/styles/first.css?url";
-import "../shared/styles/reset.css";
-import "../shared/styles/tokens.css";
-import "../shared/styles/themes/ios.css";
-import "../shared/styles/base.css";
-import "../shared/styles/layout.css";
-import "../shared/styles/utilities.css";
 import "../shared/styles/view-transitions.css";
 
 interface Props {
@@ -34,25 +24,11 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="robots" content="noindex" />
-    {
-      (["light", "dark"] as const).map((scheme) => (
-        <meta
-          name="theme-color"
-          media={`(prefers-color-scheme: ${scheme})`}
-          content={themeColor(theme, immersive ? "dark" : mode, scheme)}
-        />
-      ))
-    }
+    <ThemeHead theme={theme} mode={immersive ? "dark" : mode} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
-    {
-      [sansUrl, titleUrl].map((href) => (
-        <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
-      ))
-    }
-    <link rel="stylesheet" href={firstUrl} />
     {/* A transition starts with the first frame, which has to wait for this. */}
     <script type="module" src={transitionsUrl} blocking="render" is:inline></script>
     <title>{title} · Pukapuk</title>
@@ -67,5 +43,8 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
       <slot />
     </main>
     <slot name="navigation" />
+    <script>
+      import "@pukapuk/ui/elements";
+    </script>
   </body>
 </html>

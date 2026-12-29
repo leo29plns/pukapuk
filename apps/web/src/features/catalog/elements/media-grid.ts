@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { refreshLiveRegions } from "../../../shared/elements/live-regions";
 import { MEDIA_ADDED } from "./events";
 
@@ -90,10 +90,10 @@ class MediaGridElement extends ConnectedElement {
         ? "Touchez des photos"
         : `${count} sélectionné${count > 1 ? "s" : ""}`;
     this.find("[data-selection-count]").textContent = label;
-    this.find<HTMLButtonElement>("[data-selection-cover]").disabled =
-      count !== 1;
-    this.find<HTMLButtonElement>("[data-selection-delete]").disabled =
-      count === 0;
+    for (const action of ["download", "delete"]) {
+      this.find<HTMLButtonElement>(`[data-selection-${action}]`).disabled =
+        count === 0;
+    }
   }
 
   private scheduleRefresh(signal: AbortSignal, delay: number): void {

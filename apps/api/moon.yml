@@ -2,7 +2,7 @@ project:
   name: "Gallery API"
   description: "NestJS API, authentication and media library"
 dependsOn:
-  - "shared"
+  - "contract"
 tags: ["build", "vitest"]
 tasks:
   dev:

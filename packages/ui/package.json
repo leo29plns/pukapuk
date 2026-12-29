@@ -1,0 +1,32 @@
+{
+  "name": "@pukapuk/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.svelte": "./src/components/*/*.svelte",
+    "./elements": "./src/elements/index.ts",
+    "./elements/*": "./src/elements/*.ts",
+    "./themes": "./src/themes.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/albert-sans": "5.3.1",
+    "@fontsource-variable/parkinsans": "5.3.1",
+    "@tabler/icons": "3.54.0"
+  },
+  "peerDependencies": {
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "@histoire/plugin-svelte": "1.0.0-beta.7",
+    "@pukapuk/tsconfig": "workspace:*",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "catalog:",
+    "histoire": "1.0.0-beta.7",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "typescript": "catalog:",
+    "vite": "8.4.2",
+    "vitest": "catalog:"
+  }
+}

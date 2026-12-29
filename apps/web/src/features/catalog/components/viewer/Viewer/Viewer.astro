@@ -1,0 +1,222 @@
+---
+import {
+  type AlbumDetail,
+  albumPath,
+  apiAlbumDetailPath,
+  apiMediaFilePath,
+  apiMediaOriginalPath,
+  apiMediaThumbnailPath,
+  type Media,
+  viewerPath,
+} from "@pukapuk/contract/catalog";
+import { apiFavoritesPath } from "@pukapuk/contract/favorites";
+
+import IconButton from "@pukapuk/ui/IconButton.svelte";
+import LocalTime from "@pukapuk/ui/LocalTime.svelte";
+import Menu from "@pukapuk/ui/Menu.svelte";
+import MenuItem from "@pukapuk/ui/MenuItem.svelte";
+import { type MediaPosition, windowAround } from "../../../lib/navigation";
+import QrDialog from "../../album/QrDialog/QrDialog.astro";
+import CoverForm from "../CoverForm/CoverForm.astro";
+import Filmstrip from "../Filmstrip/Filmstrip.svelte";
+import MediaDetails from "../MediaDetails/MediaDetails.astro";
+import styles from "./Viewer.module.css";
+
+interface Props {
+  album: AlbumDetail;
+  position: MediaPosition;
+  /** Path of the album or of the favorites being browsed. */
+  collectionPath: string;
+}
+
+const { album, position, collectionPath } = Astro.props;
+const { media, index, previous, next } = position;
+const name = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`;
+const label = media.caption === null ? name : `${name} : ${media.caption}`;
+const neighbors = [
+  { item: previous, side: -1 },
+  { item: next, side: 1 },
+];
+const around = windowAround(
+  album.media.map(({ id, kind }, position) => ({ id, kind, position })),
+  index,
+  41,
+);
+
+/** Same box for a picture and its neighbors, which slide into its place. */
+const box = ({ id, width, height }: Media) => ({
+  class: styles.media,
+  width,
+  height,
+  style: `--placeholder:url(${apiMediaThumbnailPath(id)});--ratio:${width / height}`,
+});
+---
+
+<gallery-viewer class={styles.viewer} data-collection-path={collectionPath}>
+  <div class={styles.scroller} data-viewer-scroller data-keeps-scroll>
+    <div class={styles.screen}>
+      <div class={styles.stage} data-viewer-stage>
+        <div class={styles.track} data-viewer-track>
+          <div class={styles.panel}>
+            {
+              media.kind === "photo" ? (
+                <img
+                  {...box(media)}
+                  src={apiMediaFilePath(media.id)}
+                  alt={label}
+                  fetchpriority="high"
+                  decoding="sync"
+                  draggable="false"
+                  data-transition-target={media.id}
+                />
+              ) : (
+                <video
+                  {...box(media)}
+                  src={apiMediaFilePath(media.id)}
+                  aria-label={label}
+                  controls
+                  playsinline
+                  preload="metadata"
+                  data-transition-target={media.id}
+                />
+              )
+            }
+          </div>
+          {
+            neighbors.map(
+              ({ item, side }) =>
+                item !== undefined && (
+                  <div class={styles.panel} style={`--side:${side}`} aria-hidden="true">
+                    <img
+                      {...box(item)}
+                      src={
+                        item.kind === "photo"
+                          ? apiMediaFilePath(item.id)
+                          : apiMediaThumbnailPath(item.id)
+                      }
+                      alt=""
+                      draggable="false"
+                      data-kind={item.kind}
+                    />
+                  </div>
+                ),
+            )
+          }
+        </div>
+      </div>
+      <div data-viewer-part="arrows">
+        {
+          previous !== undefined && (
+            <IconButton
+              class={`${styles.arrow} ${styles.previous}`}
+              icon="back"
+              label="Média précédent"
+              href={viewerPath(collectionPath, previous.id)}
+              data-viewer-link="previous"
+            />
+          )
+        }
+        {
+          next !== undefined && (
+            <IconButton
+              class={`${styles.arrow} ${styles.next}`}
+              icon="forward"
+              label="Média suivant"
+              href={viewerPath(collectionPath, next.id)}
+              data-viewer-link="next"
+            />
+          )
+        }
+      </div>
+      <footer class={styles.bottom}>
+        <p class={styles.note} data-viewer-part="note" data-viewer-note set:text={media.caption ?? ""} />
+        <Filmstrip
+          client:load
+          around={around.map(({ id, kind }) => ({ id, kind }))}
+          start={around[0]?.position ?? 0}
+          total={album.media.length}
+          mediaId={media.id}
+          collectionPath={collectionPath}
+          source={album.isVirtual
+            ? apiFavoritesPath()
+            : apiAlbumDetailPath(album.id)}
+        />
+        <div class={styles.actions} data-viewer-part="actions">
+          <div class={album.isVirtual ? "needs-script" : undefined}>
+            <Menu id="media-menu" icon="more" label="Autres actions">
+              {
+                !album.isVirtual && (
+                  <CoverForm
+                    album={album}
+                    mediaId={media.id}
+                    returnTo={viewerPath(collectionPath, media.id)}
+                  />
+                )
+              }
+              <MenuItem
+                class="needs-script"
+                icon="qrcode"
+                tint="blue"
+                data-opens="share-media"
+              >
+                QR code
+              </MenuItem>
+            </Menu>
+          </div>
+          <IconButton
+            icon="download"
+            label={media.kind === "photo"
+              ? "Télécharger la photo"
+              : "Télécharger la vidéo"}
+            href={apiMediaOriginalPath(media.id)}
+            download=""
+          />
+          <slot name="actions" />
+        </div>
+      </footer>
+    </div>
+    <div id="details" class={styles.details} data-viewer-part="details">
+      <MediaDetails media={media} path={viewerPath(collectionPath, media.id)} />
+    </div>
+  </div>
+
+  <header class={styles.top}>
+    <IconButton
+      icon="back"
+      label={`Retour à ${album.title}`}
+      href={collectionPath}
+      data-viewer-back
+      data-viewer-part="back"
+      data-transition="close"
+      data-transition-key={media.id}
+    />
+    <div class={styles.caption} data-viewer-part="caption">
+      <h1>{album.title}</h1>
+      {
+        media.takenAt !== null && (
+          <LocalTime value={media.takenAt} />
+        )
+      }
+    </div>
+    <IconButton
+      class="needs-script"
+      icon="info"
+      label="Informations"
+      aria-expanded="false"
+      data-viewer-info
+    />
+  </header>
+
+  <div data-viewer-part="dialogs">
+    <QrDialog
+      id="share-media"
+      path={viewerPath(albumPath(media.albumId), media.id)}
+      filename={album.title}
+    />
+  </div>
+  <p class="visually-hidden" role="status" data-viewer-status></p>
+</gallery-viewer>
+
+<script>
+  import "../../../elements/gallery-viewer";
+</script>

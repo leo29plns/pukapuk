@@ -1,4 +1,4 @@
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { formatDuration } from "../lib/format";
 
 interface Reel {

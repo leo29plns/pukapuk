@@ -1,5 +1,18 @@
 # pukapuk
 
+## 0.5.0
+
+### Minor Changes
+
+- 0a9587c: La couverture d’un album se choisit en regardant la photo, dans le menu « … » de la visionneuse, et plus dans la barre de sélection
+- 0a9587c: Les photos et vidéos se téléchargent dans leur qualité d’origine : une à une dans la visionneuse, ou plusieurs à la fois, en zip, depuis la sélection d’un album
+- 4f5026d: La clé du bucket se donne avec `S3_ACCESS_KEY_ID` et `S3_SECRET_ACCESS_KEY`, quel que soit le service. À renommer avant la mise à jour : `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY` ne sont plus lues
+
+### Patch Changes
+
+- 7e022bb: L’icône des pages vides a la même épaisseur partout
+- eacc86e: La bande de vignettes et les boutons de la visionneuse restent au-dessus de la photo pendant l’ouverture et la fermeture. Au retour après avoir fait défiler beaucoup de photos, l’album s’ouvre directement sur la dernière photo vue, au lieu de se déplacer pendant l’animation
+
 ## 0.4.0
 
 ### Minor Changes

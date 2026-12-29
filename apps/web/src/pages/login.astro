@@ -1,12 +1,11 @@
 ---
-import type { User } from "@pukapuk/shared";
-
+import type { User } from "@pukapuk/contract/identity";
+import Icon from "@pukapuk/ui/Icon.svelte";
+import Notice from "@pukapuk/ui/Notice.svelte";
 import { currentUser } from "../features/identity/api/session";
 import LoginForm from "../features/identity/components/LoginForm/LoginForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../shared/components/Icon/Icon.astro";
-import Notice from "../shared/components/Notice/Notice.astro";
-import { internalNext } from "../shared/navigation";
+import { internalNext } from "../shared/lib/navigation";
 import styles from "./_views/login.module.css";
 
 const messages: Record<string, string> = {

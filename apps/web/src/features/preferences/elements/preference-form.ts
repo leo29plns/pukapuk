@@ -1,9 +1,12 @@
-import { type Preferences, preferencesSchema } from "@pukapuk/shared";
+import {
+  type Preferences,
+  preferencesSchema,
+} from "@pukapuk/contract/preferences";
 
-import { ConnectedElement } from "../../../shared/elements/connected-element";
+import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
+import { themeColor } from "@pukapuk/ui/themes";
 import { runViewTransition } from "../../../shared/elements/view-transition";
 import { savePreferences } from "../api/save-preferences";
-import { themeColor } from "../theme-colors";
 
 /** Applies a display preference as soon as it is chosen, then saves it. */
 class PreferenceFormElement extends ConnectedElement {

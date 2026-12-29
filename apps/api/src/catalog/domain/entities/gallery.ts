@@ -1,4 +1,4 @@
-import type { MediaMetadata, SortOrder } from "@pukapuk/shared";
+import type { MediaMetadata, SortOrder } from "@pukapuk/contract/catalog";
 
 export interface AlbumRecord {
   id: string;
@@ -81,6 +81,15 @@ export function mediaFilenames({
     file: `${id}.${kind === "photo" ? "webp" : "mp4"}`,
     thumbnail: `${id}-thumbnail.webp`,
   };
+}
+
+/** Where the originals are, in the data volume as in a bucket. */
+export const LIBRARY_PREFIX = "library/";
+
+export function originalKey({
+  sourcePath,
+}: Pick<MediaRecord, "sourcePath">): string {
+  return `${LIBRARY_PREFIX}${sourcePath}`;
 }
 
 /** Uses the chosen cover, or the first ready medium when none is usable. */

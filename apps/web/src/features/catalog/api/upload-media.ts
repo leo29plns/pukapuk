@@ -1,4 +1,7 @@
-import { addMediaResponseSchema, apiAlbumMediaPath } from "@pukapuk/shared";
+import {
+  addMediaResponseSchema,
+  apiAlbumMediaPath,
+} from "@pukapuk/contract/catalog";
 
 import { ApiRequestError, apiUpload } from "../../../shared/api/client";
 import type { UploadFailure, UploadTask } from "../lib/upload-queue.svelte";

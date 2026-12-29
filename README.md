@@ -36,15 +36,25 @@ pnpm dev
 
 ## Architecture
 
-- `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun en `domain`, `application`, `infrastructure` et `presentation`. Le domaine ne connaît ni HTTP ni la base ; les ports sont des classes abstraites injectées par Nest.
-- `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les composants, styles et outils communs.
+- `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun en `domain`, `application`, `infrastructure` et `presentation`. Le domaine ne connaît ni HTTP ni la base ; les ports sont des classes abstraites injectées par Nest. Dans `catalog`, chaque couche est rangée par sujet (`albums`, `media`, `processing`, `library`, `storage`…) ; `presentation` sépare `http` et `cli`.
+- `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les outils communs. Le site ne contient que des composants métier : l’interface vient de `packages/ui`. Les composants de `catalog` sont rangés par écran.
 - `apps/e2e` : parcours Playwright sur le build de production.
-- `packages/shared` : schémas zod, types et constructeurs d’URL, seul contrat entre l’API et le site.
+- `packages/contract` : seul contrat entre l’API et le site, avec un dossier par fonctionnalité (`@pukapuk/contract/catalog`, `/favorites`, `/identity`, `/preferences`) et un dossier `common`. Dans chacun, les schémas zod et leurs types, les chemins des pages et ceux de l’API ont leur propre fichier.
+- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe).
+- Les dossiers de `test` suivent ceux de `src`.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
-Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.astro` et `<Nom>.module.css`, les styles dans `@layer components`. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Svelte sert seulement là où une liste change sans cesse dans le navigateur, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
+Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.module.css` et `<Nom>.svelte` dans `packages/ui`, `<Nom>.astro` dans le site, les styles dans `@layer ui` pour `packages/ui` et `@layer components` pour le site, qui passe toujours devant. Les composants ne lisent que des tokens (`--color-…`, `--radius-…`), jamais les couleurs d’un thème. Les états, les enfants et les variantes d’une classe s’imbriquent dans son bloc. Tous les parcours fonctionnent sans JavaScript ; les custom elements ne font que les enrichir. Dans le site, un composant Svelte ne s’exécute dans le navigateur que là où une liste change sans cesse, comme l’envoi des fichiers ou la bande de vignettes. Sans JavaScript, un formulaire natif ou les liens envoyés par le serveur les remplacent.
 
-Pour ajouter un thème : un fichier dans `apps/web/src/shared/styles/themes`, son nom dans la liste des thèmes de `packages/shared`, et ses couleurs de barre dans `features/preferences/theme-colors.ts`.
+[Histoire](https://histoire.dev) montre les composants de `packages/ui`, en clair et en sombre, sur http://localhost:6006. Chacun a sa page, `<Nom>.story.svelte`, à côté de lui :
+
+```bash
+pnpm exec moon run ui:stories
+```
+
+Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`.
+
+Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, importé dans `ThemeHead`, son fond de page dans `packages/ui/src/themes.ts`, son nom dans `packages/contract/src/preferences` et son libellé dans `PreferenceForm`. Les tests vérifient qu’il donne toutes les valeurs attendues.
 
 Après une modification du schéma, générer, relire et committer la migration ; elle est appliquée au démarrage :
 
@@ -139,8 +149,8 @@ podman run --detach --name pukapuk \
   --env S3_BUCKET=mes-photos \
   --env S3_ENDPOINT=https://s3.fr-par.scw.cloud \
   --env S3_REGION=fr-par \
-  --env AWS_ACCESS_KEY_ID \
-  --env AWS_SECRET_ACCESS_KEY \
+  --env S3_ACCESS_KEY_ID \
+  --env S3_SECRET_ACCESS_KEY \
   pukapuk:latest
 ```
 
@@ -187,23 +197,23 @@ podman run --detach --name pukapuk \
 
 ## Configuration
 
-| Variable                                     | Défaut                                             | Rôle                                                             |
-| -------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `NODE_ENV`                                   | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
-| `PORT`                                       | `3000`                                             | Port HTTP unique en production                                   |
-| `HOST`                                       | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
-| `DATA_DIR`                                   | `/data`                                            | Originaux, dérivés et SQLite                                     |
-| `MAX_UPLOAD_BYTES`                           | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
-| `CONVERSION_THREADS`                         | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
-| `TRASH_RETENTION_DAYS`                       | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
-| `S3_BUCKET`                                  | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
-| `S3_ENDPOINT`                                | Amazon                                             | Adresse d’un autre service compatible S3                         |
-| `S3_REGION`                                  | `us-east-1`                                        | Région du bucket (`auto` pour Cloudflare R2)                     |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | aucun                                              | Clé d’accès au bucket                                            |
-| `API_ORIGIN`                                 | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
-| `WEB_DIST_DIR`                               | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
-| `WEB_ALLOWED_HOSTS`                          | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
-| `TRUST_PROXY`                                | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
+| Variable                                   | Défaut                                             | Rôle                                                             |
+| ------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `NODE_ENV`                                 | `development`                                      | `production` active le montage SSR dans Nest et le cookie Secure |
+| `PORT`                                     | `3000`                                             | Port HTTP unique en production                                   |
+| `HOST`                                     | `127.0.0.1` hors conteneur, `0.0.0.0` dans l’image | Interface d’écoute                                               |
+| `DATA_DIR`                                 | `/data`                                            | Originaux, dérivés et SQLite                                     |
+| `MAX_UPLOAD_BYTES`                         | `8 * 1024 ** 3` (8 Gio), maximum `1024 ** 4`       | Taille maximale de chaque fichier envoyé                         |
+| `CONVERSION_THREADS`                       | `1`                                                | Cœurs utilisés par une conversion ; plus, c’est plus rapide      |
+| `TRASH_RETENTION_DAYS`                     | aucun                                              | Vide la corbeille chaque nuit au-delà de cet âge                 |
+| `S3_BUCKET`                                | aucun                                              | Garde photos et vidéos dans ce bucket plutôt que dans `DATA_DIR` |
+| `S3_ENDPOINT`                              | Amazon                                             | Adresse d’un autre service compatible S3                         |
+| `S3_REGION`                                | `us-east-1`                                        | Région du bucket (`auto` pour Cloudflare R2)                     |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | aucun                                              | Clé d’accès au bucket, obligatoire avec `S3_BUCKET`              |
+| `API_ORIGIN`                               | dérivée de `PORT`                                  | Origine HTTP appelée par le SSR Astro                            |
+| `WEB_DIST_DIR`                             | `apps/web/dist` résolu depuis l’API                | Build Astro à monter                                             |
+| `WEB_ALLOWED_HOSTS`                        | vide                                               | Hosts acceptés, en plus de `127.0.0.1` et `localhost`            |
+| `TRUST_PROXY`                              | `false`                                            | Autorise les en-têtes forwarded d’un proxy de confiance          |
 
 En production hors conteneur, après `pnpm exec moon run api:build web:build` :
 

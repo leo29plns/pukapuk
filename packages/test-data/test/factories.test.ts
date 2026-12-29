@@ -2,9 +2,9 @@ import {
   albumDetailSchema,
   albumSummarySchema,
   photoMediaSchema,
-  userSchema,
   videoMediaSchema,
-} from "@pukapuk/shared";
+} from "@pukapuk/contract/catalog";
+import { userSchema } from "@pukapuk/contract/identity";
 import { describe, expect, it } from "vitest";
 
 import { createTestDataFactories, DEFAULT_TEST_SEED } from "../src/index.js";
@@ -27,7 +27,7 @@ describe("test-data factories", () => {
     expect(generateSequence(42)).not.toEqual(generateSequence(43));
   });
 
-  it("returns values accepted by every corresponding shared schema", () => {
+  it("returns values accepted by every corresponding contract schema", () => {
     const factories = createTestDataFactories();
     const user = factories.user();
     const album = factories.album();

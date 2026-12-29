@@ -1,0 +1,34 @@
+---
+import type { AlbumDetail } from "@pukapuk/contract/catalog";
+import MenuItem from "@pukapuk/ui/MenuItem.svelte";
+
+import { albumActionPath } from "../../../lib/album-forms";
+
+interface Props {
+  album: AlbumDetail;
+  mediaId: string;
+  /** Page of the medium, shown again after a native form. */
+  returnTo: string;
+}
+
+const { album, mediaId, returnTo } = Astro.props;
+const isCover = album.coverMedia?.id === mediaId;
+---
+
+<cover-form data-album-id={album.id} data-media-id={mediaId}>
+  <form method="post" action={albumActionPath(album.id)}>
+    <input type="hidden" name="action" value="cover" />
+    <input type="hidden" name="mediaId" value={mediaId} />
+    <input type="hidden" name="returnTo" value={returnTo} />
+    <MenuItem icon="cover" tint="orange" type="submit" disabled={isCover}>
+      <span data-cover-label>
+        {isCover ? "Couverture actuelle" : "Choisir comme couverture"}
+      </span>
+    </MenuItem>
+    <p class="visually-hidden" role="status" data-status></p>
+  </form>
+</cover-form>
+
+<script>
+  import "../../../elements/cover-form";
+</script>

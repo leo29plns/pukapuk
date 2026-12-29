@@ -1,10 +1,9 @@
 ---
-import { PASSWORD_MIN_LENGTH } from "@pukapuk/shared";
-
+import { PASSWORD_MIN_LENGTH } from "@pukapuk/contract/identity";
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
 import PasswordForm from "../features/identity/components/PasswordForm/PasswordForm.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Notice from "../shared/components/Notice/Notice.astro";
-import PageHeader from "../shared/components/PageHeader/PageHeader.astro";
 
 const messages: Record<string, string> = {
   password: "Le mot de passe actuel est incorrect.",
