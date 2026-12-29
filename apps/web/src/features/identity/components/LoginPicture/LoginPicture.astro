@@ -2,10 +2,13 @@
 import styles from "./LoginPicture.module.css";
 ---
 
-{/* A drawing and not a photo: anyone can open the login page. */}
+{/*
+  The upper town of Provins: the César tower, the dome of Saint-Quiriace and the
+  roses of the town. A drawing and not a photo: anyone can open the login page.
+*/}
 <svg
   class={styles.picture}
-  viewBox="0 0 800 1000"
+  viewBox="0 -30 800 1000"
   preserveAspectRatio="xMidYMid slice"
   aria-hidden="true"
 >
@@ -15,16 +18,22 @@ import styles from "./LoginPicture.module.css";
       <stop class={styles.skyMiddle} offset="0.6" />
       <stop class={styles.skyBottom} offset="1" />
     </linearGradient>
-    <linearGradient id="login-sea" x2="0" y2="1">
-      <stop class={styles.seaTop} />
-      <stop class={styles.seaBottom} offset="1" />
-    </linearGradient>
     <radialGradient id="login-glow">
       <stop class={styles.glow} />
       <stop class={styles.glow} offset="1" stop-opacity="0" />
     </radialGradient>
+    <g id="login-rose">
+      <path class={styles.leaf} d="M-46 14 C-40 -8 -18 -8 -6 8 C-18 26 -36 28 -46 14 Z" />
+      <path class={styles.leaf} d="M46 18 C38 -4 18 -4 6 10 C18 28 36 32 46 18 Z" />
+      <circle class={styles.petal} cx="-11" cy="-6" r="17" />
+      <circle class={styles.petal} cx="11" cy="-6" r="17" />
+      <circle class={styles.petal} cx="-9" cy="10" r="17" />
+      <circle class={styles.petal} cx="10" cy="10" r="17" />
+      <circle class={styles.innerPetal} cy="1" r="15" />
+      <circle class={styles.heart} cy="1" r="6" />
+    </g>
   </defs>
-  <rect width="800" height="620" fill="url(#login-sky)" />
+  <rect y="-30" width="800" height="750" fill="url(#login-sky)" />
   <g class={styles.stars}>
     <circle cx="96" cy="120" r="2.5" />
     <circle cx="188" cy="262" r="2" />
@@ -39,8 +48,8 @@ import styles from "./LoginPicture.module.css";
     <circle cx="668" cy="344" r="2.5" />
     <circle cx="742" cy="420" r="2" />
   </g>
-  <circle cx="470" cy="500" r="300" fill="url(#login-glow)" />
-  <circle class={styles.sun} cx="470" cy="500" r="74" />
+  <circle cx="420" cy="500" r="300" fill="url(#login-glow)" />
+  <circle class={styles.sun} cx="420" cy="500" r="70" />
   <g class={styles.clouds}>
     <rect x="96" y="396" width="190" height="22" rx="11" />
     <rect x="150" y="426" width="210" height="16" rx="8" />
@@ -48,23 +57,73 @@ import styles from "./LoginPicture.module.css";
     <rect x="560" y="380" width="120" height="14" rx="7" />
   </g>
   <path
-    class={styles.mountains}
-    d="M0 560 C70 520 120 470 180 478 C240 486 270 560 350 590 C420 612 470 606 540 588 C620 566 660 520 720 516 C760 514 780 530 800 542 V620 H0 Z"
+    class={styles.town}
+    d="M0 690 C90 650 170 634 260 634 H620 C700 636 760 654 800 672 V800 H0 Z"
   />
-  <rect y="612" width="800" height="388" fill="url(#login-sea)" />
-  <g class={styles.glints}>
-    <rect x="396" y="628" width="148" height="7" rx="3.5" />
-    <rect x="424" y="650" width="112" height="7" rx="3.5" />
-    <rect x="386" y="674" width="130" height="8" rx="4" />
-    <rect x="436" y="700" width="92" height="8" rx="4" />
-    <rect x="404" y="728" width="76" height="8" rx="4" />
+  <g class={styles.shade}>
+    <path d="M58 672 V640 L80 620 L102 640 V672 Z" />
+    <path d="M352 648 V612 L374 590 L396 612 V648 Z" />
+    <path d="M436 648 V606 L460 582 L484 606 V648 Z" />
+    <path d="M734 676 V640 L756 618 L778 640 V676 Z" />
+  </g>
+  <g class={styles.stone}>
+    <path d="M102 662 V628 L126 604 L150 628 V662 Z" />
+    <path d="M394 648 V620 L416 600 L438 620 V648 Z" />
+  </g>
+  {/* The César tower: square, then eight-sided, with a turret at each corner. */}
+  <g>
+    <path class={styles.stone} d="M202 450 H300 V620 H202 Z" />
+    <path class={styles.shade} d="M251 450 H300 V620 H251 Z" />
+    <path class={styles.stone} d="M216 384 H286 V450 H216 Z" />
+    <path class={styles.shade} d="M264 384 H286 V450 H264 Z" />
+    <path class={styles.stone} d="M188 452 H214 V620 H188 Z" />
+    <path class={styles.shade} d="M207 452 H214 V620 H207 Z" />
+    <path class={styles.stone} d="M288 452 H296 V620 H288 Z" />
+    <path class={styles.shade} d="M296 452 H314 V620 H296 Z" />
+    <path class={styles.roof} d="M184 453 L201 430 L218 453 Z" />
+    <path class={styles.roof} d="M284 453 L301 430 L318 453 Z" />
+    <path class={styles.roof} d="M204 388 L251 304 L298 388 Z" />
+    <path class={styles.stone} d="M243 292 H259 V318 H243 Z" />
+    <path class={styles.roof} d="M239 293 L251 262 L263 293 Z" />
+    <path
+      class={styles.window}
+      d="M232 436 V414 A7 7 0 0 1 246 414 V436 Z M228 536 V506 A8 8 0 0 1 244 506 V536 Z M262 536 V506 A8 8 0 0 1 278 506 V536 Z"
+    />
+    <path class={styles.stone} d="M158 654 L172 600 H330 L344 654 Z" />
+    <path class={styles.shade} d="M251 654 V600 H330 L344 654 Z" />
+  </g>
+  {/* Saint-Quiriace: a tall dome over a short church. */}
+  <g>
+    <path class={styles.shade} d="M640 590 H716 C730 600 734 616 734 660 H640 Z" />
+    <path class={styles.roof} d="M636 592 L652 562 H704 C716 568 726 578 734 592 Z" />
+    <path class={styles.stone} d="M520 580 H656 V654 H520 Z" />
+    <path class={styles.shade} d="M612 580 H656 V654 H612 Z" />
+    <path class={styles.roof} d="M510 582 L534 540 H642 L666 582 Z" />
+    <path class={styles.stone} d="M546 500 H630 V542 H546 Z" />
+    <path class={styles.shade} d="M604 500 H630 V542 H604 Z" />
+    <path class={styles.roof} d="M540 502 C540 446 560 416 588 412 C616 416 636 446 636 502 Z" />
+    <path class={styles.stone} d="M578 386 H598 V414 H578 Z" />
+    <path class={styles.roof} d="M574 388 C574 374 582 366 588 362 C594 366 602 374 602 388 Z" />
+    <path class={styles.cross} d="M588 364 V332 M579 343 H597" />
+    <path
+      class={styles.window}
+      d="M560 532 V518 A6 6 0 0 1 572 518 V532 Z M582 532 V518 A6 6 0 0 1 594 518 V532 Z M544 634 V606 A8 8 0 0 1 560 606 V634 Z M578 634 V606 A8 8 0 0 1 594 606 V634 Z"
+    />
   </g>
   <path
     class={styles.farHill}
-    d="M0 716 C110 676 210 690 320 744 C440 802 590 812 800 742 V1000 H0 Z"
+    d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V1000 H0 Z"
   />
   <path
     class={styles.nearHill}
     d="M0 870 C150 800 290 806 430 846 C570 886 690 872 800 822 V1000 H0 Z"
   />
+  <use href="#login-rose" transform="translate(78 900) scale(1.05) rotate(-12)" />
+  <use href="#login-rose" transform="translate(196 868) scale(0.8) rotate(10)" />
+  <use href="#login-rose" transform="translate(170 956) scale(1.25) rotate(6)" />
+  <use href="#login-rose" transform="translate(330 912) scale(0.95) rotate(-8)" />
+  <use href="#login-rose" transform="translate(452 948) scale(1.15) rotate(12)" />
+  <use href="#login-rose" transform="translate(576 908) scale(0.85) rotate(-6)" />
+  <use href="#login-rose" transform="translate(676 950) scale(1.2) rotate(8)" />
+  <use href="#login-rose" transform="translate(752 878) scale(0.8) rotate(-14)" />
 </svg>

@@ -29,7 +29,7 @@
     display: grid;
     gap: 1.5rem;
     align-content: center;
-    inline-size: min(28rem, 100%);
+    inline-size: min(24rem, 100%);
     margin-inline: auto;
     padding: 2rem var(--page-inset) calc(2rem + env(safe-area-inset-bottom));
   }

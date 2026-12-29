@@ -1,4 +1,4 @@
-/* A sunset, and the same place at night in dark mode. */
+/* A sunset, and the same place at night in dark mode, with its windows lit. */
 @layer components {
   .picture {
     display: block;
@@ -18,14 +18,6 @@
     stop-color: light-dark(#ff9d6b, #4a5795);
   }
 
-  .seaTop {
-    stop-color: light-dark(#ffb27f, #3d4c88);
-  }
-
-  .seaBottom {
-    stop-color: light-dark(#2f7fd6, #0c1636);
-  }
-
   .glow {
     stop-color: light-dark(rgb(255 236 190 / 85%), rgb(190 208 255 / 35%));
   }
@@ -42,12 +34,30 @@
     fill: light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 10%));
   }
 
-  .mountains {
-    fill: light-dark(#c9789a, #2c3869);
+  .town {
+    fill: light-dark(#7fae7c, #1c3155);
   }
 
-  .glints {
-    fill: light-dark(rgb(255 243 214 / 80%), rgb(238 242 255 / 45%));
+  .stone {
+    fill: light-dark(#f0c39c, #55639c);
+  }
+
+  .shade {
+    fill: light-dark(#d69a84, #3d4a80);
+  }
+
+  .roof {
+    fill: light-dark(#85506a, #222c58);
+  }
+
+  .window {
+    fill: light-dark(#85506a, #ffd98a);
+  }
+
+  .cross {
+    fill: none;
+    stroke: light-dark(#85506a, #55639c);
+    stroke-width: 4;
   }
 
   .farHill {
@@ -56,5 +66,21 @@
 
   .nearHill {
     fill: light-dark(#1c6b53, #0a1a33);
+  }
+
+  .leaf {
+    fill: light-dark(#3c9a72, #1a3a55);
+  }
+
+  .petal {
+    fill: light-dark(#d9366f, #7d2f5f);
+  }
+
+  .innerPetal {
+    fill: light-dark(#ee6493, #9c447a);
+  }
+
+  .heart {
+    fill: light-dark(#ffd27a, #c99a63);
   }
 }
