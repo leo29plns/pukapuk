@@ -88,18 +88,6 @@
     fill: light-dark(#4a2d1a, #ffd98a);
   }
 
-  .border {
-    fill: light-dark(#4d6b25, #1e2c12);
-  }
-
-  .diamond {
-    fill: light-dark(#f492a1, #93304a);
-  }
-
-  .medallion {
-    fill: light-dark(#96c95b, #4d6b25);
-  }
-
   .cross {
     fill: none;
   }
@@ -124,21 +112,12 @@
     color: light-dark(#bfe08f, #5d8534);
   }
 
+  .lightGreen {
+    color: light-dark(#96c95b, #47692b);
+  }
+
   .darkGreen {
     color: light-dark(#749b37, #35501f);
-  }
-
-  .crust {
-    fill: #f0a030;
-  }
-
-  .cream {
-    fill: #ffe98a;
-  }
-
-  .toasted {
-    fill: #e08a2c;
-    stroke: none;
   }
 
   .petalLight {
@@ -159,11 +138,5 @@
 
   .leafDark {
     fill: #749b37;
-  }
-
-  .shine {
-    fill: none;
-    stroke: #ffffff;
-    stroke-linecap: round;
   }
 }

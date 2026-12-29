@@ -42,26 +42,24 @@ const bands = [
   styles.pink,
   styles.paleGreen,
   styles.darkGreen,
+  styles.lightGreen,
+  styles.pink,
+  styles.darkGreen,
+  styles.paleGreen,
+  styles.lightGreen,
 ];
 const roses = [
-  [-24, 590, 0.74],
-  [176, 622, 0.66],
-  [448, 616, 0.68],
-  [606, 590, 0.74],
+  [-54, 676, 0.92],
+  [152, 716, 0.8],
+  [362, 706, 0.84],
+  [548, 676, 0.92],
 ] as const;
-const niflettes = [80, 240, 400, 560, 720];
-/** The crimped edge of a niflette. */
-const crimps = Array.from({ length: 21 }, (_, index) => {
-  const angle = (index / 20) * 2 * Math.PI;
-  return `${(39 * Math.cos(angle)).toFixed(1)} ${(39 * Math.sin(angle)).toFixed(1)}`;
-});
-const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
 ---
 
 {/*
   The upper town of Provins as a stained glass window: the César tower, the dome
-  of Saint-Quiriace, the roses of the town, and its niflettes, which are puff
-  pastries filled with cream. Not a photo: anyone can open the login page.
+  of Saint-Quiriace and the roses of the town. Not a photo: anyone can open the
+  login page.
 */}
 <svg
   class={styles.picture}
@@ -71,19 +69,8 @@ const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
 >
   <defs>
     <Rose />
-    <g id="login-niflette">
-      <path class={styles.diamond} d="M0 -64 L80 0 L0 64 L-80 0 Z" />
-      <circle class={styles.medallion} r="50" />
-      <path class={styles.crust} d={crust} />
-      <circle class={styles.cream} r="28" />
-      <path
-        class={styles.toasted}
-        d="M-19 5 C-13 -1 -6 3 -8 10 C-11 17 -20 14 -19 5 Z M3 13 C8 8 17 9 16 15 C13 21 4 21 3 13 Z M6 -10 C10 -16 19 -13 19 -6 C17 -1 7 -3 6 -10 Z"
-      />
-      <path class={styles.shine} d="M-19 -9 A21 21 0 0 1 -4 -20" />
-    </g>
     <clipPath id="login-field">
-      <path d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V830 H0 Z" />
+      <path d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V1000 H0 Z" />
     </clipPath>
   </defs>
   {rings.map(([radius, color]) => (
@@ -177,7 +164,7 @@ const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
     ))}
     <path
       class={styles.lead}
-      d="M70 690 L20 840 M210 690 L180 840 M330 730 L320 840 M450 770 L460 840 M590 770 L620 840 M720 740 L780 840"
+      d="M70 690 L-20 1000 M210 690 L150 1000 M330 730 L300 1000 M450 770 L460 1000 M590 770 L650 1000 M720 740 L840 1000"
     />
   </g>
   <path
@@ -190,8 +177,4 @@ const crust = `M${crimps.join(" A6.5 6.5 0 0 1 ")} Z`;
       <use href="#login-rose" />
     </g>
   ))}
-  <g class={styles.lead}>
-    <rect class={styles.border} x="-10" y="826" width="820" height="160" />
-    {niflettes.map((x) => <use href="#login-niflette" x={x} y="898" />)}
-  </g>
 </svg>
