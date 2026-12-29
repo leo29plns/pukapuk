@@ -1,4 +1,4 @@
-/* A sunset, and the same place at night in dark mode, with its windows lit. */
+/* Spring colors, and the same place at night in dark mode, with its windows lit. */
 @layer components {
   .picture {
     display: block;
@@ -7,80 +7,113 @@
   }
 
   .skyTop {
-    stop-color: light-dark(#3f93ee, #0b1430);
+    stop-color: light-dark(#8d7bff, #0d0829);
   }
 
   .skyMiddle {
-    stop-color: light-dark(#ffc9a0, #22336a);
+    stop-color: light-dark(#ff9bd2, #3a158c);
   }
 
   .skyBottom {
-    stop-color: light-dark(#ff9d6b, #4a5795);
+    stop-color: light-dark(#ffd9ec, #e0348b);
   }
 
   .glow {
-    stop-color: light-dark(rgb(255 236 190 / 85%), rgb(190 208 255 / 35%));
+    stop-color: light-dark(rgb(255 244 150 / 90%), rgb(255 120 190 / 45%));
   }
 
   .sun {
-    fill: light-dark(#fff3d6, #eef2ff);
+    fill: light-dark(#ff4a2b, #ffe27a);
   }
 
   .stars {
-    fill: light-dark(transparent, rgb(255 255 255 / 80%));
+    fill: light-dark(transparent, rgb(255 255 255 / 85%));
   }
 
   .clouds {
-    fill: light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 10%));
+    fill: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 12%));
   }
 
   .town {
-    fill: light-dark(#7fae7c, #1c3155);
+    fill: light-dark(#c4ec4a, #35208f);
   }
 
   .stone {
-    fill: light-dark(#f0c39c, #55639c);
+    fill: light-dark(#fffaf5, #7a5cff);
   }
 
   .shade {
-    fill: light-dark(#d69a84, #3d4a80);
+    fill: light-dark(#ffb3da, #5a3be0);
   }
 
   .roof {
-    fill: light-dark(#85506a, #222c58);
+    fill: light-dark(#2b22d6, #1a0c57);
   }
 
   .window {
-    fill: light-dark(#85506a, #ffd98a);
+    fill: light-dark(#2b22d6, #ffb02e);
+  }
+
+  .farHill {
+    fill: light-dark(#2fc46e, #24157a);
+  }
+
+  .nearHill {
+    fill: light-dark(#0a7a52, #120a45);
   }
 
   .cross {
     fill: none;
-    stroke: light-dark(#85506a, #55639c);
+    stroke: light-dark(#2b22d6, #7a5cff);
     stroke-width: 4;
   }
 
-  .farHill {
-    fill: light-dark(#2f8f68, #13294a);
-  }
+  .rows {
+    fill: none;
+    stroke-width: 13;
 
-  .nearHill {
-    fill: light-dark(#1c6b53, #0a1a33);
+    > path {
+      stroke: currentColor;
+    }
   }
 
   .leaf {
-    fill: light-dark(#3c9a72, #1a3a55);
+    fill: light-dark(#4fd66f, #2f7f86);
   }
 
   .petal {
-    fill: light-dark(#d9366f, #7d2f5f);
+    fill: light-dark(#f0177a, #c2187a);
   }
 
   .innerPetal {
-    fill: light-dark(#ee6493, #9c447a);
+    fill: light-dark(#ff6bb0, #e34d9d);
   }
 
   .heart {
-    fill: light-dark(#ffd27a, #c99a63);
+    fill: #ffd83d;
+  }
+
+  .fold {
+    fill: rgb(255 255 255 / 28%);
+  }
+
+  .red {
+    color: light-dark(#ff3b30, #e0322f);
+  }
+
+  .orange {
+    color: light-dark(#ff8a1f, #f27a12);
+  }
+
+  .yellow {
+    color: light-dark(#ffd91f, #f0b81c);
+  }
+
+  .pink {
+    color: light-dark(#ff5fae, #e04a98);
+  }
+
+  .violet {
+    color: light-dark(#8a4dff, #8450f0);
   }
 }

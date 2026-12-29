@@ -1,10 +1,34 @@
 ---
 import styles from "./LoginPicture.module.css";
+
+/** Place and size of the flowers, from the back to the front. */
+const roses = [
+  [196, 872, 0.8],
+  [576, 912, 0.85],
+  [330, 926, 0.95],
+  [78, 936, 1.05],
+  [700, 940, 1.1],
+] as const;
+const tulips = [
+  ["red", 126, 838, 0.8],
+  ["yellow", 268, 838, 0.8],
+  ["violet", 392, 862, 0.85],
+  ["orange", 500, 886, 0.9],
+  ["pink", 644, 872, 0.85],
+  ["yellow", 756, 856, 0.85],
+  ["orange", 20, 878, 0.95],
+  ["pink", 140, 906, 1.1],
+  ["red", 258, 902, 1.1],
+  ["orange", 402, 926, 1.15],
+  ["yellow", 510, 936, 1.15],
+  ["red", 618, 936, 1.2],
+  ["violet", 776, 926, 1.15],
+] as const;
 ---
 
 {/*
   The upper town of Provins: the César tower, the dome of Saint-Quiriace and the
-  roses of the town. A drawing and not a photo: anyone can open the login page.
+  roses of the town, among tulips. A drawing and not a photo: anyone can open the login page.
 */}
 <svg
   class={styles.picture}
@@ -32,6 +56,15 @@ import styles from "./LoginPicture.module.css";
       <circle class={styles.innerPetal} cy="1" r="15" />
       <circle class={styles.heart} cy="1" r="6" />
     </g>
+    <g id="login-tulip">
+      <path class={styles.leaf} d="M-3 78 C-22 62 -26 36 -20 22 C-8 36 -2 54 0 70 C2 54 10 40 22 28 C26 48 18 66 3 78 Z" />
+      <path class={styles.leaf} d="M-2.5 10 H2.5 V80 H-2.5 Z" />
+      <path d="M-17 -24 C-22 2 -12 16 0 16 C12 16 22 2 17 -24 L8 -13 L0 -28 L-8 -13 Z" fill="currentColor" />
+      <path class={styles.fold} d="M0 -28 C-10 -12 -10 6 0 16 C10 6 10 -12 0 -28 Z" />
+    </g>
+    <clipPath id="login-field">
+      <path d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V1000 H0 Z" />
+    </clipPath>
   </defs>
   <rect y="-30" width="800" height="750" fill="url(#login-sky)" />
   <g class={styles.stars}>
@@ -114,16 +147,32 @@ import styles from "./LoginPicture.module.css";
     class={styles.farHill}
     d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V1000 H0 Z"
   />
+  {/* Rows of tulips, seen from afar. */}
+  <g class={styles.rows} clip-path="url(#login-field)">
+    <path class={styles.yellow} d="M-20 748 C110 706 210 714 320 756 C440 802 590 808 820 742" />
+    <path class={styles.pink} d="M-20 780 C110 738 210 746 320 788 C440 834 590 840 820 774" />
+    <path class={styles.orange} d="M-20 814 C110 772 210 780 320 822 C440 868 590 874 820 808" />
+    <path class={styles.violet} d="M-20 850 C110 808 210 816 320 858 C440 904 590 910 820 844" />
+  </g>
   <path
     class={styles.nearHill}
     d="M0 870 C150 800 290 806 430 846 C570 886 690 872 800 822 V1000 H0 Z"
   />
-  <use href="#login-rose" transform="translate(78 900) scale(1.05) rotate(-12)" />
-  <use href="#login-rose" transform="translate(196 868) scale(0.8) rotate(10)" />
-  <use href="#login-rose" transform="translate(170 956) scale(1.25) rotate(6)" />
-  <use href="#login-rose" transform="translate(330 912) scale(0.95) rotate(-8)" />
-  <use href="#login-rose" transform="translate(452 948) scale(1.15) rotate(12)" />
-  <use href="#login-rose" transform="translate(576 908) scale(0.85) rotate(-6)" />
-  <use href="#login-rose" transform="translate(676 950) scale(1.2) rotate(8)" />
-  <use href="#login-rose" transform="translate(752 878) scale(0.8) rotate(-14)" />
+  {
+    tulips.map(([color, x, y, scale]) => (
+      <use
+        class={styles[color]}
+        href="#login-tulip"
+        transform={`translate(${x} ${y}) scale(${scale})`}
+      />
+    ))
+  }
+  {
+    roses.map(([x, y, scale]) => (
+      <use
+        href="#login-rose"
+        transform={`translate(${x} ${y}) scale(${scale})`}
+      />
+    ))
+  }
 </svg>
