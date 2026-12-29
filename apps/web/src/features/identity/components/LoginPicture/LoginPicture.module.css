@@ -53,15 +53,19 @@
   }
 
   .sky5 {
-    fill: light-dark(#fbccd3, #a62b42);
+    fill: light-dark(#fdd9c8, #a62b42);
   }
 
   .sky6 {
-    fill: light-dark(#fde6e4, #e84f57);
+    fill: light-dark(#fff0c9, #e84f57);
   }
 
   .sun {
-    fill: light-dark(#c42737, #fde6e4);
+    fill: light-dark(#ffb84a, #f6dcc4);
+  }
+
+  .sunHeart {
+    fill: light-dark(#ffdc85, #fff8ee);
   }
 
   .town {
