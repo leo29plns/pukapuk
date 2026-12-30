@@ -5,6 +5,7 @@ import Button from "@pukapuk/ui/Button.svelte";
 import Notice from "@pukapuk/ui/Notice.svelte";
 import TextField from "@pukapuk/ui/TextField.svelte";
 import { formErrorMessage } from "../../../lib/album-forms";
+import { catalogMessages } from "../../../messages";
 import styles from "./CaptionForm.module.css";
 
 interface Props {
@@ -14,7 +15,8 @@ interface Props {
 }
 
 const { media, returnTo } = Astro.props;
-const error = formErrorMessage(Astro.url);
+const error = formErrorMessage(Astro.url, Astro.locals.locale);
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 {error !== undefined && <Notice>{error}</Notice>}
@@ -26,15 +28,15 @@ const error = formErrorMessage(Astro.url);
   >
     <input type="hidden" name="returnTo" value={returnTo} />
     <TextField
-      label="Légende"
+      label={t.viewer.caption}
       name="caption"
       multiline
       value={media.caption ?? ""}
       maxlength={NOTE_MAX_LENGTH}
-      placeholder="Ajouter une légende"
+      placeholder={t.viewer.captionExample}
       required={false}
     />
-    <Button class="without-script" type="submit">Enregistrer</Button>
+    <Button class="without-script" type="submit">{t.save}</Button>
     <p class={styles.status} role="status" data-status></p>
   </form>
 </caption-form>

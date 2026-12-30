@@ -36,7 +36,7 @@ describe("password form endpoint", () => {
       }),
     );
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("/compte?changed=password");
+    expect(response.headers.get("location")).toBe("/account?changed=password");
     expect(response.headers.get("set-cookie")).toBe("session=new; HttpOnly");
   });
 
@@ -46,12 +46,12 @@ describe("password form endpoint", () => {
     [500, "unavailable"],
   ])("explains a %i answer", async (status, error) => {
     const { response } = await submit(new Response(null, { status }));
-    expect(response.headers.get("location")).toBe(`/compte?error=${error}`);
+    expect(response.headers.get("location")).toBe(`/account?error=${error}`);
   });
 
   it("refuses a short password without calling the API", async () => {
     const { response, fetchMock } = await submit(new Response(), "short");
-    expect(response.headers.get("location")).toBe("/compte?error=length");
+    expect(response.headers.get("location")).toBe("/account?error=length");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

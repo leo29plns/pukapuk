@@ -4,6 +4,7 @@ import { type AlbumDetail, viewerPath } from "@pukapuk/contract/catalog";
 import EmptyState from "@pukapuk/ui/EmptyState.svelte";
 import IconButton from "@pukapuk/ui/IconButton.svelte";
 import { mapTransitionKey, placeOf } from "../../../lib/places";
+import { catalogMessages } from "../../../messages";
 import PhotoMap from "../PhotoMap/PhotoMap.astro";
 import styles from "./MapView.module.css";
 
@@ -17,13 +18,14 @@ interface Props {
 const { album, collectionPath, focus } = Astro.props;
 const origin = album.media.find(({ id }) => id === focus);
 const hasPlaces = album.media.some((media) => placeOf(media) !== null);
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <div class={styles.root}>
   <header class={styles.top}>
     <IconButton
       icon="back"
-      label={origin ? "Retour au média" : `Retour à ${album.title}`}
+      label={origin ? t.map.back : t.backTo(album.title)}
       href={origin ? viewerPath(collectionPath, origin.id) : collectionPath}
       data-transition="close"
       data-transition-key={origin && mapTransitionKey(album.id)}
@@ -42,8 +44,8 @@ const hasPlaces = album.media.some((media) => placeOf(media) !== null);
     ) : (
       <EmptyState
         icon="map"
-        title="Aucun lieu"
-        message="Aucune photo de cet album n’indique où elle a été prise."
+        title={t.map.empty.title}
+        message={t.map.empty.message}
       />
     )
   }

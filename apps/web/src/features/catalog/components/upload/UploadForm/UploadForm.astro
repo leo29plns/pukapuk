@@ -2,6 +2,7 @@
 import { apiAlbumMediaPath } from "@pukapuk/contract/catalog";
 
 import Button from "@pukapuk/ui/Button.svelte";
+import { catalogMessages } from "../../../messages";
 import UploadTray from "../UploadTray/UploadTray.svelte";
 import styles from "./UploadForm.module.css";
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { albumId, returnTo } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 {/* Replaced by the tray when JavaScript is available. */}
@@ -23,7 +25,7 @@ const { albumId, returnTo } = Astro.props;
 >
   <input type="hidden" name="next" value={returnTo} />
   <label>
-    Photos et vidéos
+    {t.upload.files}
     <input
       class={styles.input}
       type="file"
@@ -33,6 +35,6 @@ const { albumId, returnTo } = Astro.props;
       required
     />
   </label>
-  <Button variant="primary" type="submit">Envoyer</Button>
+  <Button variant="primary" type="submit">{t.upload.send}</Button>
 </form>
-<UploadTray client:only="svelte" albumId={albumId} />
+<UploadTray client:only="svelte" albumId={albumId} locale={Astro.locals.locale} />

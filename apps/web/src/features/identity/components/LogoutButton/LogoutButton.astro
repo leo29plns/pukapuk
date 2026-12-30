@@ -1,8 +1,11 @@
 ---
 import MenuItem from "@pukapuk/ui/MenuItem.svelte";
+import { identityMessages } from "../../messages";
+
+const t = identityMessages(Astro.locals.locale);
 ---
 
 <form method="post" action="/session">
   <input type="hidden" name="action" value="logout" />
-  <MenuItem icon="logout" type="submit">Déconnexion</MenuItem>
+  <MenuItem icon="logout" type="submit">{t.logout}</MenuItem>
 </form>

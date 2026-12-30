@@ -4,16 +4,13 @@ import Notice from "@pukapuk/ui/Notice.svelte";
 import { currentUser } from "../features/identity/api/session";
 import LoginForm from "../features/identity/components/LoginForm/LoginForm.astro";
 import LoginPicture from "../features/identity/components/LoginPicture/LoginPicture.astro";
+import { identityMessages } from "../features/identity/messages";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { internalNext } from "../shared/lib/navigation";
 import styles from "./_views/login.module.css";
 
-const messages: Record<string, string> = {
-  credentials: "Nom d’utilisateur ou mot de passe incorrect.",
-  throttle: "Trop de tentatives. Attendez une minute avant de réessayer.",
-  unavailable: "La connexion est momentanément indisponible. Réessayez.",
-  logout: "La déconnexion a échoué. Réessayez.",
-};
+const t = identityMessages(Astro.locals.locale).login;
+const messages: Record<string, string> = t.errors;
 
 const next = internalNext(Astro.url.searchParams.get("next"));
 let error = Astro.url.searchParams.get("error");
@@ -28,11 +25,11 @@ if (user !== null) {
 }
 ---
 
-<BaseLayout title="Connexion" fullBleed>
+<BaseLayout title={t.title} fullBleed>
   <div class={styles.split}>
     <div class={styles.panel}>
-      <h1 class={styles.title}>Bonjour !</h1>
-      {error !== null && <Notice>{messages[error] ?? messages.unavailable}</Notice>}
+      <h1 class={styles.title}>{t.welcome}</h1>
+      {error !== null && <Notice>{messages[error] ?? t.errors.unavailable}</Notice>}
       <LoginForm next={next} />
     </div>
     <div class={styles.picture}><LoginPicture /></div>

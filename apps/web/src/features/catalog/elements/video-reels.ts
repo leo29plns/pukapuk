@@ -1,5 +1,8 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { formatDuration } from "../lib/format";
+import { catalogMessages } from "../messages";
+
+const t = catalogMessages(document.documentElement.lang);
 
 interface Reel {
   slide: HTMLElement;
@@ -112,8 +115,7 @@ class VideoReelsElement extends ConnectedElement {
       // Leaving a video before it starts also rejects, but needs no action.
       if (error instanceof DOMException && error.name === "NotAllowedError") {
         slide.dataset.paused = "";
-        this.find("[data-status]").textContent =
-          "Touchez la vidéo pour la lire.";
+        this.find("[data-status]").textContent = t.reels.tapToPlay;
       }
     }
   }

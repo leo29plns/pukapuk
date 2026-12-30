@@ -6,22 +6,24 @@ import LogoutButton from "../../features/identity/components/LogoutButton/Logout
 import { readPreferences } from "../../features/preferences/api/preferences";
 import PreferenceForm from "../../features/preferences/components/PreferenceForm/PreferenceForm.astro";
 import { currentInternalPath } from "../../shared/lib/navigation";
+import { siteMessages } from "../../shared/messages";
 import styles from "./AccountMenu.module.css";
 
 const { username = "", isAdmin = false } = Astro.locals.user ?? {};
+const t = siteMessages(Astro.locals.locale);
 ---
 
-<Menu id="account-menu" icon="user" label={`Menu du compte ${username}`}>
+<Menu id="account-menu" icon="user" label={t.accountMenu(username)}>
   <p class={styles.username}>{username}</p>
   <PreferenceForm
     preferences={readPreferences(Astro.request.headers.get("cookie"))}
     next={currentInternalPath(Astro.url)}
   />
-  <MenuItem icon="user" tint="blue" href={accountPath()}>Mon compte</MenuItem>
+  <MenuItem icon="user" tint="blue" href={accountPath()}>{t.myAccount}</MenuItem>
   {
     isAdmin && (
       <MenuItem icon="users" tint="orange" href={usersPath()}>
-        Utilisateurs
+        {t.users}
       </MenuItem>
     )
   }

@@ -1,13 +1,16 @@
 ---
 import { favoritesPath } from "@pukapuk/contract/favorites";
 import TabBar from "@pukapuk/ui/TabBar.svelte";
+import { siteMessages } from "../../shared/messages";
+
+const t = siteMessages(Astro.locals.locale);
 ---
 
 <TabBar
-  label="Navigation principale"
+  label={t.mainNavigation}
   current={Astro.url.pathname}
   tabs={[
-    { href: "/", icon: "photo", label: "Albums" },
-    { href: favoritesPath(), icon: "star", label: "Favoris" },
+    { href: "/", icon: "photo", label: t.albums },
+    { href: favoritesPath(), icon: "star", label: t.favorites },
   ]}
 />

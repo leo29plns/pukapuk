@@ -18,6 +18,8 @@ export default defineConfig({
   testIgnore: "visual/**",
   use: {
     ignoreHTTPSErrors: true,
+    // Some tests ask for another language.
+    locale: "fr-FR",
   },
   projects: [
     {

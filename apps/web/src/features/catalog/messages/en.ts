@@ -1,0 +1,166 @@
+import type { MediaKind } from "@pukapuk/contract/catalog";
+import { pluralizer } from "../../../shared/lib/i18n";
+
+const plural = pluralizer("en");
+const kinds: Record<MediaKind, string> = { photo: "Photo", video: "Video" };
+
+export const en = {
+  items: (count: number) => plural(count, { one: "item", other: "items" }),
+  mediaName: (kind: MediaKind, position: number) =>
+    `${kinds[kind]} ${position}`,
+  mediaInAlbum: (kind: MediaKind, position: number, album: string) =>
+    `${kinds[kind]} ${position} of the album ${album}`,
+  withCaption: (name: string, caption: string) => `${name}: ${caption}`,
+  backTo: (album: string) => `Back to ${album}`,
+  save: "Save",
+  retry: "Try again",
+  close: "Close",
+  cancel: "Cancel",
+  errors: {
+    title: "This name is not valid. Choose a name of 1 to 200 characters.",
+    note: "This text is too long. Write 500 characters at most.",
+    selection: "Select at least one item first.",
+    action: "The action did not succeed. Try again in a moment.",
+  },
+  album: {
+    new: "New album",
+    create: "Create the album",
+    name: "Album name",
+    nameExample: "Holidays, family, memories…",
+    note: "Short note (optional)",
+    noteExample: "A memory, a story…",
+    describe: "Name and note",
+    manage: "Manage the album",
+    manageNamed: (album: string) => `Manage the album ${album}`,
+    managePage: (album: string) => `Manage · ${album}`,
+    linkStays: "The link and the QR code of the album stay the same.",
+    add: "Add photos",
+    chooseFiles: "Choose files",
+    media: "Photos and videos",
+    oldestFirst: "Sort from oldest to newest",
+    newestFirst: "Sort from newest to oldest",
+    playFirst: "Play the first video",
+    map: "Map of the album",
+    empty: {
+      title: "Empty album",
+      message: "Add your first photos and videos.",
+    },
+    delete: "Delete the album",
+    deleteQuestion: (album: string) => `Delete “${album}”?`,
+    deleteHint: "The album and its content will go to the bin.",
+    deleteDetails: (items: string) =>
+      `The album and its content (${items}) will go to the bin. Its QR code will stop working.`,
+    deleteConfirm: "I want to delete this album",
+  },
+  qr: {
+    title: "QR code",
+    downloadSvg: "Download as SVG",
+    downloadPng: "Download as PNG",
+    downloaded: "QR code downloaded.",
+    failed: "The download failed. Try again.",
+  },
+  grid: {
+    label: (album: string) => `Media of ${album}`,
+    converting: "Converting…",
+    failed: "Conversion failed",
+    select: "Select",
+    selectMedia: (name: string) => `Select ${name}`,
+    selectAll: "Select all",
+    deselectAll: "Deselect all",
+    done: "Done",
+    hint: "Tap some photos",
+    selected: (count: number) =>
+      plural(count, { one: "selected", other: "selected" }),
+    download: "Download",
+    delete: "Delete",
+    deleteQuestion: "Delete the selection?",
+    deleteHint: "The selected items will go to the bin.",
+    processing: "Preparing in the background",
+    processingHint: "You can leave this page.",
+    cancelProcessing: "Cancel the preparation",
+  },
+  viewer: {
+    previous: "Previous item",
+    next: "Next item",
+    others: "Other media",
+    more: "More actions",
+    download: { photo: "Download the photo", video: "Download the video" },
+    details: "Information",
+    cover: "Use as cover",
+    currentCover: "Current cover",
+    coverChanged: "Cover changed.",
+    coverRetry: "Try the cover again",
+    coverFailed: "The cover could not be changed. Try again.",
+    caption: "Caption",
+    captionExample: "Add a caption",
+    captionSaving: "Saving…",
+    captionSaved: "Caption saved.",
+    captionRemoved: "Caption removed.",
+    captionFailed: "The caption could not be saved. Try again.",
+    date: "Date",
+    dimensions: "Dimensions",
+    megapixels: (count: number) => `${count} MP`,
+    duration: "Duration",
+    fileSize: "Size",
+    camera: "Camera",
+    lens: "Lens",
+    exposure: "Settings",
+    place: "Place",
+    noPlace: "Not recorded",
+    seeOnMap: "See on the map of the album",
+  },
+  reels: {
+    title: (album: string) => `Videos · ${album}`,
+    heading: (album: string) => `Videos of ${album}`,
+    position: (position: number, total: number) =>
+      `Video ${position} of ${total}`,
+    player: (position: number, album: string) =>
+      `Player of video ${position} of the album ${album}`,
+    sound: "Sound",
+    details: "Information and caption",
+    qrCode: "QR code of this video",
+    progress: (position: number) => `Progress of video ${position}`,
+    tapToPlay: "Tap the video to play it.",
+  },
+  map: {
+    label: "Map",
+    title: (album: string) => `Map · ${album}`,
+    back: "Back to the item",
+    media: (kind: MediaKind, position: number) =>
+      `${kinds[kind]} ${position} of the map`,
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    empty: {
+      title: "No places",
+      message: "No photo of this album tells where it was taken.",
+    },
+  },
+  upload: {
+    label: "Uploads",
+    files: "Photos and videos",
+    send: "Send",
+    sending: (total: number) =>
+      `Sending ${plural(total, { one: "file", other: "files" })}…`,
+    sent: (added: number, total: number) =>
+      `${added} of ${plural(total, { one: "file", other: "files" })} in the album`,
+    keepOpen: "Keep this page open while sending.",
+    canLeave: "You can leave this page: the rest happens in the background.",
+    close: "Close the uploads",
+    progress: (file: string) => `Sending ${file}`,
+    states: {
+      pending: "Waiting",
+      checking: "Checking…",
+      added: "Sent",
+      duplicate: "Already in the album",
+      cancelled: "Cancelled",
+    },
+    failures: {
+      "too-large": "This file is too large.",
+      unsupported:
+        "This format is not supported. Choose a JPEG, PNG, WebP, HEIC, MP4 or MOV file.",
+      unavailable: "Sending failed. Check the connection, then try again.",
+    },
+  },
+};
+
+export type CatalogMessages = typeof en;

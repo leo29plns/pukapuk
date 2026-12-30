@@ -1,6 +1,6 @@
 # Pukapuk
 
-Galerie photo et vidéo privée, mobile first, en français, dans l’esprit de Photos sur iOS. L’API NestJS et les pages Astro partagent un seul processus et un seul port en production.
+Galerie photo et vidéo privée, mobile first, en français et en anglais, dans l’esprit de Photos sur iOS. L’API NestJS et les pages Astro partagent un seul processus et un seul port en production.
 
 ## Démarrer
 
@@ -40,7 +40,7 @@ pnpm dev
 - `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les outils communs. Le site ne contient que des composants métier : l’interface vient de `packages/ui`. Les composants de `catalog` sont rangés par écran.
 - `apps/e2e` : parcours Playwright sur le build de production, et images de référence du site et des composants.
 - `packages/contract` : seul contrat entre l’API et le site, avec un dossier par fonctionnalité (`@pukapuk/contract/catalog`, `/favorites`, `/identity`, `/preferences`) et un dossier `common`. Dans chacun, les schémas zod et leurs types, les chemins des pages et ceux de l’API ont leur propre fichier.
-- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe).
+- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe, squelettes de chargement).
 - Les dossiers de `test` suivent ceux de `src`.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
@@ -54,9 +54,15 @@ pnpm exec moon run ui:stories
 
 La première fois, cette commande installe aussi le Chromium de Playwright. Sans lui, Histoire affiche « No tests ». Les tests sont dans l’onglet Tests, filtre « All ».
 
-Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`.
+Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`. Toutes les couleurs sont écrites en `oklch()`, sauf dans l’icône et le manifeste, que d’autres logiciels que le navigateur lisent.
 
 Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, importé dans `ThemeHead`, son fond de page dans `packages/ui/src/themes.ts`, son nom dans `packages/contract/src/preferences` et son libellé dans `PreferenceForm`. Les tests vérifient qu’il donne toutes les valeurs attendues.
+
+Les textes sont dans le dossier `messages` de chaque fonctionnalité, et dans celui de `shared` pour le reste du site : un fichier par langue, sans bibliothèque. Un texte absent d’une langue fait échouer la vérification des types. Les pluriels, les nombres et les dates viennent de `Intl`. `packages/ui` ne contient aucun texte : il reçoit ses libellés.
+
+La langue suit l’ordre de préférence du navigateur (`Accept-Language`), sauf si le menu du compte en impose une. Sans langue connue, c’est l’anglais. Les textes anglais sont écrits en anglais britannique. L’adresse d’une page ne change pas avec la langue : un lien partagé s’ouvre dans celle de son lecteur. Le serveur écrit les dates en UTC, et le navigateur les met à son fuseau horaire.
+
+Pour ajouter une langue : son code dans `packages/contract/src/preferences`, son nom dans `PreferenceForm`, et un fichier dans chaque dossier `messages`. Les types signalent ce qui manque.
 
 Après une modification du schéma, générer, relire et committer la migration ; elle est appliquée au démarrage :
 

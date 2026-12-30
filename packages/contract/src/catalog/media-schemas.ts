@@ -80,5 +80,7 @@ export type UpdateMediaInput = z.infer<typeof updateMediaInputSchema>;
 export type AddMediaResult = z.infer<typeof addMediaResultSchema>;
 export type AddMediaResponse = z.infer<typeof addMediaResponseSchema>;
 export type MediaMetadata = z.infer<typeof mediaMetadataSchema>;
+/** What a media item is. */
+export type MediaKind = Media["kind"];
 /** Processing state of one media item. */
 export type MediaStatus = z.infer<typeof mediaStatusSchema>;

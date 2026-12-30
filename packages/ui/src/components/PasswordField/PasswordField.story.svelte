@@ -23,6 +23,6 @@ onTest(({ canvas }) => {
 
 <Hst.Story title="PasswordField">
   <Hst.Variant title="Password">
-    <PasswordField label="Mot de passe" name="password" value="exemple" />
+    <PasswordField toggleLabel="Afficher le mot de passe" label="Mot de passe" name="password" value="exemple" />
   </Hst.Variant>
 </Hst.Story>

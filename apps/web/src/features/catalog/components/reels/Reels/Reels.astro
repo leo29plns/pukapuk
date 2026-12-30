@@ -1,5 +1,6 @@
 ---
 import IconButton from "@pukapuk/ui/IconButton.svelte";
+import { catalogMessages } from "../../../messages";
 import styles from "./Reels.module.css";
 
 interface Props {
@@ -9,14 +10,15 @@ interface Props {
 }
 
 const { collectionPath, albumTitle, initialId } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <video-reels class={styles.root} data-initial-id={initialId}>
-  <h1 class="visually-hidden">Vidéos de {albumTitle}</h1>
+  <h1 class="visually-hidden">{t.reels.heading(albumTitle)}</h1>
   <div class={styles.top}>
     <IconButton
       icon="back"
-      label={`Retour à ${albumTitle}`}
+      label={t.backTo(albumTitle)}
       href={collectionPath}
       data-reels-back
       data-transition="close"

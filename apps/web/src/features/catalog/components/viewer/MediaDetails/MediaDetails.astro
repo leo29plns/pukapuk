@@ -13,6 +13,7 @@ import {
   openStreetMapUrl,
   placeOf,
 } from "../../../lib/places";
+import { catalogMessages } from "../../../messages";
 import PhotoMap from "../../map/PhotoMap/PhotoMap.astro";
 import CaptionForm from "../CaptionForm/CaptionForm.astro";
 import styles from "./MediaDetails.module.css";
@@ -24,28 +25,38 @@ interface Props {
 }
 
 const { media, path } = Astro.props;
+const { locale } = Astro.locals;
+const t = catalogMessages(locale);
 const { metadata } = media;
 const place = placeOf(media);
 const megapixels = Math.round((media.width * media.height) / 1e6);
 const details = [
   {
-    name: "Dimensions",
+    name: t.viewer.dimensions,
     value: `${media.width} × ${media.height}${
-      media.kind === "photo" && megapixels > 0 ? ` (${megapixels} Mpx)` : ""
+      media.kind === "photo" && megapixels > 0
+        ? ` (${t.viewer.megapixels(megapixels)})`
+        : ""
     }`,
   },
   {
-    name: "Durée",
+    name: t.viewer.duration,
     value: media.kind === "video" && formatDuration(media.durationMs),
   },
-  { name: "Taille", value: metadata && formatFileSize(metadata.fileSize) },
-  { name: "Appareil", value: metadata?.camera },
-  { name: "Objectif", value: metadata?.lens },
-  { name: "Réglages", value: metadata && formatExposure(metadata) },
+  {
+    name: t.viewer.fileSize,
+    value: metadata && formatFileSize(metadata.fileSize, locale),
+  },
+  { name: t.viewer.camera, value: metadata?.camera },
+  { name: t.viewer.lens, value: metadata?.lens },
+  {
+    name: t.viewer.exposure,
+    value: metadata && formatExposure(metadata, locale),
+  },
 ].filter(({ value }) => Boolean(value));
 ---
 
-<section class={styles.root} aria-label="Informations">
+<section class={styles.root} aria-label={t.viewer.details}>
   <CaptionForm media={media} returnTo={path} />
   {
     place !== null && (
@@ -62,7 +73,7 @@ const details = [
           data-transition="open"
           data-transition-key={mapTransitionKey(media.albumId)}
         >
-          Voir sur la carte de l’album
+          {t.viewer.seeOnMap}
           <Icon name="forward" />
         </a>
       </div>
@@ -72,9 +83,9 @@ const details = [
     {
       media.takenAt !== null && (
         <div>
-          <dt>Date</dt>
+          <dt>{t.viewer.date}</dt>
           <dd>
-            <LocalTime value={media.takenAt} hour />
+            <LocalTime value={media.takenAt} locale={locale} hour />
           </dd>
         </div>
       )
@@ -88,11 +99,11 @@ const details = [
       ))
     }
     <div>
-      <dt>Lieu</dt>
+      <dt>{t.viewer.place}</dt>
       <dd>
         {
           place === null ? (
-            "Non enregistré"
+            t.viewer.noPlace
           ) : (
             <a href={openStreetMapUrl(place)} target="_blank" rel="noopener">
               {place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}

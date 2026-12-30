@@ -40,7 +40,7 @@ onTest(({ canvas }) => {
 <Hst.Story title="Sheet">
   <Hst.Variant title="To open">
     <Button data-opens={id}>Supprimer…</Button>
-    <Sheet {id} title="Supprimer l’album ?">
+    <Sheet {id} title="Supprimer l’album ?" closeLabel="Fermer">
       <p>Ses photos seront supprimées aussi.</p>
       <Button variant="danger">Supprimer</Button>
     </Sheet>

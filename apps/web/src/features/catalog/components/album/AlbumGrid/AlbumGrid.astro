@@ -1,6 +1,6 @@
 ---
 import type { AlbumSummary } from "@pukapuk/contract/catalog";
-
+import { siteMessages } from "../../../../../shared/messages";
 import AlbumCard from "../AlbumCard/AlbumCard.astro";
 import styles from "./AlbumGrid.module.css";
 
@@ -9,8 +9,9 @@ interface Props {
 }
 
 const { albums } = Astro.props;
+const t = siteMessages(Astro.locals.locale);
 ---
 
-<ul class={styles.grid} aria-label="Albums">
+<ul class={styles.grid} aria-label={t.albums}>
   {albums.map((album) => <li><AlbumCard album={album} /></li>)}
 </ul>

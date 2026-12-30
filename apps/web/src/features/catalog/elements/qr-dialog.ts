@@ -1,5 +1,8 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { drawQrMatrix, qrFilename, qrMatrix, qrSvg } from "../lib/qr";
+import { catalogMessages } from "../messages";
+
+const t = catalogMessages(document.documentElement.lang);
 
 /** Shows and exports the QR code of a path on the current site. */
 class QrDialogElement extends ConnectedElement {
@@ -30,9 +33,9 @@ class QrDialogElement extends ConnectedElement {
         blob,
         qrFilename(this.dataset.filename ?? "", extension, this.dataset.id),
       );
-      status.textContent = "QR code téléchargé.";
+      status.textContent = t.qr.downloaded;
     } catch {
-      status.textContent = "Le téléchargement a échoué. Réessayez.";
+      status.textContent = t.qr.failed;
     }
   }
 }

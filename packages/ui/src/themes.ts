@@ -3,7 +3,7 @@
  * repeats `--color-background`, which HTML cannot read.
  */
 const pageColors = {
-  ios: { light: "#fdfbf8", dark: "#12100f" },
+  ios: { light: "oklch(98.9% 0.005 78.3)", dark: "oklch(17.5% 0.004 48.5)" },
 };
 
 /** Themes that have a file in `styles/themes`. */

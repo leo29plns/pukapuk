@@ -3,10 +3,13 @@ import {
   preferencesSchema,
 } from "@pukapuk/contract/preferences";
 
+import { negotiateLocale } from "../../../shared/lib/i18n";
+
 export const PREFERENCES_COOKIE = "pukapuk_preferences";
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: "ios",
   mode: "system",
+  language: "system",
 };
 
 export function readPreferences(cookieHeader: string | null): Preferences {
@@ -18,17 +21,23 @@ export function readPreferences(cookieHeader: string | null): Preferences {
   if (pair === undefined) {
     return DEFAULT_PREFERENCES;
   }
-  const value = pair.slice(prefix.length);
-  const separator = value.indexOf(".");
-  const parsed = preferencesSchema.safeParse({
-    theme: value.slice(0, separator),
-    mode: value.slice(separator + 1),
-  });
+  const [theme, mode, language] = pair.slice(prefix.length).split(".");
+  const parsed = preferencesSchema.safeParse({ theme, mode, language });
   return parsed.success ? parsed.data : DEFAULT_PREFERENCES;
 }
 
-export function serializePreferences(preferences: Preferences): string {
-  return `${preferences.theme}.${preferences.mode}`;
+/** Returns the locale to answer a request in. */
+export function requestLocale({ headers }: Request): string {
+  const { language } = readPreferences(headers.get("cookie"));
+  return negotiateLocale(language, headers.get("accept-language"));
+}
+
+export function serializePreferences({
+  theme,
+  mode,
+  language,
+}: Preferences): string {
+  return [theme, mode, language].join(".");
 }
 
 export function preferencesSetCookie(

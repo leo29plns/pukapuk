@@ -202,6 +202,29 @@ test("exports the QR code of the album as SVG and PNG", async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
+test("opens the addresses of the QR codes already printed", async ({
+  page,
+}) => {
+  await openAlbum(page);
+  const ids = await page
+    .locator("[data-media-tile]")
+    .evaluateAll((tiles) => tiles.map(({ id }) => id.replace("media-", "")));
+  // Written in full on purpose: a change of the helpers must not hide a change
+  // of these addresses.
+  const album = `/albums/${albumId()}`;
+  for (const [path, content] of [
+    [album, "media-grid"],
+    [`${album}/${ids[0]}`, "gallery-viewer"],
+    [`${album}/reels/${ids[1]}`, "video-reels"],
+  ] as const) {
+    const response = await page.goto(appUrl(path));
+    expect(response?.status()).toBe(200);
+    expect(response?.request().redirectedFrom()).toBeNull();
+    await expect(page).toHaveURL(appUrl(path));
+    await expect(page.locator(content)).toBeVisible();
+  }
+});
+
 test("shows a video of the viewer with native controls", async ({ page }) => {
   await openAlbum(page);
   await page.locator("[data-media-tile] a").first().click();

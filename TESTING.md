@@ -16,7 +16,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 - [ ] Vérifier qu’une seule vidéo visible est lue, que le démarrage est silencieux et que le son fonctionne après un geste utilisateur.
 - [ ] Déplacer la progression, mettre en pause puis reprendre la lecture et ouvrir le plein écran natif.
 - [ ] Vérifier les `safe-area-inset-*`, la barre de navigation basse et les contrôles en portrait et paysage.
-- [ ] Ouvrir un favori depuis `/favoris`, balayer : seuls les favoris défilent.
+- [ ] Ouvrir un favori depuis `/favourites`, balayer : seuls les favoris défilent.
 - [ ] Ajouter le site à l’écran d’accueil et vérifier l’icône, le plein écran et la couleur des barres.
 - [ ] Ajouter et retirer un favori puis recharger pour confirmer sa persistance propre au compte.
 - [ ] Télécharger une photo depuis la visionneuse, puis plusieurs depuis la sélection ; ouvrir la photo et le zip sur l’appareil.
@@ -32,7 +32,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 
 ### Lecteur d’écran
 
-- [ ] Avec VoiceOver, TalkBack ou NVDA, vérifier les titres, listes, liens et libellés français.
+- [ ] Avec VoiceOver, TalkBack ou NVDA, vérifier les titres, listes, liens et libellés, en français puis en anglais.
 - [ ] Vérifier que le favori est annoncé avec `aria-pressed` et que les messages `aria-live` annoncent les ajouts, retraits et erreurs.
 - [ ] Vérifier les noms accessibles des boutons son, Lecture/Pause, QR et Fermer, ainsi que la progression textuelle.
 - [ ] Vérifier que les vidéos inactives ne sont pas annoncées comme en lecture et que les icônes décoratives sont ignorées.

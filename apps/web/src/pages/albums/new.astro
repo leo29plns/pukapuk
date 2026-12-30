@@ -3,15 +3,19 @@ import Notice from "@pukapuk/ui/Notice.svelte";
 import PageHeader from "@pukapuk/ui/PageHeader.svelte";
 import NewAlbumForm from "../../features/catalog/components/album/NewAlbumForm/NewAlbumForm.astro";
 import { formErrorMessage } from "../../features/catalog/lib/album-forms";
+import { catalogMessages } from "../../features/catalog/messages";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteMessages } from "../../shared/messages";
 
-const error = formErrorMessage(Astro.url);
+const { locale } = Astro.locals;
+const t = catalogMessages(locale).album;
+const error = formErrorMessage(Astro.url, locale);
 ---
 
-<BaseLayout title="Nouvel album">
+<BaseLayout title={t.new}>
   <PageHeader
-    title="Nouvel album"
-    back={{ href: "/", label: "Retour aux albums" }}
+    title={t.new}
+    back={{ href: "/", label: siteMessages(locale).backToAlbums }}
   >
     {error !== undefined && <Notice>{error}</Notice>}
   </PageHeader>

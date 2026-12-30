@@ -1,6 +1,7 @@
 ---
 import {
-  type Mode,
+  type LanguageChoice,
+  languageChoices,
   modes,
   type Preferences,
   type Theme,
@@ -9,6 +10,7 @@ import {
 
 import Button from "@pukapuk/ui/Button.svelte";
 import SegmentedControl from "@pukapuk/ui/SegmentedControl.svelte";
+import { preferencesMessages } from "../../messages";
 import styles from "./PreferenceForm.module.css";
 
 interface Props {
@@ -18,10 +20,12 @@ interface Props {
 
 const { preferences, next } = Astro.props;
 const themeLabels: Record<Theme, string> = { ios: "iOS" };
-const modeLabels: Record<Mode, string> = {
-  system: "Système",
-  light: "Clair",
-  dark: "Sombre",
+const t = preferencesMessages(Astro.locals.locale);
+/** Each language has its own name, for whoever cannot read the page. */
+const languageLabels: Record<LanguageChoice, string> = {
+  system: t.browserLanguage,
+  en: "English",
+  fr: "Français",
 };
 ---
 
@@ -29,18 +33,27 @@ const modeLabels: Record<Mode, string> = {
   <form method="post" action="/preferences" class={styles.form}>
     <input type="hidden" name="next" value={next} />
     <SegmentedControl
-      legend="Mode"
+      legend={t.mode}
       name="mode"
       value={preferences.mode}
-      options={modes.map((value) => ({ value, label: modeLabels[value] }))}
+      options={modes.map((value) => ({ value, label: t.modes[value] }))}
     />
     <SegmentedControl
-      legend="Thème"
+      legend={t.language}
+      name="language"
+      value={preferences.language}
+      options={languageChoices.map((value) => ({
+        value,
+        label: languageLabels[value],
+      }))}
+    />
+    <SegmentedControl
+      legend={t.theme}
       name="theme"
       value={preferences.theme}
       options={themes.map((value) => ({ value, label: themeLabels[value] }))}
     />
-    <Button class="without-script" variant="primary" type="submit">Appliquer</Button>
+    <Button class="without-script" variant="primary" type="submit">{t.apply}</Button>
     <p class={styles.status} role="status" data-status></p>
   </form>
 </preference-form>

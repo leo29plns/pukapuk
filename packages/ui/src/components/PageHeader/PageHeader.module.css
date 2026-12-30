@@ -23,7 +23,7 @@
       z-index: -1;
       background: linear-gradient(
         var(--color-background) 30%,
-        color-mix(in srgb, var(--color-background) 60%, transparent) 65%,
+        color-mix(in oklch, var(--color-background) 60%, transparent) 65%,
         transparent
       );
       content: "";

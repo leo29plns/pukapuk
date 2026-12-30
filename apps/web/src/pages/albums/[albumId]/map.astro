@@ -1,5 +1,6 @@
 ---
 import MapView from "../../../features/catalog/components/map/MapView/MapView.astro";
+import { catalogMessages } from "../../../features/catalog/messages";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { loadAlbum } from "../../_views/collection";
 
@@ -8,9 +9,10 @@ if (collection === null) {
   return Astro.rewrite("/404");
 }
 const { path, album } = collection;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
-<BaseLayout title={`Carte · ${album.title}`}>
+<BaseLayout title={t.map.title(album.title)}>
   <MapView
     album={album}
     collectionPath={path}

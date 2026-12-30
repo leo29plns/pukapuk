@@ -66,7 +66,11 @@ describe("fields and messages", () => {
   });
 
   it("puts the button of a password inside its field", () => {
-    const html = render(PasswordField, { label: "Secret", name: "password" });
+    const html = render(PasswordField, {
+      label: "Secret",
+      name: "password",
+      toggleLabel: "Afficher",
+    });
     expect(html).toMatch(/type="password"[\s\S]*data-password-toggle/);
   });
 
@@ -79,7 +83,11 @@ describe("fields and messages", () => {
   });
 
   it("names a sheet after its title", () => {
-    const html = render(Sheet, { id: "share", title: "Partager" });
+    const html = render(Sheet, {
+      id: "share",
+      title: "Partager",
+      closeLabel: "Fermer",
+    });
     expect(html).toContain('aria-labelledby="share-title"');
     expect(html).toContain('id="share-title"');
   });

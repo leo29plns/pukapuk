@@ -16,7 +16,7 @@ export default defineConfig({
   fullyParallel: true,
   snapshotPathTemplate: "visual/references/{projectName}/{arg}{ext}",
   expect: { toHaveScreenshot: { threshold: 0.1 } },
-  use: { ...journeys.use, locale: "fr-FR", timezoneId: "Europe/Paris" },
+  use: { ...journeys.use, timezoneId: "Europe/Paris" },
   webServer: [
     ...[journeys.webServer ?? []].flat(),
     {

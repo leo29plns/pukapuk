@@ -30,6 +30,14 @@ export default defineConfig({
     validateSecrets: true,
   },
   session: false,
+  // Addresses from before the site had several languages.
+  redirects: {
+    "/compte": "/account",
+    "/utilisateurs": "/users",
+    "/favoris": "/favourites",
+    "/favoris/[...path]": "/favourites/[...path]",
+    "/albums/[albumId]/carte": "/albums/[albumId]/map",
+  },
   devToolbar: { enabled: false },
   security: {
     // WebRuntime refuses unknown hosts before a request reaches Astro.

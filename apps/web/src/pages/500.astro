@@ -1,16 +1,22 @@
 ---
 import Button from "@pukapuk/ui/Button.svelte";
 import EmptyState from "@pukapuk/ui/EmptyState.svelte";
+import { requestLocale } from "../features/preferences/api/preferences";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteMessages } from "../shared/messages";
+
+// The middleware may be what failed.
+Astro.locals.locale = requestLocale(Astro.request);
+const t = siteMessages(Astro.locals.locale);
 ---
 
-<BaseLayout title="Erreur">
+<BaseLayout title={t.failure.title}>
   <EmptyState
     icon="alert"
-    title="La page n’a pas pu s’afficher"
-    message="Réessayez dans un instant."
+    title={t.failure.title}
+    message={t.failure.message}
     pageTitle
   >
-    <Button variant="primary" href="/">Voir les albums</Button>
+    <Button variant="primary" href="/">{t.seeAlbums}</Button>
   </EmptyState>
 </BaseLayout>
