@@ -3,8 +3,6 @@
   "compilerOptions": {
     "noEmit": false,
     "rootDir": "src",
-    "declaration": true,
-    "declarationMap": true,
     "sourceMap": true
   },
   "include": ["src/**/*.ts"]

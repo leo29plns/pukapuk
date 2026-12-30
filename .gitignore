@@ -3,7 +3,6 @@ dist/
 .astro/
 .histoire/
 .data/
-coverage/
 test-results/
 playwright-report/
 **/.moon/cache/
