@@ -3,6 +3,7 @@ import ThemeHead from "@pukapuk/ui/ThemeHead.svelte";
 
 import { readPreferences } from "../features/preferences/api/preferences";
 import transitionsUrl from "../shared/elements/page-transitions?worker&url";
+import { siteMessages } from "../shared/messages";
 import "../shared/styles/view-transitions.css";
 
 interface Props {
@@ -14,11 +15,12 @@ interface Props {
 }
 
 const { title, immersive = false, fullBleed = immersive } = Astro.props;
+const { locale } = Astro.locals;
 const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
 ---
 
 <!doctype html>
-<html lang="fr" data-theme={theme} data-mode={mode}>
+<html lang={locale} data-theme={theme} data-mode={mode}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -36,7 +38,7 @@ const { theme, mode } = readPreferences(Astro.request.headers.get("cookie"));
     <title>{title} · Pukapuk</title>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Aller au contenu</a>
+    <a class="skip-link" href="#main-content">{siteMessages(locale).skipToContent}</a>
     <main
       id="main-content"
       class={fullBleed ? "page-full-bleed" : "page"}

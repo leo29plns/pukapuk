@@ -1,6 +1,9 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { runViewTransition } from "../../../shared/elements/view-transition";
 import { setFavorite } from "../api/set-favorite";
+import { favoritesMessages } from "../messages";
+
+const t = favoritesMessages(document.documentElement.lang);
 
 /** Toggles a favorite at once and reverts it if the server refuses. */
 class FavoriteButtonElement extends ConnectedElement {
@@ -24,12 +27,10 @@ class FavoriteButtonElement extends ConnectedElement {
     try {
       await this.render(!previous);
       const favorite = await setFavorite(this.dataset.mediaId ?? "", !previous);
-      status.textContent = favorite
-        ? "Ajouté aux favoris."
-        : "Retiré des favoris.";
+      status.textContent = favorite ? t.added : t.removed;
     } catch {
       await this.render(previous);
-      status.textContent = "Le favori n’a pas pu être modifié. Réessayez.";
+      status.textContent = t.failed;
     } finally {
       this.saving = false;
     }

@@ -70,6 +70,6 @@ export function cameFromCollection(
   const url = new URL(referrer);
   return (
     url.origin === origin &&
-    [collectionPath, `${collectionPath}/carte`].includes(url.pathname)
+    [collectionPath, `${collectionPath}/map`].includes(url.pathname)
   );
 }

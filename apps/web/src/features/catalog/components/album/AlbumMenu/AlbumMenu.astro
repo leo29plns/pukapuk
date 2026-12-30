@@ -4,6 +4,7 @@ import { type AlbumSummary, albumEditPath } from "@pukapuk/contract/catalog";
 import Menu from "@pukapuk/ui/Menu.svelte";
 import MenuItem from "@pukapuk/ui/MenuItem.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
+import { catalogMessages } from "../../../messages";
 
 interface Props {
   album: AlbumSummary;
@@ -12,11 +13,12 @@ interface Props {
 const { album } = Astro.props;
 const newestFirst = album.sortOrder === "newest-first";
 const editPath = albumEditPath(album.id);
+const t = catalogMessages(Astro.locals.locale);
 ---
 
-<Menu id="album-menu" icon="more" label={`Gérer l’album ${album.title}`}>
+<Menu id="album-menu" icon="more" label={t.album.manageNamed(album.title)}>
   <MenuItem icon="add-photo" tint="green" href={`${editPath}#add`} data-upload-open>
-    Ajouter des photos
+    {t.album.add}
   </MenuItem>
   <form method="post" action={albumActionPath(album.id)}>
     <input type="hidden" name="action" value="sort" />
@@ -26,14 +28,14 @@ const editPath = albumEditPath(album.id);
       value={newestFirst ? "oldest-first" : "newest-first"}
     />
     <MenuItem icon="sort" type="submit">
-      {newestFirst ? "Trier de l’ancien au récent" : "Trier du récent à l’ancien"}
+      {newestFirst ? t.album.oldestFirst : t.album.newestFirst}
     </MenuItem>
   </form>
   <MenuItem icon="rename" tint="orange" href={`${editPath}#describe`} data-opens="describe-album">
-    Nom et petit mot
+    {t.album.describe}
   </MenuItem>
   <MenuItem icon="qrcode" tint="blue" class="needs-script" data-opens="share-album">
-    QR code
+    {t.qr.title}
   </MenuItem>
   <MenuItem
     icon="trash"
@@ -41,6 +43,6 @@ const editPath = albumEditPath(album.id);
     danger
     data-opens="delete-album"
   >
-    Supprimer l’album
+    {t.album.delete}
   </MenuItem>
 </Menu>

@@ -4,12 +4,15 @@ import { PASSWORD_MIN_LENGTH } from "@pukapuk/contract/identity";
 import Button from "@pukapuk/ui/Button.svelte";
 import PasswordField from "@pukapuk/ui/PasswordField.svelte";
 import TextField from "@pukapuk/ui/TextField.svelte";
+import { identityMessages } from "../../messages";
+
+const t = identityMessages(Astro.locals.locale);
 ---
 
 <form class="stack" method="post" action="/user-actions">
   <input type="hidden" name="action" value="create" />
   <TextField
-    label="Nom d’utilisateur"
+    label={t.username}
     name="username"
     autocomplete="off"
     autocapitalize="none"
@@ -17,17 +20,16 @@ import TextField from "@pukapuk/ui/TextField.svelte";
     maxlength="64"
     aria-describedby="username-hint"
   />
-  <p id="username-hint">Des lettres, des chiffres, et les signes « . », « _ » et « - ».</p>
+  <p id="username-hint">{t.usernameHint}</p>
   <PasswordField
-    label="Mot de passe"
+    toggleLabel={t.showPassword}
+    label={t.password}
     name="password"
     autocomplete="new-password"
     minlength={PASSWORD_MIN_LENGTH}
     maxlength="256"
     aria-describedby="password-hint"
   />
-  <p id="password-hint">
-    Au moins {PASSWORD_MIN_LENGTH} caractères. Chacun peut ensuite le changer dans « Mon compte ».
-  </p>
-  <Button variant="primary" type="submit">Créer le compte</Button>
+  <p id="password-hint">{t.users.passwordHint(PASSWORD_MIN_LENGTH)}</p>
+  <Button variant="primary" type="submit">{t.users.create}</Button>
 </form>

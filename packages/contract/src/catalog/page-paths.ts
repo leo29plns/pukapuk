@@ -1,3 +1,5 @@
+import type { MediaKind } from "./media-schemas.js";
+
 /** Builds the public path of an album. */
 export function albumPath(albumId: string): string {
   return `/albums/${encodeURIComponent(albumId)}`;
@@ -14,7 +16,7 @@ export function albumEditPath(albumId: string): string {
  * @param mediaId medium to show first.
  */
 export function albumMapPath(albumId: string, mediaId?: string): string {
-  const path = `${albumPath(albumId)}/carte`;
+  const path = `${albumPath(albumId)}/map`;
   return mediaId === undefined
     ? path
     : `${path}?media=${encodeURIComponent(mediaId)}`;
@@ -28,7 +30,7 @@ export function albumMapPath(albumId: string, mediaId?: string): string {
  */
 export function mediaPath(
   collectionPath: string,
-  media: { id: string; kind: "photo" | "video" },
+  media: { id: string; kind: MediaKind },
 ): string {
   return media.kind === "photo"
     ? viewerPath(collectionPath, media.id)

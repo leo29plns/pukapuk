@@ -1,5 +1,7 @@
 import { idSchema } from "@pukapuk/contract/common";
 
+import { catalogMessages } from "../messages";
+
 /** Page that receives the native forms acting on an album. */
 export function albumActionPath(albumId: string): string {
   return `/album-actions/${encodeURIComponent(albumId)}`;
@@ -18,15 +20,9 @@ export const albumActions = [
 
 export type AlbumAction = (typeof albumActions)[number];
 
-const messages: Record<string, string> = {
-  title: "Ce nom n’est pas valable. Choisissez un nom de 1 à 200 caractères.",
-  note: "Ce texte est trop long. Écrivez 500 caractères au plus.",
-  selection: "Sélectionnez d’abord au moins un élément.",
-  action: "L’action n’a pas abouti. Réessayez dans un instant.",
-};
-
 /** Explains the `error` query parameter set after a failed form. */
-export function formErrorMessage(url: URL): string | undefined {
+export function formErrorMessage(url: URL, locale: string): string | undefined {
+  const messages: Record<string, string> = catalogMessages(locale).errors;
   const error = url.searchParams.get("error");
   return error === null ? undefined : (messages[error] ?? messages.action);
 }

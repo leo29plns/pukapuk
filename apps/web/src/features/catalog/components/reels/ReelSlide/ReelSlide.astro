@@ -10,6 +10,7 @@ import {
 
 import Icon from "@pukapuk/ui/Icon.svelte";
 import IconButton from "@pukapuk/ui/IconButton.svelte";
+import { catalogMessages } from "../../../messages";
 import QrDialog from "../../album/QrDialog/QrDialog.astro";
 import styles from "./ReelSlide.module.css";
 
@@ -25,11 +26,12 @@ interface Props {
 
 const { media, albumTitle, collectionPath, index, total, near } = Astro.props;
 const dialogId = `share-${media.id}`;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <article
   class={styles.slide}
-  aria-label={`Vidéo ${index + 1} sur ${total}`}
+  aria-label={t.reels.position(index + 1, total)}
   data-reel
   data-media-id={media.id}
   data-path={mediaPath(collectionPath, media)}
@@ -42,7 +44,7 @@ const dialogId = `share-${media.id}`;
     poster={near ? apiMediaThumbnailPath(media.id) : undefined}
     width={media.width}
     height={media.height}
-    aria-label={`Lecture de la vidéo ${index + 1} de l’album ${albumTitle}`}
+    aria-label={t.reels.player(index + 1, albumTitle)}
     controls
     loop
     muted
@@ -57,16 +59,16 @@ const dialogId = `share-${media.id}`;
   </div>
   <div class={`${styles.actions} needs-script`}>
     <slot name="actions" />
-    <IconButton class={styles.sound} label="Son" aria-pressed="false" data-reel-sound>
+    <IconButton class={styles.sound} label={t.reels.sound} aria-pressed="false" data-reel-sound>
       <Icon name="sound" class={styles.on} />
       <Icon name="muted" class={styles.off} />
     </IconButton>
     <IconButton
       icon="info"
-      label="Informations et légende"
+      label={t.reels.details}
       href={`${viewerPath(collectionPath, media.id)}#details`}
     />
-    <IconButton icon="qrcode" label="QR code de cette vidéo" data-opens={dialogId} />
+    <IconButton icon="qrcode" label={t.reels.qrCode} data-opens={dialogId} />
   </div>
   <input
     class={`${styles.progress} needs-script`}
@@ -74,7 +76,7 @@ const dialogId = `share-${media.id}`;
     min="0"
     max="1000"
     value="0"
-    aria-label={`Progression de la vidéo ${index + 1}`}
+    aria-label={t.reels.progress(index + 1)}
     aria-valuetext="0:00"
     data-reel-progress
   />

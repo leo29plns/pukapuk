@@ -13,12 +13,12 @@ export function loginPath(next?: string): string {
 
 /** Builds the account page path. */
 export function accountPath(): string {
-  return "/compte";
+  return "/account";
 }
 
 /** Builds the path of the accounts, for administrators. */
 export function usersPath(): string {
-  return "/utilisateurs";
+  return "/users";
 }
 
 /** Builds the management page path of an account. */

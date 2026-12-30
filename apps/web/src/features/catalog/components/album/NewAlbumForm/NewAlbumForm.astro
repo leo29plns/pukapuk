@@ -1,16 +1,19 @@
 ---
 import Button from "@pukapuk/ui/Button.svelte";
 import TextField from "@pukapuk/ui/TextField.svelte";
+import { catalogMessages } from "../../../messages";
+
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <form method="post" action="/albums" class="stack">
   <TextField
-    label="Nom de l’album"
+    label={t.album.name}
     name="title"
     maxlength="200"
     autocomplete="off"
-    placeholder="Vacances, famille, souvenirs…"
+    placeholder={t.album.nameExample}
     autofocus
   />
-  <Button variant="primary" type="submit">Créer l’album</Button>
+  <Button variant="primary" type="submit">{t.album.create}</Button>
 </form>

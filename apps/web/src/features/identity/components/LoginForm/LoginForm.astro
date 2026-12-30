@@ -2,19 +2,21 @@
 import Button from "@pukapuk/ui/Button.svelte";
 import PasswordField from "@pukapuk/ui/PasswordField.svelte";
 import TextField from "@pukapuk/ui/TextField.svelte";
+import { identityMessages } from "../../messages";
 
 interface Props {
   next: string;
 }
 
 const { next } = Astro.props;
+const t = identityMessages(Astro.locals.locale);
 ---
 
 <form class="stack" method="post" action="/session">
   <input type="hidden" name="action" value="login" />
   <input type="hidden" name="next" value={next} />
   <TextField
-    label="Nom d’utilisateur"
+    label={t.username}
     name="username"
     autocomplete="username"
     autocapitalize="none"
@@ -23,10 +25,11 @@ const { next } = Astro.props;
     autofocus
   />
   <PasswordField
-    label="Mot de passe"
+    toggleLabel={t.showPassword}
+    label={t.password}
     name="password"
     autocomplete="current-password"
     maxlength="256"
   />
-  <Button variant="primary" type="submit">Se connecter</Button>
+  <Button variant="primary" type="submit">{t.login.submit}</Button>
 </form>

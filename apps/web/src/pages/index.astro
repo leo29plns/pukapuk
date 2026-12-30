@@ -7,15 +7,17 @@ import { getFavorites } from "../features/favorites/api/favorites";
 import AccountMenu from "../layouts/AccountMenu/AccountMenu.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import MainNavigation from "../layouts/MainNavigation/MainNavigation.astro";
+import { siteMessages } from "../shared/messages";
 
 const [favorites, albums] = await Promise.all([
-  getFavorites(Astro.request),
+  getFavorites(Astro.request, Astro.locals.locale),
   listAlbums(Astro.request),
 ]);
+const t = siteMessages(Astro.locals.locale);
 ---
 
-<BaseLayout title="Albums">
-  <PageHeader title="Albums">
+<BaseLayout title={t.albums}>
+  <PageHeader title={t.albums}>
     <Fragment slot="actions">
       <NewAlbumSheet />
       <AccountMenu />

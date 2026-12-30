@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  languageChoices,
   modeSchema,
   modes,
   preferencesSchema,
@@ -12,6 +13,7 @@ describe("preference schemas", () => {
   it("exposes the supported theme and mode lists", () => {
     expect(themes).toEqual(["ios"]);
     expect(modes).toEqual(["system", "light", "dark"]);
+    expect(languageChoices).toEqual(["system", "en", "fr"]);
     expect(themeSchema.parse("ios")).toBe("ios");
     expect(modeSchema.parse("system")).toBe("system");
   });
@@ -20,6 +22,7 @@ describe("preference schemas", () => {
     expect(preferencesSchema.parse({ theme: "ios", mode: "dark" })).toEqual({
       theme: "ios",
       mode: "dark",
+      language: "system",
     });
     expect(
       preferencesSchema.safeParse({ theme: "other", mode: "dark" }).success,

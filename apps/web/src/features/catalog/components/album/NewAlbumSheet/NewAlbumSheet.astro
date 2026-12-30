@@ -1,15 +1,18 @@
 ---
 import IconButton from "@pukapuk/ui/IconButton.svelte";
 import Sheet from "@pukapuk/ui/Sheet.svelte";
+import { catalogMessages } from "../../../messages";
 import NewAlbumForm from "../NewAlbumForm/NewAlbumForm.astro";
+
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <IconButton
   icon="plus"
-  label="Nouvel album"
+  label={t.album.new}
   href="/albums/new"
   data-opens="new-album"
 />
-<Sheet id="new-album" title="Nouvel album">
+<Sheet closeLabel={t.close} id="new-album" title={t.album.new}>
   <NewAlbumForm />
 </Sheet>

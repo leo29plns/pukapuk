@@ -5,8 +5,8 @@ import {
   viewerPath,
 } from "@pukapuk/contract/catalog";
 
-import { formatCount } from "../../../lib/format";
 import { placeOf } from "../../../lib/places";
+import { catalogMessages } from "../../../messages";
 import "./leaflet.css";
 import styles from "./PhotoMap.module.css";
 
@@ -33,6 +33,7 @@ const items = media.flatMap((item) => {
   const place = placeOf(item);
   return place === null ? [] : [{ item, place }];
 });
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <photo-map
@@ -43,7 +44,7 @@ const items = media.flatMap((item) => {
   <div
     class:list={[styles.canvas, "needs-script"]}
     role="region"
-    aria-label="Carte"
+    aria-label={t.map.label}
     data-map-canvas
     data-transition-target={transitionKey}
     data-transition-still
@@ -51,7 +52,7 @@ const items = media.flatMap((item) => {
   </div>
   <div class={styles.panel} hidden={compact}>
     <p class={styles.count} role="status" data-map-count>
-      {formatCount(items.length)}
+      {t.items(items.length)}
     </p>
     <ul class={styles.list} data-map-list>
       {
@@ -66,7 +67,7 @@ const items = media.flatMap((item) => {
             >
               <img
                 src={apiMediaThumbnailPath(item.id)}
-                alt={`${item.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de la carte`}
+                alt={t.map.media(item.kind, index + 1)}
                 loading="lazy"
                 decoding="async"
               />

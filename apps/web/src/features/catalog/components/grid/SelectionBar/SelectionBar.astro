@@ -4,6 +4,7 @@ import Button from "@pukapuk/ui/Button.svelte";
 import Icon from "@pukapuk/ui/Icon.svelte";
 import Sheet from "@pukapuk/ui/Sheet.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
+import { catalogMessages } from "../../../messages";
 import styles from "./SelectionBar.module.css";
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const { albumId, formId, returnTo } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <form
@@ -32,10 +34,10 @@ const { albumId, formId, returnTo } = Astro.props;
     data-selection-download
   >
     <Icon name="download" />
-    Télécharger
+    {t.grid.download}
   </button>
   <p class={styles.count} role="status" data-selection-count>
-    Touchez des photos
+    {t.grid.hint}
   </p>
   <button
     class:list={[styles.action, styles.danger]}
@@ -45,11 +47,11 @@ const { albumId, formId, returnTo } = Astro.props;
     data-selection-delete
   >
     <Icon name="trash" />
-    Supprimer
+    {t.grid.delete}
   </button>
 </form>
-<Sheet id="delete-media" title="Supprimer la sélection ?">
-  <p>Les éléments sélectionnés partiront à la corbeille.</p>
+<Sheet closeLabel={t.close} id="delete-media" title={t.grid.deleteQuestion}>
+  <p>{t.grid.deleteHint}</p>
   <Button
     variant="danger"
     type="submit"
@@ -58,6 +60,6 @@ const { albumId, formId, returnTo } = Astro.props;
     value="delete-media"
     data-selection-confirm
   >
-    Supprimer
+    {t.grid.delete}
   </Button>
 </Sheet>

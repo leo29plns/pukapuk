@@ -8,9 +8,11 @@ interface Props extends Omit<HTMLDialogAttributes, "class"> {
   /** Referenced by the `data-opens` attribute of its openers. */
   id: string;
   title: string;
+  /** Accessible name of the button that closes it. */
+  closeLabel: string;
 }
 
-const { id, title, children, ...attributes }: Props = $props();
+const { id, title, closeLabel, children, ...attributes }: Props = $props();
 </script>
 
 <dialog {id} class={styles.sheet} aria-labelledby={`${id}-title`} {...attributes}>
@@ -19,7 +21,7 @@ const { id, title, children, ...attributes }: Props = $props();
     <IconButton
       type="submit"
       icon="close"
-      label="Fermer"
+      label={closeLabel}
       variant="plain"
       formnovalidate
     />

@@ -4,31 +4,33 @@ import { type AlbumSummary, NOTE_MAX_LENGTH } from "@pukapuk/contract/catalog";
 import Button from "@pukapuk/ui/Button.svelte";
 import TextField from "@pukapuk/ui/TextField.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
+import { catalogMessages } from "../../../messages";
 
 interface Props {
   album: AlbumSummary;
 }
 
 const { album } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <form method="post" action={albumActionPath(album.id)} class="stack">
   <input type="hidden" name="action" value="describe" />
   <TextField
-    label="Nom de l’album"
+    label={t.album.name}
     name="title"
     value={album.title}
     maxlength="200"
     autocomplete="off"
   />
   <TextField
-    label="Petit mot (facultatif)"
+    label={t.album.note}
     name="note"
     multiline
     value={album.note ?? ""}
     maxlength={NOTE_MAX_LENGTH}
-    placeholder="Un souvenir, une anecdote…"
+    placeholder={t.album.noteExample}
     required={false}
   />
-  <Button variant="primary" type="submit">Enregistrer</Button>
+  <Button variant="primary" type="submit">{t.save}</Button>
 </form>

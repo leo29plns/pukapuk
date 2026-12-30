@@ -17,9 +17,10 @@ import MediaGrid from "../../../features/catalog/components/grid/MediaGrid/Media
 import ProcessingNotice from "../../../features/catalog/components/grid/ProcessingNotice/ProcessingNotice.astro";
 import UploadForm from "../../../features/catalog/components/upload/UploadForm/UploadForm.astro";
 import { formErrorMessage } from "../../../features/catalog/lib/album-forms";
-import { formatCount } from "../../../features/catalog/lib/format";
 import { placeOf } from "../../../features/catalog/lib/places";
+import { catalogMessages } from "../../../features/catalog/messages";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { siteMessages } from "../../../shared/messages";
 import styles from "../../_views/album.module.css";
 import { loadAlbum } from "../../_views/collection";
 
@@ -34,7 +35,9 @@ const firstVideo = album.media.find(
 );
 const hasPlaces = album.media.some((media) => placeOf(media) !== null);
 const editPath = albumEditPath(album.id);
-const error = formErrorMessage(Astro.url);
+const { locale } = Astro.locals;
+const t = catalogMessages(locale);
+const error = formErrorMessage(Astro.url, locale);
 ---
 
 <BaseLayout title={album.title}>
@@ -42,13 +45,13 @@ const error = formErrorMessage(Astro.url);
     title={album.title}
     back={{
       href: "/",
-      label: "Retour aux albums",
+      label: siteMessages(locale).backToAlbums,
       transitionKey: cover?.id,
     }}
   >
     <Fragment slot="actions">
       <Button class={styles.selectAll} data-selection-all>
-        Tout sélectionner
+        {t.grid.selectAll}
       </Button>
       <Button
         class={styles.select}
@@ -56,7 +59,7 @@ const error = formErrorMessage(Astro.url);
         role="button"
         data-selection-toggle
       >
-        Sélectionner
+        {t.grid.select}
       </Button>
       <div class={styles.menu}><AlbumMenu album={album} /></div>
     </Fragment>
@@ -66,7 +69,7 @@ const error = formErrorMessage(Astro.url);
           <IconButton
             icon="play"
             variant="play"
-            label="Lire la première vidéo"
+            label={t.album.playFirst}
             href={mediaPath(path, firstVideo)}
             data-transition="open"
             data-transition-key={firstVideo.id}
@@ -77,7 +80,7 @@ const error = formErrorMessage(Astro.url);
         hasPlaces && (
           <IconButton
             icon="map"
-            label="Carte de l’album"
+            label={t.album.map}
             href={albumMapPath(album.id)}
             data-transition="open"
           />
@@ -85,7 +88,7 @@ const error = formErrorMessage(Astro.url);
       }
     </div>
     <p id="album-count" class={styles.count} data-live>
-      {formatCount(album.media.length)}
+      {t.items(album.media.length)}
     </p>
     {album.note !== null && <p class={styles.note}>{album.note}</p>}
     {error !== undefined && <Notice>{error}</Notice>}
@@ -94,11 +97,11 @@ const error = formErrorMessage(Astro.url);
     <EmptyState
       slot="empty"
       icon="photo"
-      title="Album vide"
-      message="Ajoutez vos premières photos et vidéos."
+      title={t.album.empty.title}
+      message={t.album.empty.message}
     >
       <Button variant="primary" href={`${editPath}#add`} data-upload-open>
-        Ajouter des photos
+        {t.album.add}
       </Button>
     </EmptyState>
   </MediaGrid>

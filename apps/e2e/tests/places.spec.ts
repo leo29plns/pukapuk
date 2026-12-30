@@ -97,7 +97,7 @@ test("shows the metadata of a photo, then the places of the album", async ({
 
     // Anywhere on the card opens the map of the album, which leads back here.
     await details.getByRole("region", { name: "Carte" }).click({ force: true });
-    await expect(page).toHaveURL(/\/carte\?media=/);
+    await expect(page).toHaveURL(/\/map\?media=/);
     await settleViewTransition(page);
     await page.getByRole("link", { name: "Retour au média" }).click();
     await expect(page).toHaveURL(photoUrl);
@@ -169,7 +169,7 @@ test("says when no photo of the album has a place", async ({
     await expect(
       page.getByRole("link", { name: "Carte de l’album" }),
     ).toHaveCount(0);
-    await page.goto(appUrl(`/albums/${album.id}/carte`));
+    await page.goto(appUrl(`/albums/${album.id}/map`));
     await expect(page.getByText("Aucun lieu")).toBeVisible();
   } finally {
     await deleteAlbumApi(page, album.id);

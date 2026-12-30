@@ -3,6 +3,7 @@ import { accountPath, type User, userPath } from "@pukapuk/contract/identity";
 
 import Icon from "@pukapuk/ui/Icon.svelte";
 import LocalTime from "@pukapuk/ui/LocalTime.svelte";
+import { identityMessages } from "../../messages";
 import styles from "./UserList.module.css";
 
 interface Props {
@@ -12,9 +13,10 @@ interface Props {
 }
 
 const { users, currentId } = Astro.props;
+const t = identityMessages(Astro.locals.locale);
 ---
 
-<ul class={styles.list} aria-label="Comptes">
+<ul class={styles.list} aria-label={t.users.list}>
   {
     users.map(({ id, username, isAdmin, createdAt }) => (
       <li>
@@ -24,10 +26,11 @@ const { users, currentId } = Astro.props;
         >
           <span class={styles.name}>
             {username}
-            {id === currentId && " (vous)"}
+            {id === currentId && ` ${t.users.you}`}
           </span>
           <span class={styles.hint}>
-            {isAdmin && "Admin · "}Créé le <LocalTime value={createdAt} />
+            {isAdmin && `${t.users.admin} · `}{t.users.createdOn}{" "}
+            <LocalTime value={createdAt} locale={Astro.locals.locale} />
           </span>
           <Icon name="forward" class={styles.chevron} />
         </a>

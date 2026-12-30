@@ -3,7 +3,7 @@ import type { AlbumDetail } from "@pukapuk/contract/catalog";
 
 import Button from "@pukapuk/ui/Button.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
-import { formatCount } from "../../../lib/format";
+import { catalogMessages } from "../../../messages";
 import styles from "./ProcessingNotice.module.css";
 
 interface Props {
@@ -14,6 +14,7 @@ const { album } = Astro.props;
 const count = album.media.filter(
   ({ status }) => status === "processing",
 ).length;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <div id="album-processing" class={styles.notice} role="status" data-live>
@@ -21,11 +22,11 @@ const count = album.media.filter(
     count > 0 && (
       <>
         <p id="processing-hint" class={styles.hint}>
-          <strong>Préparation en arrière-plan</strong>
-          Vous pouvez quitter cette page.
+          <strong>{t.grid.processing}</strong>
+          {t.grid.processingHint}
         </p>
         <p id="processing-count" class={styles.count} aria-live="off">
-          {formatCount(count)}
+          {t.items(count)}
         </p>
         <form
           id="processing-cancel"
@@ -36,9 +37,9 @@ const count = album.media.filter(
             type="submit"
             name="action"
             value="cancel-processing"
-            aria-label="Annuler la préparation"
+            aria-label={t.grid.cancelProcessing}
           >
-            Annuler
+            {t.cancel}
           </Button>
         </form>
       </>

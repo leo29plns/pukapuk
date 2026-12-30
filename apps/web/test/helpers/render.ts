@@ -7,13 +7,13 @@ import {
 
 type Component = Parameters<AstroContainer["renderToString"]>[0];
 
-/** Renders a component for a signed-out visitor, unless `user` is given. */
+/** Renders a component in French, signed out unless `user` is given. */
 export async function render(
   component: Component,
   props: Record<string, unknown> = {},
-  options: ContainerRenderOptions & { user?: User } = {},
+  options: ContainerRenderOptions & { user?: User; locale?: string } = {},
 ): Promise<string> {
-  const { user = null, ...rest } = options;
+  const { user = null, locale = "fr", ...rest } = options;
   const container = await AstroContainer.create();
   container.addServerRenderer({
     name: "@astrojs/svelte",
@@ -25,7 +25,7 @@ export async function render(
   });
   return container.renderToString(component, {
     props,
-    locals: { user },
+    locals: { user, locale },
     ...rest,
   });
 }

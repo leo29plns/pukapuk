@@ -1,6 +1,9 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { setCover } from "../api/set-cover";
+import { catalogMessages } from "../messages";
 import { COVER_CHANGED } from "./events";
+
+const t = catalogMessages(document.documentElement.lang);
 
 /** Chooses the cover without leaving the photo. */
 class CoverFormElement extends ConnectedElement {
@@ -24,13 +27,13 @@ class CoverFormElement extends ConnectedElement {
     try {
       const { albumId = "", mediaId = "" } = this.dataset;
       await setCover(albumId, mediaId);
-      label.textContent = "Couverture actuelle";
-      status.textContent = "Couverture changée.";
+      label.textContent = t.viewer.currentCover;
+      status.textContent = t.viewer.coverChanged;
       document.dispatchEvent(new CustomEvent(COVER_CHANGED));
     } catch {
       button.disabled = false;
-      label.textContent = "Réessayer la couverture";
-      status.textContent = "La couverture n’a pas pu être changée. Réessayez.";
+      label.textContent = t.viewer.coverRetry;
+      status.textContent = t.viewer.coverFailed;
     }
   }
 }

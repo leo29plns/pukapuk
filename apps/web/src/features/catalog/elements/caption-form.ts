@@ -1,5 +1,8 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { setCaption } from "../api/set-caption";
+import { catalogMessages } from "../messages";
+
+const t = catalogMessages(document.documentElement.lang);
 
 /** Saves the caption as soon as the field is left, without a button. */
 class CaptionFormElement extends ConnectedElement {
@@ -32,7 +35,7 @@ class CaptionFormElement extends ConnectedElement {
     }
     this.sent = text;
     const status = this.find("[data-status]");
-    status.textContent = "Enregistrement…";
+    status.textContent = t.viewer.captionSaving;
     try {
       const caption = await setCaption(this.dataset.mediaId ?? "", {
         caption: text,
@@ -41,7 +44,7 @@ class CaptionFormElement extends ConnectedElement {
         return;
       }
       status.textContent =
-        caption === null ? "Légende retirée." : "Légende enregistrée.";
+        caption === null ? t.viewer.captionRemoved : t.viewer.captionSaved;
       this.dispatchEvent(
         new CustomEvent("caption-change", { bubbles: true, detail: caption }),
       );
@@ -49,8 +52,7 @@ class CaptionFormElement extends ConnectedElement {
       if (this.sent === text) {
         // Leaving the field once more tries again.
         this.sent = this.field.defaultValue;
-        status.textContent =
-          "La légende n’a pas pu être enregistrée. Réessayez.";
+        status.textContent = t.viewer.captionFailed;
       }
     }
   }

@@ -1,7 +1,9 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
-import { formatCount } from "../lib/format";
 import { groupPoints } from "../lib/places";
+import { catalogMessages } from "../messages";
+
+const t = catalogMessages(document.documentElement.lang);
 
 /** Size of the pictures on the map, in pixels. */
 const MARKER_SIZE = 56;
@@ -62,8 +64,8 @@ class PhotoMapElement extends ConnectedElement {
       leaflet.control
         .zoom({
           position: "bottomright",
-          zoomInTitle: "Zoom avant",
-          zoomOutTitle: "Zoom arrière",
+          zoomInTitle: t.map.zoomIn,
+          zoomOutTitle: t.map.zoomOut,
         })
         .addTo(map);
     }
@@ -130,7 +132,7 @@ class PhotoMapElement extends ConnectedElement {
           "aria-label",
           group.length === 1
             ? (first.link.querySelector("img")?.alt ?? "")
-            : formatCount(group.length),
+            : t.items(group.length),
         );
     }
   }
@@ -168,7 +170,7 @@ class PhotoMapElement extends ConnectedElement {
       }
     }
     this.find("[data-map-list]").scrollLeft = 0;
-    this.find("[data-map-count]").textContent = formatCount(items.length);
+    this.find("[data-map-count]").textContent = t.items(items.length);
   }
 }
 

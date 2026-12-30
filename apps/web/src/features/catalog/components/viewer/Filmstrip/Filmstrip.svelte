@@ -5,6 +5,7 @@ import { onMount, tick } from "svelte";
 import { type FilmstripItem, getFilmstrip } from "../../../api/filmstrip";
 import { MEDIA_SHOWN } from "../../../elements/events";
 import { CURRENT_GAP, gapBefore, visibleRange } from "../../../lib/filmstrip";
+import { catalogMessages } from "../../../messages";
 import styles from "./Filmstrip.module.css";
 
 interface Props {
@@ -17,10 +18,12 @@ interface Props {
   collectionPath: string;
   /** API path of the whole collection. */
   source: string;
+  locale: string;
 }
 
-const { around, start, total, mediaId, collectionPath, source }: Props =
+const { around, start, total, mediaId, collectionPath, source, locale }: Props =
   $props();
+const t = $derived(catalogMessages(locale));
 
 let strip: HTMLElement;
 let list: HTMLElement;
@@ -111,7 +114,7 @@ $effect(() => {
 <nav
   bind:this={strip}
   class={styles.strip}
-  aria-label="Autres médias"
+  aria-label={t.viewer.others}
   onscroll={measure}
   data-viewer-strip
 >
@@ -122,7 +125,7 @@ $effect(() => {
         style:--place={position - origin}
         style:--gap={gapBefore(position, current)}
         href={viewerPath(collectionPath, id)}
-        aria-label={`${kind === "photo" ? "Photo" : "Vidéo"} ${position + 1}`}
+        aria-label={t.mediaName(kind, position + 1)}
         aria-current={id === shownId ? "true" : undefined}
         data-viewer-link=""
       >

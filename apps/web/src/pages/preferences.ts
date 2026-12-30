@@ -10,6 +10,7 @@ export const POST: APIRoute = async ({ request }) => {
   const parsed = preferencesSchema.safeParse({
     theme: form.get("theme"),
     mode: form.get("mode"),
+    language: form.get("language") ?? undefined,
   });
   const json = request.headers.get("accept") === "application/json";
   if (!parsed.success) {

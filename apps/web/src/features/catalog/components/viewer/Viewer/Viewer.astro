@@ -16,6 +16,7 @@ import LocalTime from "@pukapuk/ui/LocalTime.svelte";
 import Menu from "@pukapuk/ui/Menu.svelte";
 import MenuItem from "@pukapuk/ui/MenuItem.svelte";
 import { type MediaPosition, windowAround } from "../../../lib/navigation";
+import { catalogMessages } from "../../../messages";
 import QrDialog from "../../album/QrDialog/QrDialog.astro";
 import CoverForm from "../CoverForm/CoverForm.astro";
 import Filmstrip from "../Filmstrip/Filmstrip.svelte";
@@ -30,9 +31,12 @@ interface Props {
 }
 
 const { album, position, collectionPath } = Astro.props;
+const { locale } = Astro.locals;
+const t = catalogMessages(locale);
 const { media, index, previous, next } = position;
-const name = `${media.kind === "photo" ? "Photo" : "Vidéo"} ${index + 1} de l’album ${album.title}`;
-const label = media.caption === null ? name : `${name} : ${media.caption}`;
+const name = t.mediaInAlbum(media.kind, index + 1, album.title);
+const label =
+  media.caption === null ? name : t.withCaption(name, media.caption);
 const neighbors = [
   { item: previous, side: -1 },
   { item: next, side: 1 },
@@ -110,7 +114,7 @@ const box = ({ id, width, height }: Media) => ({
             <IconButton
               class={`${styles.arrow} ${styles.previous}`}
               icon="back"
-              label="Média précédent"
+              label={t.viewer.previous}
               href={viewerPath(collectionPath, previous.id)}
               data-viewer-link="previous"
             />
@@ -121,7 +125,7 @@ const box = ({ id, width, height }: Media) => ({
             <IconButton
               class={`${styles.arrow} ${styles.next}`}
               icon="forward"
-              label="Média suivant"
+              label={t.viewer.next}
               href={viewerPath(collectionPath, next.id)}
               data-viewer-link="next"
             />
@@ -132,6 +136,7 @@ const box = ({ id, width, height }: Media) => ({
         <p class={styles.note} data-viewer-part="note" data-viewer-note set:text={media.caption ?? ""} />
         <Filmstrip
           client:load
+          locale={locale}
           around={around.map(({ id, kind }) => ({ id, kind }))}
           start={around[0]?.position ?? 0}
           total={album.media.length}
@@ -143,7 +148,7 @@ const box = ({ id, width, height }: Media) => ({
         />
         <div class={styles.actions} data-viewer-part="actions">
           <div class={album.isVirtual ? "needs-script" : undefined}>
-            <Menu id="media-menu" icon="more" label="Autres actions">
+            <Menu id="media-menu" icon="more" label={t.viewer.more}>
               {
                 !album.isVirtual && (
                   <CoverForm
@@ -159,15 +164,13 @@ const box = ({ id, width, height }: Media) => ({
                 tint="blue"
                 data-opens="share-media"
               >
-                QR code
+                {t.qr.title}
               </MenuItem>
             </Menu>
           </div>
           <IconButton
             icon="download"
-            label={media.kind === "photo"
-              ? "Télécharger la photo"
-              : "Télécharger la vidéo"}
+            label={t.viewer.download[media.kind]}
             href={apiMediaOriginalPath(media.id)}
             download=""
           />
@@ -183,7 +186,7 @@ const box = ({ id, width, height }: Media) => ({
   <header class={styles.top}>
     <IconButton
       icon="back"
-      label={`Retour à ${album.title}`}
+      label={t.backTo(album.title)}
       href={collectionPath}
       data-viewer-back
       data-viewer-part="back"
@@ -194,14 +197,14 @@ const box = ({ id, width, height }: Media) => ({
       <h1>{album.title}</h1>
       {
         media.takenAt !== null && (
-          <LocalTime value={media.takenAt} />
+          <LocalTime value={media.takenAt} locale={locale} />
         )
       }
     </div>
     <IconButton
       class="needs-script"
       icon="info"
-      label="Informations"
+      label={t.viewer.details}
       aria-expanded="false"
       data-viewer-info
     />

@@ -2,15 +2,18 @@
 import Button from "@pukapuk/ui/Button.svelte";
 import EmptyState from "@pukapuk/ui/EmptyState.svelte";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteMessages } from "../shared/messages";
+
+const t = siteMessages(Astro.locals.locale);
 ---
 
-<BaseLayout title="Introuvable">
+<BaseLayout title={t.notFound.title}>
   <EmptyState
     icon="photo"
-    title="Introuvable"
-    message="Cet album ou ce média n’existe pas, ou n’existe plus."
+    title={t.notFound.title}
+    message={t.notFound.message}
     pageTitle
   >
-    <Button variant="primary" href="/">Voir les albums</Button>
+    <Button variant="primary" href="/">{t.seeAlbums}</Button>
   </EmptyState>
 </BaseLayout>

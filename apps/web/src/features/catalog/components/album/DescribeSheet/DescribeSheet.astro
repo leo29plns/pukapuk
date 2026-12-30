@@ -2,6 +2,7 @@
 import type { AlbumSummary } from "@pukapuk/contract/catalog";
 
 import Sheet from "@pukapuk/ui/Sheet.svelte";
+import { catalogMessages } from "../../../messages";
 import DescribeForm from "../DescribeForm/DescribeForm.astro";
 
 interface Props {
@@ -9,8 +10,9 @@ interface Props {
 }
 
 const { album } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
-<Sheet id="describe-album" title="Nom et petit mot">
+<Sheet closeLabel={t.close} id="describe-album" title={t.album.describe}>
   <DescribeForm album={album} />
 </Sheet>

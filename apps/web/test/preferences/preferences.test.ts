@@ -29,16 +29,21 @@ describe("theme and mode preferences", () => {
     expect(readPreferences(`${PREFERENCES_COOKIE}=ios.dark`)).toEqual({
       theme: "ios",
       mode: "dark",
+      language: "system",
     });
+    expect(readPreferences(`${PREFERENCES_COOKIE}=ios.dark.fr`).language).toBe(
+      "fr",
+    );
     expect(readPreferences(`${PREFERENCES_COOKIE}=unknown.dark`)).toEqual(
       DEFAULT_PREFERENCES,
     );
-    expect(serializePreferences({ theme: "ios", mode: "light" })).toBe(
-      "ios.light",
-    );
-    expect(
-      preferencesSetCookie({ theme: "ios", mode: "light" }, true),
-    ).toContain("; Secure");
+    const preferences = {
+      theme: "ios",
+      mode: "light",
+      language: "en",
+    } as const;
+    expect(serializePreferences(preferences)).toBe("ios.light.en");
+    expect(preferencesSetCookie(preferences, true)).toContain("; Secure");
   });
 
   it("stores native form preferences and returns to an internal path", async () => {
@@ -46,6 +51,7 @@ describe("theme and mode preferences", () => {
       request({
         theme: "ios",
         mode: "dark",
+        language: "fr",
         next: "/albums/00000000-0000-4000-8000-000000000010",
       }),
     );
@@ -54,7 +60,7 @@ describe("theme and mode preferences", () => {
       "/albums/00000000-0000-4000-8000-000000000010",
     );
     expect(response.headers.get("set-cookie")).toContain(
-      `${PREFERENCES_COOKIE}=ios.dark`,
+      `${PREFERENCES_COOKIE}=ios.dark.fr`,
     );
     expect(response.headers.get("set-cookie")).toContain("; Secure");
   });
@@ -66,7 +72,7 @@ describe("theme and mode preferences", () => {
     expect(response.status).toBe(204);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("set-cookie")).toContain(
-      `${PREFERENCES_COOKIE}=ios.light`,
+      `${PREFERENCES_COOKIE}=ios.light.system`,
     );
   });
 
