@@ -7,7 +7,6 @@ export const appConfig = registerAs("app", () => {
   return {
     port: env.PORT,
     host: env.HOST,
-    nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === "production",
   };
 });

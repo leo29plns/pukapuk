@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 
+import { errorMessage } from "../../../kernel/error-message.js";
 import { MediaRepository } from "../../domain/ports/media-repository.js";
 import { CompleteMediaProcessing } from "./complete-media-processing.js";
 import { MediaProcessingQueue } from "./media-processing-queue.js";
@@ -73,7 +74,7 @@ export class ProcessPendingMedia {
         await this.processMedia.cleanup(media);
         return;
       }
-      const message = error instanceof Error ? error.message : "Unknown error";
+      const message = errorMessage(error);
       this.media.markFailed(id, message);
       this.logger.error(`Could not process media ${id}: ${message}`);
     } finally {

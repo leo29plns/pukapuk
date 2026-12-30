@@ -16,43 +16,22 @@ export function qrMatrix(value: string): boolean[][] {
   return encode(value, options).data;
 }
 
-export function qrPngMetrics(
-  matrix: boolean[][],
-  minimumSize = MINIMUM_QR_PNG_SIZE,
-): { scale: number; size: number } {
-  const modules = matrix.length;
-  if (
-    modules === 0 ||
-    matrix.some((row) => row.length !== modules) ||
-    !Number.isFinite(minimumSize) ||
-    minimumSize <= 0
-  ) {
-    throw new Error("Invalid QR matrix or PNG size");
-  }
-  const scale = Math.max(1, Math.ceil(minimumSize / modules));
-  return { scale, size: modules * scale };
-}
-
+/** Black on white, whatever the theme: scanners need it. */
 export function drawQrMatrix(
   matrix: boolean[][],
   canvas: HTMLCanvasElement,
-): number {
-  const { scale, size } = qrPngMetrics(matrix);
+): void {
+  const scale = Math.ceil(MINIMUM_QR_PNG_SIZE / matrix.length);
+  const size = matrix.length * scale;
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
   if (context === null) {
     throw new Error("Canvas 2D is unavailable");
   }
-  const styles = getComputedStyle(document.documentElement);
-  const background = styles.getPropertyValue("--color-qr-background").trim();
-  const foreground = styles.getPropertyValue("--color-qr-foreground").trim();
-  if (background === "" || foreground === "") {
-    throw new Error("QR color tokens are unavailable");
-  }
-  context.fillStyle = background;
+  context.fillStyle = "white";
   context.fillRect(0, 0, size, size);
-  context.fillStyle = foreground;
+  context.fillStyle = "black";
   for (const [rowIndex, row] of matrix.entries()) {
     for (const [columnIndex, dark] of row.entries()) {
       if (dark) {
@@ -60,7 +39,6 @@ export function drawQrMatrix(
       }
     }
   }
-  return size;
 }
 
 export function qrFilename(

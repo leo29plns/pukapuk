@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Injectable, Logger } from "@nestjs/common";
 
+import { errorMessage } from "../../../kernel/error-message.js";
 import { mediaKind } from "../../domain/media-kind.js";
 import { AlbumRepository } from "../../domain/ports/album-repository.js";
 import { LibraryStorage } from "../../domain/ports/library-storage.js";
@@ -82,7 +83,7 @@ export class ImportLibrary {
         }
         report.failed += 1;
         this.logger.error(
-          `Could not import ${sourcePath}: ${error instanceof Error ? error.message : "Unknown error"}`,
+          `Could not import ${sourcePath}: ${errorMessage(error)}`,
         );
       }
     }

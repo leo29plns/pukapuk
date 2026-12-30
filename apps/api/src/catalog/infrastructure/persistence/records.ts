@@ -35,8 +35,8 @@ const mediaRowSchema = z.object({
   metadata: mediaMetadataSchema.nullable(),
   position: z.number().int().nonnegative(),
   createdAt: z.iso.datetime({ offset: true }),
-  status: z.enum(["processing", "ready", "failed"]).default("ready"),
-  processingError: z.string().nullable().default(null),
+  status: z.enum(["processing", "ready", "failed"]),
+  processingError: z.string().nullable(),
   caption: z.string().nullable(),
 });
 

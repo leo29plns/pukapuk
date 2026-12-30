@@ -7,10 +7,10 @@ import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 
 import { AppModule } from "./app.module.js";
 import { StartLibrary } from "./catalog/index.js";
-import { errorMessage } from "./cli/error-message.js";
 import { appConfig } from "./config/app.config.js";
 import { acceptLargeSelections } from "./http/accept-large-selections.js";
 import { protect } from "./http/protect.js";
+import { errorMessage } from "./kernel/error-message.js";
 import { WebRuntime } from "./web/web-runtime.js";
 
 const app = await NestFactory.create<NestNodeApplication>(

@@ -84,7 +84,6 @@
     --color-on-vivid: oklch(100% 0 0);
     --color-caption-shade: oklch(0% 0 0 / 65%);
     --color-qr-background: oklch(100% 0 0);
-    --color-qr-foreground: oklch(0% 0 0);
 
     --gradient-control: linear-gradient(
       light-dark(oklch(100% 0 0), var(--theme-neutral-750)),

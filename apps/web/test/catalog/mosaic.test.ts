@@ -55,20 +55,17 @@ function simulateDensePlacement(spans: TileSpan[], columnCount: number) {
 
 describe("media grid", () => {
   it("alternates the large tile side in blocks of six", () => {
-    expect(mediaTileSpan(0, 3, 6)).toEqual({ columns: 2, rows: 2 });
-    expect(mediaTileSpan(1, 3, 6)).toEqual({ columns: 1, rows: 1 });
-    expect(mediaTileSpan(6, 3, 12)).toEqual({ columns: 1, rows: 1 });
-    expect(mediaTileSpan(7, 3, 12)).toEqual({ columns: 2, rows: 2 });
-    expect(mediaTileSpan(12, 6, 18)).toEqual({ columns: 2, rows: 2 });
+    expect(mediaTileSpan(0, 6)).toEqual({ columns: 2, rows: 2 });
+    expect(mediaTileSpan(1, 6)).toEqual({ columns: 1, rows: 1 });
+    expect(mediaTileSpan(6, 12)).toEqual({ columns: 1, rows: 1 });
+    expect(mediaTileSpan(7, 12)).toEqual({ columns: 2, rows: 2 });
+    expect(mediaTileSpan(12, 18)).toEqual({ columns: 2, rows: 2 });
   });
 
-  it("keeps the incomplete last block and single column in 1x1", () => {
+  it("keeps the incomplete last block in 1x1", () => {
     for (let index = 6; index < 11; index += 1) {
-      expect(mediaTileSpan(index, 3, 11)).toEqual({ columns: 1, rows: 1 });
+      expect(mediaTileSpan(index, 11)).toEqual({ columns: 1, rows: 1 });
     }
-    expect(mediaTileSpan(0, 1, 12)).toEqual({ columns: 1, rows: 1 });
-    expect(mediaTileSpan(7, 1, 12)).toEqual({ columns: 1, rows: 1 });
-    expect(() => mediaTileSpan(0, 0, 1)).toThrow("positive integer");
   });
 
   it.each([3, 6])(
@@ -76,7 +73,7 @@ describe("media grid", () => {
     (columnCount) => {
       for (let count = 1; count <= 50; count += 1) {
         const spans = Array.from({ length: count }, (_, index) =>
-          mediaTileSpan(index, columnCount, count),
+          mediaTileSpan(index, count),
         );
         expect(simulateDensePlacement(spans, columnCount)).toEqual([]);
       }

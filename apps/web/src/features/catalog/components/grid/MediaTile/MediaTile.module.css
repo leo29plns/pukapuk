@@ -4,11 +4,6 @@
     grid-column: span var(--columns);
     grid-row: span var(--rows);
     background: var(--color-surface);
-
-    @container (min-width: 48rem) {
-      grid-column: span var(--wide-columns);
-      grid-row: span var(--wide-rows);
-    }
   }
 
   .link {

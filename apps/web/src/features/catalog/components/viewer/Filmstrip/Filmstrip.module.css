@@ -28,8 +28,8 @@
     background: var(--color-surface-raised);
     opacity: 0.55;
     transition:
-      opacity 200ms ease,
-      translate 200ms ease;
+      opacity 200ms,
+      translate 200ms;
     translate: calc(var(--pitch) * var(--gap));
 
     &:hover {

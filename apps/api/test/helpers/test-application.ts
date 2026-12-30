@@ -38,7 +38,6 @@ export async function createTestApplication(
     .useValue({
       port: 0,
       host: "127.0.0.1",
-      nodeEnv: "test",
       isProduction: false,
     })
     .overrideProvider(storageConfig.KEY)

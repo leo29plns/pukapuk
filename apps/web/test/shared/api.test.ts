@@ -2,10 +2,8 @@ import { apiAuthMePath, userSchema } from "@pukapuk/contract/identity";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { currentUser } from "../../src/features/identity/api/session.js";
-import {
-  ApiRequestError,
-  apiData,
-} from "../../src/shared/api/server-client.js";
+import { ApiRequestError } from "../../src/shared/api/client.js";
+import { apiData } from "../../src/shared/api/server-client.js";
 import { user } from "../helpers/fixtures.js";
 
 describe("SSR API client", () => {

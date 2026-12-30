@@ -14,6 +14,7 @@ import {
   type UpdateMediaInput,
 } from "@pukapuk/contract/catalog";
 
+import { jsonBody } from "../../../shared/api/client";
 import { apiCommand, apiData } from "../../../shared/api/server-client";
 
 export function listAlbums(request: Request): Promise<AlbumSummary[]> {
@@ -31,11 +32,12 @@ export function createAlbum(
   request: Request,
   input: CreateAlbumInput,
 ): Promise<AlbumSummary> {
-  return apiData(request, apiAlbumsPath(), albumSummarySchema, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return apiData(
+    request,
+    apiAlbumsPath(),
+    albumSummarySchema,
+    jsonBody("POST", input),
+  );
 }
 
 export function updateAlbum(
@@ -43,11 +45,12 @@ export function updateAlbum(
   albumId: string,
   input: UpdateAlbumInput,
 ): Promise<AlbumDetail> {
-  return apiData(request, apiAlbumDetailPath(albumId), albumDetailSchema, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return apiData(
+    request,
+    apiAlbumDetailPath(albumId),
+    albumDetailSchema,
+    jsonBody("PATCH", input),
+  );
 }
 
 export function getMedia(request: Request, mediaId: string): Promise<Media> {
@@ -59,11 +62,12 @@ export function captionMedia(
   mediaId: string,
   input: UpdateMediaInput,
 ): Promise<Media> {
-  return apiData(request, apiMediaDetailPath(mediaId), mediaSchema, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return apiData(
+    request,
+    apiMediaDetailPath(mediaId),
+    mediaSchema,
+    jsonBody("PATCH", input),
+  );
 }
 
 export function deleteAlbum(request: Request, albumId: string): Promise<void> {

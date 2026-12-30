@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 
+import { errorMessage } from "../../../kernel/error-message.js";
 import { MediaRepository } from "../../domain/ports/media-repository.js";
 import { MediaProcessingQueue } from "./media-processing-queue.js";
 import { ProcessMedia } from "./process-media.js";
@@ -35,7 +36,7 @@ export class CompleteMetadata {
           return;
         }
         this.logger.error(
-          `Could not read the metadata of ${media.sourcePath}: ${error instanceof Error ? error.message : "Unknown error"}`,
+          `Could not read the metadata of ${media.sourcePath}: ${errorMessage(error)}`,
         );
       }
     }

@@ -22,8 +22,7 @@ const formId = "media-selection";
 const tiles = media.map((item, index) => ({
   media: item,
   label: t.mediaInAlbum(item.kind, index + 1, album.title),
-  mobile: mediaTileSpan(index, 3, media.length),
-  desktop: mediaTileSpan(index, 6, media.length),
+  span: mediaTileSpan(index, media.length),
   eager: index < 12 || item.id === album.coverMedia?.id,
 }));
 ---

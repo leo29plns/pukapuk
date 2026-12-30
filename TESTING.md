@@ -12,9 +12,9 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 - [ ] Répéter la création, le renommage et l’upload multiple avec JavaScript désactivé ; vérifier le retour sur l’album.
 - [ ] Dans le viewer, balayer horizontalement et vérifier les médias précédent/suivant ainsi que le défilement vertical.
 - [ ] Écrire une légende sous une photo avec le clavier de l’iPhone : le champ reste visible, le texte est gardé en quittant le champ puis en revenant en arrière.
-- [ ] Dans les reels, balayer verticalement et vérifier l’alignement, l’URL et le compteur.
+- [ ] Dans les reels, balayer verticalement et vérifier l’alignement et l’URL.
 - [ ] Vérifier qu’une seule vidéo visible est lue, que le démarrage est silencieux et que le son fonctionne après un geste utilisateur.
-- [ ] Déplacer la progression, mettre en pause puis reprendre la lecture et ouvrir le plein écran natif.
+- [ ] Déplacer la progression, mettre en pause puis reprendre la lecture ; dans le viewer, ouvrir une vidéo en plein écran.
 - [ ] Vérifier les `safe-area-inset-*`, la barre de navigation basse et les contrôles en portrait et paysage.
 - [ ] Ouvrir un favori depuis `/favourites`, balayer : seuls les favoris défilent.
 - [ ] Ajouter le site à l’écran d’accueil et vérifier l’icône, le plein écran et la couleur des barres.
@@ -26,7 +26,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 
 - [ ] Parcourir les liens et boutons avec Tab et Maj+Tab ; vérifier un focus visible et un ordre cohérent avec l’affichage.
 - [ ] Dans le viewer, utiliser Flèche gauche, Flèche droite et Échap.
-- [ ] Dans les reels, utiliser les quatre flèches, le bouton retour et Échap.
+- [ ] Dans les reels, utiliser Flèche haut, Flèche bas, Espace et Échap.
 - [ ] Dans les dialogues, vérifier le piège de focus natif, Échap et le retour du focus après fermeture.
 - [ ] Modifier la progression des reels au clavier sans voler le focus des flèches de navigation.
 
@@ -34,7 +34,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 
 - [ ] Avec VoiceOver, TalkBack ou NVDA, vérifier les titres, listes, liens et libellés, en français puis en anglais.
 - [ ] Vérifier que le favori est annoncé avec `aria-pressed` et que les messages `aria-live` annoncent les ajouts, retraits et erreurs.
-- [ ] Vérifier les noms accessibles des boutons son, Lecture/Pause, QR et Fermer, ainsi que la progression textuelle.
+- [ ] Vérifier les noms accessibles des boutons Son, Favori, Informations, QR code et Fermer, ainsi que la progression textuelle.
 - [ ] Vérifier que les vidéos inactives ne sont pas annoncées comme en lecture et que les icônes décoratives sont ignorées.
 
 ### Zoom et contrastes

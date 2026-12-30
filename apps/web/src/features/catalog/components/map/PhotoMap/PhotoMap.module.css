@@ -20,11 +20,9 @@
   .list {
     display: flex;
     gap: 0.25rem;
-    margin: 0;
     padding-inline: var(--page-inset);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    list-style: none;
     scrollbar-width: none;
   }
 

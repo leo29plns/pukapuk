@@ -11,7 +11,7 @@ export type FilmstripItem = Pick<Media, "id" | "kind">;
  * @param source API path of the album or of the favorites.
  */
 export async function getFilmstrip(source: string): Promise<FilmstripItem[]> {
-  const { media } = await apiData(undefined, source, albumDetailSchema);
+  const { media } = await apiData(source, albumDetailSchema);
   return media
     .filter(({ status }) => status === "ready")
     .map(({ id, kind }) => ({ id, kind }));
