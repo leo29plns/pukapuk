@@ -16,7 +16,7 @@ WebKit sous Linux se fige ou se ferme parfois. Un test WebKit qui échoue est do
 - [ ] Vérifier qu’une seule vidéo visible est lue, que le démarrage est silencieux et que le son fonctionne après un geste utilisateur.
 - [ ] Déplacer la progression, mettre en pause puis reprendre la lecture et ouvrir le plein écran natif.
 - [ ] Vérifier les `safe-area-inset-*`, la barre de navigation basse et les contrôles en portrait et paysage.
-- [ ] Ouvrir un favori depuis `/favorites`, balayer : seuls les favoris défilent.
+- [ ] Ouvrir un favori depuis `/favourites`, balayer : seuls les favoris défilent.
 - [ ] Ajouter le site à l’écran d’accueil et vérifier l’icône, le plein écran et la couleur des barres.
 - [ ] Ajouter et retirer un favori puis recharger pour confirmer sa persistance propre au compte.
 - [ ] Télécharger une photo depuis la visionneuse, puis plusieurs depuis la sélection ; ouvrir la photo et le zip sur l’appareil.

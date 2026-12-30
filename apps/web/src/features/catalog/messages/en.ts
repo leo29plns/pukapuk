@@ -47,9 +47,9 @@ export const en = {
     },
     delete: "Delete the album",
     deleteQuestion: (album: string) => `Delete “${album}”?`,
-    deleteHint: "The album and its content will go to the trash.",
+    deleteHint: "The album and its content will go to the bin.",
     deleteDetails: (items: string) =>
-      `The album and its content (${items}) will go to the trash. Its QR code will stop working.`,
+      `The album and its content (${items}) will go to the bin. Its QR code will stop working.`,
     deleteConfirm: "I want to delete this album",
   },
   qr: {
@@ -74,7 +74,7 @@ export const en = {
     download: "Download",
     delete: "Delete",
     deleteQuestion: "Delete the selection?",
-    deleteHint: "The selected items will go to the trash.",
+    deleteHint: "The selected items will go to the bin.",
     processing: "Preparing in the background",
     processingHint: "You can leave this page.",
     cancelProcessing: "Cancel the preparation",

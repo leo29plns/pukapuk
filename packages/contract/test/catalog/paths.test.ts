@@ -22,8 +22,8 @@ describe("path constructors", () => {
     expect(viewerPath(albumPath(albumId), mediaId)).toBe(
       `/albums/${albumId}/${mediaId}`,
     );
-    expect(mediaPath("/favorites", { id: mediaId, kind: "photo" })).toBe(
-      `/favorites/${mediaId}`,
+    expect(mediaPath("/favourites", { id: mediaId, kind: "photo" })).toBe(
+      `/favourites/${mediaId}`,
     );
     expect(mediaPath(albumPath(albumId), { id: mediaId, kind: "video" })).toBe(
       `/albums/${albumId}/reels/${mediaId}`,

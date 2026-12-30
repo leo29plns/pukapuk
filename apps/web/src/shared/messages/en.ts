@@ -2,7 +2,7 @@ export const en = {
   skipToContent: "Skip to content",
   mainNavigation: "Main navigation",
   albums: "Albums",
-  favorites: "Favorites",
+  favorites: "Favourites",
   users: "Users",
   accountMenu: (username: string) => `Account menu for ${username}`,
   myAccount: "My account",

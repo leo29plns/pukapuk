@@ -39,9 +39,9 @@ describe("media grid", () => {
   it("keeps browsing inside the favorites", async () => {
     const html = await render(MediaGrid, {
       album: { ...albumDetail([photo(first)]), isVirtual: true },
-      collectionPath: "/favorites",
+      collectionPath: "/favourites",
     });
-    expect(html).toContain(`href="/favorites/${first}"`);
+    expect(html).toContain(`href="/favourites/${first}"`);
     expect(html).not.toContain('type="checkbox"');
   });
 
@@ -118,14 +118,14 @@ describe("reel", () => {
     const props = {
       media: video(first),
       albumTitle: "Été",
-      collectionPath: "/favorites",
+      collectionPath: "/favourites",
       index: 0,
       total: 4,
     };
     const near = await render(ReelSlide, { ...props, near: true });
     expect(near).toMatch(/<video[^>]*muted[^>]*playsinline/);
     expect(near).toContain('preload="metadata"');
-    expect(near).toContain(`data-path="/favorites/reels/${first}"`);
+    expect(near).toContain(`data-path="/favourites/reels/${first}"`);
     expect(near).toContain(`qr-dialog data-path="${albumPath}/reels/${first}"`);
     const far = await render(ReelSlide, { ...props, near: false });
     expect(far).toContain('preload="none"');

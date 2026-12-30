@@ -16,7 +16,7 @@
 ## Décisions
 
 - Les albums sont identifiés par leur UUID, pour que les QR codes survivent à un renommage. Un QR code mène toujours à l’album, même créé depuis les favoris.
-- Les favoris se parcourent dans `/favorites/…`. Un média retiré des favoris renvoie vers son adresse dans l’album.
+- Les favoris se parcourent dans `/favourites/…`. Un média retiré des favoris renvoie vers son adresse dans l’album.
 - La suppression déplace les fichiers dans `trash`, sinon l’import suivant les recréerait.
 - TypeScript reste en 6 : Nest CLI et `astro check` utilisent l’API de compilation, absente de la version 7.
 - Les tâches moon passent par `pnpm exec`, qui trouve les binaires locaux sans configurer de toolchain.

@@ -1,6 +1,9 @@
 import type { MediaKind } from "./media-schemas.js";
 
-/** Builds the public path of an album. */
+/**
+ * Builds the public path of an album. Printed QR codes hold this address, and
+ * those of its photos and videos: they must keep working.
+ */
 export function albumPath(albumId: string): string {
   return `/albums/${encodeURIComponent(albumId)}`;
 }

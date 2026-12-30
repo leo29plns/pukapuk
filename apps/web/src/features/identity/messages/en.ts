@@ -47,7 +47,7 @@ export const en = {
     delete: "Delete the account",
     deleteQuestion: (username: string) => `Delete the account ${username}?`,
     deleteHint: (username: string) =>
-      `${username} will no longer be able to sign in and will lose their favorites. The albums and photos stay.`,
+      `${username} will no longer be able to sign in and will lose their favourites. The albums and photos stay.`,
     deleteConfirm: "I want to delete this account",
     deleteFinal: "This cannot be undone.",
     done: {

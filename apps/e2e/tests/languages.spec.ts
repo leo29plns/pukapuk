@@ -30,7 +30,7 @@ test("speaks the language of the browser, until another one is chosen", async ({
 }) => {
   await page.goto(appUrl("/"));
   await expect(html(page)).toHaveAttribute("lang", "en-GB");
-  await expect(page.getByRole("link", { name: /Favorites/ })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: /Favourites/ })).toHaveCount(2);
 
   await chooseLanguage(page, "Account menu for", "Français");
   await expect(html(page)).toHaveAttribute("lang", "fr");

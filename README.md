@@ -60,7 +60,7 @@ Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, import
 
 Les textes sont dans le dossier `messages` de chaque fonctionnalité, et dans celui de `shared` pour le reste du site : un fichier par langue, sans bibliothèque. Un texte absent d’une langue fait échouer la vérification des types. Les pluriels, les nombres et les dates viennent de `Intl`. `packages/ui` ne contient aucun texte : il reçoit ses libellés.
 
-La langue suit l’ordre de préférence du navigateur (`Accept-Language`), sauf si le menu du compte en impose une. Sans langue connue, c’est l’anglais. L’adresse d’une page ne change pas avec la langue : un lien partagé s’ouvre dans celle de son lecteur. Le serveur écrit les dates en UTC, et le navigateur les met à son fuseau horaire.
+La langue suit l’ordre de préférence du navigateur (`Accept-Language`), sauf si le menu du compte en impose une. Sans langue connue, c’est l’anglais. Les textes anglais sont écrits en anglais britannique. L’adresse d’une page ne change pas avec la langue : un lien partagé s’ouvre dans celle de son lecteur. Le serveur écrit les dates en UTC, et le navigateur les met à son fuseau horaire.
 
 Pour ajouter une langue : son code dans `packages/contract/src/preferences`, son nom dans `PreferenceForm`, et un fichier dans chaque dossier `messages`. Les types signalent ce qui manque.
 

@@ -42,11 +42,11 @@ describe("media navigation", () => {
   it("recognizes a visit coming from the same collection", () => {
     const origin = "https://gallery.test";
     const from = (referrer: string) =>
-      cameFromCollection("/favorites", referrer, origin);
-    expect(from(`${origin}/favorites`)).toBe(true);
-    expect(from(`${origin}/favorites/map`)).toBe(true);
+      cameFromCollection("/favourites", referrer, origin);
+    expect(from(`${origin}/favourites`)).toBe(true);
+    expect(from(`${origin}/favourites/map`)).toBe(true);
     expect(from(`${origin}/albums/1`)).toBe(false);
-    expect(from("https://other.test/favorites")).toBe(false);
+    expect(from("https://other.test/favourites")).toBe(false);
     expect(from("")).toBe(false);
   });
 });

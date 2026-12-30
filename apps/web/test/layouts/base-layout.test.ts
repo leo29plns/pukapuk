@@ -6,7 +6,7 @@ import { user } from "../helpers/fixtures";
 import { render } from "../helpers/render";
 
 const request = (cookie = "") =>
-  new Request("https://gallery.test/favorites?x=1", { headers: { cookie } });
+  new Request("https://gallery.test/favourites?x=1", { headers: { cookie } });
 
 describe("base layout", () => {
   it("renders the saved theme and mode on the server", async () => {
@@ -51,7 +51,7 @@ describe("account menu", () => {
     const html = await render(AccountMenu, {}, { request: request(), user });
     expect(html).toContain('aria-label="Menu du compte alice"');
     expect(html).toContain('method="post" action="/preferences"');
-    expect(html).toContain('name="next" value="/favorites?x=1"');
+    expect(html).toContain('name="next" value="/favourites?x=1"');
     expect(html).toContain('method="post" action="/session"');
   });
 });

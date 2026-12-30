@@ -6,6 +6,9 @@ import {
 
 const DEFAULT_LANGUAGE: Language = "en";
 
+/** Locale of a language when the browser does not name its region. */
+const defaultLocales: Record<Language, string> = { en: "en-GB", fr: "fr" };
+
 function languageOf(locale: string): Language | undefined {
   return languageSchema.safeParse(new Intl.Locale(locale).language).data;
 }
@@ -43,7 +46,9 @@ export function negotiateLocale(
     const language = languageOf(accepted);
     return choice === "system" ? language !== undefined : language === choice;
   });
-  return locale ?? (choice === "system" ? DEFAULT_LANGUAGE : choice);
+  return (
+    locale ?? defaultLocales[choice === "system" ? DEFAULT_LANGUAGE : choice]
+  );
 }
 
 /** Returns a function that gives the messages for the locale of a page. */

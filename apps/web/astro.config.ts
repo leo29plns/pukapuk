@@ -34,8 +34,8 @@ export default defineConfig({
   redirects: {
     "/compte": "/account",
     "/utilisateurs": "/users",
-    "/favoris": "/favorites",
-    "/favoris/[...path]": "/favorites/[...path]",
+    "/favoris": "/favourites",
+    "/favoris/[...path]": "/favourites/[...path]",
     "/albums/[albumId]/carte": "/albums/[albumId]/map",
   },
   devToolbar: { enabled: false },
