@@ -100,12 +100,17 @@ export async function resetFavorites(page: Page): Promise<void> {
 }
 
 export async function expectNoViolations(page: Page): Promise<void> {
-  // Audits the final colors, not those of a running transition.
+  // Audits the final colors, not those of a running transition. The light of a
+  // skeleton has no end.
   await page.evaluate(() =>
     Promise.allSettled(
       document
         .getAnimations()
-        .filter((animation) => animation.timeline === document.timeline)
+        .filter(
+          ({ timeline, effect }) =>
+            timeline === document.timeline &&
+            effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY,
+        )
         .map((animation) => animation.finished),
     ),
   );

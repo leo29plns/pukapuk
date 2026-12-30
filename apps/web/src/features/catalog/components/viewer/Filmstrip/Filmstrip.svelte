@@ -129,7 +129,7 @@ $effect(() => {
         aria-current={id === shownId ? "true" : undefined}
         data-viewer-link=""
       >
-        <img src={apiMediaThumbnailPath(id)} alt="" loading="lazy" />
+        <img class="skeleton" src={apiMediaThumbnailPath(id)} alt="" loading="lazy" />
       </a>
     {/each}
   </div>

@@ -23,6 +23,30 @@
     white-space: nowrap;
   }
 
+  /* Holds the place of a picture until it is drawn over it. Without a script to
+     stop the light, it stays still. */
+  .skeleton {
+    background:
+      var(--color-surface)
+      linear-gradient(
+        100deg,
+        transparent 40%,
+        var(--color-fill) 50%,
+        transparent 60%
+      )
+      0 0 / 300% 100%;
+
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      animation: skeleton 1.6s ease-in-out infinite;
+    }
+  }
+
+  @keyframes skeleton {
+    from {
+      background-position-x: 100%;
+    }
+  }
+
   [hidden] {
     display: none;
   }

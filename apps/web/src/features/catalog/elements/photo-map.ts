@@ -78,6 +78,7 @@ class PhotoMapElement extends ConnectedElement {
         // OpenStreetMap wants to know which site shows its tiles.
         referrerPolicy: "strict-origin-when-cross-origin",
       })
+      .on("load", () => canvas.classList.remove("skeleton"))
       .addTo(map);
 
     const markers = leaflet.layerGroup().addTo(map);

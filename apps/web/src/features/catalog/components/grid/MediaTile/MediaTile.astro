@@ -53,7 +53,7 @@ const t = catalogMessages(Astro.locals.locale);
         data-transition-key={media.id}
       >
         <img
-          class={styles.image}
+          class:list={[styles.image, "skeleton"]}
           data-transition-target={media.id}
           src={apiMediaThumbnailPath(media.id)}
           alt={label}

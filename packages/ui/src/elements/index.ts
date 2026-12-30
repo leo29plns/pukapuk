@@ -5,3 +5,4 @@
 import "./dialogs";
 import "./local-time";
 import "./password-field";
+import "./skeletons";

@@ -37,7 +37,7 @@ const t = catalogMessages(Astro.locals.locale);
   data-path={mediaPath(collectionPath, media)}
 >
   <video
-    class={styles.video}
+    class:list={[styles.video, "skeleton"]}
     style={`--ratio:${media.width / media.height}`}
     data-transition-target={media.id}
     src={apiMediaFilePath(media.id)}

@@ -42,7 +42,7 @@ const t = catalogMessages(Astro.locals.locale);
   data-compact={compact ? "" : undefined}
 >
   <div
-    class:list={[styles.canvas, "needs-script"]}
+    class:list={[styles.canvas, "needs-script", "skeleton"]}
     role="region"
     aria-label={t.map.label}
     data-map-canvas
@@ -66,6 +66,7 @@ const t = catalogMessages(Astro.locals.locale);
               data-longitude={place.longitude}
             >
               <img
+                class="skeleton"
                 src={apiMediaThumbnailPath(item.id)}
                 alt={t.map.media(item.kind, index + 1)}
                 loading="lazy"

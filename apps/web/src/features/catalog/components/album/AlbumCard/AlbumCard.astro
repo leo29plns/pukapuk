@@ -32,6 +32,7 @@ const t = catalogMessages(Astro.locals.locale);
           <Icon name={album.isVirtual ? "star" : "photo"} class={styles.empty} />
         ) : (
           <img
+            class="skeleton"
             src={apiMediaThumbnailPath(cover.id)}
             alt=""
             loading="lazy"
