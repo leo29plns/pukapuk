@@ -99,7 +99,7 @@
         inline-size: var(--control-size);
         block-size: var(--control-size);
         line-height: var(--control-size);
-        color: #1c1a19;
+        color: oklch(22% 0.004 48.6);
       }
     }
   }

@@ -5,34 +5,34 @@
 @layer tokens {
   :root[data-theme="ios"] {
     /* Warm grays, from the lightest to the darkest. */
-    --theme-neutral-0: #fffdfa;
-    --theme-neutral-50: #fdfbf8;
-    --theme-neutral-100: #f8f3ed;
-    --theme-neutral-150: #f4f0eb;
-    --theme-neutral-200: #ddd6ce;
-    --theme-neutral-300: #b8afa6;
-    --theme-neutral-400: #a89a8c;
-    --theme-neutral-500: #8a8178;
-    --theme-neutral-600: #786858;
-    --theme-neutral-700: #625b54;
-    --theme-neutral-750: #4b4541;
-    --theme-neutral-800: #3f3a36;
-    --theme-neutral-850: #35302d;
-    --theme-neutral-900: #272321;
-    --theme-neutral-950: #221f1d;
-    --theme-neutral-1000: #12100f;
+    --theme-neutral-0: oklch(99.5% 0.005 78.3);
+    --theme-neutral-50: oklch(98.9% 0.005 78.3);
+    --theme-neutral-100: oklch(96.6% 0.01 72.7);
+    --theme-neutral-150: oklch(95.7% 0.008 73.7);
+    --theme-neutral-200: oklch(87.9% 0.013 71.3);
+    --theme-neutral-300: oklch(75.9% 0.016 67.6);
+    --theme-neutral-400: oklch(69.4% 0.026 67.4);
+    --theme-neutral-500: oklch(60.9% 0.017 67.5);
+    --theme-neutral-600: oklch(52.8% 0.032 67);
+    --theme-neutral-700: oklch(47.6% 0.014 67.5);
+    --theme-neutral-750: oklch(39.5% 0.011 56.1);
+    --theme-neutral-800: oklch(35.2% 0.01 61.2);
+    --theme-neutral-850: oklch(31.3% 0.009 53.2);
+    --theme-neutral-900: oklch(26% 0.007 48.4);
+    --theme-neutral-950: oklch(24.2% 0.006 56.1);
+    --theme-neutral-1000: oklch(17.5% 0.004 48.5);
 
-    --theme-accent-300: #78bcff;
-    --theme-accent-400: #0a84ff;
-    --theme-accent-500: #007aff;
-    --theme-accent-600: #1b70d6;
-    --theme-accent-700: #0062cc;
-    --theme-accent-800: #0056b8;
+    --theme-accent-300: oklch(77.7% 0.119 249.2);
+    --theme-accent-400: oklch(62.43% 0.2056 255.49);
+    --theme-accent-500: oklch(60.3% 0.218 257.4);
+    --theme-accent-600: oklch(55.4% 0.175 256.3);
+    --theme-accent-700: oklch(51.3% 0.182 257);
+    --theme-accent-800: oklch(47.2% 0.171 257.5);
     /* What stays readable on the accent. */
-    --theme-on-accent: #ffffff;
+    --theme-on-accent: oklch(100% 0 0);
 
     /* Shadows on a light page: a warm brown is softer than black. */
-    --theme-shadow: #4a341e;
+    --theme-shadow: oklch(34.5% 0.047 65.2);
 
     --theme-font-text: "Albert Sans Variable", system-ui, sans-serif;
     --theme-font-title: "Parkinsans Variable", var(--theme-font-text);
