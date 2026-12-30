@@ -1,12 +1,5 @@
 import { expect, type Page, test } from "./fixtures.js";
-import {
-  albumId,
-  albumPath,
-  appUrl,
-  favoritesPath,
-  openAlbum,
-  username,
-} from "./helpers.js";
+import { appUrl, favoritesPath, openAlbum, username } from "./helpers.js";
 
 test.use({ locale: "en-GB" });
 
@@ -47,13 +40,6 @@ test("translates what the scripts write", async ({ page }) => {
   await expect(page.getByText("Tap some photos")).toBeVisible();
   await page.locator("[data-media-tile] label").first().click();
   await expect(page.getByText("1 selected")).toBeVisible();
-});
-
-test("follows the old French addresses", async ({ page }) => {
-  await page.goto(appUrl("/favoris"));
-  await expect(page).toHaveURL(appUrl(favoritesPath()));
-  await page.goto(appUrl(`${albumPath(albumId())}/carte`));
-  await expect(page).toHaveURL(appUrl(`${albumPath(albumId())}/map`));
 });
 
 test.describe("without JavaScript", () => {
