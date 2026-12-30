@@ -11,7 +11,7 @@ import { WorkFiles } from "../../domain/ports/work-files.js";
 import { ProcessPendingMedia } from "../processing/process-pending-media.js";
 import { RegisterMedia } from "./register-media.js";
 
-export interface AddedMedia {
+interface AddedMedia {
   media: MediaRecord;
   duplicate: boolean;
 }

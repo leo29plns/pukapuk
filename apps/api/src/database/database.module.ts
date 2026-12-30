@@ -17,7 +17,7 @@ import { DatabaseTransactionHost } from "./transaction-host.js";
     DrizzleModule.forRootAsync({
       inject: [storageConfig.KEY],
       useFactory: (config: ConfigType<typeof storageConfig>) => ({
-        db: createDatabase({ filename: config.databaseFilename }),
+        db: createDatabase(config.databaseFilename),
       }),
     }),
     ClsModule.forRoot({

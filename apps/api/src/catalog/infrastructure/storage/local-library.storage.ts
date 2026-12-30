@@ -3,8 +3,6 @@ import type { Dirent } from "node:fs";
 import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 
-import { Injectable } from "@nestjs/common";
-
 import {
   type AlbumRecord,
   type MediaRecord,
@@ -15,7 +13,7 @@ import {
   LibraryStorage,
   type TrashMove,
 } from "../../domain/ports/library-storage.js";
-import { LibraryPaths } from "./library-paths.js";
+import type { LibraryPaths } from "./library-paths.js";
 
 /** Renames a file and returns false when it does not exist. */
 async function renameIfPresent(from: string, to: string): Promise<boolean> {
@@ -32,7 +30,6 @@ async function renameIfPresent(from: string, to: string): Promise<boolean> {
 }
 
 /** Keeps the library in the data volume, where moving a file is a rename. */
-@Injectable()
 export class LocalLibraryStorage extends LibraryStorage {
   constructor(private readonly paths: LibraryPaths) {
     super();

@@ -52,7 +52,6 @@ export type NewMediaRecord = Omit<
   takenAt: string;
   metadata?: MediaMetadata | null;
   status?: MediaStatus;
-  processingError?: string | null;
 };
 
 export interface ProcessingPaths {

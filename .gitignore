@@ -3,12 +3,9 @@ dist/
 .astro/
 .histoire/
 .data/
-coverage/
 test-results/
 playwright-report/
 **/.moon/cache/
-ms-playwright/
-auth-state.json
 *.log
 .env
 .env.*

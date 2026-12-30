@@ -51,6 +51,6 @@ Utilisés :
 Écartés, faute de besoin :
 
 - `@nestjs/mail` : les comptes n’ont pas d’adresse e-mail et rien n’est envoyé. Il servira si on ajoute la réinitialisation du mot de passe.
-- `@nestjs/authorization` : tous les comptes ont les mêmes droits.
+- `@nestjs/authorization` : le seul droit particulier est celui des administrateurs, qui gèrent les comptes.
 - `@nestjs/bullmq` : demande un serveur Redis ou PostgreSQL. La file de conversion est déjà conservée dans SQLite.
-- `@nestjs/cache-manager`, `cqrs`, `event-emitter`, `http-client`, `i18n`, `swagger`, `serve-static` : une seule langue, un seul client, aucun appel extérieur depuis le serveur.
+- `@nestjs/cache-manager`, `cqrs`, `event-emitter`, `http-client`, `i18n`, `swagger`, `serve-static` : l’API n’envoie aucun texte à traduire, un seul client, aucun appel extérieur depuis le serveur.

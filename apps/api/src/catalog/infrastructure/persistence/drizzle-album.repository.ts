@@ -65,10 +65,7 @@ export class DrizzleAlbumRepository extends AlbumRepository {
   }
 
   create(album: NewAlbumRecord): void {
-    this.txHost.tx
-      .insert(albums)
-      .values({ ...album, coverMediaId: null })
-      .run();
+    this.txHost.tx.insert(albums).values(album).run();
   }
 
   rename(albumId: string, title: string): void {

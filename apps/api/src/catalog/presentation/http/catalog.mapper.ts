@@ -26,7 +26,6 @@ const FAVORITES_ALBUM = {
 export function toMedia(media: MediaRecord, favoriteIds: Set<string>): Media {
   return mediaSchema.parse({
     ...media,
-    durationMs: media.kind === "photo" ? null : media.durationMs,
     isFavorite: favoriteIds.has(media.id),
   });
 }

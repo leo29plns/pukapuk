@@ -4,6 +4,7 @@ import { join, relative, sep } from "node:path";
 
 import type { StorageDisk, StorageListEntry } from "@nestjs/storage";
 
+import { errorMessage } from "../../../kernel/error-message.js";
 import {
   LibraryMigration,
   type MigrationOptions,
@@ -62,9 +63,7 @@ export class BucketLibraryMigration extends LibraryMigration {
         report.copied += 1;
       } catch (error) {
         failed.add(file);
-        onMessage(
-          `Could not copy ${file.key}: ${error instanceof Error ? error.message : "Unknown error"}`,
-        );
+        onMessage(`Could not copy ${file.key}: ${errorMessage(error)}`);
       }
       if (Date.now() - announced > PROGRESS_INTERVAL_MS) {
         announced = Date.now();

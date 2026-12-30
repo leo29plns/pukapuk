@@ -18,29 +18,22 @@ interface Props {
   label: string;
   /** Path of the album or of the favorites the medium is browsed from. */
   collectionPath: string;
-  mobile: TileSpan;
-  desktop: TileSpan;
+  span: TileSpan;
   /** Loads the picture at once: the page may open with it on screen. */
   eager: boolean;
   /** Id of the form that receives the selection, if there is one. */
   selectionForm?: string | undefined;
 }
 
-const { media, label, collectionPath, mobile, desktop, eager, selectionForm } =
+const { media, label, collectionPath, span, eager, selectionForm } =
   Astro.props;
-const spans = [
-  `--columns:${mobile.columns}`,
-  `--rows:${mobile.rows}`,
-  `--wide-columns:${desktop.columns}`,
-  `--wide-rows:${desktop.rows}`,
-].join(";");
 const t = catalogMessages(Astro.locals.locale);
 ---
 
 <li
   id={`media-${media.id}`}
   class={styles.tile}
-  style={spans}
+  style={`--columns:${span.columns};--rows:${span.rows}`}
   data-media-tile
   data-status={media.status}
 >

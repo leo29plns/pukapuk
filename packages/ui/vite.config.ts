@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 
 /**
  * Histoire lists the stories in Node, with a simulated page. Svelte would take
@@ -23,8 +23,4 @@ export default defineConfig({
   // Firefox keeps the wrong one, and the controls of Histoire lose their style.
   server: { headers: { Vary: "Origin, Accept" } },
   resolve: { alias: process.env.HISTOIRE ? browserStart : {} },
-  test: {
-    include: ["test/**/*.test.ts"],
-    environment: "node",
-  },
 });

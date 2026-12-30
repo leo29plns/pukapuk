@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LibraryStorage } from "../../domain/ports/library-storage.js";
 
-export interface PurgeTrashReport {
+interface PurgeTrashReport {
   purged: number;
 }
 

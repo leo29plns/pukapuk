@@ -1,11 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
 
+import { errorMessage } from "../../../kernel/error-message.js";
 import { MediaRepository } from "../../domain/ports/media-repository.js";
 import { CompleteMediaProcessing } from "../processing/complete-media-processing.js";
 import { MediaProcessingQueue } from "../processing/media-processing-queue.js";
 import { ProcessMedia } from "../processing/process-media.js";
 
-export interface ReprocessReport {
+interface ReprocessReport {
   processed: number;
   failed: number;
 }
@@ -37,7 +38,7 @@ export class ReprocessLibrary {
       } catch (error) {
         report.failed += 1;
         this.logger.error(
-          `Could not reprocess ${media.sourcePath}: ${error instanceof Error ? error.message : "Unknown error"}`,
+          `Could not reprocess ${media.sourcePath}: ${errorMessage(error)}`,
         );
       }
     }

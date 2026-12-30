@@ -4,16 +4,16 @@ import {
   type UpdateAlbumInput,
 } from "@pukapuk/contract/catalog";
 
-import { apiData } from "../../../shared/api/client";
+import { apiData, jsonBody } from "../../../shared/api/client";
 
 export async function setCover(
   albumId: string,
   coverMediaId: string,
 ): Promise<void> {
   const input: UpdateAlbumInput = { coverMediaId };
-  await apiData(undefined, apiAlbumDetailPath(albumId), albumSummarySchema, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  await apiData(
+    apiAlbumDetailPath(albumId),
+    albumSummarySchema,
+    jsonBody("PATCH", input),
+  );
 }

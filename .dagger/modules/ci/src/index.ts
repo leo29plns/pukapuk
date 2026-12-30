@@ -1,9 +1,4 @@
-import {
-  type Container,
-  type Directory,
-  type Secret,
-  type Workspace,
-} from "@dagger.io/core";
+import type { Container, Directory, Secret, Workspace } from "@dagger.io/core";
 import { check, func, object } from "@dagger.io/module";
 
 import { GitHub } from "./github.js";

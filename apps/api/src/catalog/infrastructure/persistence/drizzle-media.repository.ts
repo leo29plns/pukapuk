@@ -52,14 +52,7 @@ export class DrizzleMediaRepository extends MediaRepository {
   }
 
   create(record: NewMediaRecord): void {
-    this.txHost.tx
-      .insert(media)
-      .values({
-        ...record,
-        status: record.status ?? "ready",
-        processingError: record.processingError ?? null,
-      })
-      .run();
+    this.txHost.tx.insert(media).values(record).run();
   }
 
   nextPosition(albumId: string): number {

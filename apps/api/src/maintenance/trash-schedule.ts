@@ -3,8 +3,8 @@ import type { ConfigType } from "@nestjs/config";
 import { Cron, CronExpression } from "@nestjs/schedule";
 
 import { PurgeTrash } from "../catalog/index.js";
-import { errorMessage } from "../cli/error-message.js";
 import { storageConfig } from "../config/storage.config.js";
+import { errorMessage } from "../kernel/error-message.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

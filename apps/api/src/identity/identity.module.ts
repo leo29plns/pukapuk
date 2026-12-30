@@ -22,10 +22,7 @@ import { UsersController } from "./presentation/http/users.controller.js";
 @Module({
   imports: [
     DatabaseModule,
-    ThrottlerModule.forRoot({
-      throttlers: [{ name: "default", limit: 100, ttl: seconds(60) }],
-      setHeaders: true,
-    }),
+    ThrottlerModule.forRoot([{ limit: 100, ttl: seconds(60) }]),
   ],
   controllers: [AuthController, UsersController],
   providers: [
@@ -43,6 +40,5 @@ import { UsersController } from "./presentation/http/users.controller.js";
     { provide: UsersRepository, useClass: DrizzleUsersRepository },
     { provide: SessionRepository, useExisting: DrizzleSessionStore },
   ],
-  exports: [CreateUser, VerifyCredentials, UsersRepository, SessionRepository],
 })
 export class IdentityModule {}

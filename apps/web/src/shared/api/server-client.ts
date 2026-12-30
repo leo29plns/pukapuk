@@ -2,13 +2,11 @@ import { getSecret } from "astro:env/server";
 import type { ZodType } from "zod";
 
 import {
-  ApiRequestError,
-  apiData as clientApiData,
   apiRequest as clientApiRequest,
+  readData,
+  requireSuccess,
 } from "./client";
 import { resolveApiOrigin } from "./origin";
-
-export { ApiRequestError };
 
 function apiOrigin(): string {
   return resolveApiOrigin({
@@ -17,21 +15,27 @@ function apiOrigin(): string {
   });
 }
 
+/** Asks the API in the name of the visitor who sent `request`. */
 export function apiRequest(
   request: Request,
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  return clientApiRequest(request, path, init, apiOrigin());
+  const headers = new Headers(init.headers);
+  const cookie = request.headers.get("cookie");
+  if (cookie !== null) {
+    headers.set("cookie", cookie);
+  }
+  return clientApiRequest(path, { ...init, headers }, apiOrigin());
 }
 
-export function apiData<T>(
+export async function apiData<T>(
   request: Request,
   path: string,
   schema: ZodType<T>,
-  init: RequestInit = {},
+  init?: RequestInit,
 ): Promise<T> {
-  return clientApiData(request, path, schema, init, apiOrigin());
+  return readData(await apiRequest(request, path, init), path, schema);
 }
 
 /** Sends a request whose answer has no useful body. */
@@ -40,8 +44,5 @@ export async function apiCommand(
   path: string,
   init: RequestInit,
 ): Promise<void> {
-  const response = await apiRequest(request, path, init);
-  if (!response.ok) {
-    throw new ApiRequestError(response.status, path);
-  }
+  requireSuccess(await apiRequest(request, path, init), path);
 }

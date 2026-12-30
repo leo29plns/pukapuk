@@ -1,9 +1,8 @@
-.git
 **/.git
 **/node_modules
 **/dist
 **/.astro
-**/coverage
+**/.histoire
 .moon/cache
 **/.data
 /data

@@ -1,11 +1,11 @@
 import { readFile, stat } from "node:fs/promises";
 
-// The default import is deliberate: the namespace of this CommonJS package has no
-// `load` in native ESM, which is what the built server runs.
 import {
   type MediaMetadata,
   mediaMetadataSchema,
 } from "@pukapuk/contract/catalog";
+// The default import is deliberate: the namespace of this CommonJS package has no
+// `load` in native ESM, which is what the built server runs.
 import ExifReader, { type ExpandedTags } from "exifreader";
 import { type ZodType, z } from "zod";
 
@@ -75,9 +75,9 @@ function exposureTime(value: unknown): string | null {
 }
 
 const round = (value: number | null): number | null =>
-  value && Number(value.toFixed(2)) ? Number(value.toFixed(2)) : null;
+  Number(value?.toFixed(2)) || null;
 
-export interface PhotoDescription {
+interface PhotoDescription {
   takenAt: string;
   metadata: MediaMetadata;
 }
