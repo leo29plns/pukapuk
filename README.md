@@ -135,14 +135,14 @@ podman start pukapuk
 
 ### Corbeille
 
-Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
+Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l’écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l’âge minimal choisi (30 jours par défaut) avec
 
 ```bash
 podman exec pukapuk puka trash:purge      # entrées de plus de 30 jours
 podman exec pukapuk puka trash:purge 7    # âge minimal de 7 jours
 ```
 
-Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
+Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l’album>/` puis relancez `library:import` : les dérivés sont régénérés et l’album retrouve son média.
 
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 

@@ -11,7 +11,7 @@ import { RegisterMedia } from "../media/register-media.js";
 import { MediaProcessingQueue } from "../processing/media-processing-queue.js";
 import { ProcessMedia } from "../processing/process-media.js";
 
-export interface ImportReport {
+interface ImportReport {
   imported: number;
   skipped: number;
   failed: number;

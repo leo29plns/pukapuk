@@ -5,7 +5,7 @@ import { CompleteMediaProcessing } from "../processing/complete-media-processing
 import { MediaProcessingQueue } from "../processing/media-processing-queue.js";
 import { ProcessMedia } from "../processing/process-media.js";
 
-export interface ReprocessReport {
+interface ReprocessReport {
   processed: number;
   failed: number;
 }

@@ -77,7 +77,7 @@ function exposureTime(value: unknown): string | null {
 const round = (value: number | null): number | null =>
   value && Number(value.toFixed(2)) ? Number(value.toFixed(2)) : null;
 
-export interface PhotoDescription {
+interface PhotoDescription {
   takenAt: string;
   metadata: MediaMetadata;
 }

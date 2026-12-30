@@ -1,6 +1,6 @@
 import { encode, renderSVG } from "uqr";
 
-export const MINIMUM_QR_PNG_SIZE = 1024;
+const MINIMUM_QR_PNG_SIZE = 1024;
 
 const options = {
   ecc: "M",

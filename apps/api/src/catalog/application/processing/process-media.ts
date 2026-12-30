@@ -17,7 +17,7 @@ import {
 } from "../../domain/ports/media-processor.js";
 import { WorkFiles } from "../../domain/ports/work-files.js";
 
-export type ProcessMediaInput = Pick<MediaRecord, "id" | "kind">;
+type ProcessMediaInput = Pick<MediaRecord, "id" | "kind">;
 
 /** Generates the web versions of an original, published only once complete. */
 @Injectable()

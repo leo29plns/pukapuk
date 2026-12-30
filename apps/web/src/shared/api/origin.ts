@@ -1,4 +1,4 @@
-export interface ApiOriginEnvironment {
+interface ApiOriginEnvironment {
   API_ORIGIN?: string | undefined;
   PORT?: string | number | undefined;
 }

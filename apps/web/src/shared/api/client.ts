@@ -68,7 +68,7 @@ export async function fetchPage(
   return response.text();
 }
 
-export interface ApiUploadTask<T> {
+interface ApiUploadTask<T> {
   promise: Promise<T>;
   cancel(): void;
 }

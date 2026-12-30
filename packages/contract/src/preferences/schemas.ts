@@ -7,10 +7,7 @@ export const modeSchema = z.enum(["system", "light", "dark"]);
 /** Validates the languages of the site. */
 export const languageSchema = z.enum(["en", "fr"]);
 /** Validates the choice of a language, or of the one of the browser. */
-export const languageChoiceSchema = z.enum([
-  "system",
-  ...languageSchema.options,
-]);
+const languageChoiceSchema = z.enum(["system", ...languageSchema.options]);
 /** Validates the persisted display preferences. */
 export const preferencesSchema = z.object({
   theme: themeSchema,
