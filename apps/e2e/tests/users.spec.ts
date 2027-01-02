@@ -1,3 +1,5 @@
+import { usersPath } from "@pukapuk/contract/identity";
+
 import { ADMIN_USERNAME, changingUsername } from "../env.ts";
 import { expect, type Page, test } from "./fixtures.js";
 import {
@@ -54,7 +56,7 @@ test("an administrator creates, changes and deletes an account", async ({
   await menu();
   await expect(page.getByRole("link", { name: "Mon compte" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Utilisateurs" })).toHaveCount(0);
-  expect((await page.goto(appUrl("/utilisateurs")))?.status()).toBe(404);
+  expect((await page.goto(appUrl(usersPath())))?.status()).toBe(404);
 
   await signIn(page, ADMIN_USERNAME, password());
   await page.goto(appUrl(userUrl));

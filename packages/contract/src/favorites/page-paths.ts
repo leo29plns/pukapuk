@@ -1,4 +1,4 @@
 /** Builds the favorites page path. */
 export function favoritesPath(): string {
-  return "/favoris";
+  return "/favourites";
 }

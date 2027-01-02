@@ -10,46 +10,53 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** Options of a request that sends JSON. */
+export function jsonBody(method: string, body: unknown): RequestInit {
+  return {
+    method,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+/** @param origin address of the API, which a browser reaches on this site. */
 export function apiRequest(
-  request: Request | undefined,
   path: string,
   init: RequestInit = {},
-  serverOrigin?: string,
+  origin = globalThis.location?.origin,
 ): Promise<Response> {
-  const browser = request === undefined;
-  const origin = browser ? globalThis.location?.origin : serverOrigin;
-  if (origin === undefined) {
-    throw new Error("API origin is unavailable");
-  }
   const headers = new Headers(init.headers);
   headers.set("accept", "application/json");
-  if (request !== undefined) {
-    const cookie = request.headers.get("cookie");
-    if (cookie !== null) {
-      headers.set("cookie", cookie);
-    }
-  }
   return fetch(new URL(path, origin), {
     cache: "no-store",
     ...init,
     headers,
     redirect: "manual",
-    ...(browser ? { credentials: "same-origin" as const } : {}),
   });
 }
 
-export async function apiData<T>(
-  request: Request | undefined,
+/** Returns the checked body of an answer. */
+export async function readData<T>(
+  response: Response,
   path: string,
   schema: ZodType<T>,
-  init: RequestInit = {},
-  serverOrigin?: string,
 ): Promise<T> {
-  const response = await apiRequest(request, path, init, serverOrigin);
+  requireSuccess(response, path);
+  return schema.parse(await response.json());
+}
+
+export function requireSuccess(response: Response, path: string): void {
   if (!response.ok) {
     throw new ApiRequestError(response.status, path);
   }
-  return schema.parse(await response.json());
+}
+
+export async function apiData<T>(
+  path: string,
+  schema: ZodType<T>,
+  init?: RequestInit,
+): Promise<T> {
+  return readData(await apiRequest(path, init), path, schema);
 }
 
 /** Returns a fresh server render of a page of this site. */
@@ -62,13 +69,11 @@ export async function fetchPage(
     redirect: "error",
     signal,
   });
-  if (!response.ok) {
-    throw new ApiRequestError(response.status, url);
-  }
+  requireSuccess(response, url);
   return response.text();
 }
 
-export interface ApiUploadTask<T> {
+interface ApiUploadTask<T> {
   promise: Promise<T>;
   cancel(): void;
 }

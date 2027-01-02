@@ -8,13 +8,8 @@ import {
   userSchema,
 } from "@pukapuk/contract/identity";
 
+import { jsonBody } from "../../../shared/api/client";
 import { apiCommand, apiData } from "../../../shared/api/server-client";
-
-const json = (method: string, body: unknown): RequestInit => ({
-  method,
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify(body),
-});
 
 export function listUsers(request: Request): Promise<User[]> {
   return apiData(request, apiUsersPath(), userSchema.array());
@@ -24,7 +19,7 @@ export function createUser(
   request: Request,
   input: CreateUserInput,
 ): Promise<void> {
-  return apiCommand(request, apiUsersPath(), json("POST", input));
+  return apiCommand(request, apiUsersPath(), jsonBody("POST", input));
 }
 
 export function resetPassword(
@@ -32,7 +27,11 @@ export function resetPassword(
   userId: string,
   input: ResetPasswordInput,
 ): Promise<void> {
-  return apiCommand(request, apiUserPasswordPath(userId), json("PUT", input));
+  return apiCommand(
+    request,
+    apiUserPasswordPath(userId),
+    jsonBody("PUT", input),
+  );
 }
 
 export function deleteUser(request: Request, userId: string): Promise<void> {

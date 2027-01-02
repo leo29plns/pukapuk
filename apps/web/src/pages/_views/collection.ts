@@ -24,8 +24,11 @@ export async function loadAlbum(
   return album === null ? null : { path: albumPath(albumId), album };
 }
 
-export async function loadFavorites(request: Request): Promise<Collection> {
-  return { path: favoritesPath(), album: await getFavorites(request) };
+export async function loadFavorites(
+  request: Request,
+  locale: string,
+): Promise<Collection> {
+  return { path: favoritesPath(), album: await getFavorites(request, locale) };
 }
 
 /** Keeps the media that can be displayed. */

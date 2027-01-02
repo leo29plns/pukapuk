@@ -534,7 +534,6 @@ describe("album management HTTP integration", () => {
       position: 0,
       createdAt: now,
       status: "processing",
-      processingError: null,
     });
 
     await application.app.close();

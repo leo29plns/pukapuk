@@ -1,0 +1,30 @@
+---
+import EmptyState from "@pukapuk/ui/EmptyState.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
+import MediaGrid from "../../features/catalog/components/grid/MediaGrid/MediaGrid.astro";
+import { favoritesMessages } from "../../features/favorites/messages";
+import AccountMenu from "../../layouts/AccountMenu/AccountMenu.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MainNavigation from "../../layouts/MainNavigation/MainNavigation.astro";
+import { loadFavorites, readyOnly } from "../_views/collection";
+
+const { path, album } = readyOnly(
+  await loadFavorites(Astro.request, Astro.locals.locale),
+);
+const t = favoritesMessages(Astro.locals.locale);
+---
+
+<BaseLayout title={album.title}>
+  <PageHeader title={album.title}>
+    <AccountMenu slot="actions" />
+  </PageHeader>
+  <MediaGrid album={album} collectionPath={path}>
+    <EmptyState
+      slot="empty"
+      icon="star"
+      title={t.empty.title}
+      message={t.empty.message}
+    />
+  </MediaGrid>
+  <MainNavigation slot="navigation" />
+</BaseLayout>

@@ -1,0 +1,180 @@
+---
+import styles from "./LoginPicture.module.css";
+import Rose from "./Rose.astro";
+
+const SUN = { x: 420, y: 500 };
+const RAYS = 24;
+
+/** Rings of glass around the sun, from the outer one to the inner one. */
+const rings = [
+  [1000, styles.sky1],
+  [560, styles.sky2],
+  [430, styles.sky3],
+  [310, styles.sky4],
+  [215, styles.sky5],
+  [135, styles.sky6],
+] as const;
+
+function onRay(ray: number, radius: number): string {
+  const angle = ((ray + 0.5) / RAYS) * 2 * Math.PI;
+  const x = SUN.x + radius * Math.cos(angle);
+  const y = SUN.y + radius * Math.sin(angle);
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+
+const rays = Array.from({ length: RAYS }, (_, ray) => ray);
+/** One ray in two starts further, as the panes would be too thin by the sun. */
+const leads = rays
+  .map((ray) => `M${onRay(ray, ray % 2 === 0 ? 70 : 215)} L${onRay(ray, 1000)}`)
+  .join(" ");
+/** Every other pane is lighter. */
+const lightPanes = rays
+  .filter((ray) => ray % 2 === 0)
+  .map(
+    (ray) =>
+      `M${onRay(ray, 215)} L${onRay(ray, 1000)} L${onRay(ray + 1, 1000)} L${onRay(ray + 1, 215)} Z`,
+  )
+  .join(" ");
+
+/** Bands of flowers, from the furthest to the nearest. */
+const bands = [
+  styles.darkGreen,
+  styles.pink,
+  styles.paleGreen,
+  styles.darkGreen,
+  styles.lightGreen,
+  styles.pink,
+  styles.darkGreen,
+  styles.paleGreen,
+  styles.lightGreen,
+];
+const roses = [
+  [-54, 676, 0.92],
+  [152, 716, 0.8],
+  [362, 706, 0.84],
+  [548, 676, 0.92],
+] as const;
+---
+
+{/*
+  The upper town of Provins as a stained glass window: the César tower, the dome
+  of Saint-Quiriace and the roses of the town. Not a photo: anyone can open the
+  login page.
+*/}
+<svg
+  class={styles.picture}
+  viewBox="0 -30 800 1000"
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+>
+  <defs>
+    <Rose />
+    <clipPath id="login-field">
+      <path d="M0 724 C110 690 210 696 320 738 C440 784 590 790 800 726 V1000 H0 Z" />
+    </clipPath>
+  </defs>
+  {rings.map(([radius, color]) => (
+    <circle class={color} cx={SUN.x} cy={SUN.y} r={radius} />
+  ))}
+  <path class={styles.light} d={lightPanes} />
+  <g class={styles.stars}>
+    <circle cx="96" cy="120" r="3" />
+    <circle cx="262" cy="64" r="3" />
+    <circle cx="350" cy="150" r="4" />
+    <circle cx="560" cy="116" r="3" />
+    <circle cx="634" cy="52" r="4" />
+    <circle cx="716" cy="206" r="3" />
+    <circle cx="70" cy="330" r="3" />
+    <circle cx="742" cy="400" r="3" />
+  </g>
+  <g class:list={[styles.lead, styles.hollow]}>
+    {rings.map(([radius]) => <circle cx={SUN.x} cy={SUN.y} r={radius} />)}
+    <path d={leads} />
+  </g>
+  <circle class:list={[styles.lead, styles.sun]} cx={SUN.x} cy={SUN.y} r="70" />
+  <circle class={styles.sunHeart} cx={SUN.x} cy={SUN.y} r="50" />
+  <g class={styles.lead}>
+    <path
+      class={styles.town}
+      d="M-10 690 C90 650 170 634 260 634 H620 C700 636 760 654 810 672 V800 H-10 Z"
+    />
+    <path d="M150 640 L120 720 M330 634 L322 750 M500 634 L520 790 M680 640 L700 780" />
+  </g>
+  <g class={styles.lead}>
+    <g class={styles.shade}>
+      <path d="M58 672 V640 L80 620 L102 640 V672 Z" />
+      <path d="M352 648 V612 L374 590 L396 612 V648 Z" />
+      <path d="M436 648 V606 L460 582 L484 606 V648 Z" />
+      <path d="M734 676 V640 L756 618 L778 640 V676 Z" />
+    </g>
+    <g class={styles.stone}>
+      <path d="M102 662 V628 L126 604 L150 628 V662 Z" />
+      <path d="M394 648 V620 L416 600 L438 620 V648 Z" />
+    </g>
+    {/* The César tower: square, then eight-sided, with a turret at each corner. */}
+    <g>
+      <path class={styles.stone} d="M202 450 H300 V620 H202 Z" />
+      <path class={styles.shade} d="M251 450 H300 V620 H251 Z" />
+      <path class={styles.stone} d="M216 384 H286 V450 H216 Z" />
+      <path class={styles.shade} d="M264 384 H286 V450 H264 Z" />
+      <path class={styles.stone} d="M188 452 H214 V620 H188 Z" />
+      <path class={styles.shade} d="M207 452 H214 V620 H207 Z" />
+      <path class={styles.stone} d="M288 452 H296 V620 H288 Z" />
+      <path class={styles.shade} d="M296 452 H314 V620 H296 Z" />
+      <path class={styles.roof} d="M184 453 L201 430 L218 453 Z" />
+      <path class={styles.roof} d="M284 453 L301 430 L318 453 Z" />
+      <path class={styles.roof} d="M204 388 L251 304 L298 388 Z" />
+      <path class={styles.stone} d="M243 292 H259 V318 H243 Z" />
+      <path class={styles.roof} d="M239 293 L251 262 L263 293 Z" />
+      <path
+        class={styles.window}
+        d="M232 436 V414 A7 7 0 0 1 246 414 V436 Z M228 536 V506 A8 8 0 0 1 244 506 V536 Z M262 536 V506 A8 8 0 0 1 278 506 V536 Z"
+      />
+      <path class={styles.stone} d="M158 654 L172 600 H330 L344 654 Z" />
+      <path class={styles.shade} d="M251 654 V600 H330 L344 654 Z" />
+    </g>
+    {/* Saint-Quiriace: a tall dome over a short church. */}
+    <g>
+      <path class={styles.shade} d="M640 590 H716 C730 600 734 616 734 660 H640 Z" />
+      <path class={styles.roof} d="M636 592 L652 562 H704 C716 568 726 578 734 592 Z" />
+      <path class={styles.stone} d="M520 580 H656 V654 H520 Z" />
+      <path class={styles.shade} d="M612 580 H656 V654 H612 Z" />
+      <path class={styles.roof} d="M510 582 L534 540 H642 L666 582 Z" />
+      <path class={styles.stone} d="M546 500 H630 V542 H546 Z" />
+      <path class={styles.shade} d="M604 500 H630 V542 H604 Z" />
+      <path class={styles.roof} d="M540 502 C540 446 560 416 588 412 C616 416 636 446 636 502 Z" />
+      <path class={styles.stone} d="M578 386 H598 V414 H578 Z" />
+      <path class={styles.roof} d="M574 388 C574 374 582 366 588 362 C594 366 602 374 602 388 Z" />
+      <path class={styles.cross} d="M588 364 V332 M579 343 H597" />
+      <path
+        class={styles.window}
+        d="M560 532 V518 A6 6 0 0 1 572 518 V532 Z M582 532 V518 A6 6 0 0 1 594 518 V532 Z M544 634 V606 A8 8 0 0 1 560 606 V634 Z M578 634 V606 A8 8 0 0 1 594 606 V634 Z"
+      />
+    </g>
+  </g>
+  <g clip-path="url(#login-field)">
+    {bands.map((color, index) => (
+      <g transform={`translate(0 ${index * 32})`}>
+        <path class={styles.furrow} d="M-20 744 C110 702 210 710 320 752 C440 798 590 804 820 738" />
+        <path
+          class:list={[styles.band, color]}
+          d="M-20 744 C110 702 210 710 320 752 C440 798 590 804 820 738"
+        />
+      </g>
+    ))}
+    <path
+      class={styles.lead}
+      d="M70 690 L-20 1000 M210 690 L150 1000 M330 730 L300 1000 M450 770 L460 1000 M590 770 L650 1000 M720 740 L840 1000"
+    />
+  </g>
+  <path
+    class:list={[styles.lead, styles.hollow]}
+    d="M-10 727 C110 690 210 696 320 738 C440 784 590 790 810 723"
+  />
+  {roses.map(([x, y, scale]) => (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <use class={styles.outline} href="#login-rose" />
+      <use href="#login-rose" />
+    </g>
+  ))}
+</svg>

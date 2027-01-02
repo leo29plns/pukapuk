@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatCount,
-  formatDuration,
-} from "../../src/features/catalog/lib/format";
+import { formatDuration } from "../../src/features/catalog/lib/format";
+import { catalogMessages } from "../../src/features/catalog/messages";
 
 describe("formats", () => {
   it("formats durations", () => {
@@ -12,11 +10,17 @@ describe("formats", () => {
     expect(formatDuration(3_661_000)).toBe("1:01:01");
   });
 
-  it("agrees the item count", () => {
-    expect([0, 1, 2].map(formatCount)).toEqual([
+  it("agrees the item count, where only French says that zero is singular", () => {
+    const counts = [0, 1, 2];
+    expect(counts.map(catalogMessages("fr-CA").items)).toEqual([
       "0 élément",
       "1 élément",
       "2 éléments",
+    ]);
+    expect(counts.map(catalogMessages("en-GB").items)).toEqual([
+      "0 items",
+      "1 item",
+      "2 items",
     ]);
   });
 });

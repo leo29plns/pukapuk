@@ -9,9 +9,6 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "dependencies": {
     "@faker-js/faker": "10.6.0",
     "@pukapuk/contract": "workspace:*"

@@ -1,0 +1,21 @@
+---
+import MapView from "../../../features/catalog/components/map/MapView/MapView.astro";
+import { catalogMessages } from "../../../features/catalog/messages";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { loadAlbum } from "../../_views/collection";
+
+const collection = await loadAlbum(Astro.request, Astro.params.albumId);
+if (collection === null) {
+  return Astro.rewrite("/404");
+}
+const { path, album } = collection;
+const t = catalogMessages(Astro.locals.locale);
+---
+
+<BaseLayout title={t.map.title(album.title)}>
+  <MapView
+    album={album}
+    collectionPath={path}
+    focus={Astro.url.searchParams.get("media") ?? undefined}
+  />
+</BaseLayout>

@@ -3,7 +3,7 @@
 ## Fait
 
 - API : comptes et sessions, albums, imports, envois en flux, conversions photo et vidéo, favoris, corbeille. Un média dont la conversion a échoué peut être relancé depuis sa tuile.
-- Site : albums, mosaïque, viewer, reels, favoris, QR codes, gestion des albums, thème et mode. Tout fonctionne aussi sans JavaScript.
+- Site : albums, mosaïque, viewer, reels, favoris, QR codes, gestion des albums, thème, mode et langue. Tout fonctionne aussi sans JavaScript.
 - Tests : unitaires et intégration (Vitest), parcours et accessibilité (Playwright et axe) sur WebKit mobile, Chromium mobile et ordinateur.
 - Conteneur : image construite et lancée avec un volume vide, création de compte, import d’un JPEG et d’un HEIC, arrêt propre.
 - CI Dagger 1.0, versions et images : voir [RELEASING.md](RELEASING.md).
@@ -16,7 +16,7 @@
 ## Décisions
 
 - Les albums sont identifiés par leur UUID, pour que les QR codes survivent à un renommage. Un QR code mène toujours à l’album, même créé depuis les favoris.
-- Les favoris se parcourent dans `/favoris/…`. Un média retiré des favoris renvoie vers son adresse dans l’album.
+- Les favoris se parcourent dans `/favourites/…`. Un média retiré des favoris renvoie vers son adresse dans l’album.
 - La suppression déplace les fichiers dans `trash`, sinon l’import suivant les recréerait.
 - TypeScript reste en 6 : Nest CLI et `astro check` utilisent l’API de compilation, absente de la version 7.
 - Les tâches moon passent par `pnpm exec`, qui trouve les binaires locaux sans configurer de toolchain.
@@ -51,6 +51,6 @@ Utilisés :
 Écartés, faute de besoin :
 
 - `@nestjs/mail` : les comptes n’ont pas d’adresse e-mail et rien n’est envoyé. Il servira si on ajoute la réinitialisation du mot de passe.
-- `@nestjs/authorization` : tous les comptes ont les mêmes droits.
+- `@nestjs/authorization` : le seul droit particulier est celui des administrateurs, qui gèrent les comptes.
 - `@nestjs/bullmq` : demande un serveur Redis ou PostgreSQL. La file de conversion est déjà conservée dans SQLite.
-- `@nestjs/cache-manager`, `cqrs`, `event-emitter`, `http-client`, `i18n`, `swagger`, `serve-static` : une seule langue, un seul client, aucun appel extérieur depuis le serveur.
+- `@nestjs/cache-manager`, `cqrs`, `event-emitter`, `http-client`, `i18n`, `swagger`, `serve-static` : l’API n’envoie aucun texte à traduire, un seul client, aucun appel extérieur depuis le serveur.

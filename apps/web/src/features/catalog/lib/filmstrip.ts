@@ -4,7 +4,7 @@ export const CURRENT_GAP = 0.18;
 /** Thumbnails kept ready on each side of the visible ones. */
 const MARGIN = 12;
 
-export interface FilmstripView {
+interface FilmstripView {
   /** Scroll position; at 0, the first thumbnail is in the middle. */
   scrollLeft: number;
   width: number;

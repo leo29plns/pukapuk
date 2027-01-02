@@ -3,7 +3,7 @@ import { z } from "zod";
 import { idSchema, isoDateTimeSchema } from "../common/index.js";
 import { noteInputSchema } from "./note-schema.js";
 
-export const mediaStatusSchema = z.enum(["processing", "ready", "failed"]);
+const mediaStatusSchema = z.enum(["processing", "ready", "failed"]);
 
 /** What the camera wrote in a file. Everything but the size may be missing. */
 export const mediaMetadataSchema = z.object({
@@ -58,7 +58,7 @@ export const mediaSchema = z.discriminatedUnion("kind", [
   videoMediaSchema,
 ]);
 
-export const addMediaResultSchema = z.object({
+const addMediaResultSchema = z.object({
   media: mediaSchema,
   duplicate: z.boolean(),
 });
@@ -80,5 +80,7 @@ export type UpdateMediaInput = z.infer<typeof updateMediaInputSchema>;
 export type AddMediaResult = z.infer<typeof addMediaResultSchema>;
 export type AddMediaResponse = z.infer<typeof addMediaResponseSchema>;
 export type MediaMetadata = z.infer<typeof mediaMetadataSchema>;
+/** What a media item is. */
+export type MediaKind = Media["kind"];
 /** Processing state of one media item. */
 export type MediaStatus = z.infer<typeof mediaStatusSchema>;

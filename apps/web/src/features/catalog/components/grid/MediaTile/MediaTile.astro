@@ -9,36 +9,31 @@ import Icon from "@pukapuk/ui/Icon.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
 import { formatDuration } from "../../../lib/format";
 import type { TileSpan } from "../../../lib/mosaic";
+import { catalogMessages } from "../../../messages";
 import styles from "./MediaTile.module.css";
 
 interface Props {
   media: Media;
-  /** Accessible name, such as « Photo 3 ». */
+  /** Accessible name, such as "Photo 3". */
   label: string;
   /** Path of the album or of the favorites the medium is browsed from. */
   collectionPath: string;
-  mobile: TileSpan;
-  desktop: TileSpan;
+  span: TileSpan;
   /** Loads the picture at once: the page may open with it on screen. */
   eager: boolean;
   /** Id of the form that receives the selection, if there is one. */
   selectionForm?: string | undefined;
 }
 
-const { media, label, collectionPath, mobile, desktop, eager, selectionForm } =
+const { media, label, collectionPath, span, eager, selectionForm } =
   Astro.props;
-const spans = [
-  `--columns:${mobile.columns}`,
-  `--rows:${mobile.rows}`,
-  `--wide-columns:${desktop.columns}`,
-  `--wide-rows:${desktop.rows}`,
-].join(";");
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <li
   id={`media-${media.id}`}
   class={styles.tile}
-  style={spans}
+  style={`--columns:${span.columns};--rows:${span.rows}`}
   data-media-tile
   data-status={media.status}
 >
@@ -51,7 +46,7 @@ const spans = [
         data-transition-key={media.id}
       >
         <img
-          class={styles.image}
+          class:list={[styles.image, "skeleton"]}
           data-transition-target={media.id}
           src={apiMediaThumbnailPath(media.id)}
           alt={label}
@@ -72,7 +67,7 @@ const spans = [
     media.status === "processing" && (
       <p class={styles.state}>
         <span class={styles.spinner} />
-        Conversion…
+        {t.grid.converting}
       </p>
     )
   }
@@ -87,8 +82,8 @@ const spans = [
         <input type="hidden" name="mediaId" value={media.id} />
         <button class={styles.retry} type="submit">
           <Icon name="alert" />
-          Conversion échouée
-          <span class={styles.retryAction}>Réessayer</span>
+          {t.grid.failed}
+          <span class={styles.retryAction}>{t.retry}</span>
         </button>
       </form>
     )
@@ -102,7 +97,7 @@ const spans = [
           name="mediaId"
           value={media.id}
           form={selectionForm}
-          aria-label={`Sélectionner ${label}`}
+          aria-label={t.grid.selectMedia(label)}
         />
         <Icon name="check" />
       </label>

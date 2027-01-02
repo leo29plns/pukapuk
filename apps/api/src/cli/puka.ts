@@ -10,8 +10,8 @@ import { CoreModule } from "../core.module.js";
 import { userAdmin } from "../identity/presentation/cli/user-admin.cli.js";
 import { userCreate } from "../identity/presentation/cli/user-create.cli.js";
 import { userPassword } from "../identity/presentation/cli/user-password.cli.js";
+import { errorMessage } from "../kernel/error-message.js";
 import type { Command } from "./command.js";
-import { errorMessage } from "./error-message.js";
 
 const commands = new Map<string, Command>([
   ["user:create", userCreate],

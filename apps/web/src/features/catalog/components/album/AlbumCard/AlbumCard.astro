@@ -7,7 +7,7 @@ import {
 import { favoritesPath } from "@pukapuk/contract/favorites";
 
 import Icon from "@pukapuk/ui/Icon.svelte";
-import { formatCount } from "../../../lib/format";
+import { catalogMessages } from "../../../messages";
 import styles from "./AlbumCard.module.css";
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 
 const { album } = Astro.props;
 const cover = album.coverMedia;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <article>
@@ -31,6 +32,7 @@ const cover = album.coverMedia;
           <Icon name={album.isVirtual ? "star" : "photo"} class={styles.empty} />
         ) : (
           <img
+            class="skeleton"
             src={apiMediaThumbnailPath(cover.id)}
             alt=""
             loading="lazy"
@@ -45,6 +47,6 @@ const cover = album.coverMedia;
       }
     </div>
     <h2 class={styles.title}>{album.title}</h2>
-    <p class={styles.count}>{formatCount(album.mediaCount)}</p>
+    <p class={styles.count}>{t.items(album.mediaCount)}</p>
   </a>
 </article>

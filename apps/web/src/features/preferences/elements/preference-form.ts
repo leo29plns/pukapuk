@@ -7,26 +7,46 @@ import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { themeColor } from "@pukapuk/ui/themes";
 import { runViewTransition } from "../../../shared/elements/view-transition";
 import { savePreferences } from "../api/save-preferences";
+import { preferencesMessages } from "../messages";
+
+const t = preferencesMessages(document.documentElement.lang);
 
 /** Applies a display preference as soon as it is chosen, then saves it. */
 class PreferenceFormElement extends ConnectedElement {
   protected connect(signal: AbortSignal): void {
     const form = this.find<HTMLFormElement>("form");
-    form.addEventListener("change", () => void this.apply(form), { signal });
+    form.addEventListener(
+      "change",
+      ({ target }) => {
+        const isLanguage =
+          target instanceof HTMLInputElement && target.name === "language";
+        void this.apply(form, isLanguage);
+      },
+      { signal },
+    );
   }
 
-  private async apply(form: HTMLFormElement): Promise<void> {
+  private async apply(
+    form: HTMLFormElement,
+    isLanguage: boolean,
+  ): Promise<void> {
     const status = this.find("[data-status]");
     status.textContent = "";
     const data = new FormData(form);
-    await runViewTransition(
-      () => render(preferencesSchema.parse(Object.fromEntries(data))),
-      "theme",
-    );
+    if (!isLanguage) {
+      await runViewTransition(
+        () => render(preferencesSchema.parse(Object.fromEntries(data))),
+        "theme",
+      );
+    }
     try {
       await savePreferences(data);
+      if (isLanguage) {
+        // Only the server knows the page in another language.
+        location.reload();
+      }
     } catch {
-      status.textContent = "Ce choix n’a pas pu être enregistré. Réessayez.";
+      status.textContent = t.failed;
     }
   }
 }

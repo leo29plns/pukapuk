@@ -1,6 +1,9 @@
 import { ConnectedElement } from "@pukapuk/ui/elements/connected-element";
 import { refreshLiveRegions } from "../../../shared/elements/live-regions";
+import { catalogMessages } from "../messages";
 import { MEDIA_ADDED } from "./events";
+
+const t = catalogMessages(document.documentElement.lang);
 
 const FIRST_REFRESH_DELAY = 1000;
 const LONGEST_REFRESH_DELAY = 5000;
@@ -51,7 +54,7 @@ class MediaGridElement extends ConnectedElement {
 
   private toggleSelection(toggle: Element): void {
     const selecting = this.toggleAttribute("data-selecting");
-    toggle.textContent = selecting ? "Terminé" : "Sélectionner";
+    toggle.textContent = selecting ? t.grid.done : t.grid.select;
     if (!selecting) {
       this.form?.reset();
     }
@@ -82,14 +85,11 @@ class MediaGridElement extends ConnectedElement {
     if (toggleAll !== null) {
       toggleAll.textContent =
         count > 0 && count === checkboxes.length
-          ? "Tout désélectionner"
-          : "Tout sélectionner";
+          ? t.grid.deselectAll
+          : t.grid.selectAll;
     }
-    const label =
-      count === 0
-        ? "Touchez des photos"
-        : `${count} sélectionné${count > 1 ? "s" : ""}`;
-    this.find("[data-selection-count]").textContent = label;
+    this.find("[data-selection-count]").textContent =
+      count === 0 ? t.grid.hint : t.grid.selected(count);
     for (const action of ["download", "delete"]) {
       this.find<HTMLButtonElement>(`[data-selection-${action}]`).disabled =
         count === 0;

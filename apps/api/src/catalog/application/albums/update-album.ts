@@ -6,7 +6,7 @@ import { AlbumNotFoundError, InvalidCoverError } from "../../domain/errors.js";
 import { AlbumRepository } from "../../domain/ports/album-repository.js";
 import { MediaRepository } from "../../domain/ports/media-repository.js";
 
-export interface AlbumChanges {
+interface AlbumChanges {
   title?: string | undefined;
   /** Null returns to the automatic cover. */
   coverMediaId?: string | null | undefined;

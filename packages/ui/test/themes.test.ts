@@ -54,7 +54,7 @@ describe("components", () => {
       expect(
         readFileSync(new URL(sheet, components), "utf8"),
         sheet,
-      ).not.toMatch(/--theme-|#[0-9a-f]{3,8}\b/i);
+      ).not.toMatch(/--theme-|#[0-9a-f]{3,8}\b|\b(rgb|oklch)\(/i);
     }
   });
 });

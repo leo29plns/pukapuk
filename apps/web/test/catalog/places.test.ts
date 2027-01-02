@@ -42,17 +42,21 @@ describe("places", () => {
 });
 
 describe("metadata", () => {
-  it("writes sizes and camera settings in French", () => {
-    expect(formatFileSize(2_340_000)).toMatch(/^2,3\sMo$/);
-    expect(formatFileSize(1_500_000_000)).toMatch(/^1,5\sGo$/);
-    expect(
-      formatExposure({
-        ...metadata(),
-        exposureTime: "1/120",
-        aperture: 1.6,
-        iso: 64,
-      }),
-    ).toBe("1/120 s · ƒ/1,6 · ISO 64");
-    expect(formatExposure(metadata())).toBe("");
+  it("writes sizes and camera settings as their reader does", () => {
+    expect(formatFileSize(2_340_000, "fr")).toMatch(/^2,3\sMo$/);
+    expect(formatFileSize(1_500_000_000, "fr")).toMatch(/^1,5\sGo$/);
+    expect(formatFileSize(2_340_000, "en")).toBe("2.3 MB");
+    const exposure = {
+      ...metadata(),
+      exposureTime: "1/120",
+      aperture: 1.6,
+      iso: 64,
+    };
+    expect(formatExposure(exposure, "fr")).toBe("1/120 s · ƒ/1,6 · ISO 64");
+    expect(formatExposure(exposure, "en")).toBe("1/120 s · ƒ/1.6 · ISO 64");
+    expect(formatExposure({ ...metadata(), exposureTime: "0.5" }, "fr")).toBe(
+      "0,5 s",
+    );
+    expect(formatExposure(metadata(), "fr")).toBe("");
   });
 });

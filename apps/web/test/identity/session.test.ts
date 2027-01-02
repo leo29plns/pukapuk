@@ -138,9 +138,7 @@ describe("native session endpoint", () => {
           }),
       ),
     );
-    const response = await post(
-      formRequest({ action: "logout", next: "/login" }),
-    );
+    const response = await post(formRequest({ action: "logout" }));
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("/login");
     expect(response.headers.get("set-cookie")).toBe("session=; Max-Age=0");

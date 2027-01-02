@@ -1,0 +1,34 @@
+---
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
+import { listUsers } from "../../features/identity/api/users";
+import NewUserForm from "../../features/identity/components/NewUserForm/NewUserForm.astro";
+import UserList from "../../features/identity/components/UserList/UserList.astro";
+import { userMessage } from "../../features/identity/lib/user-messages";
+import { identityMessages } from "../../features/identity/messages";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteMessages } from "../../shared/messages";
+
+const { user, locale } = Astro.locals;
+if (user?.isAdmin !== true) {
+  return Astro.rewrite("/404");
+}
+const t = siteMessages(locale);
+const users = await listUsers(Astro.request);
+const message = userMessage(Astro.url, locale);
+---
+
+<BaseLayout title={t.users}>
+  <PageHeader
+    title={t.users}
+    back={{ href: "/", label: t.backToAlbums }}
+  />
+  <div class="content-narrow">
+    {message !== undefined && <Notice tone={message.tone}>{message.text}</Notice>}
+    <UserList users={users} currentId={user.id} />
+    <section class="stack" aria-labelledby="new-user-title">
+      <h2 id="new-user-title">{identityMessages(locale).users.new}</h2>
+      <NewUserForm />
+    </section>
+  </div>
+</BaseLayout>

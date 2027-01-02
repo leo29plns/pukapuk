@@ -2,7 +2,6 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import {
-  chmod,
   cp,
   mkdir,
   readdir,
@@ -40,8 +39,10 @@ const proxyPort = 3188;
 async function run(
   command: string,
   args: string[],
-  env: NodeJS.ProcessEnv,
-  input?: string,
+  {
+    env = process.env,
+    input,
+  }: { env?: NodeJS.ProcessEnv; input?: string } = {},
 ): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const child = spawn(command, args, {
@@ -95,48 +96,48 @@ async function stopProxy(
   await closed;
 }
 
-function startProxy(
-  appPort: number,
-  proxyPort: number,
-  dataDir: string,
+/** Generates a video, or converts one, into the last argument. */
+function ffmpeg(...args: string[]): Promise<void> {
+  return run("ffmpeg", ["-v", "error", "-y", ...args]);
+}
+
+/** Speaks HTTPS, without which browsers refuse the session cookie. */
+async function startProxy(
+  key: Buffer,
+  cert: Buffer,
 ): Promise<ReturnType<typeof createHttpsServer>> {
-  return readFile(join(dataDir, "key.pem"))
-    .then((key) =>
-      readFile(join(dataDir, "cert.pem")).then((cert) => ({ key, cert })),
-    )
-    .then(({ key, cert }) => {
-      const proxy = createHttpsServer({ key, cert }, (request, response) => {
-        const host = request.headers.host ?? `localhost:${proxyPort}`;
-        const upstream = httpRequest(
-          {
-            hostname: "127.0.0.1",
-            port: appPort,
-            path: request.url ?? "/",
-            method: request.method,
-            headers: {
-              ...request.headers,
-              host,
-              "x-forwarded-host": host,
-              "x-forwarded-proto": "https",
-            },
-          },
-          (upstreamResponse) => {
-            response.writeHead(
-              upstreamResponse.statusCode ?? 502,
-              upstreamResponse.headers,
-            );
-            upstreamResponse.pipe(response);
-          },
+  const proxy = createHttpsServer({ key, cert }, (request, response) => {
+    const host = request.headers.host ?? `localhost:${proxyPort}`;
+    const upstream = httpRequest(
+      {
+        hostname: "127.0.0.1",
+        port: appPort,
+        path: request.url ?? "/",
+        method: request.method,
+        headers: {
+          ...request.headers,
+          host,
+          "x-forwarded-host": host,
+          "x-forwarded-proto": "https",
+        },
+      },
+      (upstreamResponse) => {
+        response.writeHead(
+          upstreamResponse.statusCode ?? 502,
+          upstreamResponse.headers,
         );
-        upstream.on("error", () => {
-          response.writeHead(502);
-          response.end();
-        });
-        request.pipe(upstream);
-      });
-      proxy.listen(proxyPort, "127.0.0.1");
-      return once(proxy, "listening").then(() => proxy);
+        upstreamResponse.pipe(response);
+      },
+    );
+    upstream.on("error", () => {
+      response.writeHead(502);
+      response.end();
     });
+    request.pipe(upstream);
+  });
+  proxy.listen(proxyPort, "127.0.0.1");
+  await once(proxy, "listening");
+  return proxy;
 }
 
 async function waitForHealth(
@@ -191,12 +192,11 @@ async function importedAlbumId(
 }
 
 async function main(): Promise<void> {
-  const binaryEnv = { ...process.env };
   try {
-    await run("ffmpeg", ["-version"], binaryEnv);
-    await run("ffprobe", ["-version"], binaryEnv);
-    await run("heif-convert", ["--version"], binaryEnv);
-    await run("heif-enc", ["--version"], binaryEnv);
+    await run("ffmpeg", ["-version"]);
+    await run("ffprobe", ["-version"]);
+    await run("heif-convert", ["--version"]);
+    await run("heif-enc", ["--version"]);
   } catch (error) {
     throw new Error("ffmpeg, ffprobe and libheif must be available on PATH", {
       cause: error,
@@ -256,32 +256,12 @@ async function main(): Promise<void> {
   const seconds = String(video.durationMs / 1000);
   const size = `${video.width}x${video.height}`;
   for (const [index, color] of ["0x007aff", "0xffcc00"].entries()) {
-    await run(
-      "ffmpeg",
-      [
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-f",
-        "lavfi",
-        "-i",
-        `color=c=${color}:s=${size}:d=${seconds}:r=12`,
-        "-f",
-        "lavfi",
-        "-i",
-        `sine=frequency=440:duration=${seconds}`,
-        "-c:v",
-        "libx264",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-shortest",
-        "-movflags",
-        "+faststart",
-        join(albumDir, `0${index === 0 ? 2 : 4}-video.mp4`),
-      ],
-      binaryEnv,
+    await ffmpeg(
+      ...["-f", "lavfi", "-i", `color=c=${color}:s=${size}:d=${seconds}:r=12`],
+      ...["-f", "lavfi", "-i", `sine=frequency=440:duration=${seconds}`],
+      ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"],
+      ...["-shortest", "-movflags", "+faststart"],
+      join(albumDir, `0${index === 0 ? 2 : 4}-video.mp4`),
     );
   }
 
@@ -299,65 +279,33 @@ async function main(): Promise<void> {
   const movFixture = join(uploadFixtureDir, "video.mov");
   // Takes a few seconds to convert.
   const slowFixture = join(uploadFixtureDir, "slow.mp4");
-  await run(
-    "heif-enc",
-    ["-o", heicFixture, join(albumDir, "01-photo.jpg")],
-    binaryEnv,
+  await run("heif-enc", ["-o", heicFixture, join(albumDir, "01-photo.jpg")]);
+  await ffmpeg(
+    ...["-i", join(albumDir, "02-video.mp4")],
+    ...["-c", "copy", "-movflags", "+faststart", movFixture],
   );
-  await run(
-    "ffmpeg",
-    [
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-y",
-      "-i",
-      join(albumDir, "02-video.mp4"),
-      "-c",
-      "copy",
-      "-movflags",
-      "+faststart",
-      movFixture,
-    ],
-    binaryEnv,
-  );
-  await run(
-    "ffmpeg",
-    [
-      ...["-hide_banner", "-loglevel", "error", "-y"],
-      ...["-f", "lavfi", "-i", "testsrc2=size=3840x2160:rate=30:duration=8"],
-      ...["-c:v", "mpeg4", "-q:v", "5", slowFixture],
-    ],
-    binaryEnv,
+  await ffmpeg(
+    ...["-f", "lavfi", "-i", "testsrc2=size=3840x2160:rate=30:duration=8"],
+    ...["-c:v", "mpeg4", "-q:v", "5", slowFixture],
   );
 
-  const cliEnv = {
-    ...process.env,
-    DATA_DIR: dataDir,
-    NODE_ENV: "development",
-  };
+  const puka = (args: string[], input?: string) =>
+    run(
+      process.execPath,
+      [join(repositoryRoot, "apps/api/bin/puka.js"), ...args],
+      { env: { ...process.env, DATA_DIR: dataDir }, ...(input && { input }) },
+    );
   const usernames = Object.values(browsers).flatMap((username) => [
     username,
     ...Array.from({ length: WEBKIT_RETRIES + 1 }, (_, attempt) =>
       changingUsername(username, attempt),
     ),
   ]);
-  const puka = join(repositoryRoot, "apps/api/bin/puka.js");
   for (const username of usernames) {
-    await run(
-      process.execPath,
-      [puka, "user:create", username],
-      cliEnv,
-      `${password}\n`,
-    );
+    await puka(["user:create", username], `${password}\n`);
   }
-  await run(
-    process.execPath,
-    [puka, "user:create", ADMIN_USERNAME, "--admin"],
-    cliEnv,
-    `${password}\n`,
-  );
-  await run(process.execPath, [puka, "library:import"], cliEnv);
+  await puka(["user:create", ADMIN_USERNAME, "--admin"], `${password}\n`);
+  await puka(["library:import"]);
 
   const apiOrigin = `http://127.0.0.1:${appPort}`;
   let output = "";
@@ -397,29 +345,13 @@ async function main(): Promise<void> {
     await waitForHealth(server, apiOrigin, () => output);
 
     const keyPath = join(dataDir, "key.pem");
-    await run(
-      "openssl",
-      [
-        "req",
-        "-x509",
-        "-newkey",
-        "rsa:2048",
-        "-nodes",
-        "-keyout",
-        keyPath,
-        "-out",
-        join(dataDir, "cert.pem"),
-        "-days",
-        "1",
-        "-subj",
-        "/CN=localhost",
-        "-addext",
-        "subjectAltName=DNS:localhost,IP:127.0.0.1",
-      ],
-      binaryEnv,
-    );
-    await chmod(keyPath, 0o600);
-    proxy = await startProxy(appPort, proxyPort, dataDir);
+    const certPath = join(dataDir, "cert.pem");
+    await run("openssl", [
+      ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1"],
+      ...["-keyout", keyPath, "-out", certPath, "-subj", "/CN=localhost"],
+      ...["-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"],
+    ]);
+    proxy = await startProxy(await readFile(keyPath), await readFile(certPath));
 
     const environment: E2EEnvironment = {
       baseURL: `https://localhost:${proxyPort}`,

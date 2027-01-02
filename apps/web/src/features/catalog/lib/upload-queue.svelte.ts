@@ -22,7 +22,7 @@ export interface UploadTask {
   cancel(): void;
 }
 
-export interface UploadQueueOptions<File> {
+interface UploadQueueOptions<File> {
   send(file: File, onProgress: (progress: number) => void): UploadTask;
   failureOf(error: unknown): UploadFailure;
   onAdded?(): void;

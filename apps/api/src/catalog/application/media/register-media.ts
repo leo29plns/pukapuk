@@ -11,9 +11,9 @@ import { MediaNotFoundError } from "../../domain/errors.js";
 import { AlbumRepository } from "../../domain/ports/album-repository.js";
 import { MediaRepository } from "../../domain/ports/media-repository.js";
 
-export type MediaRegistration = Omit<NewMediaRecord, "albumId" | "position">;
+type MediaRegistration = Omit<NewMediaRecord, "albumId" | "position">;
 
-export interface RegisteredMedia {
+interface RegisteredMedia {
   media: MediaRecord;
   /** False when the album already holds the same content. */
   created: boolean;

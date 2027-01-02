@@ -15,7 +15,7 @@ import type {
 
 const FAVORITES_ALBUM = {
   id: "00000000-0000-4000-8000-000000000001",
-  title: "Favoris",
+  title: "Favourites",
   isVirtual: true,
   sortOrder: "oldest-first",
   note: null,
@@ -26,7 +26,6 @@ const FAVORITES_ALBUM = {
 export function toMedia(media: MediaRecord, favoriteIds: Set<string>): Media {
   return mediaSchema.parse({
     ...media,
-    durationMs: media.kind === "photo" ? null : media.durationMs,
     isFavorite: favoriteIds.has(media.id),
   });
 }

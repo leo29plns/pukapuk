@@ -3,6 +3,7 @@ import type { VideoMedia } from "@pukapuk/contract/catalog";
 
 import ReelSlide from "../../../features/catalog/components/reels/ReelSlide/ReelSlide.astro";
 import Reels from "../../../features/catalog/components/reels/Reels/Reels.astro";
+import { catalogMessages } from "../../../features/catalog/messages";
 import FavoriteButton from "../../../features/favorites/components/FavoriteButton/FavoriteButton.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import type { Collection } from "../collection";
@@ -16,9 +17,10 @@ interface Props {
 const { collection, videos, initialId } = Astro.props;
 const initial = videos.findIndex(({ id }) => id === initialId);
 const { title } = collection.album;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
-<BaseLayout title={`Vidéos · ${title}`} immersive>
+<BaseLayout title={t.reels.title(title)} immersive>
   <Reels
     collectionPath={collection.path}
     albumTitle={title}

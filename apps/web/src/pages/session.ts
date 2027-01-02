@@ -16,19 +16,10 @@ export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
   const action = form.get("action");
   if (action === "logout") {
-    let response: Response;
-    try {
-      response = await logout(request);
-    } catch {
-      return seeOther("/login?error=logout");
-    }
-    if (!response.ok) {
-      return seeOther("/login?error=logout");
-    }
-    return seeOther(
-      internalNext(form.get("next"), "/login"),
-      withSessionCookie(response),
-    );
+    const response = await logout(request).catch(() => null);
+    return response?.ok
+      ? seeOther("/login", withSessionCookie(response))
+      : seeOther("/login?error=logout");
   }
   if (action !== "login") {
     return seeOther("/login?error=unavailable");

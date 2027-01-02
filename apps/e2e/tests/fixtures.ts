@@ -24,8 +24,11 @@ export const test = base.extend<{ transitionsArmed: undefined }>({
 export type { Locator, Page } from "@playwright/test";
 export { expect };
 
+/** Waits for the end of the transition, and for the scripts of the page. */
 export async function settleViewTransition(page: Page): Promise<void> {
   await page.waitForFunction(
-    () => Reflect.get(window, "__viewTransitionDone") === true,
+    () =>
+      Reflect.get(window, "__viewTransitionDone") === true &&
+      document.readyState === "complete",
   );
 }

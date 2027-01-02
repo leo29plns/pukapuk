@@ -5,24 +5,20 @@ import IconButton from "@pukapuk/ui/IconButton.svelte";
 import { uploadFailure, uploadMedia } from "../../../api/upload-media";
 import { MEDIA_ADDED } from "../../../elements/events";
 import {
-  type UploadFailure,
   UploadQueue,
   type UploadState,
 } from "../../../lib/upload-queue.svelte";
+import { catalogMessages } from "../../../messages";
 import styles from "./UploadTray.module.css";
 
 interface Props {
   albumId: string;
+  locale: string;
 }
 
-const { albumId }: Props = $props();
-
-const failures: Record<UploadFailure, string> = {
-  "too-large": "Fichier trop volumineux.",
-  unsupported:
-    "Format non pris en charge. Choisissez un fichier JPEG, PNG, WebP, HEIC, MP4 ou MOV.",
-  unavailable: "L’envoi a échoué. Vérifiez la connexion puis réessayez.",
-};
+const { albumId, locale }: Props = $props();
+const t = $derived(catalogMessages(locale));
+const percent = $derived(new Intl.NumberFormat(locale, { style: "percent" }));
 
 const queue = new UploadQueue<File>({
   send: (file, onProgress) => uploadMedia(albumId, file, onProgress),
@@ -38,36 +34,24 @@ const added = $derived(
   ).length,
 );
 const summary = $derived(
-  queue.busy
-    ? `Envoi de ${total} fichier${total > 1 ? "s" : ""}…`
-    : `${added} fichier${added > 1 ? "s" : ""} sur ${total} dans l’album`,
+  queue.busy ? t.upload.sending(total) : t.upload.sent(added, total),
 );
 const hint = $derived(
-  queue.busy
-    ? "Gardez cette page ouverte pendant l’envoi."
-    : added > 0
-      ? "Vous pouvez quitter cette page : la suite se fait en arrière-plan."
-      : "",
+  queue.busy ? t.upload.keepOpen : added > 0 ? t.upload.canLeave : "",
 );
 
 $effect(() => () => queue.cancel());
 
 function describe(state: UploadState): string {
   switch (state.status) {
-    case "pending":
-      return "En attente";
     case "sending":
       return state.progress < 1
-        ? `${Math.floor(state.progress * 100)} %`
-        : "Vérification…";
-    case "added":
-      return "Envoyé";
-    case "duplicate":
-      return "Déjà dans l’album";
-    case "cancelled":
-      return "Annulé";
+        ? percent.format(Math.floor(state.progress * 100) / 100)
+        : t.upload.states.checking;
     case "failed":
-      return failures[state.reason];
+      return t.upload.failures[state.reason];
+    default:
+      return t.upload.states[state.status];
   }
 }
 
@@ -107,7 +91,7 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
   bind:this={input}
   type="file"
   accept="image/*,video/*,.heic,.heif"
-  aria-label="Photos et vidéos"
+  aria-label={t.upload.files}
   multiple
   hidden
   onchange={send}
@@ -116,7 +100,7 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
 
 <section
   class={styles.tray}
-  aria-label="Envois"
+  aria-label={t.upload.label}
   hidden={queue.complete}
   data-upload-tray
 >
@@ -128,11 +112,11 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
       {/if}
     </div>
     {#if queue.busy}
-      <Button onclick={() => queue.cancel()}>Annuler</Button>
+      <Button onclick={() => queue.cancel()}>{t.cancel}</Button>
     {:else}
       <IconButton
         icon="close"
-        label="Fermer les envois"
+        label={t.upload.close}
         variant="plain"
         onclick={() => queue.clear()}
       />
@@ -144,14 +128,14 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
         <span class={styles.name}>{item.file.name}</span>
         <span class={styles.state}>{describe(item.state)}</span>
         {#if canRetry(item.state)}
-          <Button onclick={() => queue.retry(item)}>Réessayer</Button>
+          <Button onclick={() => queue.retry(item)}>{t.retry}</Button>
         {/if}
         {#if item.state.status === "sending"}
           <progress
             class={styles.progress}
             max="1"
             value={item.state.progress}
-            aria-label={`Envoi de ${item.file.name}`}
+            aria-label={t.upload.progress(item.file.name)}
           ></progress>
         {/if}
       </li>

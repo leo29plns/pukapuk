@@ -1,0 +1,1 @@
+DROP INDEX `media_album_hash_idx`;

@@ -140,6 +140,18 @@ async function invoke(
           return __result
         }
 
+        case "screenshots": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.screenshots()
+          return await (__result).id()
+        }
+
+        case "stories": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.stories()
+          return __result
+        }
+
         case "test": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.test()
@@ -149,6 +161,21 @@ async function invoke(
         case "typecheck": {
           const __parent = rebuildCi(parentJson)
           const __result = await __parent.typecheck()
+          return __result
+        }
+
+        case "updateScreenshots": {
+          const __parent = rebuildCi(parentJson)
+          const __arg_branch = args["branch"] === undefined || args["branch"] === null ? args["branch"] : args["branch"]
+          const __arg_repository = args["repository"] === undefined || args["repository"] === null ? args["repository"] : args["repository"]
+          const __arg_token = args["token"] === undefined || args["token"] === null ? args["token"] : __loadCoreObject(args["token"], "Secret")
+          const __result = await __parent.updateScreenshots(__arg_branch, __arg_repository, __arg_token)
+          return __result
+        }
+
+        case "visual": {
+          const __parent = rebuildCi(parentJson)
+          const __result = await __parent.visual()
           return __result
         }
         default:

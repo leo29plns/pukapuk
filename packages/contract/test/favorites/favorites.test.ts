@@ -19,7 +19,7 @@ describe("favorites", () => {
   });
 
   it("builds the page and API routes", () => {
-    expect(favoritesPath()).toBe("/favoris");
+    expect(favoritesPath()).toBe("/favourites");
     expect(apiFavoritePath(mediaId)).toBe(`/api/favorites/${mediaId}`);
   });
 });

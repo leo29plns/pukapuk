@@ -17,9 +17,7 @@ export class BinaryRunner {
             return;
           }
           reject(
-            new Error(`${file} failed: ${stderr.trim() || error.message}`, {
-              cause: error,
-            }),
+            new Error(`${file} failed: ${stderr.trim() || error.message}`),
           );
         },
       );

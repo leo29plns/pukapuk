@@ -18,7 +18,6 @@ import addPhoto from "@tabler/icons/outline/photo-plus.svg?raw";
 import cover from "@tabler/icons/outline/photo-star.svg?raw";
 import plus from "@tabler/icons/outline/plus.svg?raw";
 import qrcode from "@tabler/icons/outline/qrcode.svg?raw";
-import retry from "@tabler/icons/outline/refresh.svg?raw";
 import star from "@tabler/icons/outline/star.svg?raw";
 import trash from "@tabler/icons/outline/trash.svg?raw";
 import user from "@tabler/icons/outline/user.svg?raw";
@@ -48,7 +47,6 @@ export const icons = {
   plus,
   qrcode,
   rename,
-  retry,
   show,
   sort,
   sound,

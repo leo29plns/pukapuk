@@ -3,6 +3,7 @@ import type { AlbumDetail } from "@pukapuk/contract/catalog";
 import MenuItem from "@pukapuk/ui/MenuItem.svelte";
 
 import { albumActionPath } from "../../../lib/album-forms";
+import { catalogMessages } from "../../../messages";
 
 interface Props {
   album: AlbumDetail;
@@ -13,6 +14,7 @@ interface Props {
 
 const { album, mediaId, returnTo } = Astro.props;
 const isCover = album.coverMedia?.id === mediaId;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
 <cover-form data-album-id={album.id} data-media-id={mediaId}>
@@ -22,7 +24,7 @@ const isCover = album.coverMedia?.id === mediaId;
     <input type="hidden" name="returnTo" value={returnTo} />
     <MenuItem icon="cover" tint="orange" type="submit" disabled={isCover}>
       <span data-cover-label>
-        {isCover ? "Couverture actuelle" : "Choisir comme couverture"}
+        {isCover ? t.viewer.currentCover : t.viewer.cover}
       </span>
     </MenuItem>
     <p class="visually-hidden" role="status" data-status></p>

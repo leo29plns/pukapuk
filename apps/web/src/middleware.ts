@@ -2,13 +2,15 @@ import { defineMiddleware } from "astro:middleware";
 import { loginPath } from "@pukapuk/contract/identity";
 
 import { currentUser } from "./features/identity/api/session";
+import { requestLocale } from "./features/preferences/api/preferences";
 import { currentInternalPath, seeOther } from "./shared/lib/navigation";
 
-const openPaths = new Set(["/login", "/session", "/preferences", "/_image"]);
+const openPaths = new Set(["/login", "/session", "/preferences"]);
 
 /** Requires a session on every page, except those needed to open one. */
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = null;
+  context.locals.locale = requestLocale(context.request);
   if (context.isPrerendered) {
     return next();
   }

@@ -1,0 +1,38 @@
+---
+import { PASSWORD_MIN_LENGTH } from "@pukapuk/contract/identity";
+import Notice from "@pukapuk/ui/Notice.svelte";
+import PageHeader from "@pukapuk/ui/PageHeader.svelte";
+import PasswordForm from "../features/identity/components/PasswordForm/PasswordForm.astro";
+import { identityMessages } from "../features/identity/messages";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteMessages } from "../shared/messages";
+
+const site = siteMessages(Astro.locals.locale);
+const identity = identityMessages(Astro.locals.locale);
+const t = identity.account;
+const messages: Record<string, string> = {
+  ...t.errors,
+  length: t.errors.length(PASSWORD_MIN_LENGTH),
+};
+
+const error = Astro.url.searchParams.get("error");
+const changed = Astro.url.searchParams.has("changed");
+const username = Astro.locals.user?.username ?? "";
+---
+
+<BaseLayout title={site.myAccount}>
+  <PageHeader
+    title={site.myAccount}
+    back={{ href: "/", label: site.backToAlbums }}
+  >
+    <p>{t.signedInAs} <strong>{username}</strong></p>
+  </PageHeader>
+  <div class="content-narrow">
+    {error !== null && <Notice>{messages[error] ?? t.errors.unavailable}</Notice>}
+    {changed && <Notice tone="success">{t.changed}</Notice>}
+    <section class="stack" aria-labelledby="password-title">
+      <h2 id="password-title">{identity.changePassword}</h2>
+      <PasswordForm username={username} />
+    </section>
+  </div>
+</BaseLayout>

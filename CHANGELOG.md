@@ -1,5 +1,18 @@
 # pukapuk
 
+## 0.6.0
+
+### Minor Changes
+
+- 9596ccc: Une lumière parcourt la place des photos, des couvertures, des vidéos et des cartes pendant leur chargement.
+- 0f731d8: La page de connexion est scindée : le formulaire d’un côté, un vitrail de Provins de l’autre sur grand écran, qui passe à la nuit en mode sombre.
+- 06a0e26: Le site est traduit en anglais britannique. Il suit la langue préférée du navigateur, ou celle choisie dans le menu du compte. Les adresses `/favoris`, `/compte`, `/utilisateurs` et `/carte` passent en anglais, et les anciennes ne fonctionnent plus. Celles des albums, des photos et des vidéos ne changent pas : les QR codes déjà créés restent valables.
+
+### Patch Changes
+
+- 7f02d7a: Les couleurs du site sont écrites en `oklch`. Elles restent les mêmes ; les dégradés sont un peu plus réguliers.
+- 4b2ee9b: Les champs de saisie sont plus compacts, et arrondis comme les boutons, qui ne prennent plus toute la largeur des formulaires.
+
 ## 0.5.0
 
 ### Minor Changes

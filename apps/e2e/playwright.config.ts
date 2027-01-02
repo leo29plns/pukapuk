@@ -15,8 +15,11 @@ export default defineConfig({
     reuseExistingServer: false,
   },
   workers: 4,
+  testIgnore: "visual/**",
   use: {
     ignoreHTTPSErrors: true,
+    // Some tests ask for another language.
+    locale: "fr-FR",
   },
   projects: [
     {

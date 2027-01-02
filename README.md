@@ -1,6 +1,6 @@
 # Pukapuk
 
-Galerie photo et vidéo privée, mobile first, en français, dans l’esprit de Photos sur iOS. L’API NestJS et les pages Astro partagent un seul processus et un seul port en production.
+Galerie photo et vidéo privée, mobile first, en français et en anglais, dans l’esprit de Photos sur iOS. L’API NestJS et les pages Astro partagent un seul processus et un seul port en production.
 
 ## Démarrer
 
@@ -38,9 +38,9 @@ pnpm dev
 
 - `apps/api` : contextes `identity`, `catalog` et `favorites`, chacun en `domain`, `application`, `infrastructure` et `presentation`. Le domaine ne connaît ni HTTP ni la base ; les ports sont des classes abstraites injectées par Nest. Dans `catalog`, chaque couche est rangée par sujet (`albums`, `media`, `processing`, `library`, `storage`…) ; `presentation` sépare `http` et `cli`.
 - `apps/web` : les `pages` chargent les données et composent des fonctionnalités (`features`) par slots. Une fonctionnalité n’en importe jamais une autre ; `shared` contient les outils communs. Le site ne contient que des composants métier : l’interface vient de `packages/ui`. Les composants de `catalog` sont rangés par écran.
-- `apps/e2e` : parcours Playwright sur le build de production.
+- `apps/e2e` : parcours Playwright sur le build de production, et images de référence du site et des composants.
 - `packages/contract` : seul contrat entre l’API et le site, avec un dossier par fonctionnalité (`@pukapuk/contract/catalog`, `/favorites`, `/identity`, `/preferences`) et un dossier `common`. Dans chacun, les schémas zod et leurs types, les chemins des pages et ceux de l’API ont leur propre fichier.
-- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe).
+- `packages/ui` : le design system, sans règle métier ni appel à l’API. Des composants Svelte (`@pukapuk/ui/Button.svelte`), les tokens et les thèmes. Le site compile ses sources, il n’y a donc pas de build. Dans une page Astro, un composant devient du simple HTML, sans JavaScript de Svelte. `ThemeHead` apporte les styles à la page, et `@pukapuk/ui/elements` les quelques scripts communs (fenêtres, dates, mots de passe, squelettes de chargement).
 - Les dossiers de `test` suivent ceux de `src`.
 - `packages/test-data` : fabriques de données de test. `packages/tsconfig` : configuration TypeScript commune.
 
@@ -52,9 +52,17 @@ Pour ajouter un composant : un dossier `<Nom>/` avec `<Nom>.module.css` et `<Nom
 pnpm exec moon run ui:stories
 ```
 
-Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`.
+La première fois, cette commande installe aussi le Chromium de Playwright. Sans lui, Histoire affiche « No tests ». Les tests sont dans l’onglet Tests, filtre « All ».
+
+Les couleurs ont deux niveaux. Un thème (`--theme-…`) donne ses gammes de couleurs, ses polices et ses arrondis. Les tokens (`tokens.css`) en tirent le rôle de chaque valeur, et le mode clair ou sombre choisit un côté de `light-dark()`. Toutes les couleurs sont écrites en `oklch()`, sauf dans l’icône et le manifeste, que d’autres logiciels que le navigateur lisent.
 
 Pour ajouter un thème : un fichier dans `packages/ui/src/styles/themes`, importé dans `ThemeHead`, son fond de page dans `packages/ui/src/themes.ts`, son nom dans `packages/contract/src/preferences` et son libellé dans `PreferenceForm`. Les tests vérifient qu’il donne toutes les valeurs attendues.
+
+Les textes sont dans le dossier `messages` de chaque fonctionnalité, et dans celui de `shared` pour le reste du site : un fichier par langue, sans bibliothèque. Un texte absent d’une langue fait échouer la vérification des types. Les pluriels, les nombres et les dates viennent de `Intl`. `packages/ui` ne contient aucun texte : il reçoit ses libellés.
+
+La langue suit l’ordre de préférence du navigateur (`Accept-Language`), sauf si le menu du compte en impose une. Sans langue connue, c’est l’anglais. Les textes anglais sont écrits en anglais britannique. L’adresse d’une page ne change pas avec la langue : un lien partagé s’ouvre dans celle de son lecteur. Le serveur écrit les dates en UTC, et le navigateur les met à son fuseau horaire.
+
+Pour ajouter une langue : son code dans `packages/contract/src/preferences`, son nom dans `PreferenceForm`, et un fichier dans chaque dossier `messages`. Les types signalent ce qui manque.
 
 Après une modification du schéma, générer, relire et committer la migration ; elle est appliquée au démarrage :
 
@@ -127,14 +135,14 @@ podman start pukapuk
 
 ### Corbeille
 
-Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l'écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l'âge minimal choisi (30 jours par défaut) avec
+Les suppressions déplacent les originaux et dérivés vers `trash` sous des noms `<uuid>-<nom original>`. Si l’écriture en base échoue après le déplacement, les fichiers sont automatiquement remis en place. Par défaut, la corbeille ne se vide pas toute seule. Avec `TRASH_RETENTION_DAYS=30`, le serveur supprime chaque nuit, définitivement, ce qui y est depuis plus de 30 jours. Sinon, purgez les entrées plus anciennes que l’âge minimal choisi (30 jours par défaut) avec
 
 ```bash
 podman exec pukapuk puka trash:purge      # entrées de plus de 30 jours
 podman exec pukapuk puka trash:purge 7    # âge minimal de 7 jours
 ```
 
-Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l'album>/` puis relancez `library:import` : les dérivés sont régénérés et l'album retrouve son média.
+Pour restaurer un média supprimé par erreur avant la purge, remettez son original dans `/data/library/<Titre de l’album>/` puis relancez `library:import` : les dérivés sont régénérés et l’album retrouve son média.
 
 Conserver le volume `pukapuk-data` dans les sauvegardes : il contient les originaux, les dérivés et les sessions. Ne pas reconstruire le conteneur avec des médias ou des secrets dans le contexte de build ; `.containerignore` exclut notamment `.env*`, `/data`, les builds et les caches.
 
@@ -243,6 +251,24 @@ pnpm --dir apps/e2e exec playwright install chromium webkit
 pnpm exec moon run e2e:e2e
 ```
 
+Comportement des composants, dans leurs stories (`onTest`) :
+
+```bash
+pnpm exec moon run ui:test-stories
+```
+
 Le serveur de test crée des données jetables dans `apps/e2e/test-results` et un proxy HTTPS local, nécessaire au cookie `Secure`. Les contrôles à faire à la main sont dans [TESTING.md](TESTING.md), l’accessibilité dans [OPQUAST.md](OPQUAST.md), les décisions et ce qui reste à faire dans [PROGRESS.md](PROGRESS.md).
+
+### Images de référence
+
+La CI photographie chaque story et les pages principales, en clair et en sombre, puis les compare à `apps/e2e/visual/references`. Elle échoue si une image change. Pour voir et accepter le changement, lancer `Update screenshots` dans l’onglet Actions, en choisissant sa branche : le workflow y ajoute les nouvelles images, et la pull request montre l’avant et l’après. Si le changement n’était pas voulu, corriger le code, puis relancer le workflow.
+
+Une nouvelle story est photographiée d’office. Une nouvelle page s’ajoute dans `apps/e2e/visual/pages.spec.ts`.
+
+Le texte se dessine autrement d’un ordinateur à l’autre, donc les images viennent toujours du conteneur de la CI. Avec Dagger, le même résultat s’obtient sur sa machine :
+
+```bash
+dagger api call screenshots export --path=apps/e2e/visual/references
+```
 
 La CI et la publication des versions sont décrites dans [RELEASING.md](RELEASING.md).

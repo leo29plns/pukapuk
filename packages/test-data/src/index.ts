@@ -15,7 +15,7 @@ import { type User, userSchema } from "@pukapuk/contract/identity";
 export const DEFAULT_TEST_SEED = 20261222;
 
 /** Factory methods for valid gallery fixtures. */
-export interface TestDataFactories {
+interface TestDataFactories {
   /** Creates a user, optionally overridden before schema validation. */
   user(overrides?: Partial<User>): User;
   /** Creates an album summary with a photo cover. */

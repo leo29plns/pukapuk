@@ -65,13 +65,13 @@ describe("configuration and database", () => {
     let database: Database | undefined;
 
     try {
-      const db = createDatabase({ filename });
+      const db = createDatabase(filename);
       database = db;
       expect(
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 6 });
+      ).toMatchObject({ count: 7 });
       expect(db.$client.prepare("PRAGMA foreign_keys;").get()).toMatchObject({
         foreign_keys: 1,
       });
@@ -135,13 +135,13 @@ describe("configuration and database", () => {
       db.$client.close();
       database = undefined;
 
-      const reopened = createDatabase({ filename });
+      const reopened = createDatabase(filename);
       database = reopened;
       expect(
         reopened.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 6 });
+      ).toMatchObject({ count: 7 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });
@@ -197,7 +197,7 @@ describe("configuration and database", () => {
         .run(userId, mediaId, now);
       legacy.close();
 
-      const db = createDatabase({ filename });
+      const db = createDatabase(filename);
       database = db;
       expect(
         db.$client.prepare("SELECT id, title FROM albums;").get(),
@@ -231,7 +231,7 @@ describe("configuration and database", () => {
         db.$client
           .prepare("SELECT COUNT(*) AS count FROM __drizzle_migrations;")
           .get(),
-      ).toMatchObject({ count: 6 });
+      ).toMatchObject({ count: 7 });
     } finally {
       database?.$client.close();
       await rm(directory, { recursive: true, force: true });

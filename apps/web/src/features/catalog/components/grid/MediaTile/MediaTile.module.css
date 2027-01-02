@@ -4,11 +4,6 @@
     grid-column: span var(--columns);
     grid-row: span var(--rows);
     background: var(--color-surface);
-
-    @container (min-width: 48rem) {
-      grid-column: span var(--wide-columns);
-      grid-row: span var(--wide-rows);
-    }
   }
 
   .link {
@@ -105,12 +100,12 @@
       padding: 0.1875rem;
       border: 1px solid var(--color-on-vivid);
       border-radius: 50%;
-      background: rgb(0 0 0 / 30%);
+      background: oklch(0% 0 0 / 30%);
       color: transparent;
     }
 
     &:has(:checked) {
-      background: rgb(255 255 255 / 35%);
+      background: oklch(100% 0 0 / 35%);
 
       svg {
         background: var(--color-accent-fill);

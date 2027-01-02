@@ -9,36 +9,25 @@ import {
   userSchema,
 } from "@pukapuk/contract/identity";
 
-import { ApiRequestError, apiRequest } from "../../../shared/api/server-client";
+import { jsonBody, readData } from "../../../shared/api/client";
+import { apiRequest } from "../../../shared/api/server-client";
 
 export async function currentUser(request: Request): Promise<User | null> {
   const response = await apiRequest(request, apiAuthMePath());
-  if (response.status === 401) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new ApiRequestError(response.status, apiAuthMePath());
-  }
-  return userSchema.parse(await response.json());
+  return response.status === 401
+    ? null
+    : readData(response, apiAuthMePath(), userSchema);
 }
 
 export function login(request: Request, input: LoginInput): Promise<Response> {
-  return apiRequest(request, apiLoginPath(), {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return apiRequest(request, apiLoginPath(), jsonBody("POST", input));
 }
 
 export function changePassword(
   request: Request,
   input: ChangePasswordInput,
 ): Promise<Response> {
-  return apiRequest(request, apiPasswordPath(), {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return apiRequest(request, apiPasswordPath(), jsonBody("PUT", input));
 }
 
 /** Passes the session cookie of an API response on to the browser. */

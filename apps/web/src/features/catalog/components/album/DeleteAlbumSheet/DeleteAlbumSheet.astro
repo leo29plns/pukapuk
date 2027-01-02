@@ -4,22 +4,20 @@ import type { AlbumSummary } from "@pukapuk/contract/catalog";
 import Button from "@pukapuk/ui/Button.svelte";
 import Sheet from "@pukapuk/ui/Sheet.svelte";
 import { albumActionPath } from "../../../lib/album-forms";
-import { formatCount } from "../../../lib/format";
+import { catalogMessages } from "../../../messages";
 
 interface Props {
   album: AlbumSummary;
 }
 
 const { album } = Astro.props;
+const t = catalogMessages(Astro.locals.locale);
 ---
 
-<Sheet id="delete-album" title={`Supprimer « ${album.title} » ?`}>
-  <p>
-    L’album et son contenu ({formatCount(album.mediaCount)}) partiront à la
-    corbeille. Son QR code ne fonctionnera plus.
-  </p>
+<Sheet closeLabel={t.close} id="delete-album" title={t.album.deleteQuestion(album.title)}>
+  <p>{t.album.deleteDetails(t.items(album.mediaCount))}</p>
   <form method="post" action={albumActionPath(album.id)} class="stack">
     <input type="hidden" name="action" value="delete-album" />
-    <Button variant="danger" type="submit">Supprimer l’album</Button>
+    <Button variant="danger" type="submit">{t.album.delete}</Button>
   </form>
 </Sheet>

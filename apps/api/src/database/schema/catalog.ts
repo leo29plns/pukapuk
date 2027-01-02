@@ -54,7 +54,6 @@ export const media = sqliteTable(
       table.albumId,
       table.contentHash,
     ),
-    index("media_album_hash_idx").on(table.albumId, table.contentHash),
     index("media_album_position_idx").on(table.albumId, table.position),
     check("media_kind_check", sql`${table.kind} in ('photo', 'video')`),
     check("media_width_check", sql`${table.width} > 0`),

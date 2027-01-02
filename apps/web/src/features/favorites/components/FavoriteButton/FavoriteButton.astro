@@ -1,6 +1,7 @@
 ---
 import Icon from "@pukapuk/ui/Icon.svelte";
 import IconButton from "@pukapuk/ui/IconButton.svelte";
+import { favoritesMessages } from "../../messages";
 import styles from "./FavoriteButton.module.css";
 
 interface Props {
@@ -9,10 +10,11 @@ interface Props {
 }
 
 const { mediaId, isFavorite } = Astro.props;
+const t = favoritesMessages(Astro.locals.locale);
 ---
 
 <favorite-button class="needs-script" data-media-id={mediaId}>
-  <IconButton class={styles.button} label="Favori" aria-pressed={String(isFavorite)}>
+  <IconButton class={styles.button} label={t.favorite} aria-pressed={String(isFavorite)}>
     <Icon name="star" class={styles.off} />
     <Icon name="star-filled" class={styles.on} />
   </IconButton>
